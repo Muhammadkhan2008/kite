@@ -1,3 +1,4 @@
+import Sidebar from "components/sidebar";
 import appSettings from "lib/settings";
 import Sponsors from "pages/sponsors";
 import SidebarApp from "./sidebarApp";
@@ -155,6 +156,23 @@ function ensureActiveApp() {
  * @param {string} id
  * @returns
  */
+/**
+ * Shows the sidebar with the given app selected.
+ * @param {string} id
+ */
+function open(id) {
+	setActiveApp(id);
+	Sidebar.show();
+}
+
+/**
+ * @param {string} id
+ * @returns {boolean}
+ */
+function has(id) {
+	return apps.some((app) => app.id === id);
+}
+
 function get(id) {
 	const app = apps.find((app) => app.id === id);
 	return app.container;
@@ -195,6 +213,8 @@ export default {
 	add,
 	get,
 	remove,
+	open,
+	has,
 	loadApps,
 	ensureActiveApp,
 };

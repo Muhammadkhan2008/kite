@@ -546,6 +546,216 @@ blossom.scrollbarColor = "rgba(48, 38, 42, 0.12)";
 blossom.preferredEditorTheme = "noctisLilac";
 blossom.preferredTerminalTheme = "light";
 
+const dracula = createBuiltInTheme("Dracula", "dark", "free");
+dracula.darkenedPrimaryColor = "rgb(33, 34, 44)";
+dracula.primaryColor = "rgb(40, 42, 54)";
+dracula.primaryTextColor = "rgb(248, 248, 242)";
+dracula.secondaryColor = "rgb(52, 55, 70)";
+dracula.secondaryTextColor = "rgb(210, 210, 220)";
+dracula.activeColor = "rgb(189, 147, 249)";
+dracula.activeTextColor = "rgb(40, 42, 54)";
+dracula.linkTextColor = "rgb(139, 233, 253)";
+dracula.borderColor = "rgba(98, 114, 164, 0.35)";
+dracula.popupIconColor = "rgb(248, 248, 242)";
+dracula.popupBackgroundColor = "rgb(40, 42, 54)";
+dracula.popupTextColor = "rgb(248, 248, 242)";
+dracula.popupActiveColor = "rgb(189, 147, 249)";
+dracula.buttonBackgroundColor = "rgb(189, 147, 249)";
+dracula.buttonTextColor = "rgb(40, 42, 54)";
+dracula.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+dracula.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+dracula.preferredEditorTheme = "dracula";
+dracula.preferredTerminalTheme = "dracula";
+
+const nord = createBuiltInTheme("Nord", "dark", "free");
+nord.darkenedPrimaryColor = "rgb(39, 44, 54)";
+nord.primaryColor = "rgb(46, 52, 64)";
+nord.primaryTextColor = "rgb(236, 239, 244)";
+nord.secondaryColor = "rgb(59, 66, 82)";
+nord.secondaryTextColor = "rgb(216, 222, 233)";
+nord.activeColor = "rgb(136, 192, 208)";
+nord.activeTextColor = "rgb(46, 52, 64)";
+nord.linkTextColor = "rgb(129, 161, 193)";
+nord.borderColor = "rgba(76, 86, 106, 0.6)";
+nord.popupIconColor = "rgb(236, 239, 244)";
+nord.popupBackgroundColor = "rgb(46, 52, 64)";
+nord.popupTextColor = "rgb(236, 239, 244)";
+nord.popupActiveColor = "rgb(136, 192, 208)";
+nord.buttonBackgroundColor = "rgb(136, 192, 208)";
+nord.buttonTextColor = "rgb(46, 52, 64)";
+nord.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+nord.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+nord.preferredEditorTheme = "nord";
+nord.preferredTerminalTheme = "nord";
+
+const catppuccin = createBuiltInTheme("Catppuccin Mocha", "dark", "free");
+catppuccin.darkenedPrimaryColor = "rgb(24, 24, 37)";
+catppuccin.primaryColor = "rgb(30, 30, 46)";
+catppuccin.primaryTextColor = "rgb(205, 214, 244)";
+catppuccin.secondaryColor = "rgb(49, 50, 68)";
+catppuccin.secondaryTextColor = "rgb(186, 194, 222)";
+catppuccin.activeColor = "rgb(203, 166, 247)";
+catppuccin.activeTextColor = "rgb(30, 30, 46)";
+catppuccin.linkTextColor = "rgb(137, 180, 250)";
+catppuccin.borderColor = "rgba(88, 91, 112, 0.5)";
+catppuccin.popupIconColor = "rgb(205, 214, 244)";
+catppuccin.popupBackgroundColor = "rgb(30, 30, 46)";
+catppuccin.popupTextColor = "rgb(205, 214, 244)";
+catppuccin.popupActiveColor = "rgb(203, 166, 247)";
+catppuccin.buttonBackgroundColor = "rgb(203, 166, 247)";
+catppuccin.buttonTextColor = "rgb(30, 30, 46)";
+catppuccin.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+catppuccin.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+catppuccin.preferredEditorTheme = "catppuccinMocha";
+catppuccin.preferredTerminalTheme = "catppuccin";
+
+const githubDarkApp = createBuiltInTheme("GitHub Dark", "dark", "free");
+githubDarkApp.darkenedPrimaryColor = "rgb(1, 4, 9)";
+githubDarkApp.primaryColor = "rgb(13, 17, 23)";
+githubDarkApp.primaryTextColor = "rgb(230, 237, 243)";
+githubDarkApp.secondaryColor = "rgb(22, 27, 34)";
+githubDarkApp.secondaryTextColor = "rgb(201, 209, 217)";
+githubDarkApp.activeColor = "rgb(47, 129, 247)";
+githubDarkApp.activeTextColor = "rgb(13, 17, 23)";
+githubDarkApp.linkTextColor = "rgb(88, 166, 255)";
+githubDarkApp.borderColor = "rgba(48, 54, 61, 1)";
+githubDarkApp.popupIconColor = "rgb(230, 237, 243)";
+githubDarkApp.popupBackgroundColor = "rgb(13, 17, 23)";
+githubDarkApp.popupTextColor = "rgb(230, 237, 243)";
+githubDarkApp.popupActiveColor = "rgb(47, 129, 247)";
+githubDarkApp.buttonBackgroundColor = "rgb(47, 129, 247)";
+githubDarkApp.buttonTextColor = "rgb(13, 17, 23)";
+githubDarkApp.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+githubDarkApp.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+githubDarkApp.preferredEditorTheme = "githubDark";
+githubDarkApp.preferredTerminalTheme = "dark";
+
+const gruvbox = createBuiltInTheme("Gruvbox", "dark", "free");
+gruvbox.darkenedPrimaryColor = "rgb(29, 32, 33)";
+gruvbox.primaryColor = "rgb(40, 40, 40)";
+gruvbox.primaryTextColor = "rgb(235, 219, 178)";
+gruvbox.secondaryColor = "rgb(60, 56, 54)";
+gruvbox.secondaryTextColor = "rgb(213, 196, 161)";
+gruvbox.activeColor = "rgb(250, 189, 47)";
+gruvbox.activeTextColor = "rgb(40, 40, 40)";
+gruvbox.linkTextColor = "rgb(131, 165, 152)";
+gruvbox.borderColor = "rgba(102, 92, 84, 0.6)";
+gruvbox.popupIconColor = "rgb(235, 219, 178)";
+gruvbox.popupBackgroundColor = "rgb(40, 40, 40)";
+gruvbox.popupTextColor = "rgb(235, 219, 178)";
+gruvbox.popupActiveColor = "rgb(250, 189, 47)";
+gruvbox.buttonBackgroundColor = "rgb(250, 189, 47)";
+gruvbox.buttonTextColor = "rgb(40, 40, 40)";
+gruvbox.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+gruvbox.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+gruvbox.preferredEditorTheme = "gruvboxDark";
+gruvbox.preferredTerminalTheme = "gruvbox";
+
+const tokyo = createBuiltInTheme("Tokyo Night", "dark", "free");
+tokyo.darkenedPrimaryColor = "rgb(22, 22, 30)";
+tokyo.primaryColor = "rgb(26, 27, 38)";
+tokyo.primaryTextColor = "rgb(192, 202, 245)";
+tokyo.secondaryColor = "rgb(36, 40, 59)";
+tokyo.secondaryTextColor = "rgb(169, 177, 214)";
+tokyo.activeColor = "rgb(122, 162, 247)";
+tokyo.activeTextColor = "rgb(26, 27, 38)";
+tokyo.linkTextColor = "rgb(125, 207, 255)";
+tokyo.borderColor = "rgba(65, 72, 104, 0.6)";
+tokyo.popupIconColor = "rgb(192, 202, 245)";
+tokyo.popupBackgroundColor = "rgb(26, 27, 38)";
+tokyo.popupTextColor = "rgb(192, 202, 245)";
+tokyo.popupActiveColor = "rgb(122, 162, 247)";
+tokyo.buttonBackgroundColor = "rgb(122, 162, 247)";
+tokyo.buttonTextColor = "rgb(26, 27, 38)";
+tokyo.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+tokyo.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+tokyo.preferredEditorTheme = "tokyoNight";
+tokyo.preferredTerminalTheme = "tokyoNight";
+
+const monokaiApp = createBuiltInTheme("Monokai", "dark", "free");
+monokaiApp.darkenedPrimaryColor = "rgb(30, 31, 28)";
+monokaiApp.primaryColor = "rgb(39, 40, 34)";
+monokaiApp.primaryTextColor = "rgb(248, 248, 242)";
+monokaiApp.secondaryColor = "rgb(55, 56, 48)";
+monokaiApp.secondaryTextColor = "rgb(207, 207, 194)";
+monokaiApp.activeColor = "rgb(166, 226, 46)";
+monokaiApp.activeTextColor = "rgb(39, 40, 34)";
+monokaiApp.linkTextColor = "rgb(102, 217, 239)";
+monokaiApp.borderColor = "rgba(117, 113, 94, 0.5)";
+monokaiApp.popupIconColor = "rgb(248, 248, 242)";
+monokaiApp.popupBackgroundColor = "rgb(39, 40, 34)";
+monokaiApp.popupTextColor = "rgb(248, 248, 242)";
+monokaiApp.popupActiveColor = "rgb(166, 226, 46)";
+monokaiApp.buttonBackgroundColor = "rgb(166, 226, 46)";
+monokaiApp.buttonTextColor = "rgb(39, 40, 34)";
+monokaiApp.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+monokaiApp.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+monokaiApp.preferredEditorTheme = "monokai";
+monokaiApp.preferredTerminalTheme = "monokai";
+
+const synthwaveApp = createBuiltInTheme("Synthwave", "dark", "free");
+synthwaveApp.darkenedPrimaryColor = "rgb(30, 27, 44)";
+synthwaveApp.primaryColor = "rgb(38, 35, 53)";
+synthwaveApp.primaryTextColor = "rgb(255, 255, 255)";
+synthwaveApp.secondaryColor = "rgb(52, 41, 79)";
+synthwaveApp.secondaryTextColor = "rgb(230, 210, 255)";
+synthwaveApp.activeColor = "rgb(255, 126, 219)";
+synthwaveApp.activeTextColor = "rgb(38, 35, 53)";
+synthwaveApp.linkTextColor = "rgb(54, 249, 246)";
+synthwaveApp.borderColor = "rgba(73, 84, 149, 0.6)";
+synthwaveApp.popupIconColor = "rgb(255, 255, 255)";
+synthwaveApp.popupBackgroundColor = "rgb(38, 35, 53)";
+synthwaveApp.popupTextColor = "rgb(255, 255, 255)";
+synthwaveApp.popupActiveColor = "rgb(255, 126, 219)";
+synthwaveApp.buttonBackgroundColor = "rgb(255, 126, 219)";
+synthwaveApp.buttonTextColor = "rgb(38, 35, 53)";
+synthwaveApp.boxShadowColor = "rgba(0, 0, 0, 0.4)";
+synthwaveApp.scrollbarColor = "rgba(255, 255, 255, 0.15)";
+synthwaveApp.preferredEditorTheme = "aura";
+synthwaveApp.preferredTerminalTheme = "synthwave";
+
+const githubLightApp = createBuiltInTheme("GitHub Light", "light", "free");
+githubLightApp.darkenedPrimaryColor = "rgb(246, 248, 250)";
+githubLightApp.primaryColor = "rgb(255, 255, 255)";
+githubLightApp.primaryTextColor = "rgb(31, 35, 40)";
+githubLightApp.secondaryColor = "rgb(246, 248, 250)";
+githubLightApp.secondaryTextColor = "rgb(89, 99, 110)";
+githubLightApp.activeColor = "rgb(9, 105, 218)";
+githubLightApp.activeTextColor = "rgb(255, 255, 255)";
+githubLightApp.linkTextColor = "rgb(9, 105, 218)";
+githubLightApp.borderColor = "rgb(208, 215, 222)";
+githubLightApp.popupIconColor = "rgb(31, 35, 40)";
+githubLightApp.popupBackgroundColor = "rgb(255, 255, 255)";
+githubLightApp.popupTextColor = "rgb(31, 35, 40)";
+githubLightApp.popupActiveColor = "rgb(9, 105, 218)";
+githubLightApp.buttonBackgroundColor = "rgb(9, 105, 218)";
+githubLightApp.buttonTextColor = "rgb(255, 255, 255)";
+githubLightApp.boxShadowColor = "rgba(0, 0, 0, 0.08)";
+githubLightApp.scrollbarColor = "rgba(0, 0, 0, 0.15)";
+githubLightApp.preferredEditorTheme = "githubLight";
+githubLightApp.preferredTerminalTheme = "light";
+
+const solarizedApp = createBuiltInTheme("Solarized Light", "light", "free");
+solarizedApp.darkenedPrimaryColor = "rgb(238, 232, 213)";
+solarizedApp.primaryColor = "rgb(253, 246, 227)";
+solarizedApp.primaryTextColor = "rgb(88, 110, 117)";
+solarizedApp.secondaryColor = "rgb(238, 232, 213)";
+solarizedApp.secondaryTextColor = "rgb(101, 123, 131)";
+solarizedApp.activeColor = "rgb(38, 139, 210)";
+solarizedApp.activeTextColor = "rgb(255, 255, 255)";
+solarizedApp.linkTextColor = "rgb(42, 161, 152)";
+solarizedApp.borderColor = "rgb(220, 212, 188)";
+solarizedApp.popupIconColor = "rgb(88, 110, 117)";
+solarizedApp.popupBackgroundColor = "rgb(253, 246, 227)";
+solarizedApp.popupTextColor = "rgb(88, 110, 117)";
+solarizedApp.popupActiveColor = "rgb(38, 139, 210)";
+solarizedApp.buttonBackgroundColor = "rgb(38, 139, 210)";
+solarizedApp.buttonTextColor = "rgb(255, 255, 255)";
+solarizedApp.boxShadowColor = "rgba(0, 0, 0, 0.08)";
+solarizedApp.scrollbarColor = "rgba(0, 0, 0, 0.15)";
+solarizedApp.preferredEditorTheme = "solarizedLight";
+solarizedApp.preferredTerminalTheme = "solarizedLight";
+
 const custom = createBuiltInTheme("Custom");
 custom.autoDarkened = true;
 
@@ -573,5 +783,15 @@ export default [
 	mint,
 	sandstone,
 	blossom,
+	dracula,
+	nord,
+	catppuccin,
+	githubDarkApp,
+	gruvbox,
+	tokyo,
+	monokaiApp,
+	synthwaveApp,
+	githubLightApp,
+	solarizedApp,
 	custom,
 ];

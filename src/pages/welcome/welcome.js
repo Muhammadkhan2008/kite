@@ -1,10 +1,14 @@
+import aiConfig from "ai/config";
+import builtins from "builtins";
 import { getResolvedKeyBindings } from "cm/commandRegistry";
 import Checkbox from "components/checkbox";
 import logoSrc from "components/logo/logo.png?inline";
+import brand from "lib/brand";
 import config from "lib/config";
 import EditorFile from "lib/editorFile";
 import platform from "lib/platform";
 import settings from "lib/settings";
+import themes, { apply as applyTheme } from "theme/list";
 
 /**
  * Opens the Welcome tab as an EditorFile page
@@ -49,12 +53,60 @@ function createWelcomeContent() {
 			<header className="welcome-header">
 				<img className="logo" src={logoSrc} width="48" height="48" alt="" />
 				<div className="welcome-header-text">
-					<h1>Welcome to Acode</h1>
+					<h1>Welcome to {brand.name}</h1>
 					<p className="tagline">
-						Powerful code editor for {platform.isIOS ? "iOS" : "Android"}
+						{brand.tagline} for {platform.isIOS ? "iOS" : "Android"}
 					</p>
 				</div>
 			</header>
+
+			<section className="welcome-section">
+				<div className="feature-grid">
+					<FeatureCard
+						icon="wand-sparkles"
+						title="AI Assistant"
+						subtitle={aiStatus()}
+						accent
+						onClick={() =>
+							aiConfig.isReady()
+								? acode.execCommand("ai-chat")
+								: acode.exec("open", "ai-settings")
+						}
+					/>
+					{platform.localExecution && (
+						<FeatureCard
+							icon="square-terminal"
+							title="Alpine Terminal"
+							subtitle="Linux shell via proot · apk"
+							onClick={() => acode.exec("new-terminal")}
+						/>
+					)}
+					<FeatureCard
+						icon="extension"
+						title="Extensions"
+						subtitle={`${builtins.list().length} built-in · ${builtins.activeCount} active`}
+						onClick={() => acode.exec("open", "builtin-extensions")}
+					/>
+					<FeatureCard
+						icon="color_lenspalette"
+						title="Themes"
+						subtitle={`${themes.list().length - 1} app themes`}
+						onClick={() => acode.exec("change-app-theme")}
+					/>
+				</div>
+				<div className="theme-chips">{themeChips()}</div>
+				<div
+					className="cloud-banner"
+					onclick={() => acode.exec("open", "ai-cloud")}
+				>
+					<span className="icon cloud"></span>
+					<div>
+						<strong>AI Cloud subscription</strong>
+						<small>No API key needed · synced chats · bigger models</small>
+					</div>
+					<span className="soon-badge">Coming soon</span>
+				</div>
+			</section>
 
 			{/* Get Started Section */}
 			<section className="welcome-section">
@@ -171,6 +223,46 @@ function createStartupToggle() {
 		settings.update({ showWelcomeOnStart: $toggle.checked }, false);
 	});
 	return $toggle;
+}
+
+function aiStatus() {
+	if (!aiConfig.isReady()) return "BYOK · tap to add your API key";
+	return `${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`;
+}
+
+function FeatureCard({ icon, title, subtitle, accent, onClick }) {
+	return (
+		<div className={`feature-card${accent ? " accent" : ""}`} onclick={onClick}>
+			<span className={`icon ${icon}`}></span>
+			<strong>{title}</strong>
+			<small>{subtitle}</small>
+		</div>
+	);
+}
+
+function themeChips() {
+	const quick = [
+		"Dracula",
+		"Nord",
+		"Catppuccin Mocha",
+		"Tokyo Night",
+		"GitHub Light",
+	];
+	return themes
+		.list()
+		.filter((theme) =>
+			quick.some((name) => name.toLowerCase() === theme.id.toLowerCase()),
+		)
+		.map((theme) => (
+			<span
+				className="theme-chip"
+				style={{ "--chip-color": theme.primaryColor }}
+				onclick={() => applyTheme(theme.id)}
+			>
+				<i></i>
+				{theme.name}
+			</span>
+		));
 }
 
 /**

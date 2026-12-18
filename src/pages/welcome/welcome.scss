@@ -265,3 +265,115 @@
     background-position: center;
   }
 }
+
+#welcome-tab {
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--primary-color);
+    color: var(--primary-text-color);
+    cursor: pointer;
+    min-width: 0;
+
+    .icon {
+      font-size: 1.5rem;
+      color: var(--active-color);
+    }
+
+    strong {
+      font-size: 14px;
+    }
+
+    small {
+      font-size: 11px;
+      opacity: 0.7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &.accent {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--active-color) 28%, var(--primary-color)),
+        var(--primary-color)
+      );
+      border-color: color-mix(in srgb, var(--active-color) 50%, transparent);
+    }
+  }
+
+  .theme-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 0 4px;
+  }
+
+  .theme-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+
+    i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--chip-color);
+      border: 1px solid var(--border-color);
+    }
+  }
+
+  .cloud-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px dashed color-mix(in srgb, var(--active-color) 60%, transparent);
+    cursor: pointer;
+
+    > .icon {
+      font-size: 1.4rem;
+      color: var(--active-color);
+    }
+
+    div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+
+      small {
+        font-size: 11px;
+        opacity: 0.7;
+      }
+    }
+
+    .soon-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 170, 0, 0.18);
+      color: rgb(255, 170, 0);
+      white-space: nowrap;
+    }
+  }
+}

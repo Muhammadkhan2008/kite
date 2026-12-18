@@ -1,0 +1,98 @@
+import settings from "lib/settings";
+import { DEFAULT_AI_SETTINGS } from "./defaults";
+import { getProvider } from "./providers";
+
+const KEYS_STORAGE = "ai.byok.keys";
+
+const listeners = new Set();
+
+export default {
+	get value() {
+		return getAiSettings();
+	},
+	update,
+	getKey,
+	setKey,
+	hasKey,
+	activeProvider,
+	activeModel,
+	activeBaseUrl,
+	isReady,
+	onChange,
+};
+
+function getAiSettings() {
+	settings.value.ai = { ...DEFAULT_AI_SETTINGS, ...(settings.value.ai || {}) };
+	return settings.value.ai;
+}
+
+async function update(partial) {
+	settings.value.ai = { ...getAiSettings(), ...partial };
+	await settings.update(false);
+	notify();
+}
+
+/**
+ * API keys never go to settings.json, so they are not part of backups,
+ * exported settings or the settings editor.
+ */
+function readKeys() {
+	try {
+		return JSON.parse(localStorage.getItem(KEYS_STORAGE) || "{}");
+	} catch {
+		return {};
+	}
+}
+
+function getKey(providerId) {
+	return readKeys()[providerId] || "";
+}
+
+function setKey(providerId, key) {
+	const keys = readKeys();
+	if (key) keys[providerId] = key.trim();
+	else delete keys[providerId];
+	localStorage.setItem(KEYS_STORAGE, JSON.stringify(keys));
+	notify();
+}
+
+function hasKey(providerId) {
+	return !!getKey(providerId);
+}
+
+function activeProvider() {
+	return getProvider(getAiSettings().provider);
+}
+
+function activeModel() {
+	const provider = activeProvider();
+	return getAiSettings().models[provider.id] || provider.defaultModel;
+}
+
+function activeBaseUrl() {
+	const provider = activeProvider();
+	return (getAiSettings().baseUrls[provider.id] || provider.baseUrl).replace(
+		/\/+$/,
+		"",
+	);
+}
+
+function isReady() {
+	const provider = activeProvider();
+	return getAiSettings().enabled && (!provider.needsKey || hasKey(provider.id));
+}
+
+function onChange(callback) {
+	listeners.add(callback);
+	return () => listeners.delete(callback);
+}
+
+function notify() {
+	for (const callback of listeners) {
+		try {
+			callback();
+		} catch (error) {
+			console.error(error);
+		}
+	}
+}

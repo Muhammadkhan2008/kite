@@ -516,6 +516,28 @@ const commands = {
 				(await import(/* webpackChunkName: "about" */ "pages/about")).default();
 				break;
 
+			case "ai-settings":
+				(
+					await import(
+						/* webpackChunkName: "aiSettings" */ "settings/aiSettings"
+					)
+				).default();
+				break;
+
+			case "ai-cloud":
+				(
+					await import(/* webpackChunkName: "cloudPlans" */ "pages/cloudPlans")
+				).default();
+				break;
+
+			case "builtin-extensions":
+				(
+					await import(
+						/* webpackChunkName: "builtinExtensions" */ "pages/builtinExtensions"
+					)
+				).default();
+				break;
+
 			default:
 				return;
 		}

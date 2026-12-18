@@ -1,11 +1,11 @@
 {
   "name": "acode-app",
-  "displayName": "Acode",
+  "displayName": "CodeNova",
   "version": "1.13.11",
   "versionCode": 1033,
   "androidPackageId": "com.foxdebug.acode",
   "appleAppId": "app.acode",
-  "description": "Powerful code editor and terminal for IOS and Android",
+  "description": "AI code editor (BYOK) with an Alpine Linux terminal and 25 built-in extensions for Android",
   "scripts": {
     "lang": "node ./dev/lang.js",
     "build": "sh dev/scripts/build.sh",

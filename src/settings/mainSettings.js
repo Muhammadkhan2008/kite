@@ -44,6 +44,14 @@ export default function mainSettings() {
 	};
 	const items = [
 		{
+			key: "ai-settings",
+			text: "AI Assistant",
+			icon: "wand-sparkles",
+			info: "Bring your own key · OpenAI, Claude, Gemini, Ollama and more",
+			category: categories.core,
+			chevron: true,
+		},
+		{
 			key: "app-settings",
 			text: strings["app settings"],
 			icon: "tune",
@@ -98,6 +106,22 @@ export default function mainSettings() {
 			text: strings.formatter,
 			icon: "spellcheck",
 			info: strings["settings-info-main-formatter"],
+			category: categories.tools,
+			chevron: true,
+		},
+		{
+			key: "builtin-extensions",
+			text: "Built-in extensions",
+			icon: "apps",
+			info: "Enable or disable the bundled extensions",
+			category: categories.tools,
+			chevron: true,
+		},
+		{
+			key: "ai-cloud",
+			text: "AI Cloud",
+			icon: "cloud",
+			info: "Subscription — coming soon",
 			category: categories.tools,
 			chevron: true,
 		},
@@ -250,6 +274,12 @@ export default function mainSettings() {
 
 			case "theme":
 				themeSetting();
+				break;
+
+			case "ai-settings":
+			case "ai-cloud":
+			case "builtin-extensions":
+				acode.exec("open", key);
 				break;
 
 			case "appIcon":

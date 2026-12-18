@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import { DEFAULT_AI_SETTINGS } from "ai/defaults";
 import ThemeBuilder from "theme/builder";
 import themes from "theme/list";
 import { getSystemEditorTheme } from "theme/preInstalled";
@@ -216,6 +217,8 @@ class Settings {
 			indentGuides: false,
 			rainbowBrackets: true,
 			pluginsDisabled: {}, // pluginId: true/false
+			builtinExtensionsDisabled: {}, // builtin extension id: true
+			ai: structuredClone(DEFAULT_AI_SETTINGS),
 			lsp: {
 				servers: {},
 				allowNonTerminalWorkspace: false,

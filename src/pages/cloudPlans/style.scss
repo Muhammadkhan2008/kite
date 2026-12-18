@@ -1,0 +1,113 @@
+.cloud-plans {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
+
+  .cloud-hero {
+    text-align: center;
+
+    .icon {
+      font-size: 3rem;
+      color: var(--active-color);
+    }
+
+    h1 {
+      margin: 4px 0;
+    }
+
+    p {
+      opacity: 0.8;
+      line-height: 1.5;
+    }
+  }
+
+  .plan-card {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: var(--secondary-color);
+    color: var(--secondary-text-color);
+
+    &.highlight {
+      border: 2px solid var(--active-color);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+    }
+
+    .plan-badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 170, 0, 0.18);
+      color: rgb(255, 170, 0);
+      font-weight: 600;
+
+      &.ok {
+        background: rgba(40, 200, 120, 0.18);
+        color: rgb(40, 200, 120);
+      }
+    }
+
+    .plan-price {
+      opacity: 0.75;
+      margin: 4px 0 8px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+
+      li {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        padding: 3px 0;
+        font-size: 0.9rem;
+
+        .icon {
+          color: var(--active-color);
+          font-size: 1rem;
+        }
+      }
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--button-background-color);
+      color: var(--button-text-color);
+      font-weight: 600;
+
+      &.secondary {
+        background: transparent;
+        border: 1px solid var(--active-color);
+        color: var(--active-color);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+      }
+    }
+  }
+
+  .cloud-note {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    text-align: center;
+  }
+}

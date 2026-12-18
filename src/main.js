@@ -20,6 +20,7 @@ import "handlers/editorWorkaround";
 
 import fsOperation from "fileSystem";
 import sidebarApps from "sidebarApps";
+import builtins from "builtins";
 import { setKeyBindings } from "cm/commandRegistry";
 import { hasConnectedServers } from "cm/lsp/connectionState";
 import {
@@ -778,6 +779,12 @@ async function loadApp() {
 	editorManager.on("switch-file", initIconTooltips());
 	sidebarApps.init($sidebar);
 	await sidebarApps.loadApps();
+	try {
+		await builtins.load();
+	} catch (error) {
+		window.log("error", "Failed to load built-in extensions!");
+		window.log("error", error);
+	}
 	editorManager.onupdate = onEditorUpdate;
 	root.on("show", mainPageOnShow);
 	app.addEventListener("click", onClickApp);
