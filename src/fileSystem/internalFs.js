@@ -16,6 +16,10 @@ const internalFs = {
 			window.resolveLocalFileSystemURL(url, success, reject);
 
 			function success(fs) {
+				if (!fs?.isDirectory || typeof fs.createReader !== "function") {
+					reject(new Error("Not a directory"));
+					return;
+				}
 				const reader = fs.createReader();
 				reader.readEntries(resolve, reject);
 			}

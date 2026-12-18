@@ -10,7 +10,7 @@ import toast from "components/toast";
 import loader from "dialogs/loader";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
-import { openChat } from "./chatPanel";
+import { openAgent, openChat } from "./chatPanel";
 import { ask } from "./client";
 import aiConfig from "./config";
 import { firstCodeBlock } from "./markdown";
@@ -36,15 +36,24 @@ const CHAT_ACTIONS = {
 export const aiChatCommands = [
 	{
 		name: "ai-chat",
-		description: "AI: Open chat",
+		description: "AI: Open agent panel",
 		requiresView: false,
 		exec: () => openChat(),
+	},
+	{
+		name: "ai-agent-task",
+		description: "AI: Give the agent a task",
+		requiresView: false,
+		async exec() {
+			const task = await prompt("What should the agent do?", "", "textarea");
+			if (task) openAgent(task);
+		},
 	},
 	...Object.entries(CHAT_ACTIONS).map(([id, instruction]) => ({
 		name: `ai-${id}`,
 		description: `AI: ${capitalize(id)} code`,
 		requiresView: false,
-		exec: () => openChat(instruction),
+		exec: () => openChat(instruction, { mode: "ask" }),
 	})),
 ];
 
@@ -74,6 +83,7 @@ export const aiEditCommands = [
 		exec: () =>
 			openChat(
 				"Write a concise conventional commit message for this change or diff.",
+				{ mode: "ask" },
 			),
 	},
 ];
@@ -115,7 +125,9 @@ async function convertLanguage() {
 		"text",
 	);
 	if (!target) return;
-	openChat(`Convert this code to ${target}. Keep behaviour identical.`);
+	openChat(`Convert this code to ${target}. Keep behaviour identical.`, {
+		mode: "ask",
+	});
 }
 
 async function offerResult(view, code, { from, to, isSelection }) {
@@ -128,7 +140,11 @@ async function offerResult(view, code, { from, to, isSelection }) {
 	if (choice === "replace") replaceRange(view, from, to, code);
 	if (choice === "insert") replaceRange(view, to, to, `\n${code}\n`);
 	if (choice === "copy") copyText(code);
-	if (choice === "chat") openChat(`\`\`\`\n${code}\n\`\`\``, { send: false });
+	if (choice === "chat")
+		openChat(`\`\`\`\n${code}\n\`\`\``, {
+			send: false,
+			mode: "ask",
+		});
 }
 
 async function runWithLoader(message) {

@@ -4,7 +4,28 @@ CodeNova is based on [Acode](https://github.com/Acode-Foundation/Acode) (MIT, v1
 It keeps everything from Acode (CodeMirror 6 editor, LSP, Alpine Linux terminal on
 proot, plugin marketplace, SFTP) and adds the features below.
 
-## AI Assistant — bring your own key (BYOK)
+## AI Agent — creates files and runs Alpine commands
+
+The sidebar **AI Agent** (wand icon) is a real tool-calling agent, not just a chat.
+It works in the open folder, or in `/public` when no folder is open.
+
+| Tool | What it does | Asks first? (default mode) |
+| --- | --- | --- |
+| `list_files`, `read_file`, `search_text`, `get_editor_state`, `open_file` | Read the project and editor | No |
+| `write_file`, `edit_file` | Create or edit files; open files are edited through the editor | No |
+| `run_command` | Runs a shell command in Alpine (proot) and returns the output and exit code | Yes |
+| `start_in_terminal` | Starts a long-running command (dev server) in a terminal tab | Yes |
+| `delete_path` | Deletes a file or folder | Yes |
+
+- Permission modes (Settings › AI Agent, or the pill in the panel): *Ask before every
+  change*, *Edit files freely, ask before commands* (default), *Full auto*.
+- Each tool call is shown as a card with its result. Approval cards offer Deny /
+  Always / Allow. Paths cannot escape the workspace.
+- Works with OpenAI-compatible, Anthropic and Gemini tool-calling formats.
+- *Ask* mode in the same panel is the plain streaming chat.
+- Command palette: `AI: Agent task…`.
+
+## AI providers — bring your own key (BYOK)
 
 - Sidebar chat that streams replies, with your open file or selection sent as context.
 - Code blocks in replies have **Copy** and **Insert at cursor** buttons.
@@ -15,7 +36,7 @@ proot, plugin marketplace, SFTP) and adds the features below.
   DeepSeek, xAI, Ollama (local/LAN) and any OpenAI-compatible endpoint.
 - Keys are stored only on the device (localStorage), never in `settings.json`
   or in backups.
-- Settings › AI Assistant: provider, key, model (presets or custom id), endpoint
+- Settings › AI Agent: provider, key, model (presets or custom id), endpoint
   URL, temperature, max tokens, system prompt and a connection test.
 
 ## AI Cloud — coming soon
@@ -45,14 +66,38 @@ are in the command palette.
 Tokyo Night, Monokai, Synthwave, GitHub Light, Solarized Light. Each one also sets
 a matching editor and terminal theme.
 
-## Welcome screen
+## Nova design
 
-Feature cards (AI, Alpine terminal, extensions, themes), quick theme chips and the
-AI Cloud banner, followed by Acode's existing get-started actions.
+- New default interface style **Nova**: pill tabs, rounded cards for settings sections,
+  tinted icon tiles, rounded dialogs and palette, gradient primary buttons.
+  Settings › Interface style switches back to **Classic** (Acode's look).
+- New default themes **Nova** (dark) and **Nova Light**; the *System* theme uses them.
+- New logo (`res/brand/nova-logo.svg`, `src/components/novaLogo/`).
+
+## Home screen
+
+An agent prompt card ("What do you want to build today?") with idea chips, a quick
+grid (new file, open folder, Alpine terminal, recent, open file, commands), a toolkit
+list, theme chips, the AI Cloud banner and a startup toggle.
+
+## Fixes over Acode
+
+- `internalFs.listDir` no longer crashes with `fs.createReader is not a function`
+  when it gets a file URL (hit by the TypeScript LSP).
+- The update checker is off until `brand.releasesRepo` is set, so the fork never
+  points users at Acode releases.
+
+## Browser preview (development only)
+
+`dev/browser-preview/serve.sh` builds the app and serves it with a mock Android
+bridge (`mockAndroid.js`) at http://localhost:8123, for UI work and screenshots.
+It is never bundled into the app. Screenshots: `docs/codenova/`.
 
 ## Code map
 
-- `src/ai/` — providers, BYOK config, streaming client, chat panel, code actions
+- `src/agent/` — agent loop, tools, provider adapters, workspace paths
+- `src/ai/` — providers, BYOK config, streaming client, agent panel and timeline, code actions
+- `src/styles/nova.scss` — Nova interface style
 - `src/builtins/` — built-in extension loader, editor helpers, terminal runner, extensions
 - `src/settings/aiSettings.js`, `src/pages/cloudPlans/`, `src/pages/builtinExtensions/`
 - `src/lib/brand.js` — app name and tagline shown in the UI

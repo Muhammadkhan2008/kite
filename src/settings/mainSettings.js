@@ -45,9 +45,9 @@ export default function mainSettings() {
 	const items = [
 		{
 			key: "ai-settings",
-			text: "AI Assistant",
+			text: "AI Agent",
 			icon: "wand-sparkles",
-			info: "Bring your own key · OpenAI, Claude, Gemini, Ollama and more",
+			info: "Bring your own key, models and agent permissions",
 			category: categories.core,
 			chevron: true,
 		},
@@ -90,6 +90,19 @@ export default function mainSettings() {
 			info: strings["settings-info-main-theme"],
 			category: categories.customization,
 			chevron: true,
+		},
+		{
+			key: "uiStyle",
+			text: "Interface style",
+			icon: "apps",
+			value: settings.value.uiStyle || "nova",
+			valueText: (style) => (style === "classic" ? "Classic" : "Nova"),
+			select: [
+				["nova", "Nova"],
+				["classic", "Classic"],
+			],
+			info: "Nova is the new design. Classic keeps the original look.",
+			category: categories.customization,
 		},
 		{
 			key: "appIcon",
@@ -261,7 +274,7 @@ export default function mainSettings() {
 	 * @this {HTMLElement}
 	 * @param {string} key
 	 */
-	async function callback(key) {
+	async function callback(key, value) {
 		switch (key) {
 			case "app-settings":
 			case "backup-restore":
@@ -274,6 +287,10 @@ export default function mainSettings() {
 
 			case "theme":
 				themeSetting();
+				break;
+
+			case "uiStyle":
+				await settings.update({ uiStyle: value }, false);
 				break;
 
 			case "ai-settings":

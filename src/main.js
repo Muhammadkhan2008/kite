@@ -10,6 +10,7 @@ import "styles/overrideAceStyle.scss";
 import "styles/wideScreen.scss";
 // Editor tabs use a shadow root that only links build/main.css.
 import "pages/welcome/welcome.scss";
+import "styles/nova.scss";
 // Terminal code loads on demand; keep its styles in main.css as before.
 import "@xterm/xterm/css/xterm.css";
 
@@ -51,6 +52,7 @@ import actionStack from "lib/actionStack";
 import adRewards from "lib/adRewards";
 import ajax from "lib/ajax";
 import applySettings from "lib/applySettings";
+import brand from "lib/brand";
 import checkFiles from "lib/checkFiles";
 import { canSaveFile } from "lib/commands";
 import config from "lib/config";
@@ -356,12 +358,13 @@ async function onDeviceReady() {
 	// Check for app updates
 	if (
 		platform.apkUpdates &&
+		brand.releasesRepo &&
 		!isPlayStoreInstall() &&
 		settings.value.checkForAppUpdates &&
 		navigator.onLine
 	) {
 		Bridge.http.sendRequest(
-			"https://api.github.com/repos/Acode-Foundation/Acode/releases/latest",
+			`https://api.github.com/repos/${brand.releasesRepo}/releases/latest`,
 			{
 				method: "GET",
 				responseType: "json",
@@ -646,7 +649,7 @@ function getUpdateMessage(count) {
 }
 
 async function promptUpdateCheckConsent() {
-	if (!platform.apkUpdates) return;
+	if (!platform.apkUpdates || !brand.releasesRepo) return;
 	try {
 		if (isPlayStoreInstall()) {
 			localStorage.setItem("checkForUpdatesPrompted", "true");

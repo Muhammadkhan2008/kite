@@ -24,6 +24,9 @@ export default {
 			}
 		});
 
+		applyUiStyle(appSettings.value.uiStyle);
+		appSettings.on("update:uiStyle", applyUiStyle);
+
 		system.setInputType(appSettings.value.keyboardMode);
 		appSettings.applyUiZoomSetting();
 		// Keep native context menu enabled globally; editor manager scopes disabling to CodeMirror focus.
@@ -40,6 +43,11 @@ export default {
 		}
 	},
 };
+
+/** Nova is the app's own UI; "classic" keeps the original Acode look. */
+export function applyUiStyle(style) {
+	document.documentElement.classList.toggle("nova-ui", style !== "classic");
+}
 
 function applyQuickTools(settings) {
 	const { $toggler } = quickTools;

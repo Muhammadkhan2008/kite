@@ -1,3 +1,4 @@
+import { toTerminalPath } from "agent/workspace";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
 import { addedFolder } from "lib/openFolder";
@@ -11,6 +12,7 @@ const CONNECT_TIMEOUT = 20000;
  * @param {object} [options]
  * @param {string} [options.name] terminal tab name
  * @param {boolean} [options.inProject] cd into the open project folder first
+ * @param {string|null} [options.cwd] folder inside Alpine to cd into first
  */
 export default async function runInTerminal(command, options = {}) {
 	if (!platform.localExecution) {
@@ -23,7 +25,8 @@ export default async function runInTerminal(command, options = {}) {
 			name: options.name,
 		});
 		await waitForConnection(terminal.component);
-		const projectPath = options.inProject ? projectPathInTerminal() : null;
+		const projectPath =
+			options.cwd || (options.inProject ? projectPathInTerminal() : null);
 		const prefix = projectPath
 			? `cd '${projectPath.replace(/'/g, "'\\''")}' && `
 			: "";
@@ -41,17 +44,7 @@ export default async function runInTerminal(command, options = {}) {
  * or null when the folder is not reachable from the terminal (SAF/remote).
  */
 export function projectPathInTerminal() {
-	const url = addedFolder[0]?.url;
-	if (!url?.startsWith("file://")) return null;
-	const path = decodeURIComponent(url.slice("file://".length));
-	const publicMatch =
-		/^\/data\/(?:user\/0|data)\/[^/]+\/files(\/public.*)$/.exec(path);
-	if (publicMatch) return publicMatch[1];
-	const alpineMatch =
-		/^\/data\/(?:user\/0|data)\/[^/]+\/files\/alpine(\/.*)$/.exec(path);
-	if (alpineMatch) return alpineMatch[1];
-	if (/^\/(sdcard|storage)\//.test(path)) return path;
-	return null;
+	return toTerminalPath(addedFolder[0]?.url);
 }
 
 function waitForConnection(component) {

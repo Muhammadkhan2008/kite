@@ -230,59 +230,91 @@ light.scrollbarColor = "rgba(0, 0, 0, 0.2)";
 light.preferredEditorTheme = getSystemEditorTheme(false);
 light.preferredTerminalTheme = "light";
 
+const NOVA_DARK = {
+	darkenedPrimaryColor: "rgb(8, 11, 19)",
+	primaryColor: "rgb(13, 17, 28)",
+	primaryTextColor: "rgb(236, 239, 247)",
+	secondaryColor: "rgb(19, 24, 38)",
+	secondaryTextColor: "rgb(186, 193, 210)",
+	activeColor: "rgb(124, 92, 255)",
+	activeIconColor: "rgba(124, 92, 255, 0.9)",
+	activeTextColor: "rgb(255, 255, 255)",
+	linkTextColor: "rgb(165, 180, 252)",
+	borderColor: "rgba(148, 163, 184, 0.14)",
+	popupIconColor: "rgb(236, 239, 247)",
+	popupBackgroundColor: "rgb(22, 27, 43)",
+	popupTextColor: "rgb(236, 239, 247)",
+	popupActiveColor: "rgb(124, 92, 255)",
+	popupBorderColor: "rgba(148, 163, 184, 0.16)",
+	buttonBackgroundColor: "rgb(124, 92, 255)",
+	buttonTextColor: "rgb(255, 255, 255)",
+	buttonActiveColor: "rgb(104, 72, 235)",
+	boxShadowColor: "rgba(0, 0, 0, 0.5)",
+	errorTextColor: "rgb(251, 113, 133)",
+	dangerColor: "rgb(244, 63, 94)",
+	scrollbarColor: "rgba(148, 163, 184, 0.25)",
+};
+
+const NOVA_LIGHT = {
+	darkenedPrimaryColor: "rgb(238, 240, 247)",
+	primaryColor: "rgb(255, 255, 255)",
+	primaryTextColor: "rgb(15, 18, 34)",
+	secondaryColor: "rgb(246, 247, 251)",
+	secondaryTextColor: "rgb(64, 72, 96)",
+	activeColor: "rgb(109, 74, 255)",
+	activeIconColor: "rgba(109, 74, 255, 0.9)",
+	activeTextColor: "rgb(255, 255, 255)",
+	linkTextColor: "rgb(91, 61, 245)",
+	borderColor: "rgb(228, 231, 240)",
+	popupIconColor: "rgb(15, 18, 34)",
+	popupBackgroundColor: "rgb(255, 255, 255)",
+	popupTextColor: "rgb(15, 18, 34)",
+	popupActiveColor: "rgb(109, 74, 255)",
+	popupBorderColor: "rgb(228, 231, 240)",
+	buttonBackgroundColor: "rgb(109, 74, 255)",
+	buttonTextColor: "rgb(255, 255, 255)",
+	buttonActiveColor: "rgb(90, 56, 235)",
+	boxShadowColor: "rgba(15, 18, 34, 0.08)",
+	errorTextColor: "rgb(225, 29, 72)",
+	dangerColor: "rgb(225, 29, 72)",
+	scrollbarColor: "rgba(15, 18, 34, 0.15)",
+};
+
 const system = createBuiltInTheme("System", "dark", "free");
 system.autoDarkened = true;
 
+const nova = createBuiltInTheme("Nova", "dark", "free");
+applyNovaPalette(nova, true);
+
+const novaLight = createBuiltInTheme("Nova Light", "light", "free");
+applyNovaPalette(novaLight, false);
+
 export function getSystemEditorTheme(darkTheme) {
-	if (darkTheme) {
-		return "one_dark";
-	} else {
-		return "noctisLilac";
-	}
+	return darkTheme ? "tokyoNight" : "githubLight";
 }
 
 /**
- * Update the system theme based on the user's preference.
+ * Update the system theme based on the user's preference. System follows the
+ * device and uses the Nova palette.
  * @param {boolean} darkTheme Whether the user prefers a dark theme.
  * @param {boolean} applyTheme Whether to apply the refreshed theme immediately.
  */
 export function updateSystemTheme(darkTheme, applyTheme = true) {
-	if (darkTheme) {
-		system.type = "dark";
-		system.primaryColor = "rgb(35, 39, 42)";
-		system.primaryTextColor = "rgb(245, 245, 245)";
-		system.secondaryColor = "rgb(45, 49, 52)";
-		system.secondaryTextColor = "rgb(228, 228, 228)";
-		system.activeColor = "rgb(66, 133, 244)";
-		system.linkTextColor = "rgb(138, 180, 248)";
-		system.borderColor = "rgba(188, 188, 188, 0.15)";
-		system.popupIconColor = "rgb(245, 245, 245)";
-
-		system.popupBackgroundColor = "rgb(35, 39, 42)";
-		system.popupTextColor = "rgb(245, 245, 245)";
-		system.popupActiveColor = "rgb(66, 133, 244)";
-	} else {
-		system.type = "light";
-		system.primaryColor = "rgb(255, 255, 255)";
-		system.primaryTextColor = "rgb(15, 23, 42)";
-		system.secondaryColor = "rgb(248, 250, 252)";
-		system.secondaryTextColor = "rgb(51, 65, 85)";
-		system.activeColor = "rgb(59, 130, 246)";
-		system.linkTextColor = "rgb(37, 99, 235)";
-		system.borderColor = "rgb(226, 232, 240)";
-		system.popupIconColor = "rgb(15, 23, 42)";
-
-		system.popupBackgroundColor = "rgb(255, 255, 255)";
-		system.popupTextColor = "rgb(15, 23, 42)";
-		system.popupActiveColor = "rgb(59, 130, 246)";
-	}
-
+	applyNovaPalette(system, darkTheme);
 	system.preferredEditorTheme = getSystemEditorTheme(darkTheme);
 
 	if (applyTheme && appSettings?.value?.appTheme === "system") {
 		apply(system.id);
 		appSettings.update({ editorTheme: system.preferredEditorTheme }, false);
 	}
+}
+
+function applyNovaPalette(theme, dark) {
+	const palette = dark ? NOVA_DARK : NOVA_LIGHT;
+	theme.type = dark ? "dark" : "light";
+	Object.assign(theme, palette);
+	theme.preferredEditorTheme = getSystemEditorTheme(dark);
+	theme.preferredTerminalTheme = dark ? "tokyoNight" : "light";
 }
 
 const glass = createBuiltInTheme("Glass");
@@ -761,6 +793,8 @@ custom.autoDarkened = true;
 
 export default [
 	system,
+	nova,
+	novaLight,
 	createBuiltInTheme("Legacy", "dark", "free"),
 	dark,
 	light,

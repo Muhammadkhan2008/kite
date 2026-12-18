@@ -13,7 +13,7 @@ const FONT_FACE_STYLE_ID = "font-face-style";
 const EDITOR_STYLE_ID = "editor-font-style";
 const APP_STYLE_ID = "app-font-style";
 const DEFAULT_EDITOR_FONT = "Roboto Mono";
-const DEFAULT_APP_FONT_STACK = `"Roboto", sans-serif`;
+const DEFAULT_APP_FONT_STACK = `"Inter", system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif`;
 
 add(
 	"Fira Code",

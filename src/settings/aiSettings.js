@@ -8,6 +8,12 @@ import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import cloudPlans from "pages/cloudPlans";
 
+const PERMISSION_LABELS = {
+	ask: "Ask before every edit and command",
+	edits: "Edit files freely, ask before commands",
+	auto: "Full auto (no questions)",
+};
+
 /**
  * AI Assistant settings: bring-your-own-key providers, model, generation
  * options and the upcoming cloud subscription.
@@ -17,6 +23,7 @@ export default function aiSettings() {
 	const provider = aiConfig.activeProvider();
 	const categories = {
 		byok: "Bring your own key",
+		agent: "Agent",
 		generation: "Generation",
 		cloud: "Cloud",
 	};
@@ -77,6 +84,24 @@ export default function aiSettings() {
 			category: categories.byok,
 		},
 		{
+			key: "permissionMode",
+			text: "Agent permissions",
+			value: values.permissionMode,
+			valueText: (mode) => PERMISSION_LABELS[mode] || mode,
+			select: Object.entries(PERMISSION_LABELS),
+			info: "What the agent may do without asking you first",
+			category: categories.agent,
+		},
+		{
+			key: "agentInstructions",
+			text: "Agent instructions",
+			value: values.agentInstructions,
+			valueText: (text) => text || "None",
+			prompt: "Rules the agent always follows (style, stack, language…)",
+			promptType: "textarea",
+			category: categories.agent,
+		},
+		{
 			key: "includeFileContext",
 			text: "Send open file / selection as context",
 			checkbox: values.includeFileContext,
@@ -122,7 +147,7 @@ export default function aiSettings() {
 		},
 	];
 
-	const page = settingsPage("AI Assistant", items, callback, undefined, {
+	const page = settingsPage("AI Agent", items, callback, undefined, {
 		preserveOrder: true,
 		pageClassName: "detail-settings-page",
 		listClassName: "detail-settings-list",
@@ -135,6 +160,8 @@ export default function aiSettings() {
 			case "enabled":
 			case "includeFileContext":
 			case "systemPrompt":
+			case "permissionMode":
+			case "agentInstructions":
 				await aiConfig.update({ [key]: value });
 				break;
 

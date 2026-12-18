@@ -1,216 +1,235 @@
+import { openAgent } from "ai/chatPanel";
 import aiConfig from "ai/config";
 import builtins from "builtins";
 import { getResolvedKeyBindings } from "cm/commandRegistry";
 import Checkbox from "components/checkbox";
-import logoSrc from "components/logo/logo.png?inline";
+import NovaLogo from "components/novaLogo";
 import brand from "lib/brand";
-import config from "lib/config";
 import EditorFile from "lib/editorFile";
 import platform from "lib/platform";
 import settings from "lib/settings";
 import themes, { apply as applyTheme } from "theme/list";
 
+const IDEAS = [
+	[
+		"Portfolio site",
+		"Build a modern one-page portfolio website with HTML, CSS and JS in a folder named portfolio.",
+	],
+	[
+		"Python CLI",
+		"Create a Python command-line todo manager in todo.py that stores tasks in a JSON file, then run it to test.",
+	],
+	[
+		"Express API",
+		"Set up a Node.js Express REST API in a folder named api with CRUD routes for notes, install dependencies and start it.",
+	],
+	[
+		"Snake game",
+		"Make a snake game in a single index.html file with a canvas, score and touch controls.",
+	],
+];
+const QUICK_THEMES = [
+	"Nova",
+	"Nova Light",
+	"Dracula",
+	"Tokyo Night",
+	"Catppuccin Mocha",
+	"GitHub Light",
+];
+
 /**
  * Opens the Welcome tab as an EditorFile page
  */
 export default function openWelcomeTab() {
-	// Check if welcome tab is already open
 	const existingFile = editorManager.files.find((f) => f.id === "welcome-tab");
 	if (existingFile) {
 		existingFile.makeActive();
 		return;
 	}
 
-	const welcomeContent = createWelcomeContent();
-
 	const welcomeFile = new EditorFile("Welcome", {
 		id: "welcome-tab",
 		render: true,
 		type: "page",
-		content: welcomeContent,
-		tabIcon: "icon acode",
+		content: createWelcomeContent(),
+		tabIcon: "icon wand-sparkles",
 		hideQuickTools: true,
 	});
 
-	// Set custom subtitle for the header
-	welcomeFile.setCustomTitle(() => "Get Started");
+	welcomeFile.setCustomTitle(() => "Home");
 }
 
-/**
- * Creates the welcome tab content
- * @returns {HTMLElement}
- */
 function createWelcomeContent() {
 	const bindings = getResolvedKeyBindings();
 	const kb = (name) => {
 		const binding = bindings[name];
 		return binding?.key ? binding.key.split("|")[0].replace(/-/g, "+") : "";
 	};
+	const $prompt = (
+		<textarea
+			className="agent-input"
+			rows="3"
+			placeholder="Describe an app, a fix or a feature…"
+			onkeydown={(event) => {
+				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+					event.preventDefault();
+					startAgent($prompt.value);
+				}
+			}}
+		></textarea>
+	);
 
 	return (
-		<div id="welcome-tab" className="welcome-page scroll">
-			{/* Hero Section */}
-			<header className="welcome-header">
-				<img className="logo" src={logoSrc} width="48" height="48" alt="" />
-				<div className="welcome-header-text">
-					<h1>Welcome to {brand.name}</h1>
-					<p className="tagline">
-						{brand.tagline} for {platform.isIOS ? "iOS" : "Android"}
-					</p>
+		<div id="welcome-tab" className="welcome-page nova-home scroll">
+			<header className="home-hero">
+				{NovaLogo({ size: 52 })}
+				<div>
+					<h1>{brand.name}</h1>
+					<p>{brand.tagline}</p>
 				</div>
 			</header>
 
-			<section className="welcome-section">
-				<div className="feature-grid">
-					<FeatureCard
-						icon="wand-sparkles"
-						title="AI Assistant"
-						subtitle={aiStatus()}
-						accent
-						onClick={() =>
-							aiConfig.isReady()
-								? acode.execCommand("ai-chat")
-								: acode.exec("open", "ai-settings")
-						}
-					/>
-					{platform.localExecution && (
-						<FeatureCard
-							icon="square-terminal"
-							title="Alpine Terminal"
-							subtitle="Linux shell via proot · apk"
-							onClick={() => acode.exec("new-terminal")}
-						/>
-					)}
-					<FeatureCard
-						icon="extension"
-						title="Extensions"
-						subtitle={`${builtins.list().length} built-in · ${builtins.activeCount} active`}
-						onClick={() => acode.exec("open", "builtin-extensions")}
-					/>
-					<FeatureCard
-						icon="color_lenspalette"
-						title="Themes"
-						subtitle={`${themes.list().length - 1} app themes`}
-						onClick={() => acode.exec("change-app-theme")}
-					/>
+			<section className="agent-card">
+				<div className="agent-card-head">
+					<span className="icon wand-sparkles"></span>
+					<strong>What do you want to build today?</strong>
 				</div>
-				<div className="theme-chips">{themeChips()}</div>
-				<div
-					className="cloud-banner"
-					onclick={() => acode.exec("open", "ai-cloud")}
-				>
-					<span className="icon cloud"></span>
-					<div>
-						<strong>AI Cloud subscription</strong>
-						<small>No API key needed · synced chats · bigger models</small>
-					</div>
-					<span className="soon-badge">Coming soon</span>
+				{$prompt}
+				<div className="agent-card-foot">
+					<span
+						className={`agent-model${aiConfig.isReady() ? "" : " warn"}`}
+						onclick={() => acode.exec("open", "ai-settings")}
+					>
+						{aiStatus()}
+					</span>
+					<button type="button" onclick={() => startAgent($prompt.value)}>
+						<span className="icon send"></span>
+						Start agent
+					</button>
+				</div>
+				<div className="idea-chips">
+					{IDEAS.map(([label, prompt]) => (
+						<span
+							onclick={() => {
+								$prompt.value = prompt;
+								$prompt.focus();
+							}}
+						>
+							{label}
+						</span>
+					))}
 				</div>
 			</section>
 
-			{/* Get Started Section */}
-			<section className="welcome-section">
-				<h2 className="section-label">GET STARTED</h2>
-				<div className="action-list">
-					<ActionRow
+			<section className="home-section">
+				<h2>Start</h2>
+				<div className="quick-grid">
+					<QuickTile
 						icon="add"
 						label={strings["new file"]}
-						shortcut={kb("newFile")}
+						hint={kb("newFile")}
 						onClick={() => acode.exec("new-file")}
 					/>
-					<ActionRow
-						icon="document-text-outline"
-						label={strings["open file"]}
-						shortcut={kb("openFile")}
-						onClick={() => acode.exec("open-file")}
-					/>
-					<ActionRow
+					<QuickTile
 						icon="folder_open"
 						label={strings["open folder"]}
-						shortcut={kb("openFolder")}
+						hint={kb("openFolder")}
 						onClick={() => acode.exec("open-folder")}
 					/>
 					{platform.localExecution && (
-						<ActionRow
-							icon="terminal"
-							label={strings.terminal}
-							shortcut={kb("openTerminal")}
+						<QuickTile
+							icon="square-terminal"
+							label="Alpine terminal"
+							hint={kb("openTerminal")}
 							onClick={() => acode.exec("new-terminal")}
 						/>
 					)}
-					<ActionRow
+					<QuickTile
 						icon="historyrestore"
 						label={strings.recent}
 						onClick={() => acode.exec("recent")}
 					/>
-					<ActionRow
+					<QuickTile
+						icon="document-text-outline"
+						label={strings["open file"]}
+						hint={kb("openFile")}
+						onClick={() => acode.exec("open-file")}
+					/>
+					<QuickTile
 						icon="tune"
-						label={strings["command palette"]}
-						shortcut={kb("openCommandPalette")}
+						label="Commands"
+						hint={kb("openCommandPalette")}
 						onClick={() => acode.exec("command-palette")}
 					/>
 				</div>
 			</section>
 
-			{/* Configure Section */}
-			<section className="welcome-section">
-				<h2 className="section-label">CONFIGURE</h2>
-				<div className="action-list">
-					<ActionRow
-						icon="settings"
-						label={strings.settings}
-						onClick={() => acode.exec("open", "settings")}
-					/>
-					<ActionRow
-						icon="color_lenspalette"
-						label={strings["change theme"]}
-						onClick={() => acode.exec("change-app-theme")}
-					/>
-					<ActionRow
+			<section className="home-section">
+				<h2>Your toolkit</h2>
+				<div className="feature-list">
+					<FeatureRow
 						icon="extension"
-						label={strings.explore + " " + strings.plugins}
+						title="Built-in extensions"
+						subtitle={`${builtins.list().length} included · ${builtins.activeCount} active`}
+						onClick={() => acode.exec("open", "builtin-extensions")}
+					/>
+					<FeatureRow
+						icon="apps"
+						title="Plugin marketplace"
+						subtitle="Install community plugins"
 						onClick={() => acode.exec("open", "plugins")}
 					/>
-				</div>
-			</section>
-
-			{/* Learn Section */}
-			<section className="welcome-section">
-				<h2 className="section-label">LEARN</h2>
-				<div className="action-list">
-					<ActionRow
-						icon="help"
-						label={strings.help}
-						onClick={() => acode.exec("open", "help")}
-					/>
-					<ActionRow
-						icon="info_outline"
-						label={strings.about}
-						onClick={() => acode.exec("open", "about")}
+					<FeatureRow
+						icon="settings"
+						title={strings.settings}
+						subtitle="Editor, terminal, AI and more"
+						onClick={() => acode.exec("open", "settings")}
 					/>
 				</div>
 			</section>
 
-			{/* Links Section */}
-			<section className="welcome-section welcome-links">
-				<h2 className="section-label">CONNECT</h2>
-				<div className="link-row">
-					<LinkItem icon="acode" label="Website" url={config.BASE_URL} />
-					<LinkItem icon="github" label="GitHub" url={config.GITHUB_URL} />
-					<LinkItem
-						icon="telegram"
-						label="Telegram"
-						url={config.TELEGRAM_URL}
-					/>
-					<LinkItem icon="discord" label="Discord" url={config.DISCORD_URL} />
-				</div>
+			<section className="home-section">
+				<h2>Theme</h2>
+				<div className="theme-chips">{themeChips()}</div>
 			</section>
 
-			<section className="welcome-section welcome-startup">
+			<section
+				className="cloud-banner"
+				onclick={() => acode.exec("open", "ai-cloud")}
+			>
+				<span className="icon cloud"></span>
+				<div>
+					<strong>{brand.name} Cloud</strong>
+					<small>No API key · bigger models · synced chats</small>
+				</div>
+				<span className="soon-badge">Coming soon</span>
+			</section>
+
+			<section className="home-footer">
 				{createStartupToggle()}
+				<div className="home-links">
+					<span onclick={() => acode.exec("open", "help")}>{strings.help}</span>
+					<span onclick={() => acode.exec("open", "about")}>
+						{strings.about}
+					</span>
+				</div>
 			</section>
 		</div>
 	);
+}
+
+function startAgent(prompt) {
+	const task = prompt.trim();
+	if (!aiConfig.isReady()) {
+		acode.exec("open", "ai-settings");
+		return;
+	}
+	openAgent(task || undefined);
+}
+
+function aiStatus() {
+	if (!aiConfig.isReady()) return "⚠ Add your API key (BYOK)";
+	return `● ${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`;
 }
 
 function createStartupToggle() {
@@ -225,72 +244,52 @@ function createStartupToggle() {
 	return $toggle;
 }
 
-function aiStatus() {
-	if (!aiConfig.isReady()) return "BYOK · tap to add your API key";
-	return `${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`;
+function QuickTile({ icon, label, hint, onClick }) {
+	return (
+		<div className="quick-tile" onclick={onClick}>
+			<span className={`icon ${icon}`}></span>
+			<span className="quick-label">{label}</span>
+			{hint && <small>{hint}</small>}
+		</div>
+	);
 }
 
-function FeatureCard({ icon, title, subtitle, accent, onClick }) {
+function FeatureRow({ icon, title, subtitle, onClick }) {
 	return (
-		<div className={`feature-card${accent ? " accent" : ""}`} onclick={onClick}>
+		<div className="feature-row" onclick={onClick}>
 			<span className={`icon ${icon}`}></span>
-			<strong>{title}</strong>
-			<small>{subtitle}</small>
+			<div>
+				<strong>{title}</strong>
+				<small>{subtitle}</small>
+			</div>
+			<span className="icon keyboard_arrow_right"></span>
 		</div>
 	);
 }
 
 function themeChips() {
-	const quick = [
-		"Dracula",
-		"Nord",
-		"Catppuccin Mocha",
-		"Tokyo Night",
-		"GitHub Light",
-	];
+	const current = settings.value.appTheme?.toLowerCase();
+	const wanted = QUICK_THEMES.map((name) => name.toLowerCase());
 	return themes
 		.list()
-		.filter((theme) =>
-			quick.some((name) => name.toLowerCase() === theme.id.toLowerCase()),
-		)
-		.map((theme) => (
-			<span
-				className="theme-chip"
-				style={{ "--chip-color": theme.primaryColor }}
-				onclick={() => applyTheme(theme.id)}
-			>
-				<i></i>
-				{theme.name}
-			</span>
-		));
-}
-
-/**
- * Action row component
- */
-function ActionRow({ icon, label, shortcut, onClick }) {
-	return (
-		<div className="action-row" onclick={onClick}>
-			<span className={`icon ${icon}`}></span>
-			<span className="action-label">{label}</span>
-			{shortcut && <span className="action-shortcut">{shortcut}</span>}
-		</div>
-	);
-}
-
-/**
- * Link item component - opens URL in external browser
- */
-function LinkItem({ icon, label, url }) {
-	const handleClick = (e) => {
-		e.preventDefault();
-		system.openInBrowser(url);
-	};
-
-	return (
-		<a href={url} className="link-item" onclick={handleClick}>
-			<span className={`icon ${icon}`}></span>
-			<span>{label}</span>
-		</a>
-	);
+		.filter((theme) => wanted.includes(theme.id))
+		.sort((a, b) => wanted.indexOf(a.id) - wanted.indexOf(b.id))
+		.map((theme) => {
+			const $chip = (
+				<span
+					className={`theme-chip${theme.id === current ? " active" : ""}`}
+					onclick={() => {
+						applyTheme(theme.id);
+						for (const $other of $chip.parentElement.children) {
+							$other.classList.toggle("active", $other === $chip);
+						}
+					}}
+				>
+					<i></i>
+					{theme.name}
+				</span>
+			);
+			$chip.style.setProperty("--chip-color", theme.primaryColor);
+			return $chip;
+		});
 }
