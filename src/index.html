@@ -15,7 +15,7 @@
     }
 
     :root {
-      --bg-color: #20202c;
+      --bg-color: #0f0f11;
       /* fallback splash color */
       --test-height: 45px;
     }
@@ -47,59 +47,28 @@
       transition: none !important;
     }
 
-    /* Each part is its own layer so the pulse runs on the compositor; animating
-       the SVG itself repaints it every frame and slows startup on weak devices. */
     .splash-logo {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 180px;
-      height: 149.66px;
+      width: 88px;
+      height: 88px;
       transform: translate(-50%, -50%);
     }
 
-    .splash-logo img {
-      position: absolute;
-      top: 0;
-      left: 0;
+    .splash-logo svg {
+      display: block;
       width: 100%;
       height: 100%;
-      animation: splash-pulse 1500ms linear infinite;
     }
 
-    .splash-logo .slash-left {
-      transform-origin: 41.295% 50%;
-      animation-delay: 300ms;
+    .splash-logo .cursor {
+      animation: splash-blink 1s steps(1) infinite;
     }
 
-    .splash-logo .slash-right {
-      transform-origin: 58.643% 50%;
-      animation-delay: 600ms;
-    }
-
-    .splash-logo .chevron-right {
-      transform-origin: 81.75% 51.518%;
-      animation-delay: 900ms;
-    }
-
-    .splash-logo .chevron-left {
-      transform-origin: 18.221% 51.518%;
-    }
-
-    @keyframes splash-pulse {
-      0%,
-      20% {
-        animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
-      }
-
-      0%,
-      40%,
-      100% {
-        transform: scale(1);
-      }
-
-      20% {
-        transform: scale(1.13);
+    @keyframes splash-blink {
+      50% {
+        opacity: 0;
       }
     }
 
@@ -201,8 +170,8 @@
       if (!hasES6) {
         setStartupMessage(
           ios
-            ? "Please update your device software to run Acode."
-            : "Acode requires a modern browser. Please update Android System WebView or Chrome."
+            ? "Please update your device software to run CodeNova."
+            : "CodeNova requires a modern browser. Please update Android System WebView or Chrome."
         );
       }
 
@@ -217,7 +186,7 @@
 
       if (hasES6 && isOldWebView) {
         setStartupMessage(
-          "Your Android System WebView is old. Update Android System WebView or Chrome if Acode stays on this screen."
+          "Your Android System WebView is old. Update Android System WebView or Chrome if CodeNova stays on this screen."
         );
       }
 
@@ -235,17 +204,17 @@
 
       function startupErrorMessage(reason, message) {
         if (isStorageError(reason)) {
-          return "Acode failed to start: storage is unavailable. " +
+          return "CodeNova failed to start: storage is unavailable. " +
             (ios
-              ? "Check available storage and reopen Acode. "
+              ? "Check available storage and reopen CodeNova. "
               : "Try restarting your device, or clearing the app data. ") + message;
         }
-        return "Acode failed to start. " +
+        return "CodeNova failed to start. " +
           (isOldWebView
             ? "Update Android System WebView or Chrome. "
             : ios
-              ? "Close and reopen Acode. If the problem continues, update Acode and your device software. "
-              : "Close and reopen Acode. If the problem continues, update Acode. ") + message;
+              ? "Close and reopen CodeNova. If the problem continues, update CodeNova and your device software. "
+              : "Close and reopen CodeNova. If the problem continues, update CodeNova. ") + message;
       }
 
       function watchSlowStartup() {
@@ -277,7 +246,7 @@
           .map(function (call) {
             return call.name + " (" + Math.round((now - call.since) / 1000) + "s)";
           });
-        var message = "Acode is taking too long to start.";
+        var message = "CodeNova is taking too long to start.";
         if (lastStartupStep) message += " Step: " + lastStartupStep;
         if (!runtime) message += " Native bridge did not load.";
         else if (stuckCalls.length) message += " Waiting for: " + stuckCalls.join(", ") + ".";
@@ -309,16 +278,18 @@
   <!-- Core Scripts -->
   <script src="./build/boot.js"></script>
 
-  <title>Acode</title>
+  <title>CodeNova</title>
 </head>
 
 <body class="loading" data-version="" data-small-msg="">
   <div id="splash">
     <div class="splash-logo">
-      <img class="slash-left" src="./splash/slash-left.svg" alt="">
-      <img class="slash-right" src="./splash/slash-right.svg" alt="">
-      <img class="chevron-right" src="./splash/chevron-right.svg" alt="">
-      <img class="chevron-left" src="./splash/chevron-left.svg" alt="">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#18181b"/>
+        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="1.5"/>
+        <path d="M17 21l11 11-11 11" fill="none" stroke="#fafafa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect class="cursor" x="34" y="21" width="12" height="22" rx="2.5" fill="#fb923c"/>
+      </svg>
     </div>
     <div class="splash-version"></div>
     <div class="splash-message"></div>

@@ -83,6 +83,10 @@ body.no-animation {
       }
     }
 
+    .user-icon-container[hidden] {
+      display: none;
+    }
+
     .user-icon-container {
       position: sticky;
       bottom: 0;

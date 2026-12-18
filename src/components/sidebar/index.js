@@ -6,6 +6,7 @@ import loader from "dialogs/loader";
 import Ref from "html-tag-js/ref";
 import actionStack from "lib/actionStack";
 import auth, { loginEvents } from "lib/auth";
+import brand from "lib/brand";
 import config from "lib/config";
 import customTab from "lib/customTab";
 import platform from "lib/platform";
@@ -59,6 +60,7 @@ function create($container, $toggler) {
 				<div
 					ref={userAvatar}
 					className="user-icon-container"
+					hidden={!brand.accounts}
 					onclick={handleUserIconClick}
 				>
 					<span className="icon account_circle"></span>

@@ -87,7 +87,7 @@ export default function otherSettings() {
 			},
 			info:
 				strings["settings-info-app-ui-zoom"] ||
-				"Scale text across the Acode interface.",
+				"Scale text across the CodeNova interface.",
 			category: categories.interface,
 		},
 		{
@@ -120,13 +120,6 @@ export default function otherSettings() {
 			text: strings["show side buttons"],
 			checkbox: values.showSideButtons,
 			info: strings["settings-info-app-side-buttons"],
-			category: categories.interface,
-		},
-		{
-			key: "showSponsorSidebarApp",
-			text: `${strings.sponsor} (${strings.sidebar})`,
-			checkbox: values.showSponsorSidebarApp,
-			info: strings["settings-info-app-sponsor-sidebar"],
 			category: categories.interface,
 		},
 		{

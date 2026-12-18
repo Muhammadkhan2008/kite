@@ -4,4 +4,6 @@ export default {
 	tagline: "AI agent code editor with a real Linux terminal",
 	/** GitHub "owner/repo" whose releases the app checks for updates. Empty = off. */
 	releasesRepo: "",
+	/** Show the account (sign-in) button in the sidebar. */
+	accounts: false,
 };

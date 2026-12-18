@@ -3,7 +3,6 @@ import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import actionStack from "lib/actionStack";
-import { APP_ICONS } from "lib/appIcons";
 import config from "lib/config";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
@@ -12,10 +11,8 @@ import { requestProPurchase, restorePurchases } from "lib/removeAds";
 import appSettings from "lib/settings";
 import settings from "lib/settings";
 import { showPrivacyOptions, subscribePrivacyState } from "lib/startAd";
-import appIconSetting, { preloadAppIconSetting } from "pages/appIconSetting";
 import Changelog from "pages/changelog/changelog";
 import plugins from "pages/plugins";
-import Sponsors from "pages/sponsors";
 import themeSetting from "pages/themeSetting";
 import helpers from "utils/helpers";
 import About from "../pages/about";
@@ -31,7 +28,6 @@ import searchSettings from "./searchSettings";
 import terminalSettings from "./terminalSettings";
 
 export default function mainSettings() {
-	preloadAppIconSetting();
 	const title = strings.settings.capitalize();
 	const categories = {
 		core: strings["settings-category-core"],
@@ -103,16 +99,6 @@ export default function mainSettings() {
 			],
 			info: "Nova is the new design. Classic keeps the original look.",
 			category: categories.customization,
-		},
-		{
-			key: "appIcon",
-			text: strings["app icon"] || "App icon",
-			image: getAppIconImage(),
-			info:
-				strings["settings-info-app-icon"] ||
-				"Choose the app icon displayed on your device.",
-			category: categories.customization,
-			chevron: true,
 		},
 		{
 			key: "formatter",
@@ -190,14 +176,6 @@ export default function mainSettings() {
 			chevron: true,
 		},
 		{
-			key: "sponsors",
-			text: strings.sponsor,
-			icon: "favorite",
-			info: strings["settings-info-main-sponsors"],
-			category: categories.aboutAcode,
-			chevron: true,
-		},
-		{
 			key: "changeLog",
 			text: `${strings["changelog"]}`,
 			icon: "update",
@@ -250,25 +228,6 @@ export default function mainSettings() {
 		});
 	}
 
-	// Add promotion items from cached data
-	const cachedPromotions = helpers.parseJSON(
-		localStorage.getItem("cached_promotions"),
-	);
-	if (Array.isArray(cachedPromotions) && cachedPromotions.length) {
-		categories.promotions = strings["settings-category-discover-apps"];
-		cachedPromotions.forEach((promo) => {
-			if (!promo.url || !promo.label || !/^https?:\/\//.test(promo.url)) return;
-			items.push({
-				key: `promo-${encodeURIComponent(promo.url)}`,
-				text: promo.label,
-				image: typeof promo.icon === "string" ? promo.icon : null,
-				info: typeof promo.link_text === "string" ? promo.link_text : "",
-				link: promo.url,
-				category: categories.promotions,
-			});
-		});
-	}
-
 	/**
 	 * Callback for settings page for handling click event
 	 * @this {HTMLElement}
@@ -299,15 +258,8 @@ export default function mainSettings() {
 				acode.exec("open", key);
 				break;
 
-			case "appIcon":
-				return appIconSetting();
-
 			case "about":
 				About();
-				break;
-
-			case "sponsors":
-				Sponsors();
 				break;
 
 			case "privacyChoices":
@@ -394,14 +346,6 @@ export default function mainSettings() {
 		pageClassName: "main-settings-page",
 		listClassName: "main-settings-list",
 	});
-	const $appIcon = page
-		.getListElement()
-		.querySelector('[data-key="appIcon"] > .icon img');
-	const updateAppIcon = () => {
-		$appIcon.src = getAppIconImage();
-	};
-	appSettings.on("update:appIcon", updateAppIcon);
-	page.onClose(() => appSettings.off("update:appIcon", updateAppIcon));
 	if (!config.HAS_PRO) {
 		bindPrivacyChoices({
 			page,
@@ -454,10 +398,4 @@ export default function mainSettings() {
 			enumerable: false,
 		});
 	}
-}
-
-function getAppIconImage() {
-	return (
-		APP_ICONS.find(({ id }) => id === appSettings.value.appIcon) || APP_ICONS[0]
-	).image;
 }

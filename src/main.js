@@ -475,12 +475,6 @@ async function onAppRendered(proPurchaseCheck) {
 	reviewPrompt.recordLaunch();
 	document.body.removeAttribute("data-small-msg");
 	app.classList.remove("loading", "splash");
-	if (typeof iap !== "undefined") {
-		void proPurchaseCheck
-			.then(() => import("pages/sponsor/recovery"))
-			.then(({ default: startSponsorRecovery }) => startSponsorRecovery())
-			.catch(console.error);
-	}
 	if (settings.value.developerMode) setTimeout(startDevTools);
 
 	// load plugins
@@ -568,7 +562,7 @@ function showSftpMigrationReport({
 
 	alert(
 		"Some SFTP connections were removed",
-		`Acode could not move ${failures.length} saved SFTP connection${failures.length === 1 ? "" : "s"} into encrypted storage. The affected connection data and ${removedReferences} saved reference${removedReferences === 1 ? " were" : "s were"} removed so Acode could start safely. Please add the connection${failures.length === 1 ? "" : "s"} again.<br><br>${details}${recoveryMessage}`,
+		`CodeNova could not move ${failures.length} saved SFTP connection${failures.length === 1 ? "" : "s"} into encrypted storage. The affected connection data and ${removedReferences} saved reference${removedReferences === 1 ? " were" : "s were"} removed so CodeNova could start safely. Please add the connection${failures.length === 1 ? "" : "s"} again.<br><br>${details}${recoveryMessage}`,
 	);
 }
 
@@ -712,7 +706,7 @@ async function loadApp() {
 	);
 	const $header = tile({
 		type: "header",
-		text: "Acode",
+		text: brand.name,
 		lead: $navToggler,
 		tail: $menuToggler,
 	});

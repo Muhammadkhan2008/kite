@@ -268,9 +268,9 @@ export default function () {
 					<span style={`color:${theme.foreground};`}>@</span>
 					<span style={`color:${theme.blue};`}>acode</span>
 					<span style={`color:${theme.foreground};`}>:~$ </span>
-					<span>echo "Hello, Acode!"</span>
+					<span>echo "Hello, CodeNova!"</span>
 				</div>
-				<div className="terminal-line terminal-output">Hello, Acode!</div>
+				<div className="terminal-line terminal-output">Hello, CodeNova!</div>
 				<div className="terminal-line terminal-prompt">
 					<span style={`color:${theme.green};`}>user</span>
 					<span style={`color:${theme.foreground};`}>@</span>
@@ -350,7 +350,7 @@ export default function () {
 		if (!ok) {
 			alert(
 				"Invalid theme",
-				"This editor theme is not compatible with Acode's CodeMirror runtime.",
+				"This editor theme is not compatible with CodeNova's CodeMirror runtime.",
 			);
 			return;
 		}

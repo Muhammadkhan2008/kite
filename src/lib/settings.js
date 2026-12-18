@@ -211,7 +211,7 @@ class Settings {
 			maxRetryCount: 3,
 			showRetryToast: false,
 			showSideButtons: true,
-			showSponsorSidebarApp: true,
+			showSponsorSidebarApp: false,
 			showAnnotations: false,
 			lintGutter: true,
 			indentGuides: false,

@@ -587,7 +587,7 @@ function getBuiltinStorages() {
 		storages.push({ name: "Terminal Public", url: `${dataDirectory}public` });
 	}
 	if (documentsDirectory) {
-		storages.push({ name: "Acode", url: documentsDirectory });
+		storages.push({ name: "CodeNova", url: documentsDirectory });
 	}
 	return storages;
 }

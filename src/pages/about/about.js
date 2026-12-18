@@ -1,8 +1,9 @@
 import "./about.scss";
-import Logo from "components/logo";
+import NovaLogo from "components/novaLogo";
 import Page from "components/page";
 import Reactive from "html-tag-js/reactive";
 import actionStack from "lib/actionStack";
+import brand from "lib/brand";
 import config from "lib/config";
 import platform from "lib/platform";
 import helpers from "utils/helpers";
@@ -14,10 +15,10 @@ export default function AboutInclude() {
 	$page.classList.add("about-us");
 	$page.body = (
 		<main id="about-page" className="main scroll">
-			<Logo />
+			{NovaLogo({ size: 96 })}
 
 			<div className="version-info">
-				<h1 className="version-title">Acode editor</h1>
+				<h1 className="version-title">{brand.name}</h1>
 				<div className="version-number">
 					Version {BuildInfo.version} ({BuildInfo.versionCode})
 				</div>
@@ -50,62 +51,19 @@ export default function AboutInclude() {
 								},
 							},
 				)}
-				<a href={config.BASE_URL} className="info-item">
+				<a
+					href="https://github.com/Acode-Foundation/Acode"
+					className="info-item"
+				>
 					<div className="info-item-icon">
-						<span className="icon acode"></span>
+						<span className="icon code"></span>
 					</div>
 					<div className="info-item-text">
-						Official webpage
-						<div className="info-item-subtext">{config.BASE_URL}</div>
+						Based on Acode (MIT License)
+						<div className="info-item-subtext">
+							Copyright (c) Foxbiz Software Pvt. Ltd. and contributors
+						</div>
 					</div>
-				</a>
-				<a href={config.FOXBIZ_URL} className="info-item">
-					<div className="info-item-icon">
-						<span className="icon foxbiz"></span>
-					</div>
-					<div className="info-item-text">
-						Foxbiz Software Pvt. Ltd.
-						<div className="info-item-subtext">{config.FOXBIZ_URL}</div>
-					</div>
-				</a>
-			</div>
-
-			<div className="social-links">
-				<a href="mailto:apps@foxdebug.com" className="social-link">
-					<div className="social-icon">
-						<span className="icon gmail"></span>
-					</div>
-					Mail
-				</a>
-				<a href={config.TWITTER_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon twitter"></span>
-					</div>
-					Twitter
-				</a>
-				<a href={config.INSTAGRAM_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon instagram"></span>
-					</div>
-					Instagram
-				</a>
-				<a href={config.GITHUB_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon github"></span>
-					</div>
-					GitHub
-				</a>
-				<a href={config.TELEGRAM_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon telegram"></span>
-					</div>
-					Telegram
-				</a>
-				<a href={config.DISCORD_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon discord"></span>
-					</div>
-					Discord
 				</a>
 			</div>
 		</main>
