@@ -3,7 +3,7 @@
   "displayName": "CodeNova",
   "version": "1.13.11",
   "versionCode": 1033,
-  "androidPackageId": "com.foxdebug.acode",
+  "androidPackageId": "com.codenova.app",
   "appleAppId": "app.acode",
   "description": "AI code editor (BYOK) with an Alpine Linux terminal and 25 built-in extensions for Android",
   "scripts": {

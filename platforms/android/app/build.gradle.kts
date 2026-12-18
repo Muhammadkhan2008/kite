@@ -8,10 +8,12 @@ plugins {
 val acode = file("../../../package.json").parseJsonObject()
 val ads = file("../../../ads.json").parseJsonObject().jsonObject("android")!!
 val selectedEdition = mapOf(
+    "com.codenova.app" to "paid",
     "com.foxdebug.acode" to "paid",
     "com.foxdebug.acodefree" to "free"
 )[acode["androidPackageId"] as String]
-    ?: throw GradleException("Set package.json androidPackageId to com.foxdebug.acode (paid) or com.foxdebug.acodefree (free).")
+    ?: throw GradleException("Set package.json androidPackageId to com.codenova.app, com.foxdebug.acode (paid) or com.foxdebug.acodefree (free).")
+val paidApplicationId = (acode["androidPackageId"] as String).takeIf { it != "com.foxdebug.acodefree" } ?: "com.foxdebug.acode"
 
 android {
     //this is not package name do not change
@@ -28,7 +30,7 @@ android {
     productFlavors {
         create("paid") {
             dimension = "edition"
-            applicationId = "com.foxdebug.acode"
+            applicationId = paidApplicationId
         }
         create("free") {
             dimension = "edition"
