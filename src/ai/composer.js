@@ -1,0 +1,143 @@
+import "./composer.scss";
+import { getWorkspace } from "agent/workspace";
+import toast from "components/toast";
+import aiConfig from "./config";
+
+export const PERMISSIONS = {
+	ask: "Ask first",
+	edits: "Auto-edit",
+	auto: "Full auto",
+};
+
+/**
+ * The prompt box shared by the agent panel and the home screen: a growing
+ * textarea with workspace and permission chips, a send/stop button and the
+ * active model underneath.
+ * @param {{placeholder?: string, rows?: number, onSubmit: (text: string) => void, onStop?: () => void}} options
+ */
+export default function createComposer({
+	placeholder = "",
+	rows = 1,
+	onSubmit,
+	onStop,
+}) {
+	let busy = false;
+	const $input = (
+		<textarea
+			className="ai-input"
+			rows={String(rows)}
+			placeholder={placeholder}
+			oninput={autoGrow}
+			onkeydown={(event) => {
+				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+					event.preventDefault();
+					submit();
+				}
+			}}
+		></textarea>
+	);
+	const $sendIcon = <span className="icon arrow_upward"></span>;
+	const $send = (
+		<button
+			type="button"
+			className="ai-send"
+			title="Send (Ctrl+Enter)"
+			onclick={() => (busy ? onStop?.() : submit())}
+		>
+			{$sendIcon}
+		</button>
+	);
+	const $workspace = <span></span>;
+	const $permissionLabel = <span></span>;
+	const $permission = (
+		<span
+			className="ai-chip"
+			title="Agent permissions"
+			onclick={cyclePermission}
+		>
+			<span className="icon zap"></span>
+			{$permissionLabel}
+		</span>
+	);
+	const $status = <span className="ai-model" onclick={openAiSettings}></span>;
+	const $el = (
+		<div className="ai-composer">
+			<div className="ai-box">
+				{$input}
+				<div className="ai-toolbar">
+					<span className="ai-chip" title="Workspace">
+						<span className="icon folder-outline"></span>
+						{$workspace}
+					</span>
+					{$permission}
+					<span className="spacer"></span>
+					{$send}
+				</div>
+			</div>
+			{$status}
+		</div>
+	);
+
+	const unsubscribe = aiConfig.onChange(refresh);
+	refresh();
+
+	return {
+		$el,
+		$input,
+		refresh,
+		dispose: unsubscribe,
+		setBusy(value) {
+			busy = value;
+			$sendIcon.className = `icon ${busy ? "stop" : "arrow_upward"}`;
+		},
+		setPlaceholder(text) {
+			$input.placeholder = text;
+		},
+		showPermission(visible) {
+			$permission.hidden = !visible;
+		},
+		clear() {
+			$input.value = "";
+			autoGrow.call($input);
+		},
+	};
+
+	function submit() {
+		const text = $input.value.trim();
+		if (text) onSubmit(text);
+	}
+
+	async function refresh() {
+		const ready = aiConfig.isReady();
+		$status.textContent = ready
+			? `${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`
+			: "No API key · tap to add one";
+		$status.classList.toggle("warn", !ready);
+		$permissionLabel.textContent =
+			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;
+		try {
+			$workspace.textContent = (await getWorkspace()).name;
+		} catch (error) {
+			console.error(error);
+			$workspace.textContent = "";
+		}
+	}
+}
+
+export async function openAiSettings() {
+	const { default: aiSettings } = await import("settings/aiSettings");
+	aiSettings();
+}
+
+async function cyclePermission() {
+	const order = Object.keys(PERMISSIONS);
+	const current = aiConfig.value.permissionMode || "edits";
+	const next = order[(order.indexOf(current) + 1) % order.length];
+	await aiConfig.update({ permissionMode: next });
+	toast(PERMISSIONS[next]);
+}
+
+function autoGrow() {
+	this.style.height = "auto";
+	this.style.height = `${Math.min(this.scrollHeight, 180)}px`;
+}

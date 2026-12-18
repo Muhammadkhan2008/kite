@@ -1,11 +1,11 @@
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/>
+<linearGradient id="nova-logo-bg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#232326"/><stop offset="1" stop-color="#111113"/>
 </linearGradient>
 </defs>
-<rect width="64" height="64" rx="18" fill="url(#g)"/>
-<path d="M15 20l12 12-12 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M33 44h16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-<path d="M44 14l2.6 6.4L53 23l-6.4 2.6L44 32l-2.6-6.4L35 23l6.4-2.6z" fill="#fff"/>
+<rect width="64" height="64" rx="15" fill="url(#nova-logo-bg)"/>
+<rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="1.5"/>
+<path d="M17 21l11 11-11 11" fill="none" stroke="#fafafa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="21" width="12" height="22" rx="2.5" fill="#fb923c"/>
 </svg>

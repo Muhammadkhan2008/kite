@@ -68,17 +68,27 @@ a matching editor and terminal theme.
 
 ## Nova design
 
-- New default interface style **Nova**: pill tabs, rounded cards for settings sections,
-  tinted icon tiles, rounded dialogs and palette, gradient primary buttons.
-  Settings › Interface style switches back to **Classic** (Acode's look).
-- New default themes **Nova** (dark) and **Nova Light**; the *System* theme uses them.
-- New logo (`res/brand/nova-logo.svg`, `src/components/novaLogo/`).
+- Graphite base (neutral blacks and greys) with a single orange accent used only
+  for focus, running state and approvals. Primary buttons are solid white on dark
+  (black on light). No gradients.
+- Themes **Nova** (dark) and **Nova Light**; the *System* theme follows the device
+  and uses them. Matching **Nova Dark** editor theme and **nova** terminal theme.
+- Logo: a graphite tile with a prompt chevron and an orange block cursor
+  (`res/brand/nova-logo.svg`, `src/components/novaLogo/`).
+- Settings › Interface style switches back to **Classic** (Acode's look).
 
-## Home screen
+## Agent panel and Home
 
-An agent prompt card ("What do you want to build today?") with idea chips, a quick
-grid (new file, open folder, Alpine terminal, recent, open file, commands), a toolkit
-list, theme chips, the AI Cloud banner and a startup toggle.
+Laid out like Claude Code, Codex and VS Code Copilot:
+
+- **Sidebar agent:** Agent / Ask switch, your message in a card, tool steps as a
+  quiet thread (`Write portfolio/index.html ✓`), tap a step for details.
+  Approval cards show the exact command with Deny / Always / Allow.
+- **One composer, used in both places** (`src/ai/composer.js`): prompt box with
+  workspace and permission chips, send/stop button and the active model.
+- **Home:** "What should we build?" with the same composer, starter ideas, then
+  Start (with shortcuts), Toolkit, Theme, the Cloud card and the startup toggle.
+  Sending from Home opens the agent in the sidebar and starts the task.
 
 ## Fixes over Acode
 

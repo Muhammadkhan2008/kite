@@ -2,17 +2,17 @@ import { activeView, copyText, insertAtCursor } from "builtins/editorUtils";
 import DOMPurify from "dompurify";
 import renderMarkdown from "./markdown";
 
-const TOOL_ICONS = {
-	list_files: "folder_open",
-	read_file: "document-text-outline",
-	write_file: "document-add-outline",
-	edit_file: "edit",
-	delete_path: "delete_outline",
-	search_text: "search",
-	run_command: "terminal",
-	start_in_terminal: "square-terminal",
-	open_file: "launchopen_in_new",
-	get_editor_state: "code",
+const TOOL_LABELS = {
+	list_files: ["folder-outline", "List"],
+	read_file: ["document-text-outline", "Read"],
+	write_file: ["document-add-outline", "Write"],
+	edit_file: ["edit", "Edit"],
+	delete_path: ["delete_outline", "Delete"],
+	search_text: ["search", "Search"],
+	run_command: ["terminal", "Run"],
+	start_in_terminal: ["square-terminal", "Terminal"],
+	open_file: ["launchopen_in_new", "Open"],
+	get_editor_state: ["code", "Check editor"],
 };
 
 /**
@@ -86,10 +86,7 @@ export default class Timeline {
 						$card.classList.toggle("open", !$details.hidden);
 					}}
 				>
-					<span className={`icon ${TOOL_ICONS[call.name] || "code"}`}></span>
-					<span className="tool-title">
-						{tool ? tool.title(call.args || {}) : call.name}
-					</span>
+					{toolHead(call, tool)}
 					<span className="tool-state"></span>
 				</div>
 				{$details}
@@ -118,7 +115,9 @@ export default class Timeline {
 	 */
 	approval(call, tool, signal) {
 		return new Promise((resolve) => {
-			const $label = <span className="approval-label">Agent wants to:</span>;
+			const $label = (
+				<span className="approval-label">Needs your approval</span>
+			);
 			const $actions = (
 				<div className="approval-actions">
 					<button type="button" className="deny" onclick={() => decide("deny")}>
@@ -143,10 +142,7 @@ export default class Timeline {
 			const $card = (
 				<div className="tool-card approval">
 					{$label}
-					<div className="tool-head">
-						<span className={`icon ${TOOL_ICONS[call.name] || "code"}`}></span>
-						<span className="tool-title">{tool.title(call.args || {})}</span>
-					</div>
+					<div className="tool-head">{toolHead(call, tool)}</div>
 					<pre className="tool-details">{argumentPreview(call)}</pre>
 					{$actions}
 				</div>
@@ -168,9 +164,8 @@ export default class Timeline {
 		if (this.$el.querySelector(".ai-thinking")) return;
 		this.$el.append(
 			<div className="ai-thinking">
-				<i></i>
-				<i></i>
-				<i></i>
+				<span className="ai-spinner"></span>
+				<span className="ai-shimmer">Working</span>
 			</div>,
 		);
 		this.#scroll();
@@ -194,6 +189,18 @@ export default class Timeline {
 			this.$el.scrollTop = this.$el.scrollHeight;
 		});
 	}
+}
+
+function toolHead(call, tool) {
+	const args = call.args || {};
+	const [icon, verb] = TOOL_LABELS[call.name] || ["code", call.name];
+	const target = args.path ?? args.command ?? args.query ?? "";
+	const fallback = !TOOL_LABELS[call.name] && tool ? tool.title(args) : "";
+	return [
+		<span className={`icon ${icon}`}></span>,
+		<span className="tool-verb">{fallback || verb}</span>,
+		<span className="tool-target">{String(target)}</span>,
+	];
 }
 
 function codeBlock({ lang, code }) {

@@ -23,6 +23,7 @@ import materialPalenight, {
 import monokai, { config as monokaiConfig } from "./monokai";
 import noctisLilac, { config as noctisLilacConfig } from "./noctisLilac";
 import nord, { config as nordConfig } from "./nord";
+import novaDark, { config as novaDarkConfig } from "./novaDark";
 import solarizedDark, { config as solarizedDarkConfig } from "./solarizedDark";
 import solarizedLight, {
 	config as solarizedLightConfig,
@@ -202,6 +203,13 @@ export function removeTheme(id) {
 	themes.delete(String(id).toLowerCase());
 }
 
+addBuiltInTheme(
+	novaDarkConfig.name,
+	"Nova Dark",
+	!!novaDarkConfig.dark,
+	() => novaDark(),
+	novaDarkConfig,
+);
 addBuiltInTheme(
 	"one_dark",
 	"One Dark",

@@ -1,16 +1,21 @@
 .container.ai-chat {
+  --ai-surface: color-mix(in srgb, var(--secondary-color) 80%, var(--primary-color));
+  --ai-raised: color-mix(in srgb, var(--primary-text-color) 6%, var(--secondary-color));
+  --ai-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
+  --ai-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+  --ai-mono: var(--nova-mono, ui-monospace, monospace);
+
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  --ai-surface: color-mix(in srgb, var(--secondary-color) 70%, var(--primary-color));
-  --ai-radius: 14px;
+  color: var(--primary-text-color);
 
   .ai-header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 12px;
+    gap: 4px;
+    padding: 10px 10px 8px 12px;
 
     .spacer {
       flex: 1;
@@ -21,36 +26,37 @@
       height: 32px;
       display: grid;
       place-items: center;
-      border-radius: 10px;
+      border-radius: 8px;
+      font-size: 18px;
+      color: var(--ai-muted);
       cursor: pointer;
-      opacity: 0.85;
 
       &:active {
-        background: var(--ai-surface);
+        background: var(--ai-hover);
+        color: var(--primary-text-color);
       }
     }
   }
 
   .ai-segment {
     display: inline-flex;
-    padding: 3px;
-    border-radius: 12px;
+    padding: 2px;
+    border-radius: 9px;
     background: var(--ai-surface);
     border: 1px solid var(--border-color);
 
     span {
-      padding: 6px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ai-muted);
       cursor: pointer;
-      opacity: 0.7;
 
       &.active {
-        opacity: 1;
-        color: var(--button-text-color);
-        background: var(--nova-gradient, var(--active-color));
-        box-shadow: 0 4px 14px color-mix(in srgb, var(--active-color) 35%, transparent);
+        color: var(--primary-text-color);
+        background: var(--ai-raised);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px var(--border-color);
       }
     }
   }
@@ -58,149 +64,158 @@
   .ai-messages {
     flex: 1;
     overflow-y: auto;
-    padding: 6px 12px 12px;
+    padding: 6px 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .ai-empty {
     margin: auto 0;
-    text-align: center;
-    padding: 20px 8px;
+    padding: 12px 2px 20px;
 
-    .ai-orb {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      display: grid;
-      place-items: center;
-      background: var(--nova-gradient, var(--active-color));
-      box-shadow: 0 10px 30px color-mix(in srgb, var(--active-color) 40%, transparent);
+    .nova-logo {
+      display: block;
+      margin-bottom: 14px;
 
-      .icon {
-        font-size: 30px;
-        color: #fff;
+      svg {
+        width: 100%;
+        height: 100%;
       }
     }
 
     h3 {
-      font-size: 18px;
-      margin-bottom: 6px;
-      color: var(--primary-text-color);
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
     }
 
     p {
+      margin: 0;
       font-size: 13px;
-      opacity: 0.7;
       line-height: 1.5;
+      color: var(--ai-muted);
     }
   }
 
   .ai-suggestions {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 16px;
+    flex-direction: column;
+    margin-top: 18px;
+    border-top: 1px solid var(--border-color);
 
-    span {
-      font-size: 12px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background: var(--ai-surface);
+    > span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 2px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-color);
       cursor: pointer;
+
+      .label {
+        flex: 1;
+      }
+
+      .icon {
+        font-size: 15px;
+        color: var(--ai-muted);
+      }
+
+      &:active {
+        background: var(--ai-hover);
+      }
     }
   }
 
   .ai-setup {
-    margin-top: 14px;
-    padding: 10px 18px;
+    margin-top: 16px;
+    padding: 9px 16px;
     border: none;
-    border-radius: 12px;
+    border-radius: 9px;
+    font-size: 13px;
     font-weight: 600;
-    background: var(--nova-gradient, var(--button-background-color));
-    color: #fff;
+    color: var(--button-text-color);
+    background: var(--button-background-color);
   }
 
   .ai-message {
-    font-size: 14px;
-    line-height: 1.55;
-    word-wrap: break-word;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
     user-select: text;
 
     &.user {
-      align-self: flex-end;
-      max-width: 85%;
-      padding: 9px 13px;
-      border-radius: 16px 16px 4px 16px;
-      background: var(--nova-gradient, var(--active-color));
-      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--ai-surface);
+      border: 1px solid var(--border-color);
       white-space: pre-wrap;
     }
 
     &.assistant {
-      color: var(--secondary-text-color);
-      padding: 2px 2px;
+      color: var(--primary-text-color);
+
+      p {
+        margin: 0 0 8px;
+      }
     }
 
     &.loading:empty::after {
       content: "Thinking…";
-      opacity: 0.6;
+      color: var(--ai-muted);
+    }
+
+    a {
+      color: var(--link-text-color);
     }
 
     code {
-      background: color-mix(in srgb, var(--active-color) 14%, transparent);
-      border-radius: 5px;
       padding: 1px 5px;
-      font-family: var(--nova-mono, monospace);
-      font-size: 0.9em;
+      border-radius: 5px;
+      font-family: var(--ai-mono);
+      font-size: 0.88em;
+      background: var(--ai-raised);
+      border: 1px solid var(--border-color);
     }
   }
 
   .ai-notice {
     font-size: 12px;
-    text-align: center;
-    opacity: 0.7;
+    color: var(--ai-muted);
 
     &.error {
-      opacity: 1;
-      color: var(--error-text-color);
-      background: color-mix(in srgb, var(--danger-color, red) 12%, transparent);
-      border-radius: 10px;
       padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--error-text-color);
+      border: 1px solid color-mix(in srgb, var(--error-text-color) 35%, transparent);
     }
-  }
-
-  .ai-code,
-  .tool-card {
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--ai-surface);
   }
 
   .ai-code {
     margin: 8px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background: var(--ai-surface);
 
     .ai-code-bar {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 11px;
-      opacity: 0.85;
+      color: var(--ai-muted);
       border-bottom: 1px solid var(--border-color);
 
       span:first-child {
         flex: 1;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+        font-family: var(--ai-mono);
       }
 
       .icon {
+        font-size: 15px;
         cursor: pointer;
       }
     }
@@ -210,106 +225,172 @@
       padding: 10px;
       overflow-x: auto;
       font-size: 12px;
-      font-family: var(--nova-mono, monospace);
+      line-height: 1.5;
+      font-family: var(--ai-mono);
     }
   }
 
+  // Tool calls read as one quiet thread of steps
   .tool-card {
-    font-size: 13px;
+    position: relative;
+    margin-left: 6px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border-color);
+    font-size: 12.5px;
+
+    & + .tool-card {
+      margin-top: -12px;
+      padding-top: 2px;
+    }
 
     .tool-head {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
+      gap: 8px;
+      min-height: 30px;
       cursor: pointer;
 
       > .icon {
-        width: 26px;
-        height: 26px;
-        display: grid;
-        place-items: center;
-        border-radius: 8px;
-        font-size: 15px;
-        color: var(--active-color);
-        background: color-mix(in srgb, var(--active-color) 14%, transparent);
+        font-size: 14px;
+        color: var(--ai-muted);
         flex-shrink: 0;
       }
     }
 
-    .tool-title {
+    .tool-verb {
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+
+    .tool-target {
       flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-family: var(--nova-mono, monospace);
-      font-size: 12px;
+      font-family: var(--ai-mono);
+      font-size: 11.5px;
+      color: var(--ai-muted);
     }
 
     .tool-state {
-      width: 18px;
-      height: 18px;
+      position: relative;
+      width: 12px;
+      height: 12px;
       flex-shrink: 0;
-      border-radius: 50%;
     }
 
-    &.running .tool-state {
-      border: 2px solid color-mix(in srgb, var(--active-color) 30%, transparent);
-      border-top-color: var(--active-color);
-      animation: nova-spin 0.8s linear infinite;
+    &::before {
+      content: "";
+      position: absolute;
+      left: -3.5px;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--secondary-text-color);
+      opacity: 0.5;
+    }
+
+    & + .tool-card::before {
+      top: 14px;
+    }
+
+    &.running {
+      &::before {
+        background: var(--active-color);
+        opacity: 1;
+      }
+
+      .tool-state {
+        border-radius: 50%;
+        border: 1.5px solid var(--border-color);
+        border-top-color: var(--primary-text-color);
+        box-sizing: border-box;
+        animation: nova-spin 0.7s linear infinite;
+      }
     }
 
     &.ok .tool-state::after {
-      content: "✓";
-      color: #22c55e;
-      font-weight: 700;
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 0;
+      width: 4px;
+      height: 8px;
+      border: solid var(--ai-muted);
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
     }
 
     &.error {
-      border-color: color-mix(in srgb, var(--error-text-color) 50%, transparent);
+      &::before {
+        background: var(--error-text-color);
+        opacity: 1;
+      }
 
-      .tool-state::after {
-        content: "!";
+      .tool-verb {
         color: var(--error-text-color);
-        font-weight: 700;
       }
     }
 
     .tool-details {
-      margin: 0;
-      padding: 10px 12px;
-      max-height: 260px;
+      margin: 2px 0 8px;
+      padding: 9px 10px;
+      max-height: 240px;
       overflow: auto;
-      font-size: 11.5px;
-      line-height: 1.45;
-      font-family: var(--nova-mono, monospace);
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      font-family: var(--ai-mono);
       white-space: pre-wrap;
       word-break: break-word;
-      border-top: 1px solid var(--border-color);
-      background: color-mix(in srgb, var(--primary-color) 60%, transparent);
+      color: var(--secondary-text-color);
+      background: var(--ai-surface);
+      border: 1px solid var(--border-color);
       user-select: text;
     }
 
     &.approval {
-      border-color: color-mix(in srgb, var(--active-color) 60%, transparent);
-      box-shadow: 0 6px 22px color-mix(in srgb, var(--active-color) 18%, transparent);
+      margin-left: 0;
+      padding: 10px 12px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--ai-surface);
+      box-shadow: inset 2px 0 0 var(--active-color);
+
+      &::before {
+        display: none;
+      }
+
+      .tool-head {
+        cursor: default;
+      }
+
+      .tool-details {
+        margin: 6px 0 0;
+        color: var(--primary-text-color);
+        background: var(--primary-color);
+      }
 
       .approval-label {
         display: block;
-        padding: 10px 12px 0;
+        margin-bottom: 4px;
         font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
+        font-weight: 500;
         color: var(--active-color);
       }
 
-      &.approved .approval-label {
-        color: #22c55e;
+      &.approved {
+        box-shadow: none;
+
+        .approval-label {
+          color: var(--ai-muted);
+        }
       }
 
       &.denied {
+        box-shadow: none;
         opacity: 0.6;
 
         .approval-label {
@@ -320,22 +401,31 @@
 
     .approval-actions {
       display: flex;
-      gap: 8px;
-      padding: 10px 12px 12px;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
 
       button {
-        flex: 1;
-        padding: 9px 0;
-        border-radius: 10px;
-        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
         border: 1px solid var(--border-color);
         background: transparent;
-        color: var(--secondary-text-color);
+        color: var(--primary-text-color);
+
+        &.deny {
+          border-color: transparent;
+          color: var(--ai-muted);
+          margin-right: auto;
+        }
 
         &.allow {
-          border: none;
-          color: #fff;
-          background: var(--nova-gradient, var(--active-color));
+          border-color: transparent;
+          font-weight: 600;
+          color: var(--button-text-color);
+          background: var(--button-background-color);
         }
       }
     }
@@ -343,110 +433,32 @@
 
   .ai-thinking {
     display: flex;
-    gap: 5px;
-    padding: 6px 2px;
-
-    i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--active-color);
-      animation: nova-bounce 1.2s infinite ease-in-out;
-
-      &:nth-child(2) {
-        animation-delay: 0.15s;
-      }
-
-      &:nth-child(3) {
-        animation-delay: 0.3s;
-      }
-    }
-  }
-
-  .ai-composer {
-    flex-shrink: 0;
-    padding: 8px 12px 12px;
-    border-top: 1px solid var(--border-color);
-  }
-
-  .ai-context {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-    overflow-x: auto;
-  }
-
-  .ai-pill {
-    flex-shrink: 0;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--active-color) 45%, transparent);
-    color: var(--active-color);
-    cursor: pointer;
-
-    &.muted {
-      border-color: var(--border-color);
-      color: inherit;
-      opacity: 0.8;
-      cursor: default;
-    }
-  }
-
-  .ai-box {
-    display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 8px;
-    padding: 6px 6px 6px 12px;
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
-    background: var(--ai-surface);
+    font-size: 12.5px;
 
-    &:focus-within {
-      border-color: var(--active-color);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--active-color) 18%, transparent);
+    .ai-spinner {
+      width: 12px;
+      height: 12px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-color);
+      border-top-color: var(--active-color);
+      animation: nova-spin 0.7s linear infinite;
     }
-  }
 
-  .ai-input {
-    flex: 1;
-    resize: none;
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    color: var(--secondary-text-color);
-    padding: 7px 0;
-    font-size: 14px;
-    line-height: 1.4;
-    max-height: 160px;
-    font-family: inherit;
-  }
-
-  .ai-send {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 12px;
-    color: #fff;
-    background: var(--nova-gradient, var(--button-background-color));
-
-    &.busy {
-      background: var(--danger-color, #e11d48);
-    }
-  }
-
-  .ai-model {
-    display: block;
-    margin-top: 6px;
-    font-size: 11px;
-    opacity: 0.6;
-    text-align: center;
-    cursor: pointer;
-
-    &.warn {
-      opacity: 1;
-      color: var(--error-text-color);
+    .ai-shimmer {
+      color: transparent;
+      background: linear-gradient(
+          90deg,
+          var(--ai-muted) 0%,
+          var(--primary-text-color) 50%,
+          var(--ai-muted) 100%
+        )
+        0 0 / 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: nova-shimmer 1.6s linear infinite;
     }
   }
 }
@@ -457,16 +469,8 @@
   }
 }
 
-@keyframes nova-bounce {
-  0%,
-  80%,
-  100% {
-    transform: scale(0.6);
-    opacity: 0.5;
-  }
-
-  40% {
-    transform: scale(1);
-    opacity: 1;
+@keyframes nova-shimmer {
+  to {
+    background-position: -200% 0;
   }
 }

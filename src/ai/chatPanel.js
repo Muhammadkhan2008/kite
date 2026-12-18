@@ -1,20 +1,16 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
-import { getWorkspace } from "agent/workspace";
 import { activeLanguage, selectedText } from "builtins/editorUtils";
+import NovaLogo from "components/novaLogo";
 import toast from "components/toast";
 import chat from "./client";
+import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
 import Timeline from "./timeline";
 
 export const AI_SIDEBAR_ID = "ai-assistant";
 const MAX_CONTEXT_CHARS = 12000;
 const MODES = { agent: "Agent", ask: "Ask" };
-const PERMISSIONS = {
-	ask: "Ask every time",
-	edits: "Auto-edit files",
-	auto: "Full auto",
-};
 const SUGGESTIONS = [
 	[
 		"Todo app",
@@ -42,6 +38,8 @@ let mode = localStorage.getItem("ai.panel.mode") === "ask" ? "ask" : "agent";
 /** @type {AbortController|null} */
 let controller = null;
 let pending = null;
+/** @type {ReturnType<typeof createComposer>} */
+let composer;
 /** @type {Record<string, HTMLElement>} */
 const ui = {};
 
@@ -73,25 +71,11 @@ export function openAgent(prompt) {
 
 function initPanel(container) {
 	container.classList.add("ai-chat");
-	ui.input = (
-		<textarea
-			className="ai-input"
-			rows="1"
-			oninput={autoGrow}
-			onkeydown={(event) => {
-				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-					event.preventDefault();
-					send();
-				}
-			}}
-		></textarea>
-	);
-	ui.send = (
-		<button type="button" className="ai-send" onclick={toggleSend}>
-			<span className="icon send"></span>
-		</button>
-	);
-	ui.status = <span className="ai-model" onclick={openAiSettings}></span>;
+	composer = createComposer({
+		onSubmit: send,
+		onStop: () => controller?.abort(),
+	});
+	ui.input = composer.$input;
 	ui.modes = (
 		<div className="ai-segment">
 			{Object.entries(MODES).map(([id, label]) => (
@@ -101,9 +85,6 @@ function initPanel(container) {
 			))}
 		</div>
 	);
-	ui.permission = <span className="ai-pill" onclick={cyclePermission}></span>;
-	ui.workspace = <span className="ai-pill muted"></span>;
-
 	container.append(
 		<div className="ai-header">
 			{ui.modes}
@@ -116,26 +97,15 @@ function initPanel(container) {
 			></span>
 		</div>,
 		timeline.$el,
-		<div className="ai-composer">
-			<div className="ai-context">
-				{ui.workspace}
-				{ui.permission}
-			</div>
-			<div className="ai-box">
-				{ui.input}
-				{ui.send}
-			</div>
-			{ui.status}
-		</div>,
+		composer.$el,
 	);
 
 	setMode(mode);
-	const unsubscribe = aiConfig.onChange(updateStatus);
-	return () => unsubscribe();
+	return () => composer.dispose();
 }
 
 function onSelected() {
-	updateStatus();
+	composer?.refresh();
 	flushPending();
 }
 
@@ -159,38 +129,13 @@ function setMode(next) {
 	for (const $item of ui.modes.children) {
 		$item.classList.toggle("active", $item.dataset.mode === mode);
 	}
-	ui.input.placeholder =
+	composer.setPlaceholder(
 		mode === "agent"
 			? "Tell the agent what to build or fix…"
-			: "Ask about your code…";
-	ui.permission.hidden = mode !== "agent";
+			: "Ask about your code…",
+	);
+	composer.showPermission(mode === "agent");
 	if (timeline.isEmpty) renderEmpty();
-	updateStatus();
-}
-
-async function updateStatus() {
-	if (!ui.status) return;
-	const provider = aiConfig.activeProvider();
-	const ready = aiConfig.isReady();
-	ui.status.textContent = ready
-		? `${provider.name} · ${aiConfig.activeModel()}`
-		: "No API key — tap to add";
-	ui.status.classList.toggle("warn", !ready);
-	ui.permission.textContent = `⚡ ${PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits}`;
-	try {
-		ui.workspace.textContent = `📁 ${(await getWorkspace()).name}`;
-	} catch (error) {
-		console.error(error);
-		ui.workspace.textContent = "";
-	}
-}
-
-async function cyclePermission() {
-	const order = Object.keys(PERMISSIONS);
-	const current = aiConfig.value.permissionMode || "edits";
-	const next = order[(order.indexOf(current) + 1) % order.length];
-	await aiConfig.update({ permissionMode: next });
-	toast(PERMISSIONS[next]);
 }
 
 function renderEmpty() {
@@ -198,11 +143,7 @@ function renderEmpty() {
 	const isAgent = mode === "agent";
 	timeline.custom(
 		<div className="ai-empty">
-			<div className="ai-orb">
-				<span
-					className={`icon ${isAgent ? "wand-sparkles" : "chat_bubble"}`}
-				></span>
-			</div>
+			{NovaLogo({ size: 40 })}
 			<h3>{isAgent ? "What should we build?" : "Ask anything"}</h3>
 			<p>
 				{isAgent
@@ -223,21 +164,14 @@ function renderEmpty() {
 								send();
 							}}
 						>
-							{label}
+							<span className="label">{label}</span>
+							<span className="icon arrow_forward"></span>
 						</span>
 					))}
 				</div>
 			)}
 		</div>,
 	);
-}
-
-function toggleSend() {
-	if (controller) {
-		controller.abort();
-		return;
-	}
-	send();
 }
 
 async function send() {
@@ -249,12 +183,10 @@ async function send() {
 		return;
 	}
 	if (timeline.isEmpty) timeline.clear();
-	ui.input.value = "";
-	autoGrow.call(ui.input);
+	composer.clear();
 	timeline.userBubble(text);
 	controller = new AbortController();
-	ui.send.firstChild.className = "icon cancel";
-	ui.send.classList.add("busy");
+	composer.setBusy(true);
 
 	try {
 		if (mode === "agent") await runAgent(text, controller.signal);
@@ -268,8 +200,7 @@ async function send() {
 	} finally {
 		controller = null;
 		timeline.hideThinking();
-		ui.send.firstChild.className = "icon send";
-		ui.send.classList.remove("busy");
+		composer.setBusy(false);
 	}
 }
 
@@ -338,14 +269,4 @@ function clearChat() {
 	agent.reset();
 	askHistory.length = 0;
 	renderEmpty();
-}
-
-function autoGrow() {
-	this.style.height = "auto";
-	this.style.height = `${Math.min(this.scrollHeight, 160)}px`;
-}
-
-async function openAiSettings() {
-	const { default: aiSettings } = await import("settings/aiSettings");
-	aiSettings();
 }

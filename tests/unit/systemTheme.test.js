@@ -15,9 +15,9 @@ it("recalculates dialog dimming when the System theme changes appearance", () =>
 	Color.mockReturnValue({ darken });
 
 	for (const [isDark, primary, dimmed] of [
-		[true, "rgb(13, 17, 28)", "#080a11"],
+		[true, "rgb(15, 15, 17)", "#0b0b0c"],
 		[false, "rgb(255, 255, 255)", "#999999"],
-		[true, "rgb(13, 17, 28)", "#080a11"],
+		[true, "rgb(15, 15, 17)", "#0b0b0c"],
 	]) {
 		darken.mockReturnValue({ hex: { toString: () => dimmed } });
 		vi.clearAllMocks();

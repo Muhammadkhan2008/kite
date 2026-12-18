@@ -1,4 +1,5 @@
 import { openAgent } from "ai/chatPanel";
+import createComposer from "ai/composer";
 import aiConfig from "ai/config";
 import builtins from "builtins";
 import { getResolvedKeyBindings } from "cm/commandRegistry";
@@ -65,65 +66,48 @@ function createWelcomeContent() {
 		const binding = bindings[name];
 		return binding?.key ? binding.key.split("|")[0].replace(/-/g, "+") : "";
 	};
-	const $prompt = (
-		<textarea
-			className="agent-input"
-			rows="3"
-			placeholder="Describe an app, a fix or a feature…"
-			onkeydown={(event) => {
-				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-					event.preventDefault();
-					startAgent($prompt.value);
-				}
-			}}
-		></textarea>
-	);
+	const composer = createComposer({
+		rows: 3,
+		placeholder: "Describe an app, a fix or a feature…",
+		onSubmit: (text) => {
+			if (startAgent(text)) composer.clear();
+		},
+	});
 
 	return (
 		<div id="welcome-tab" className="welcome-page nova-home scroll">
-			<header className="home-hero">
-				{NovaLogo({ size: 52 })}
-				<div>
-					<h1>{brand.name}</h1>
-					<p>{brand.tagline}</p>
-				</div>
+			<header className="home-brand">
+				{NovaLogo({ size: 26 })}
+				<span>{brand.name}</span>
 			</header>
 
-			<section className="agent-card">
-				<div className="agent-card-head">
-					<span className="icon wand-sparkles"></span>
-					<strong>What do you want to build today?</strong>
-				</div>
-				{$prompt}
-				<div className="agent-card-foot">
-					<span
-						className={`agent-model${aiConfig.isReady() ? "" : " warn"}`}
-						onclick={() => acode.exec("open", "ai-settings")}
-					>
-						{aiStatus()}
-					</span>
-					<button type="button" onclick={() => startAgent($prompt.value)}>
-						<span className="icon send"></span>
-						Start agent
-					</button>
-				</div>
-				<div className="idea-chips">
+			<section className="home-agent">
+				<h1>What should we build?</h1>
+				<p>
+					The agent writes code, edits files and runs commands in the Alpine
+					terminal.
+				</p>
+				{composer.$el}
+				<div className="home-list ideas">
 					{IDEAS.map(([label, prompt]) => (
-						<span
+						<div
+							className="home-row"
 							onclick={() => {
-								$prompt.value = prompt;
-								$prompt.focus();
+								composer.$input.value = prompt;
+								composer.$input.focus();
 							}}
 						>
-							{label}
-						</span>
+							<span className="icon wand-sparkles"></span>
+							<span className="row-label">{label}</span>
+							<span className="icon arrow_forward"></span>
+						</div>
 					))}
 				</div>
 			</section>
 
 			<section className="home-section">
 				<h2>Start</h2>
-				<div className="quick-grid">
+				<div className="home-list">
 					<QuickTile
 						icon="add"
 						label={strings["new file"]}
@@ -165,8 +149,8 @@ function createWelcomeContent() {
 			</section>
 
 			<section className="home-section">
-				<h2>Your toolkit</h2>
-				<div className="feature-list">
+				<h2>Toolkit</h2>
+				<div className="home-list">
 					<FeatureRow
 						icon="extension"
 						title="Built-in extensions"
@@ -193,16 +177,19 @@ function createWelcomeContent() {
 				<div className="theme-chips">{themeChips()}</div>
 			</section>
 
-			<section
-				className="cloud-banner"
-				onclick={() => acode.exec("open", "ai-cloud")}
-			>
-				<span className="icon cloud"></span>
-				<div>
-					<strong>{brand.name} Cloud</strong>
-					<small>No API key · bigger models · synced chats</small>
+			<section className="home-section">
+				<div
+					className="cloud-banner"
+					onclick={() => acode.exec("open", "ai-cloud")}
+				>
+					<div>
+						<strong>
+							{brand.name} Cloud <span className="soon-badge">Coming soon</span>
+						</strong>
+						<small>No API key needed · bigger models · synced tasks</small>
+					</div>
+					<span className="icon arrow_forward"></span>
 				</div>
-				<span className="soon-badge">Coming soon</span>
 			</section>
 
 			<section className="home-footer">
@@ -218,18 +205,13 @@ function createWelcomeContent() {
 	);
 }
 
-function startAgent(prompt) {
-	const task = prompt.trim();
+function startAgent(task) {
 	if (!aiConfig.isReady()) {
 		acode.exec("open", "ai-settings");
-		return;
+		return false;
 	}
-	openAgent(task || undefined);
-}
-
-function aiStatus() {
-	if (!aiConfig.isReady()) return "⚠ Add your API key (BYOK)";
-	return `● ${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`;
+	openAgent(task);
+	return true;
 }
 
 function createStartupToggle() {
@@ -246,22 +228,22 @@ function createStartupToggle() {
 
 function QuickTile({ icon, label, hint, onClick }) {
 	return (
-		<div className="quick-tile" onclick={onClick}>
+		<div className="home-row" onclick={onClick}>
 			<span className={`icon ${icon}`}></span>
-			<span className="quick-label">{label}</span>
-			{hint && <small>{hint}</small>}
+			<span className="row-label">{label}</span>
+			{hint && <kbd>{hint}</kbd>}
 		</div>
 	);
 }
 
 function FeatureRow({ icon, title, subtitle, onClick }) {
 	return (
-		<div className="feature-row" onclick={onClick}>
+		<div className="home-row" onclick={onClick}>
 			<span className={`icon ${icon}`}></span>
-			<div>
-				<strong>{title}</strong>
+			<span className="row-label">
+				{title}
 				<small>{subtitle}</small>
-			</div>
+			</span>
 			<span className="icon keyboard_arrow_right"></span>
 		</div>
 	);
