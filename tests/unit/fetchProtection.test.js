@@ -27,7 +27,7 @@ test("plugins cannot replace, redefine or delete the host fetch transport", asyn
 	const fetch = window.fetch;
 	installAPIFetch(window);
 	expect(warning).toHaveBeenCalledExactlyOnceWith(
-		"Acode left the existing fetch unchanged because it is non-configurable.",
+		"CodeNova left the existing fetch unchanged because it is non-configurable.",
 	);
 	warning.mockClear();
 	// Legacy wrappers also assign in strict mode; they must not break startup.
@@ -36,7 +36,7 @@ test("plugins cannot replace, redefine or delete the host fetch transport", asyn
 	);
 	expect(window.fetch).toBe(fetch);
 	expect(warning).toHaveBeenCalledExactlyOnceWith(
-		"Acode blocked an attempt to replace window.fetch. Use a local fetch wrapper instead.",
+		"CodeNova blocked an attempt to replace window.fetch. Use a local fetch wrapper instead.",
 	);
 	expect(Reflect.defineProperty(window, "fetch", { value: vi.fn() })).toBe(
 		false,
@@ -204,7 +204,7 @@ test("warns and preserves an externally locked fetch", async () => {
 	installAPIFetch(target);
 	expect(target.fetch).toBe(transport);
 	expect(warning).toHaveBeenCalledExactlyOnceWith(
-		"Acode left the existing fetch unchanged because it is non-configurable.",
+		"CodeNova left the existing fetch unchanged because it is non-configurable.",
 	);
 	await target.fetch("https://acode.app/api/login");
 	expect(transport).toHaveBeenLastCalledWith("https://acode.app/api/login");

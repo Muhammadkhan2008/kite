@@ -6,6 +6,7 @@ import toast from "components/toast";
 import DOMPurify from "dompurify";
 import Ref from "html-tag-js/ref";
 import actionStack from "lib/actionStack";
+import brand from "lib/brand";
 import platform from "lib/platform";
 import markdownIt from "markdown-it";
 import markdownItFootnote from "markdown-it-footnote";
@@ -13,10 +14,8 @@ import markdownItTaskLists from "markdown-it-task-lists";
 import helpers from "utils/helpers";
 
 export default async function Changelog() {
-	const GITHUB_API_URL =
-		"https://api.github.com/repos/Acode-Foundation/Acode/releases";
-	const CHANGELOG_FILE_URL =
-		"https://raw.githubusercontent.com/Acode-Foundation/Acode/main/CHANGELOG.md";
+	const GITHUB_API_URL = `https://api.github.com/repos/${brand.repo}/releases`;
+	const CHANGELOG_FILE_URL = `https://raw.githubusercontent.com/${brand.repo}/main/CHANGELOG.md`;
 	const currentVersion = BuildInfo.version;
 
 	let selectedVersion = currentVersion;
@@ -149,7 +148,7 @@ export default async function Changelog() {
 
 	function renderChangelog(text) {
 		const md = markdownIt({ html: true, linkify: true });
-		const REPO_URL = "https://github.com/Acode-Foundation/Acode";
+		const REPO_URL = `https://github.com/${brand.repo}`;
 
 		md.use(markdownItTaskLists);
 		md.use(markdownItFootnote);
@@ -160,9 +159,7 @@ export default async function Changelog() {
 		for (const link of content.querySelectorAll("a[href]")) {
 			if (link.closest("code, pre") || link.childElementCount) continue;
 			const href = link.getAttribute("href");
-			const pull = href.match(
-				/^https:\/\/github\.com\/Acode-Foundation\/Acode\/pull\/(\d+)$/,
-			);
+			const pull = href.match(/\/pull\/(\d+)$/);
 			if (pull && link.textContent === href) link.textContent = `#${pull[1]}`;
 		}
 		const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);

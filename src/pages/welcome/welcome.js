@@ -48,22 +48,24 @@ export default function openWelcomeTab() {
 		return;
 	}
 
-	const welcomeFile = new EditorFile("Welcome", {
+	const welcomeFile = new EditorFile("Home", {
 		id: "welcome-tab",
 		render: true,
 		type: "page",
 		content: createWelcomeContent(),
-		tabIcon: "icon wand-sparkles",
+		tabIcon: "icon nova-agent",
 		hideQuickTools: true,
 	});
 
-	welcomeFile.setCustomTitle(() => "Home");
+	welcomeFile.setCustomTitle(() => brand.name);
 }
 
 function createWelcomeContent() {
 	const bindings = getResolvedKeyBindings();
+	// Shortcuts only help with a hardware keyboard.
+	const showKeys = !window.matchMedia?.("(pointer: coarse)").matches;
 	const kb = (name) => {
-		const binding = bindings[name];
+		const binding = showKeys && bindings[name];
 		return binding?.key ? binding.key.split("|")[0].replace(/-/g, "+") : "";
 	};
 	const composer = createComposer({
@@ -97,7 +99,7 @@ function createWelcomeContent() {
 								composer.$input.focus();
 							}}
 						>
-							<span className="icon wand-sparkles"></span>
+							<span className="icon nova-agent"></span>
 							<span className="row-label">{label}</span>
 							<span className="icon arrow_forward"></span>
 						</div>
@@ -153,14 +155,8 @@ function createWelcomeContent() {
 				<div className="home-list">
 					<FeatureRow
 						icon="extension"
-						title="Built-in extensions"
-						subtitle={`${builtins.list().length} included · ${builtins.activeCount} active`}
-						onClick={() => acode.exec("open", "builtin-extensions")}
-					/>
-					<FeatureRow
-						icon="apps"
-						title="Plugin marketplace"
-						subtitle="Install community plugins"
+						title="Extensions"
+						subtitle={`${builtins.activeCount} of ${builtins.list().length} built-in on · store and GitHub`}
 						onClick={() => acode.exec("open", "plugins")}
 					/>
 					<FeatureRow

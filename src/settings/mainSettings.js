@@ -35,14 +35,14 @@ export default function mainSettings() {
 			strings["settings-category-customization"] || "Customization",
 		tools: strings["settings-category-tools"] || "Tools",
 		maintenance: strings["settings-category-maintenance"],
-		aboutAcode: strings["settings-category-about-acode"],
-		supportAcode: strings["settings-category-support-acode"],
+		aboutApp: strings["settings-category-about-acode"],
+		supportApp: strings["settings-category-support-acode"],
 	};
 	const items = [
 		{
 			key: "ai-settings",
 			text: "AI Agent",
-			icon: "wand-sparkles",
+			icon: "nova-agent",
 			info: "Bring your own key, models and agent permissions",
 			category: categories.core,
 			chevron: true,
@@ -172,7 +172,7 @@ export default function mainSettings() {
 			text: strings.about,
 			icon: "info",
 			info: `Version ${BuildInfo.version}`,
-			category: categories.aboutAcode,
+			category: categories.aboutApp,
 			chevron: true,
 		},
 		{
@@ -180,7 +180,7 @@ export default function mainSettings() {
 			text: `${strings["changelog"]}`,
 			icon: "update",
 			info: strings["settings-info-main-changelog"],
-			category: categories.aboutAcode,
+			category: categories.aboutApp,
 			chevron: true,
 		},
 	];
@@ -194,7 +194,7 @@ export default function mainSettings() {
 			info:
 				strings["settings-info-main-privacy-choices"] ||
 				"Manage your advertising privacy choices.",
-			category: categories.aboutAcode,
+			category: categories.aboutApp,
 			chevron: true,
 			hidden: true,
 		});
@@ -213,7 +213,7 @@ export default function mainSettings() {
 			text: strings["remove ads"],
 			icon: "block",
 			info: `${strings["settings-info-main-remove-ads"]}${!helpers.shouldAllowExternalPurchase() ? ` ${purchaseWarning}` : ""}`,
-			category: categories.supportAcode,
+			category: categories.supportApp,
 			chevron: true,
 		});
 	}
@@ -223,7 +223,7 @@ export default function mainSettings() {
 			key: "restorePurchases",
 			text: strings["restore purchases"] || "Restore purchases",
 			icon: "cached",
-			category: categories.supportAcode,
+			category: categories.supportApp,
 			chevron: true,
 		});
 	}

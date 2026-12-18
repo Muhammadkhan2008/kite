@@ -436,10 +436,8 @@ async function onDeviceReady() {
 				{
 					icon: "extension",
 					action: async () => {
-						const { default: plugins } = await import(
-							/* webpackChunkName: "plugins" */ "pages/plugins"
-						);
-						plugins(updates);
+						const { openWithSearch } = await import("sidebarApps/extensions");
+						openWithSearch("");
 					},
 				},
 			);
@@ -519,6 +517,11 @@ async function onAppRendered(proPurchaseCheck) {
 	await proPurchaseCheck;
 
 	// Check login status before emitting events
+	if (brand.accounts) await checkLogin();
+	startAd();
+}
+
+async function checkLogin() {
 	try {
 		const user = await auth.getLoggedInUser();
 		if (user) {
@@ -530,9 +533,6 @@ async function onAppRendered(proPurchaseCheck) {
 	} catch (error) {
 		console.error("Error checking login status:", error);
 	}
-
-	fetchPromotions();
-	startAd();
 }
 
 async function startDevTools() {
@@ -587,20 +587,6 @@ async function onLogin() {
 		}
 	} catch (error) {
 		console.error(error);
-	}
-}
-
-async function fetchPromotions() {
-	try {
-		const res = await fetch(`${config.API_BASE}/promotions`);
-		if (res.ok) {
-			const data = await res.json();
-			if (Array.isArray(data)) {
-				localStorage.setItem("cached_promotions", JSON.stringify(data));
-			}
-		}
-	} catch (err) {
-		console.debug("Failed to fetch promotions:", err);
 	}
 }
 

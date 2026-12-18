@@ -23,6 +23,18 @@
   }
 }
 
+// The agent's mark: drawn as a mask so it follows the text colour and never
+// depends on a glyph in the icon font.
+.icon.nova-agent::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z'/%3E%3Cpath d='M18 13.5l.95 2.55 2.55.95-2.55.95L18 20.5l-.95-2.55-2.55-.95 2.55-.95z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z'/%3E%3Cpath d='M18 13.5l.95 2.55 2.55.95-2.55.95L18 20.5l-.95-2.55-2.55-.95 2.55-.95z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 html.nova-ui {
   body {
     -webkit-font-smoothing: antialiased;

@@ -2,16 +2,10 @@ import { getModeForPath } from "cm/modelist";
 import notificationManager from "lib/notificationManager";
 import { isBinaryFile } from "utils/binaryExtensions";
 import Path from "utils/Path";
-import Url from "utils/Url";
-import config from "./config";
+import extensionStore from "./extensionStore";
 import fileTypeHandler from "./fileTypeHandler";
 
 let instance = null;
-
-function withSupportedEditor(url) {
-	const separator = url.includes("?") ? "&" : "?";
-	return `${url}${separator}supported_editor=${config.SUPPORTED_EDITOR}`;
-}
 
 export function getLanguageModeRecommendationSearchKeyword(filename) {
 	const basename = Path.basename(filename || "")
@@ -68,29 +62,17 @@ class LanguageModeRecommendations {
 			return this.availabilityCache.get(keyword);
 		}
 
-		const availability = fetch(
-			withSupportedEditor(
-				Url.join(
-					config.API_BASE,
-					`plugins?name=${encodeURIComponent(`mode:${keyword}`)}`,
+		const availability = extensionStore
+			.list()
+			.then((extensions) =>
+				extensions.some((item) =>
+					`${item.name} ${item.description} ${item.category || ""}`
+						.toLowerCase()
+						.split(/[^a-z0-9.+-]+/)
+						.includes(keyword),
 				),
-			),
-		)
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error(`Plugin registry request failed: ${response.status}`);
-				}
-				return response.json();
-			})
-			.then((plugins) => Array.isArray(plugins) && plugins.length > 0)
-			.catch(() => {
-				// Do not let a temporary network or server failure suppress this
-				// recommendation for the rest of the app session.
-				if (this.availabilityCache.get(keyword) === availability) {
-					this.availabilityCache.delete(keyword);
-				}
-				return false;
-			});
+			)
+			.catch(() => false);
 
 		this.availabilityCache.set(keyword, availability);
 		return availability;

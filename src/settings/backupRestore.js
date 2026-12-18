@@ -4,8 +4,7 @@ import toast from "components/toast";
 import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
-import config from "lib/config";
-import platform from "lib/platform";
+import extensionStore from "lib/extensionStore";
 import appSettings from "lib/settings";
 import FileBrowser from "pages/fileBrowser";
 import helpers from "utils/helpers";
@@ -263,7 +262,7 @@ function backupRestore() {
 			);
 
 			const timestamp = formatDateForFilename(new Date());
-			const backupFilename = `Acode_backup_${timestamp}.backup`;
+			const backupFilename = `CodeNova_backup_${timestamp}.backup`;
 			const backupDirname = "Backup";
 			const backupDir = Url.join(url, backupDirname);
 			const backupFile = Url.join(backupDir, backupFilename);
@@ -520,68 +519,25 @@ backupRestore.restore = async function (url) {
 							});
 						}
 					} else {
-						// Remote plugin case - fetch from API
-						const pluginUrl = Url.join(config.API_BASE, `plugin/${id}`);
-						let remotePlugin = null;
-
-						try {
-							remotePlugin = await fsOperation(pluginUrl).readFile("json");
-						} catch (error) {
+						// Store extension: reinstall it from the CodeNova registry.
+						const listed = (await extensionStore.list()).find(
+							(item) => item.id === id,
+						);
+						if (!listed) {
 							restoreResults.plugins.failed.push({
 								id: pluginName,
 								reason: strings["plugin not found"],
 							});
 							continue;
 						}
-
-						if (remotePlugin) {
-							let purchaseToken = null;
-							const isPaid = Number.parseFloat(remotePlugin.price) > 0;
-
-							const accountOwned =
-								!platform.pluginPurchases && remotePlugin.owned;
-							if (isPaid && !accountOwned) {
-								try {
-									if (platform.pluginPurchases) {
-										const [product] = await helpers.promisify(iap.getProducts, [
-											remotePlugin.sku,
-										]);
-										if (product) {
-											const purchases = await helpers.promisify(
-												iap.getPurchases,
-											);
-											const purchase = purchases.find((p) =>
-												p.productIds.includes(product.productId),
-											);
-											purchaseToken = purchase?.purchaseToken;
-										}
-									}
-
-									if (!purchaseToken) {
-										restoreResults.plugins.skipped.push({
-											id: pluginName,
-											reason: strings["paid plugin skipped"],
-										});
-										continue;
-									}
-								} catch (error) {
-									restoreResults.plugins.skipped.push({
-										id: pluginName,
-										reason: `Paid plugin - ${error.message}`,
-									});
-									continue;
-								}
-							}
-
-							try {
-								await installPlugin(id, remotePlugin.name, purchaseToken);
-								restoreResults.plugins.success.push(pluginName);
-							} catch (error) {
-								restoreResults.plugins.failed.push({
-									id: pluginName,
-									reason: error.message,
-								});
-							}
+						try {
+							await extensionStore.install(listed);
+							restoreResults.plugins.success.push(pluginName);
+						} catch (error) {
+							restoreResults.plugins.failed.push({
+								id: pluginName,
+								reason: error.message,
+							});
 						}
 					}
 				} catch (error) {

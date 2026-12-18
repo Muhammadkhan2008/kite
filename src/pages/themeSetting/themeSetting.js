@@ -32,7 +32,7 @@ export default function () {
 	);
 	const list = new Ref();
 	let cmPreview = null;
-	const previewDoc = `// Acode is awesome!\nconst message = "Welcome to Acode";\nconsole.log(message);`;
+	const previewDoc = `// CodeNova is awesome!\nconst message = "Welcome to CodeNova";\nconsole.log(message);`;
 
 	function destroyPreview(context) {
 		if (!cmPreview) return;

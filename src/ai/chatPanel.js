@@ -44,7 +44,7 @@ let composer;
 const ui = {};
 
 export default [
-	"wand-sparkles",
+	"nova-agent",
 	AI_SIDEBAR_ID,
 	"AI Agent",
 	initPanel,

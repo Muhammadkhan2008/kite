@@ -5,7 +5,7 @@ export default function installAPIFetch(target) {
 		Object.getOwnPropertyDescriptor(target, "fetch")?.configurable === false
 	) {
 		target.console.warn(
-			"Acode left the existing fetch unchanged because it is non-configurable.",
+			"CodeNova left the existing fetch unchanged because it is non-configurable.",
 		);
 		return;
 	}
@@ -27,7 +27,7 @@ export default function installAPIFetch(target) {
 		// Warn instead of throwing so legacy wrappers do not break startup.
 		set() {
 			target.console.warn(
-				"Acode blocked an attempt to replace window.fetch. Use a local fetch wrapper instead.",
+				"CodeNova blocked an attempt to replace window.fetch. Use a local fetch wrapper instead.",
 			);
 		},
 	});

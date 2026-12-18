@@ -695,8 +695,8 @@ function create($container, $toggler) {
 	$el.toggle = toggle;
 	$el.onshow = () => {};
 	$el.getWidth = function () {
-		const width = innerWidth * 0.7;
-		return mode === "phone" ? (width >= 350 ? 350 : width) : MIN_WIDTH;
+		const width = innerWidth * 0.86;
+		return mode === "phone" ? Math.min(width, 420) : MIN_WIDTH;
 	};
 
 	return $el;

@@ -15,7 +15,7 @@ export default function help() {
 		{
 			key: "help",
 			text: strings.help,
-			link: config.TELEGRAM_URL,
+			link: config.DISCUSSIONS_URL,
 			chevron: true,
 		},
 		{
@@ -24,9 +24,14 @@ export default function help() {
 			chevron: true,
 		},
 		{
+			key: "log",
+			text: strings["view log"] || "View log",
+			chevron: true,
+		},
+		{
 			key: "bug_report",
 			text: strings.bug_report,
-			link: `${config.GITHUB_URL}/issues`,
+			link: config.ISSUES_URL,
 			chevron: true,
 		},
 	];
@@ -45,6 +50,10 @@ export default function help() {
 	page.show();
 
 	async function onSelect(key) {
+		if (key === "log") {
+			acode.exec("open-log-file");
+			return;
+		}
 		if (key !== "faqs" || openingFaqs || closed) return;
 		openingFaqs = true;
 		try {

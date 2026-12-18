@@ -6,7 +6,7 @@ export const aiAssistant = {
 	name: "AI Agent",
 	description:
 		"Agent that creates and edits files and runs Alpine commands, plus Ask mode. BYOK: OpenAI, Claude, Gemini, OpenRouter, Groq, Mistral, DeepSeek, Ollama.",
-	icon: "wand-sparkles",
+	icon: "nova-agent",
 	category: "AI",
 	activate(ctx) {
 		ctx.addSidebarApp(chatPanel);

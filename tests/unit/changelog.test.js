@@ -64,7 +64,7 @@ it("renders device wording while preserving links and code", () => {
 	).not.toBeNull();
 	expect(
 		element.querySelector(
-			'a[href="https://github.com/Acode-Foundation/Acode/pull/123"]',
+			'a[href="https://github.com/Muhammadkhan-2008/codenova/pull/123"]',
 		),
 	).not.toBeNull();
 	for (const href of [
@@ -89,7 +89,7 @@ it("renders device wording while preserving links and code", () => {
 });
 
 it("links prose PR references without rewriting code or URL destinations", () => {
-	const repo = "https://github.com/Acode-Foundation/Acode";
+	const repo = "https://github.com/Muhammadkhan-2008/codenova";
 	const element = render(
 		[
 			"Fix #123 and (#456).",
@@ -153,6 +153,7 @@ function render(text) {
 	const body = { el: element };
 	const render = vm.runInNewContext(`(${renderSource.trim()})`, {
 		body,
+		brand: { repo: "Muhammadkhan-2008/codenova" },
 		document,
 		NodeFilter,
 		DOMPurify,

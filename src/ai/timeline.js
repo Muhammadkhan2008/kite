@@ -21,6 +21,8 @@ const TOOL_LABELS = {
 export default class Timeline {
 	/** @type {HTMLElement} */
 	$el;
+	/** Approved approval cards, waiting to become their call's tool card. */
+	#approved = new Map();
 
 	constructor() {
 		this.$el = <div className="ai-messages scroll"></div>;
@@ -28,6 +30,7 @@ export default class Timeline {
 
 	clear() {
 		this.$el.textContent = "";
+		this.#approved.clear();
 	}
 
 	get isEmpty() {
@@ -72,6 +75,11 @@ export default class Timeline {
 	}
 
 	toolCard(call, tool) {
+		const $approved = this.#approved.get(call.id);
+		if ($approved) {
+			this.#approved.delete(call.id);
+			return reuseApprovalCard($approved);
+		}
 		const $details = (
 			<pre className="tool-details" hidden>
 				{argumentPreview(call)}
@@ -79,13 +87,7 @@ export default class Timeline {
 		);
 		const $card = (
 			<div className="tool-card running">
-				<div
-					className="tool-head"
-					onclick={() => {
-						$details.hidden = !$details.hidden;
-						$card.classList.toggle("open", !$details.hidden);
-					}}
-				>
+				<div className="tool-head" onclick={() => toggleDetails($card)}>
 					{toolHead(call, tool)}
 					<span className="tool-state"></span>
 				</div>
@@ -114,6 +116,7 @@ export default class Timeline {
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */
 	approval(call, tool, signal) {
+		const approved = this.#approved;
 		return new Promise((resolve) => {
 			const $label = (
 				<span className="approval-label">Needs your approval</span>
@@ -155,6 +158,7 @@ export default class Timeline {
 				$actions.remove();
 				$card.classList.add(decision === "deny" ? "denied" : "approved");
 				$label.textContent = decision === "deny" ? "Declined" : "Approved";
+				if (decision !== "deny") approved.set(call.id, $card);
 				resolve(decision);
 			}
 		});
@@ -189,6 +193,26 @@ export default class Timeline {
 			this.$el.scrollTop = this.$el.scrollHeight;
 		});
 	}
+}
+
+/**
+ * Turns an approved approval card into the running tool card for the same
+ * call, so one call never shows up twice.
+ */
+function reuseApprovalCard($card) {
+	$card.querySelector(".approval-label")?.remove();
+	$card.className = "tool-card running";
+	const $head = $card.querySelector(".tool-head");
+	$head.append(<span className="tool-state"></span>);
+	$head.onclick = () => toggleDetails($card);
+	$card.querySelector(".tool-details").hidden = true;
+	return $card;
+}
+
+function toggleDetails($card) {
+	const $details = $card.querySelector(".tool-details");
+	$details.hidden = !$details.hidden;
+	$card.classList.toggle("open", !$details.hidden);
 }
 
 function toolHead(call, tool) {

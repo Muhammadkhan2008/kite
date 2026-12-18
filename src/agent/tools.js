@@ -328,9 +328,19 @@ async function runCommand(args, { workspace, signal }) {
 	const note = workspace.terminalPath
 		? ""
 		: `(Workspace is not reachable from the terminal, ran in ${cwd})\n`;
+	await ensureAlpine();
 	const script = `cd ${quote(cwd)} 2>/dev/null || cd ~; timeout ${timeout} sh -c ${quote(args.command)} 2>&1; echo "__EXIT_CODE=$?"`;
-	const run = Executor.BackgroundExecutor.execute(script, true);
-	const output = await abortable(run, signal);
+	// The sandbox runs its arguments with exec inside proot, so the whole
+	// script must reach it as one `sh -c` argument.
+	const run = Executor.BackgroundExecutor.execute(
+		`sh -c ${quote(script)}`,
+		true,
+	);
+	const output = await abortable(run, signal).catch((error) => {
+		throw new Error(
+			`Terminal could not run the command: ${error?.message || error}`,
+		);
+	});
 	const match = /__EXIT_CODE=(\d+)\s*$/.exec(output);
 	let text = output.replace(/\n?__EXIT_CODE=\d+\s*$/, "");
 	if (text.length > MAX_OUTPUT) {
@@ -416,6 +426,18 @@ function abortable(promise, signal) {
 			.then(resolve, reject)
 			.finally(() => signal.removeEventListener("abort", onAbort));
 	});
+}
+
+async function ensureAlpine() {
+	if (!globalThis.Terminal?.isInstalled || (await Terminal.isInstalled()))
+		return;
+	const { default: terminalManager } = await import(
+		"components/terminal/terminalManager"
+	);
+	const result = await terminalManager.checkAndInstallTerminal();
+	if (!result.success) {
+		throw new Error(result.error || "Alpine terminal is not installed");
+	}
 }
 
 function quote(value) {

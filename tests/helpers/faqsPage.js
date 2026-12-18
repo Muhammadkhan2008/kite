@@ -9,7 +9,7 @@ import { loadSourceModule } from "./loadSourceModule";
 
 createRequire(import.meta.url)("html-tag-js/polyfill");
 
-export default function setup(fetch, localeStrings = strings, isIOS = false) {
+export default function setup(faqData, localeStrings = strings) {
 	const page = document.createElement("section");
 	const header = document.createElement("header");
 	Object.defineProperty(page, "body", {
@@ -26,7 +26,6 @@ export default function setup(fetch, localeStrings = strings, isIOS = false) {
 		tag,
 		strings: localeStrings,
 		app: document.body,
-		fetch,
 		localStorage,
 		AbortController,
 		URL,
@@ -56,11 +55,7 @@ export default function setup(fetch, localeStrings = strings, isIOS = false) {
 			},
 			"components/searchbar": searchBar,
 			"lib/actionStack": stack,
-			"lib/platform": { isIOS },
-			"lib/config": {
-				BASE_URL: "https://acode.app",
-				API_BASE: "https://acode.app/api",
-			},
+			"./faqData": faqData,
 		},
 		globals,
 	);

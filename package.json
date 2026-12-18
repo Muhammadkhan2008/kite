@@ -1,7 +1,7 @@
 {
-  "name": "acode-app",
+  "name": "codenova",
   "displayName": "CodeNova",
-  "version": "1.13.11",
+  "version": "1.0.0",
   "versionCode": 1033,
   "androidPackageId": "com.codenova.app",
   "appleAppId": "app.acode",

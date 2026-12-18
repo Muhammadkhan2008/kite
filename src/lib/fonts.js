@@ -2,9 +2,15 @@ import fsOperation from "fileSystem";
 import loader from "dialogs/loader";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
+import cascadiaCode from "../res/fonts/CascadiaCode.woff";
 import firaCode from "../res/fonts/FiraCode.ttf";
+import jetBrainsMonoBold from "../res/fonts/JetBrainsMono-Bold.woff";
+import jetBrainsMonoRegular from "../res/fonts/JetBrainsMono-Regular.woff";
 import MesloLGSNFRegular from "../res/fonts/MesloLGSNFRegular.ttf";
 import robotoMono from "../res/fonts/RobotoMono.ttf";
+import sourceCodePro from "../res/fonts/SourceCodePro.woff";
+import victorMonoItalic from "../res/fonts/VictorMono-Italic.woff";
+import victorMonoMedium from "../res/fonts/VictorMono-Medium.woff";
 
 const fonts = new Map();
 const customFontNames = new Set();
@@ -52,9 +58,9 @@ add(
 	"Source Code",
 	`@font-face {
   font-family: 'Source Code';
-  src: url(https://acode.app/SourceCodePro.ttf) format('truetype');
-  font-weight: 300 700;
-  font-style: normal;
+  src: url(${sourceCodePro}) format('woff');
+  font-weight: 400;
+  font-display: swap;
 }`,
 );
 
@@ -62,8 +68,9 @@ add(
 	"Victor Mono Italic",
 	`@font-face {
   font-family: 'Victor Mono Italic';
-  src: url(https://acode.app/VictorMono-Italic.otf) format('truetype');
-  font-style: normal;
+  src: url(${victorMonoItalic}) format('woff');
+  font-style: italic;
+  font-display: swap;
 }`,
 );
 
@@ -71,9 +78,9 @@ add(
 	"Victor Mono Medium",
 	`@font-face {
   font-family: 'Victor Mono Medium';
-  src: url(https://acode.app/VictorMono-Medium.otf) format('truetype');
-  font-weight: medium;
-  font-style: normal;
+  src: url(${victorMonoMedium}) format('woff');
+  font-weight: 500;
+  font-display: swap;
 }`,
 );
 
@@ -81,19 +88,9 @@ add(
 	"Cascadia Code",
 	`@font-face {
   font-family: 'Cascadia Code';
-  src: url(https://acode.app/CascadiaCode.ttf) format('truetype');
-  font-weight: 300 700;
-  font-style: normal;
-}`,
-);
-
-add(
-	"Proggy Clean",
-	`@font-face {
-  font-family: 'Proggy Clean';
-  src: url(https://acode.app/ProggyClean.ttf) format('truetype');
-  font-weight: 300 700;
-  font-style: normal;
+  src: url(${cascadiaCode}) format('woff');
+  font-weight: 400;
+  font-display: swap;
 }`,
 );
 
@@ -101,8 +98,9 @@ add(
 	"JetBrains Mono Bold",
 	`@font-face {
   font-family: 'JetBrains Mono Bold';
-  src: url(https://acode.app/JetBrainsMono-Bold.ttf) format('truetype');
+  src: url(${jetBrainsMonoBold}) format('woff');
   font-weight: bold;
+  font-display: swap;
 }`,
 );
 
@@ -110,21 +108,9 @@ add(
 	"JetBrains Mono Regular",
 	`@font-face {
   font-family: 'JetBrains Mono Regular';
-  src: url(https://acode.app/JetBrainsMono-Regular.ttf) format('truetype');
-  font-weight: 300 700;
-  font-style: normal;
-}`,
-);
-
-add(
-	"Noto Mono",
-	`@font-face {
-  font-display: swap;
-  font-family: 'Noto Mono';
-  src: url(https://acode.app/NotoMono-Regular.woff) format("woff");
+  src: url(${jetBrainsMonoRegular}) format('woff');
   font-weight: 400;
-  font-style: normal;
-  unicode-range: U+0590-06FF;
+  font-display: swap;
 }`,
 );
 

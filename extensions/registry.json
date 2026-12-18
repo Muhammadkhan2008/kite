@@ -1,0 +1,41 @@
+{
+	"version": 1,
+	"extensions": [
+		{
+			"id": "com.asyncpranav.bettercomments",
+			"name": "Better Comments",
+			"description": "Colours TODO, FIXME, NOTE, ! and ? comments so they stand out.",
+			"version": "1.0.0",
+			"author": "asyncPranav",
+			"category": "Editor",
+			"repository": "asyncPranav/better-comments",
+			"download": "https://raw.githubusercontent.com/asyncPranav/better-comments/main/plugin.zip",
+			"icon": "https://raw.githubusercontent.com/asyncPranav/better-comments/main/icon.png",
+			"license": "MIT"
+		},
+		{
+			"id": "com.mesanjeet.acode.chaitheme",
+			"name": "Chai Theme",
+			"description": "A warm dark editor theme.",
+			"version": "1.0.0",
+			"author": "mesanjeetk",
+			"category": "Themes",
+			"repository": "mesanjeetk/Acode-ChaiTheme",
+			"download": "https://raw.githubusercontent.com/mesanjeetk/Acode-ChaiTheme/main/plugin.zip",
+			"icon": "https://raw.githubusercontent.com/mesanjeetk/Acode-ChaiTheme/main/icon.png",
+			"license": "MIT"
+		},
+		{
+			"id": "com.asyncpranav.acodepets",
+			"name": "Code Pets",
+			"description": "Animated cats and dogs that keep you company while you code.",
+			"version": "1.0.0",
+			"author": "asyncPranav",
+			"category": "Fun",
+			"repository": "asyncPranav/acode-pets",
+			"download": "https://raw.githubusercontent.com/asyncPranav/acode-pets/main/plugin.zip",
+			"icon": "https://raw.githubusercontent.com/asyncPranav/acode-pets/main/icon.png",
+			"license": "MIT"
+		}
+	]
+}

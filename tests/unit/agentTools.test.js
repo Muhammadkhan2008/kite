@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const disk = vi.hoisted(() => new Map());
@@ -74,8 +75,13 @@ describe("agent tools", () => {
 		expect(output).toBe("exit code: 3\nhello");
 		const [script, alpine] = execute.mock.calls[0];
 		expect(alpine).toBe(true);
-		expect(script).toContain("cd '/w'");
-		expect(script).toContain("timeout 120 sh -c 'echo hello'");
+		// The sandbox execs its arguments, so the script must be one sh -c word.
+		expect(script.startsWith("sh -c '")).toBe(true);
+		const inner = execFileSync("sh", ["-c", `printf %s ${script.slice(6)}`], {
+			encoding: "utf8",
+		});
+		expect(inner).toContain("cd '/w'");
+		expect(inner).toContain("timeout 120 sh -c 'echo hello'");
 	});
 
 	it("refuses to delete the workspace root", async () => {

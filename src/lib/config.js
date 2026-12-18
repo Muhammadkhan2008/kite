@@ -1,3 +1,7 @@
+import brand from "./brand";
+
+const GITHUB_URL = `https://github.com/${brand.repo}`;
+// Kept for plugins written against the original editor API.
 const BASE_URL = "https://acode.app";
 let hasPro = false;
 
@@ -19,7 +23,6 @@ const config = {
 	SCROLL_SPEED_SLOW: "SLOW",
 	SIDEBAR_SLIDE_START_THRESHOLD_PX: 20,
 	CUSTOM_THEME: 'body[theme="custom"]',
-	FEEDBACK_EMAIL: "acode@foxdebug.com",
 	ERUDA_CDN: "https://cdn.jsdelivr.net/npm/eruda",
 
 	get PLAY_STORE_URL() {
@@ -35,16 +38,13 @@ const config = {
 		"platinum",
 		"titanium",
 	]),
-	LOG_FILE_NAME: "Acode.log",
+	LOG_FILE_NAME: "CodeNova.log",
 
-	// Social Links
-	DOCS_URL: "https://docs.acode.app",
-	GITHUB_URL: "https://github.com/Acode-Foundation/Acode",
-	TELEGRAM_URL: "https://t.me/foxdebug_acode",
-	DISCORD_URL: "https://discord.gg/nDqZsh7Rqz",
-	TWITTER_URL: "https://x.com/foxbiz_io",
-	INSTAGRAM_URL: "https://www.instagram.com/foxbiz.io/",
-	FOXBIZ_URL: "https://foxbiz.io",
+	// Project links
+	DOCS_URL: `${GITHUB_URL}#readme`,
+	GITHUB_URL,
+	DISCUSSIONS_URL: `${GITHUB_URL}/discussions`,
+	ISSUES_URL: `${GITHUB_URL}/issues/new`,
 
 	get HAS_PRO() {
 		return hasPro;

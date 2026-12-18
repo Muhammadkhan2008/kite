@@ -122,7 +122,7 @@ export const snippetLibrary = {
 	name: "Snippet Library",
 	description:
 		"12 ready-made templates: HTML, React, Express, Flask, Bash, C, Docker and more.",
-	icon: "library_add",
+	icon: "document-code",
 	category: "Productivity",
 	activate(ctx) {
 		ctx.addCommand({

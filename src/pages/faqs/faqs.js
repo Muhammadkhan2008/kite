@@ -4,13 +4,10 @@ import searchBar from "components/searchbar";
 import DOMPurify from "dompurify";
 import defaultStrings from "lang/en-us.json";
 import actionStack from "lib/actionStack";
-import config from "lib/config";
-import platform from "lib/platform";
 import markdownIt from "markdown-it";
+import faqData from "./faqData";
 
 export default function FAQs() {
-	const faqPlatform = platform.isIOS ? "ios" : "android";
-	const cacheKey = `faqs:${config.API_BASE}:${faqPlatform}`;
 	const markdown = markdownIt({ linkify: true });
 	const search = (
 		<button
@@ -25,21 +22,14 @@ export default function FAQs() {
 	const page = Page(strings.faqs, { tail: search });
 	page.classList.add("faqs-page");
 	const status = <p role="status" />;
-	const retry = (
-		<button type="button" className="button faq-retry" onclick={load} hidden>
-			{strings.retry || defaultStrings.retry}
-		</button>
-	);
 	const state = (
 		<div className="faq-state">
 			<span className="icon help" aria-hidden="true" />
 			{status}
-			{retry}
 		</div>
 	);
 	const list = <div className="faq-list" />;
 	let faqs = [];
-	let controller;
 	let closed = false;
 	let hideSearchBar;
 
@@ -53,85 +43,25 @@ export default function FAQs() {
 	page.ondisconnect = () => hideSearchBar?.();
 	actionStack.push({ id: "faqs", action: page.hide });
 	app.append(page);
-	void load();
+	load();
 	return page;
 
 	function cleanup() {
 		if (closed) return;
 		closed = true;
 		hideSearchBar?.();
-		controller?.abort();
 		actionStack.remove("faqs");
 	}
 
-	async function load() {
-		if (closed) return;
-		const request = new AbortController();
-		controller = request;
-		const timeout = setTimeout(() => request.abort(), 15000);
-		retry.hidden = true;
-		status.textContent = strings["loading..."];
-		try {
-			const response = await fetch(
-				`${config.API_BASE}/faqs?platform=${faqPlatform}`,
-				{
-					signal: request.signal,
-					cache: "no-store",
-				},
-			);
-			if (!response.ok)
-				throw new Error(`FAQ request failed: ${response.status}`);
-			const data = await response.json();
-			if (!isValid(data)) throw new Error("Invalid FAQ response");
-			if (closed) return;
-			try {
-				localStorage.setItem(cacheKey, JSON.stringify(data));
-			} catch (error) {
-				console.warn("Unable to cache FAQs", error);
-			}
-			render(data);
-		} catch (error) {
-			if (closed) return;
-			const cached = readCache();
-			if (cached?.length) {
-				render(cached);
-				return;
-			}
-			console.error("Unable to load FAQs", error);
-			status.textContent =
-				strings["faqs load failed"] || defaultStrings["faqs load failed"];
-			retry.hidden = false;
-		} finally {
-			clearTimeout(timeout);
-		}
+	function load() {
+		render(faqData);
 	}
 
 	function render(data) {
 		faqs = data.map((faq) => ({ ...faq, element: renderFAQ(faq) }));
 		search.disabled = !faqs.length;
 		state.hidden = !!faqs.length;
-		status.textContent = faqs.length
-			? ""
-			: strings["faqs empty"] || defaultStrings["faqs empty"];
 		list.replaceChildren(...(faqs.length ? results(faqs) : []));
-	}
-
-	function readCache() {
-		try {
-			const data = JSON.parse(localStorage.getItem(cacheKey));
-			if (isValid(data)) return data;
-		} catch (error) {
-			console.warn("Unable to read cached FAQs", error);
-		}
-	}
-
-	function isValid(data) {
-		return (
-			Array.isArray(data) &&
-			data.every(
-				(faq) => typeof faq?.q === "string" && typeof faq?.a === "string",
-			)
-		);
 	}
 
 	function showSearch() {
@@ -194,7 +124,7 @@ export default function FAQs() {
 			answer.innerHTML = DOMPurify.sanitize(markdown.render(faq.a));
 			for (const link of answer.querySelectorAll("a[href]")) {
 				try {
-					link.href = new URL(link.getAttribute("href"), config.BASE_URL).href;
+					link.href = new URL(link.getAttribute("href")).href;
 				} catch {
 					link.removeAttribute("href");
 				}
