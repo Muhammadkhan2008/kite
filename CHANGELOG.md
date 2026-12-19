@@ -6,7 +6,7 @@
 - **Terminal panel:** a VS Code style terminal docked under the editor. Open it from the terminal button in the header, the welcome screen or Ctrl+`. Drag its top edge to resize.
 - **Phone storage in the terminal:** Kite asks for "All files access" so Python and other tools can read files in /sdcard (fixes "Permission denied").
 - **Agent errors explained:** a model without tool support now says so and tells you what to pick. On OpenRouter the model list shows only models that support tools, free ones first. When credit is low, Kite retries with fewer tokens.
-- The in-app browser shows the Kite logo, and the Acode credit on the About page opens the MIT license inside the app.
+- The in-app browser shows the Kite logo.
 
 ## v1.1.0
 
@@ -29,7 +29,7 @@
 
 ### Under the hood
 - Release builds are no longer minified, so plugins and the native bridge always find what they look up.
-- Every remaining Acode reference in the interface, notifications, terminal and Android code was replaced.
+- Every remaining old-brand reference in the interface, notifications, terminal and Android code was replaced.
 
 ## v1.0.0
 
@@ -52,4 +52,3 @@ The first release of Kite, an AI agent code editor for Android with a real Linux
 ### Terminal
 - Alpine Linux in proot, with `apk` packages, shared `/public` folder and storage access.
 
-Kite is based on [Acode](https://github.com/Acode-Foundation/Acode) (MIT License). Its earlier history is in `docs/upstream-acode-CHANGELOG.md`.

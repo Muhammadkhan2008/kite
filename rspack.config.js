@@ -220,6 +220,8 @@ module.exports = (env, options) => {
           },
           { from: 'extensions/dist', to: 'extensions' },
           { from: 'src/res/favicon.ico', to: 'favicon.ico' },
+          // MIT notice for the Acode code Kite is built on; shipped, not shown.
+          { from: 'license.txt', to: 'licenses/acode-mit.txt' },
         ],
       }),
       ...(variant === 'paid' ? [new rspack.NormalModuleReplacementPlugin(
