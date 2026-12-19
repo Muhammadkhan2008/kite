@@ -1,0 +1,8 @@
+[
+  {"file":"jwt-decoder.js","id":"kite.tools.jwtdecoder","name":"JWT Decoder","category":"Web","description":"Decode the selected JSON Web Token: header, payload and expiry.","glyph":"JWT","color":"#7cb7ff"},
+  {"file":"number-base.js","id":"kite.tools.numberbase","name":"Number Base Converter","category":"Tools","description":"Convert the selected number between decimal, hex, binary and octal.","glyph":"0x","color":"#f2b84b"},
+  {"file":"css-units.js","id":"kite.tools.cssunits","name":"CSS Unit Converter","category":"Web","description":"Convert px to rem and rem to px in the selection or the whole file.","glyph":"rem","color":"#5fcfa8"},
+  {"file":"cron-explainer.js","id":"kite.tools.cron","name":"Cron Explainer","category":"Tools","description":"Explain the cron expression on the current line in plain words.","glyph":"⏱","color":"#ff8fb1"},
+  {"file":"markdown-table.js","id":"kite.tools.mdtable","name":"Markdown Table Formatter","category":"Formatting","description":"Aligns the columns of the Markdown table under the cursor.","glyph":"| |","color":"#c39bff"},
+  {"file":"zen-mode.js","id":"kite.tools.zenmode","name":"Zen Mode","category":"Editor","description":"Hide the header, tabs and quick tools to focus on the code.","glyph":"Z","color":"#ff7a5c"}
+]

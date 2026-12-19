@@ -150,7 +150,7 @@ export default class TerminalComponent {
 		// Handle copy/paste keybindings
 		this.setupCopyPasteHandlers();
 
-		// Handle custom OSC 7777 for acode CLI commands
+		// Handle custom OSC 7777 for kite CLI commands
 		this.setupOscHandler();
 
 		// Retry a dropped session on the next keypress or when the app returns
@@ -160,7 +160,7 @@ export default class TerminalComponent {
 	}
 
 	/**
-	 * Setup custom OSC handler for acode CLI integration
+	 * Setup custom OSC handler for kite CLI integration
 	 * OSC 7777 format: \e]7777;command;arg1;arg2;...\a
 	 */
 	setupOscHandler() {
@@ -197,7 +197,7 @@ export default class TerminalComponent {
 	}
 
 	/**
-	 * Handle OSC open command from acode CLI
+	 * Handle OSC open command from kite CLI
 	 * @param {string} type - "file" or "folder"
 	 * @param {string} path - Path to open
 	 */

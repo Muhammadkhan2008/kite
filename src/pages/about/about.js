@@ -1,5 +1,5 @@
 import "./about.scss";
-import NovaLogo from "components/novaLogo";
+import KiteLogo from "components/kiteLogo";
 import Page from "components/page";
 import Reactive from "html-tag-js/reactive";
 import actionStack from "lib/actionStack";
@@ -15,7 +15,7 @@ export default function AboutInclude() {
 	$page.classList.add("about-us");
 	$page.body = (
 		<main id="about-page" className="main scroll">
-			{NovaLogo({ size: 96 })}
+			{KiteLogo({ size: 96 })}
 
 			<div className="version-info">
 				<h1 className="version-title">{brand.name}</h1>

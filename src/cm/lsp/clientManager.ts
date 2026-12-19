@@ -52,7 +52,7 @@ import type {
 	TransportContext,
 	TransportHandle,
 } from "./types";
-import AcodeWorkspace from "./workspace";
+import KiteWorkspace from "./workspace";
 
 export const DEFAULT_CLIENT_IDLE_GRACE_PERIOD_MS = 15_000;
 
@@ -666,7 +666,7 @@ export class LspClientManager {
 			const existing = this.#clients.get(key)!;
 			// For workspace folders mode, add the new folder to the existing server
 			if (useWsFolders && normalizedRootUri) {
-				const workspace = existing.client.workspace as AcodeWorkspace | null;
+				const workspace = existing.client.workspace as KiteWorkspace | null;
 				if (workspace && !workspace.hasWorkspaceFolder(normalizedRootUri)) {
 					workspace.addWorkspaceFolder(normalizedRootUri);
 				}
@@ -678,7 +678,7 @@ export class LspClientManager {
 		if (this.#pendingClients.has(key)) {
 			const pending = await this.#pendingClients.get(key)!.promise;
 			if (useWsFolders && normalizedRootUri) {
-				const workspace = pending.client.workspace as AcodeWorkspace | null;
+				const workspace = pending.client.workspace as KiteWorkspace | null;
 				if (workspace && !workspace.hasWorkspaceFolder(normalizedRootUri)) {
 					workspace.addWorkspaceFolder(normalizedRootUri);
 				}
@@ -710,7 +710,7 @@ export class LspClientManager {
 		try {
 			const state = await initPromise;
 			if (useWsFolders && normalizedRootUri) {
-				const workspace = state.client.workspace as AcodeWorkspace | null;
+				const workspace = state.client.workspace as KiteWorkspace | null;
 				if (workspace && !workspace.hasWorkspaceFolder(normalizedRootUri)) {
 					workspace.addWorkspaceFolder(normalizedRootUri);
 				}
@@ -998,7 +998,7 @@ export class LspClientManager {
 
 		if (!clientConfig.workspace) {
 			clientConfig.workspace = (client: LSPClient) =>
-				new AcodeWorkspace(client, workspaceOptions);
+				new KiteWorkspace(client, workspaceOptions);
 		}
 
 		if (normalizedRootUri && !clientConfig.rootUri) {
@@ -1215,7 +1215,7 @@ export class LspClientManager {
 				try {
 					// Only pass uri to closeFile - view is not needed for closing
 					// and passing it may cause issues if the view is already disposed
-					(client.workspace as AcodeWorkspace)?.closeFile?.(actualUri);
+					(client.workspace as KiteWorkspace)?.closeFile?.(actualUri);
 				} catch (error) {
 					console.warn(`Failed to close LSP file ${actualUri}`, error);
 				}
@@ -1585,6 +1585,7 @@ function contentUriToFileUri(uri: string): string | null {
 		if (!normalized) return null;
 
 		switch (providerId) {
+			case "kite.editor":
 			case "foxdebug.acode":
 			case "foxdebug.acodefree":
 				normalized = normalized.replace(/:+$/, "");

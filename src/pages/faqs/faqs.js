@@ -7,7 +7,18 @@ import actionStack from "lib/actionStack";
 import markdownIt from "markdown-it";
 import faqData from "./faqData";
 
-export default function FAQs() {
+/**
+ * Searchable, collapsible help page. Used for the FAQs and the user guide;
+ * both ship with the app so they work offline.
+ * @param {{title?: string, items?: Array<{q: string, a: string}>, id?: string, open?: boolean}} [options]
+ */
+export default function FAQs(options = {}) {
+	const {
+		title = strings.faqs,
+		items = faqData,
+		id = "faqs",
+		open = false,
+	} = options;
 	const markdown = markdownIt({ linkify: true });
 	const search = (
 		<button
@@ -19,7 +30,7 @@ export default function FAQs() {
 			disabled
 		/>
 	);
-	const page = Page(strings.faqs, { tail: search });
+	const page = Page(title, { tail: search });
 	page.classList.add("faqs-page");
 	const status = <p role="status" />;
 	const state = (
@@ -41,7 +52,7 @@ export default function FAQs() {
 	);
 	page.onhide = cleanup;
 	page.ondisconnect = () => hideSearchBar?.();
-	actionStack.push({ id: "faqs", action: page.hide });
+	actionStack.push({ id, action: page.hide });
 	app.append(page);
 	load();
 	return page;
@@ -50,11 +61,11 @@ export default function FAQs() {
 		if (closed) return;
 		closed = true;
 		hideSearchBar?.();
-		actionStack.remove("faqs");
+		actionStack.remove(id);
 	}
 
 	function load() {
-		render(faqData);
+		render(items);
 	}
 
 	function render(data) {
@@ -119,7 +130,14 @@ export default function FAQs() {
 				{answer}
 			</details>
 		);
-		details.ontoggle = () => {
+		details.ontoggle = renderAnswer;
+		if (open) {
+			details.open = true;
+			renderAnswer();
+		}
+		return details;
+
+		function renderAnswer() {
 			if (!details.open || answer.childNodes.length) return;
 			answer.innerHTML = DOMPurify.sanitize(markdown.render(faq.a));
 			for (const link of answer.querySelectorAll("a[href]")) {
@@ -129,7 +147,6 @@ export default function FAQs() {
 					link.removeAttribute("href");
 				}
 			}
-		};
-		return details;
+		}
 	}
 }

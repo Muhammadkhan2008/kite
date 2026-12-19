@@ -49,7 +49,7 @@ export const javascriptServers: LspServerManifest[] = [
 		enabled: false,
 		initializationOptions: {
 			provideFormatter: true,
-			hostInfo: "acode",
+			hostInfo: "kite",
 		},
 		workspaceConfiguration: {
 			completions: {
@@ -87,7 +87,7 @@ export const javascriptServers: LspServerManifest[] = [
 		}),
 		enabled: false,
 		initializationOptions: {
-			hostInfo: "acode",
+			hostInfo: "kite",
 			typescript: {
 				enablePromptUseWorkspaceTsdk: true,
 				inlayHints: {

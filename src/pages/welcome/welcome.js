@@ -4,7 +4,7 @@ import aiConfig from "ai/config";
 import builtins from "builtins";
 import { getResolvedKeyBindings } from "cm/commandRegistry";
 import Checkbox from "components/checkbox";
-import NovaLogo from "components/novaLogo";
+import KiteLogo from "components/kiteLogo";
 import brand from "lib/brand";
 import EditorFile from "lib/editorFile";
 import platform from "lib/platform";
@@ -30,8 +30,8 @@ const IDEAS = [
 	],
 ];
 const QUICK_THEMES = [
-	"Nova",
-	"Nova Light",
+	"Kite",
+	"Kite Light",
 	"Dracula",
 	"Tokyo Night",
 	"Catppuccin Mocha",
@@ -53,7 +53,7 @@ export default function openWelcomeTab() {
 		render: true,
 		type: "page",
 		content: createWelcomeContent(),
-		tabIcon: "icon nova-agent",
+		tabIcon: "icon kite-agent",
 		hideQuickTools: true,
 	});
 
@@ -77,9 +77,9 @@ function createWelcomeContent() {
 	});
 
 	return (
-		<div id="welcome-tab" className="welcome-page nova-home scroll">
+		<div id="welcome-tab" className="welcome-page kite-home scroll">
 			<header className="home-brand">
-				{NovaLogo({ size: 26 })}
+				{KiteLogo({ size: 26 })}
 				<span>{brand.name}</span>
 			</header>
 
@@ -99,7 +99,7 @@ function createWelcomeContent() {
 								composer.$input.focus();
 							}}
 						>
-							<span className="icon nova-agent"></span>
+							<span className="icon kite-agent"></span>
 							<span className="row-label">{label}</span>
 							<span className="icon arrow_forward"></span>
 						</div>

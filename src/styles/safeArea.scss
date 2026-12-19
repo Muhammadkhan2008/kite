@@ -77,8 +77,7 @@ body.fullscreen-mode #root > header.tile {
 #sidebar {
   padding-left: var(--safe-area-left);
 
-  > .file-selection-bar,
-  > .user-menu {
+  > .file-selection-bar {
     margin-left: var(--safe-area-left);
   }
 }

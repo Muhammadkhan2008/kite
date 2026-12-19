@@ -419,16 +419,16 @@ export default {
 			"com.android.externalstorage.documents",
 		);
 		const isTermuxUri = currentUri.includes("com.termux.documents");
-		const isAcodeTerminalPublicSafUri = currentUri.includes(
-			`${globalThis.BuildInfo?.packageName || "com.foxdebug.acode"}.documents`,
+		const isKiteTerminalPublicSafUri = currentUri.includes(
+			`${globalThis.BuildInfo?.packageName || "com.kite.editor"}.documents`,
 		);
 		const [, treeSegment = ""] = currentUri.split("/tree/");
-		const terminalBasePath = isAcodeTerminalPublicSafUri
+		const terminalBasePath = isKiteTerminalPublicSafUri
 			? decodeURIComponent(treeSegment.split("::")[0] || "")
 			: "";
 		const getTargetUri = (baseUri, name, index) => {
 			if (
-				!(isExternalStorageUri || isTermuxUri || isAcodeTerminalPublicSafUri)
+				!(isExternalStorageUri || isTermuxUri || isKiteTerminalPublicSafUri)
 			) {
 				return Url.join(baseUri, name);
 			}
@@ -446,7 +446,7 @@ export default {
 				} else {
 					fullUri += `/${name}`;
 				}
-			} else if (isAcodeTerminalPublicSafUri) {
+			} else if (isKiteTerminalPublicSafUri) {
 				if (!isSpecialCase && index === 0) {
 					const sanitizedBase = terminalBasePath.endsWith("/")
 						? `${terminalBasePath}${name}`
@@ -587,7 +587,7 @@ function getBuiltinStorages() {
 		storages.push({ name: "Terminal Public", url: `${dataDirectory}public` });
 	}
 	if (documentsDirectory) {
-		storages.push({ name: "CodeNova", url: documentsDirectory });
+		storages.push({ name: "Kite", url: documentsDirectory });
 	}
 	return storages;
 }

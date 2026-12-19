@@ -9,7 +9,7 @@ import { runSftpTests } from "./sftp.tests";
 import { runUrlTests } from "./url.tests";
 
 /**
- * Register Acode test suites here.
+ * Register Kite test suites here.
  * these are just functions that runs tests by creating a instance of TestRunner
  */
 export const testDefinitions = [

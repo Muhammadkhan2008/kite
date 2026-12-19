@@ -42,7 +42,7 @@ export default function mainSettings() {
 		{
 			key: "ai-settings",
 			text: "AI Agent",
-			icon: "nova-agent",
+			icon: "kite-agent",
 			info: "Bring your own key, models and agent permissions",
 			category: categories.core,
 			chevron: true,
@@ -91,13 +91,13 @@ export default function mainSettings() {
 			key: "uiStyle",
 			text: "Interface style",
 			icon: "apps",
-			value: settings.value.uiStyle || "nova",
-			valueText: (style) => (style === "classic" ? "Classic" : "Nova"),
+			value: settings.value.uiStyle || "kite",
+			valueText: (style) => (style === "classic" ? "Classic" : "Kite"),
 			select: [
-				["nova", "Nova"],
+				["kite", "Kite"],
 				["classic", "Classic"],
 			],
-			info: "Nova is the new design. Classic keeps the original look.",
+			info: "Kite is the new design. Classic keeps the original look.",
 			category: categories.customization,
 		},
 		{

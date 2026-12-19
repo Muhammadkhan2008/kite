@@ -800,7 +800,7 @@ function buildCodemirrorKeyBindings(appBindings) {
 	for (const binding of KEYMAP_SOURCES) {
 		const baseCombos = new Set();
 
-		// Acode's portable Ctrl syntax becomes CodeMirror's Mod at runtime, so
+		// Kite's portable Ctrl syntax becomes CodeMirror's Mod at runtime, so
 		// platform-specific mac aliases would only create duplicate bindings here.
 		pushCommandCombo(binding.run, binding.key, "win", baseCombos);
 		pushCommandCombo(binding.run, binding.win, "win", baseCombos);

@@ -1,6 +1,5 @@
 import brand from "./brand";
 
-const GITHUB_URL = `https://github.com/${brand.repo}`;
 // Kept for plugins written against the original editor API.
 const BASE_URL = "https://acode.app";
 let hasPro = false;
@@ -38,13 +37,7 @@ const config = {
 		"platinum",
 		"titanium",
 	]),
-	LOG_FILE_NAME: "CodeNova.log",
-
-	// Project links
-	DOCS_URL: `${GITHUB_URL}#readme`,
-	GITHUB_URL,
-	DISCUSSIONS_URL: `${GITHUB_URL}/discussions`,
-	ISSUES_URL: `${GITHUB_URL}/issues/new`,
+	LOG_FILE_NAME: "Kite.log",
 
 	get HAS_PRO() {
 		return hasPro;

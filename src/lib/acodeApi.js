@@ -1,5 +1,5 @@
 /**
- * Every Acode subdomain is trusted with the account token on HTTPS API calls.
+ * Every Kite subdomain is trusted with the account token on HTTPS API calls.
  * Adding a subdomain grants that trust; mirror this rule in AppAuthentication.swift.
  * @param {string | URL} value
  * @param {string} [baseURL]

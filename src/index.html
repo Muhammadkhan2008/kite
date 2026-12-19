@@ -15,7 +15,7 @@
     }
 
     :root {
-      --bg-color: #0f0f11;
+      --bg-color: #232936;
       /* fallback splash color */
       --test-height: 45px;
     }
@@ -62,13 +62,13 @@
       height: 100%;
     }
 
-    .splash-logo .cursor {
-      animation: splash-blink 1s steps(1) infinite;
+    .splash-logo .kite {
+      animation: splash-float 1.6s ease-in-out infinite;
     }
 
-    @keyframes splash-blink {
+    @keyframes splash-float {
       50% {
-        opacity: 0;
+        transform: translateY(-2px);
       }
     }
 
@@ -170,23 +170,23 @@
       if (!hasES6) {
         setStartupMessage(
           ios
-            ? "Please update your device software to run CodeNova."
-            : "CodeNova requires a modern browser. Please update Android System WebView or Chrome."
+            ? "Please update your device software to run Kite."
+            : "Kite requires a modern browser. Please update Android System WebView or Chrome."
         );
       }
 
-      window.__ACODE_WEBVIEW_MAJOR__ = getWebViewMajor();
-      window.__ACODE_MIN_WEBVIEW_MAJOR__ = MIN_WEBVIEW_MAJOR;
+      window.__KITE_WEBVIEW_MAJOR__ = getWebViewMajor();
+      window.__KITE_MIN_WEBVIEW_MAJOR__ = MIN_WEBVIEW_MAJOR;
 
       var isOldWebView = !ios && (
         !hasES6 ||
-        (window.__ACODE_WEBVIEW_MAJOR__ > 0 &&
-          window.__ACODE_WEBVIEW_MAJOR__ < MIN_WEBVIEW_MAJOR)
+        (window.__KITE_WEBVIEW_MAJOR__ > 0 &&
+          window.__KITE_WEBVIEW_MAJOR__ < MIN_WEBVIEW_MAJOR)
       );
 
       if (hasES6 && isOldWebView) {
         setStartupMessage(
-          "Your Android System WebView is old. Update Android System WebView or Chrome if CodeNova stays on this screen."
+          "Your Android System WebView is old. Update Android System WebView or Chrome if Kite stays on this screen."
         );
       }
 
@@ -204,17 +204,17 @@
 
       function startupErrorMessage(reason, message) {
         if (isStorageError(reason)) {
-          return "CodeNova failed to start: storage is unavailable. " +
+          return "Kite failed to start: storage is unavailable. " +
             (ios
-              ? "Check available storage and reopen CodeNova. "
+              ? "Check available storage and reopen Kite. "
               : "Try restarting your device, or clearing the app data. ") + message;
         }
-        return "CodeNova failed to start. " +
+        return "Kite failed to start. " +
           (isOldWebView
             ? "Update Android System WebView or Chrome. "
             : ios
-              ? "Close and reopen CodeNova. If the problem continues, update CodeNova and your device software. "
-              : "Close and reopen CodeNova. If the problem continues, update CodeNova. ") + message;
+              ? "Close and reopen Kite. If the problem continues, update Kite and your device software. "
+              : "Close and reopen Kite. If the problem continues, update Kite. ") + message;
       }
 
       function watchSlowStartup() {
@@ -246,11 +246,11 @@
           .map(function (call) {
             return call.name + " (" + Math.round((now - call.since) / 1000) + "s)";
           });
-        var message = "CodeNova is taking too long to start.";
+        var message = "Kite is taking too long to start.";
         if (lastStartupStep) message += " Step: " + lastStartupStep;
         if (!runtime) message += " Native bridge did not load.";
         else if (stuckCalls.length) message += " Waiting for: " + stuckCalls.join(", ") + ".";
-        if (!ios) message += " WebView " + (window.__ACODE_WEBVIEW_MAJOR__ || "unknown") + ".";
+        if (!ios) message += " WebView " + (window.__KITE_WEBVIEW_MAJOR__ || "unknown") + ".";
         return message;
       }
 
@@ -278,17 +278,28 @@
   <!-- Core Scripts -->
   <script src="./build/boot.js"></script>
 
-  <title>CodeNova</title>
+  <title>Kite</title>
 </head>
 
 <body class="loading" data-version="" data-small-msg="">
   <div id="splash">
     <div class="splash-logo">
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="15" fill="#18181b"/>
-        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="1.5"/>
-        <path d="M17 21l11 11-11 11" fill="none" stroke="#fafafa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect class="cursor" x="34" y="21" width="12" height="22" rx="2.5" fill="#fb923c"/>
+<defs>
+    <linearGradient id="splash-kite-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B4458"/>
+      <stop offset="1" stop-color="#2A3141"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#splash-kite-bg)"/>
+  <g class="kite"><g transform="rotate(-18 31 28)">
+    <path d="M31 6 L14 24 L31 24 Z" fill="#FF7A5C"/>
+    <path d="M31 6 L48 24 L31 24 Z" fill="#FFAE96"/>
+    <path d="M14 24 L31 48 L31 24 Z" fill="#F5EEE4"/>
+    <path d="M48 24 L31 48 L31 24 Z" fill="#D6CBBD"/>
+  </g></g>
+  <path d="M37.2 47 C 38.4 52, 45 51, 45.5 55.5 S 50 60.5, 53 58.5" fill="none" stroke="#F5EEE4" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M43.6 51.2 l2.6 -1.6 l-0.2 3.2 z M48.6 57.4 l2.8 -1.2 l-0.6 3.1 z" fill="#FF7A5C"/>
       </svg>
     </div>
     <div class="splash-version"></div>

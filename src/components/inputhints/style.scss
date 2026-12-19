@@ -54,7 +54,7 @@
 
     small:not(:empty) {
       margin-left: auto;
-      color: rgb(51, 153, 255);
+      color: rgb(255, 122, 92);
       color: var(--active-color);
       padding: 2px;
       border-radius: 2px;
@@ -62,7 +62,7 @@
     }
 
     &.active {
-      background-color: rgb(51, 153, 255);
+      background-color: rgb(255, 122, 92);
       background-color: var(--active-color);
       color: rgb(27, 26, 26);
       color: var(--primary-text-color);

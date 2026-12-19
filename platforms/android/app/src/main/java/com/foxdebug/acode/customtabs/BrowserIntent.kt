@@ -11,7 +11,7 @@ object BrowserIntent {
     private const val APP_LINK_PATH_PREFIX = "/plugin/"
 
     /**
-     * Only URLs that Acode's verified App Link claims would re-enter Acode, so only those
+     * Only URLs that Kite's verified App Link claims would re-enter Kite, so only those
      * are steered to a browser; every other URL keeps the user's default handler.
      */
     @JvmStatic
@@ -32,7 +32,7 @@ object BrowserIntent {
 
     /**
      * Used when no browser declares CATEGORY_APP_BROWSER: a chooser over every VIEW handler
-     * except Acode, so the link still opens without looping back through the App Link.
+     * except Kite, so the link still opens without looping back through the App Link.
      */
     @JvmStatic
     fun fallback(context: Context, uri: Uri): Intent {

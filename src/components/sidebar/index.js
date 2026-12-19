@@ -1,18 +1,9 @@
 import "./style.scss";
-import fsOperation from "fileSystem";
-import toast from "components/toast";
-import confirm from "dialogs/confirm";
-import loader from "dialogs/loader";
 import Ref from "html-tag-js/ref";
 import actionStack from "lib/actionStack";
-import auth, { loginEvents } from "lib/auth";
-import brand from "lib/brand";
 import config from "lib/config";
-import customTab from "lib/customTab";
-import platform from "lib/platform";
-import helpers from "utils/helpers";
+import profile from "lib/profile";
 import safeAreaInsets from "utils/safeAreaInsets";
-import Url from "utils/Url";
 
 /**
  * @typedef {object} SideBar
@@ -46,7 +37,6 @@ function create($container, $toggler) {
 	const MAX_WIDTH = () => innerWidth * 0.7; //Max width of the side bar
 	const resizeBar = Ref();
 	const userAvatar = Ref();
-	const userContextMenu = Ref();
 
 	$container = $container || app;
 	let mode = sidebarMode(innerWidth);
@@ -60,8 +50,8 @@ function create($container, $toggler) {
 				<div
 					ref={userAvatar}
 					className="user-icon-container"
-					hidden={!brand.accounts}
-					onclick={handleUserIconClick}
+					title="Profile"
+					onclick={openProfile}
 				>
 					<span className="icon account_circle"></span>
 				</div>
@@ -72,21 +62,6 @@ function create($container, $toggler) {
 				onmousedown={onresize}
 				ontouchstart={onresize}
 			></div>
-
-			<div ref={userContextMenu} className="user-menu">
-				<div className="user-menu-header">
-					<div className="user-menu-name"></div>
-					<div className="user-menu-email"></div>
-				</div>
-				<div className="user-menu-item" onclick={handleAccountSettings}>
-					<span className="icon settings"></span>
-					{strings.settings}
-				</div>
-				<div className="user-menu-item" onclick={handleLogout}>
-					<span className="icon logout"></span>
-					{strings.logout}
-				</div>
-			</div>
 		</div>
 	);
 	const mask = <span className="mask" onclick={hide}></span>;
@@ -113,213 +88,22 @@ function create($container, $toggler) {
 		show();
 	}
 
-	loginEvents.addListener(updateSidebarAvatar);
+	profile.onChange(renderAvatar);
+	renderAvatar();
 
-	async function handleUserIconClick(e) {
-		try {
-			loader.create(strings["login"], strings["loading..."]);
-			let user = await auth.getLoggedInUser();
-
-			if (!user) {
-				const confirmation = await confirm(
-					strings.confirm,
-					strings["confirm-login"],
-				);
-
-				if (!confirmation) {
-					return;
-				}
-
-				loader.show();
-
-				await auth.login();
-				user = await auth.getLoggedInUser();
-				if (!user) {
-					throw new Error("Sign-in did not complete. Please try again.");
-				}
-			}
-
-			const menu = userContextMenu.el;
-			const isActive = menu.classList.toggle("active");
-
-			if (isActive) {
-				const menuName = userContextMenu.el.querySelector(".user-menu-name");
-				const menuEmail = userContextMenu.el.querySelector(".user-menu-email");
-
-				if (menuName) {
-					menuName.content = (
-						<div style={{ display: "flex" }}>
-							{user.name}
-							{Boolean(user.verified) && (
-								<span className="icon verified badge"></span>
-							)}
-							{Boolean(user.acode_pro) && <span className="badge">Pro</span>}
-						</div>
-					);
-				}
-
-				if (menuEmail) {
-					menuEmail.textContent = user.email || "";
-				}
-
-				setTimeout(() => {
-					document.addEventListener("click", handleClickOutside);
-				}, 10);
-			} else {
-				document.removeEventListener("click", handleClickOutside);
-			}
-		} catch (error) {
-			console.error("Error checking login status:", error);
-			helpers.error(error);
-		} finally {
-			loader.destroy();
-		}
+	async function openProfile() {
+		if (mode === "phone") hide();
+		const { default: Profile } = await import("pages/profile/profile");
+		Profile();
 	}
 
-	async function handleAccountSettings() {
-		userContextMenu.el.classList.remove("active");
-		document.removeEventListener("click", handleClickOutside);
-		try {
-			if (platform.isIOS) {
-				const user = await auth.openAccount();
-				if (user === undefined) {
-					toast(
-						"Unable to refresh account status. Please check your connection.",
-					);
-					return;
-				}
-				await updateSidebarAvatar(user);
-				if (!user) toast("You are signed out. Sign in again to continue.");
-			} else {
-				await customTab(`${config.BASE_URL}/profile/edit`);
-			}
-		} catch (error) {
-			helpers.error(error);
-		}
-	}
-
-	function handleClickOutside(e) {
-		if (
-			!userContextMenu.el.contains(e.target) &&
-			e.target !== userAvatar.el &&
-			!userAvatar.el.contains(e.target)
-		) {
-			userContextMenu.el.classList.remove("active");
-			document.removeEventListener("click", handleClickOutside);
-		}
-	}
-
-	async function handleLogout() {
-		loader.create(strings["logout"], strings["loading..."]);
-		loader.show();
-		try {
-			const user = await auth.getLoggedInUser();
-			const success = await auth.logout();
-			if (success) {
-				userContextMenu.el.classList.remove("active");
-				document.removeEventListener("click", handleClickOutside);
-				updateSidebarAvatar();
-				toast("Logged out successfully");
-
-				try {
-					const avatarFile = await getUserAvatar(user, false);
-					if (avatarFile) {
-						await fsOperation(avatarFile).delete();
-					}
-				} catch {}
-			} else {
-				toast("Failed to logout");
-			}
-		} catch (error) {
-			console.error("Error during logout:", error);
-		} finally {
-			loader.destroy();
-		}
-	}
-
-	async function updateSidebarAvatar(user) {
-		const defaultAvatar = <span className="icon account_circle" />;
-		if (user === undefined) user = await auth.getLoggedInUser();
-
-		userAvatar.content = defaultAvatar;
-
-		if (!user) {
-			return;
-		}
-
-		defaultAvatar.classList.add("avatar-loading");
-
-		const img = <img alt="User avatar" className="avatar" />;
-		const avatarFile = await getUserAvatar(user);
-
-		img.src = avatarFile
-			? await helpers.toInternalUri(avatarFile)
-			: generateInitialsAvatar(user.name);
-		img.onload = () => defaultAvatar.replaceWith(img);
-	}
-
-	async function getUserAvatar(user, download = true) {
-		let avatarUrl = user.avatar_url;
-
-		if (!avatarUrl) {
-			if (!user.github) {
-				return null;
-			}
-			avatarUrl = `https://avatars.githubusercontent.com/${user.github}`;
-		}
-
-		const hash = avatarUrl.hashCode();
-		const cacheFileName = `user_avatar_${hash}`;
-		const cacheFile = Url.join(CACHE_STORAGE, cacheFileName);
-
-		if (!(await fsOperation(cacheFile).exists())) {
-			if (!download) {
-				return null;
-			}
-
-			const blob = await helpers.promisify(Bridge.http.sendRequest, avatarUrl, {
-				responseType: "blob",
-			});
-			await fsOperation(CACHE_STORAGE).createFile(cacheFileName, blob.data);
-		}
-
-		return cacheFile;
-	}
-
-	function generateInitialsAvatar(name) {
-		const nameParts = name.split(" ");
-		const initials =
-			nameParts.length >= 2
-				? `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase()
-				: nameParts[0][0].toUpperCase();
-
-		const canvas = document.createElement("canvas");
-		canvas.width = 100;
-		canvas.height = 100;
-		const ctx = canvas.getContext("2d");
-
-		const colors = [
-			"#2196F3",
-			"#9C27B0",
-			"#E91E63",
-			"#009688",
-			"#4CAF50",
-			"#FF9800",
-		];
-		ctx.fillStyle =
-			colors[
-				name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
-					colors.length
-			];
-		ctx.fillRect(0, 0, 100, 100);
-
-		ctx.fillStyle = "#ffffff";
-		ctx.font = "bold 40px Arial";
-		ctx.textAlign = "center";
-		ctx.textBaseline = "middle";
-		ctx.fillText(initials, 50, 50);
-
-		return canvas.toDataURL();
+	function renderAvatar() {
+		const { name } = profile.get();
+		userAvatar.content = name ? (
+			<span className="avatar avatar-initials">{profile.initials(name)}</span>
+		) : (
+			<span className="icon account_circle" />
+		);
 	}
 
 	function onWindowResize() {
@@ -465,17 +249,6 @@ function create($container, $toggler) {
 		hideEditorNativeSelectionHandles();
 		if ($el.onshow) $el.onshow.call($el);
 		events.show.forEach((fn) => fn());
-
-		// try {
-		// 	if (await auth.isLoggedIn()) {
-		// 		const avatar = await auth.getAvatar();
-		// 		if (avatar) {
-		// 			auth.updateSidebarAvatar(avatar);
-		// 		}
-		// 	}
-		// } catch (error) {
-		// 	console.error("Error updating avatar:", error);
-		// }
 	}
 
 	function onhide() {

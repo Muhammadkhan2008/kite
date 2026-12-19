@@ -3,7 +3,7 @@
   --ai-raised: color-mix(in srgb, var(--primary-text-color) 6%, var(--secondary-color));
   --ai-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
   --ai-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-  --ai-mono: var(--nova-mono, ui-monospace, monospace);
+  --ai-mono: var(--kite-mono, ui-monospace, monospace);
 
   display: flex;
   flex-direction: column;
@@ -74,7 +74,7 @@
     margin: auto 0;
     padding: 12px 2px 20px;
 
-    .nova-logo {
+    .kite-logo {
       display: block;
       margin-bottom: 14px;
 
@@ -307,7 +307,7 @@
         border: 1.5px solid var(--border-color);
         border-top-color: var(--primary-text-color);
         box-sizing: border-box;
-        animation: nova-spin 0.7s linear infinite;
+        animation: kite-spin 0.7s linear infinite;
       }
     }
 
@@ -444,7 +444,7 @@
       border-radius: 50%;
       border: 1.5px solid var(--border-color);
       border-top-color: var(--active-color);
-      animation: nova-spin 0.7s linear infinite;
+      animation: kite-spin 0.7s linear infinite;
     }
 
     .ai-shimmer {
@@ -458,18 +458,18 @@
         0 0 / 200% 100%;
       -webkit-background-clip: text;
       background-clip: text;
-      animation: nova-shimmer 1.6s linear infinite;
+      animation: kite-shimmer 1.6s linear infinite;
     }
   }
 }
 
-@keyframes nova-spin {
+@keyframes kite-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes nova-shimmer {
+@keyframes kite-shimmer {
   to {
     background-position: -200% 0;
   }

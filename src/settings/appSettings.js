@@ -87,7 +87,7 @@ export default function otherSettings() {
 			},
 			info:
 				strings["settings-info-app-ui-zoom"] ||
-				"Scale text across the CodeNova interface.",
+				"Scale text across the Kite interface.",
 			category: categories.interface,
 		},
 		{

@@ -2,7 +2,7 @@ import type { Location, LocationLink } from "vscode-languageserver-protocol";
 
 export type LspLocationResult = Location | Location[] | LocationLink[] | null;
 
-/** Normalize definition-style responses to the Location shape used by Acode. */
+/** Normalize definition-style responses to the Location shape used by Kite. */
 export function normalizeLocations(result: LspLocationResult): Location[] {
 	if (!result) return [];
 	const locations = Array.isArray(result) ? result : [result];

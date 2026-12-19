@@ -31,3 +31,4 @@ platforms/ios/**/*.xcuserstate
 platforms/ios/**/xcuserdata/
 /docs/reviews/
 dist/
+!extensions/dist/

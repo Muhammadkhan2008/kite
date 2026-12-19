@@ -891,9 +891,9 @@ class TerminalManager {
 			void finishTerminalSession({ message });
 		};
 
-		// Handle acode CLI open commands (OSC 7777)
+		// Handle kite CLI open commands (OSC 7777)
 		terminalComponent.onOscOpen = async (type, path) => {
-			// OSC 7777 is an Acode-local CLI protocol. Remote hosts must not use it
+			// OSC 7777 is an Kite-local CLI protocol. Remote hosts must not use it
 			// to request access to paths on the Android device.
 			if (terminalComponent.remoteSsh) return;
 			if (!path) return;
@@ -1245,14 +1245,14 @@ class TerminalManager {
 			return `alpine://localhost${prootPath.split("/").map(encodeURIComponent).join("/")}`;
 		}
 
-		const packageName = window.BuildInfo?.packageName || "com.foxdebug.acode";
+		const packageName = window.BuildInfo?.packageName || "com.kite.editor";
 		const dataDir = `/data/user/0/${packageName}`;
 		const alpineRoot = `${dataDir}/files/alpine`;
 
 		let convertedPath;
 
 		if (prootPath.startsWith("/public")) {
-			// /public -> /data/user/0/com.foxdebug.acode/files/public
+			// /public -> /data/user/0/com.kite.editor/files/public
 			convertedPath = `file://${dataDir}/files${prootPath}`;
 		} else if (
 			prootPath.startsWith("/sdcard") ||

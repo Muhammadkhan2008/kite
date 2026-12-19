@@ -13,7 +13,7 @@ let initializing = null;
 let generation = 0;
 
 /**
- * Developer tools module for debugging Acode
+ * Developer tools module for debugging Kite
  */
 const devTools = {
 	/**

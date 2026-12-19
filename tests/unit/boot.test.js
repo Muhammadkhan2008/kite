@@ -118,7 +118,7 @@ test.each([
 				expect(attributes["data-small-msg"]).not.toMatch(
 					/android|chrome|clearing the app data|restarting your device/i,
 				);
-				expect(attributes["data-small-msg"]).toMatch(/reopen CodeNova/);
+				expect(attributes["data-small-msg"]).toMatch(/reopen Kite/);
 			} else if (error.name === "Error") {
 				expect(attributes["data-small-msg"]).toContain(
 					"Android System WebView",
@@ -147,7 +147,7 @@ test("startup errors on a supported WebView do not blame the WebView", () => {
 	});
 	expect(attributes["data-small-msg"]).toContain("Fixture failed");
 	expect(attributes["data-small-msg"]).not.toMatch(/WebView/);
-	expect(attributes["data-small-msg"]).toMatch(/reopen CodeNova/);
+	expect(attributes["data-small-msg"]).toMatch(/reopen Kite/);
 });
 
 test("slow startup names the native calls still waiting for a reply", () => {
@@ -167,7 +167,7 @@ test("slow startup names the native calls still waiting for a reply", () => {
 	context.now = 12000;
 	watchStartup();
 	expect(attributes["data-small-msg"]).toBe(
-		"CodeNova is taking too long to start. Waiting for: BuildInfo.init (12s). WebView 120.",
+		"Kite is taking too long to start. Waiting for: BuildInfo.init (12s). WebView 120.",
 	);
 });
 

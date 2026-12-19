@@ -15,7 +15,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
-/** Owns window state only while Acode is displaying a browser fullscreen view.  */
+/** Owns window state only while Kite is displaying a browser fullscreen view.  */
 internal class ImmersiveFullscreen
     (private val activity: Activity, private var resumed: Boolean, private val onExit: Runnable) :
     OnWindowFocusChangeListener, OnAttachStateChangeListener {
@@ -71,7 +71,7 @@ internal class ImmersiveFullscreen
         }
 
         fullscreenView = view
-        // The wrapper fills Acode's root, with no status/navigation bar margins.
+        // The wrapper fills Kite's root, with no status/navigation bar margins.
         // Only the keyboard should shrink the usable area. Leave the root's inset
         // listener alone so normal editor layout is unchanged on exit.
         ViewCompat.setOnApplyWindowInsetsListener(

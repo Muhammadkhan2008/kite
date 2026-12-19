@@ -171,4 +171,4 @@ export type {
 	WorkspaceOptions,
 } from "./types";
 export { createWorkerTransport } from "./workerTransport";
-export { default as AcodeWorkspace } from "./workspace";
+export { default as KiteWorkspace } from "./workspace";

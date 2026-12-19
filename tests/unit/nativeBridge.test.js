@@ -71,7 +71,7 @@ afterEach(() => {
 	for (const window of windows.splice(0)) window.happyDOM.abort();
 });
 
-describe("Acode bridge", () => {
+describe("Kite bridge", () => {
 	test.each([
 		"android",
 		"ios",

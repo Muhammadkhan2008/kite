@@ -45,7 +45,7 @@ open class Callback(private val id: Long, private val webView: AppWebView) {
                 }
             }
         } catch (exception: JSONException) {
-            Log.e("Acode", "Unable to serialize callback", exception)
+            Log.e("Kite", "Unable to serialize callback", exception)
         }
     }
 }

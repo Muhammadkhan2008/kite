@@ -64,7 +64,7 @@ it("renders device wording while preserving links and code", () => {
 	).not.toBeNull();
 	expect(
 		element.querySelector(
-			'a[href="https://github.com/Muhammadkhan-2008/codenova/pull/123"]',
+			'a[href="https://github.com/Muhammadkhan2008/Codenova/pull/123"]',
 		),
 	).not.toBeNull();
 	for (const href of [
@@ -89,7 +89,7 @@ it("renders device wording while preserving links and code", () => {
 });
 
 it("links prose PR references without rewriting code or URL destinations", () => {
-	const repo = "https://github.com/Muhammadkhan-2008/codenova";
+	const repo = "https://github.com/Muhammadkhan2008/Codenova";
 	const element = render(
 		[
 			"Fix #123 and (#456).",
@@ -145,7 +145,7 @@ it("links complete author mentions without treating invalid tokens as profiles",
 function render(text) {
 	const source = readFileSync("src/pages/changelog/changelog.js", "utf8");
 	const start = source.indexOf("function renderChangelog(");
-	const end = source.indexOf("function updateVersionSelector(", start);
+	const end = source.lastIndexOf("\n}");
 	expect(start).toBeGreaterThanOrEqual(0);
 	expect(end).toBeGreaterThan(start);
 	const renderSource = source.slice(start, end);
@@ -153,7 +153,7 @@ function render(text) {
 	const body = { el: element };
 	const render = vm.runInNewContext(`(${renderSource.trim()})`, {
 		body,
-		brand: { repo: "Muhammadkhan-2008/codenova" },
+		brand: { repo: "Muhammadkhan2008/Codenova" },
 		document,
 		NodeFilter,
 		DOMPurify,

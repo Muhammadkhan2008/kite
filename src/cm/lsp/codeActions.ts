@@ -15,7 +15,7 @@ import type {
 import { addLspLogFor } from "./logs";
 import { safeLspPositionToOffset } from "./positionUtils";
 import type { Range } from "./types";
-import type AcodeWorkspace from "./workspace";
+import type KiteWorkspace from "./workspace";
 
 type CodeActionResponse = (CodeAction | Command)[] | null;
 
@@ -153,7 +153,7 @@ interface LspChange {
 }
 
 async function applyChangesToFile(
-	workspace: AcodeWorkspace,
+	workspace: KiteWorkspace,
 	uri: string,
 	changes: LspChange[],
 	mapping: { mapPos: (uri: string, pos: number, assoc?: number) => number },
@@ -208,7 +208,7 @@ async function applyWorkspaceEdit(
 	plugin: LSPPlugin,
 	edit: WorkspaceEdit,
 ): Promise<boolean> {
-	const workspace = plugin.client.workspace as AcodeWorkspace;
+	const workspace = plugin.client.workspace as KiteWorkspace;
 	if (!workspace) return false;
 
 	let filesChanged = 0;

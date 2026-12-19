@@ -1,10 +1,10 @@
 {
-  "name": "codenova",
-  "displayName": "CodeNova",
-  "version": "1.0.0",
-  "versionCode": 1033,
-  "androidPackageId": "com.codenova.app",
-  "appleAppId": "app.acode",
+  "name": "kite",
+  "displayName": "Kite",
+  "version": "1.1.0",
+  "versionCode": 1034,
+  "androidPackageId": "com.kite.editor",
+  "appleAppId": "com.kite.editor",
   "description": "AI code editor (BYOK) with an Alpine Linux terminal and 25 built-in extensions for Android",
   "scripts": {
     "lang": "node ./dev/lang.js",
@@ -23,20 +23,20 @@
     "test:watch": "vitest"
   },
   "keywords": [
-    "acode",
+    "kite",
     "android",
     "editor"
   ],
-  "author": "Foxdebug (Ajit Kumar)",
+  "author": "Kite",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Acode-Foundation/Acode.git"
+    "url": "git+https://github.com/Muhammadkhan2008/Codenova.git"
   },
   "bugs": {
-    "url": "https://github.com/Acode-Foundation/Acode/issues"
+    "url": "https://github.com/Muhammadkhan2008/Codenova/issues"
   },
-  "homepage": "https://acode.app",
+  "homepage": "https://github.com/Muhammadkhan2008/Codenova",
   "devDependencies": {
     "@babel/core": "^8.0.1",
     "@babel/generator": "^7.29.8",

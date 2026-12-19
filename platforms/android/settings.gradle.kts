@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CodeNova"
+rootProject.name = "Kite"
 include(":app")
 include(":proot")

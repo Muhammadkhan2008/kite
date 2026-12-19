@@ -95,7 +95,7 @@ function setup(platformId) {
 			{
 				"plugin min version": "{name} requires {v-code}. Click here to update.",
 				"plugin min version required":
-					"{name} requires Acode build {v-code} or later.",
+					"{name} requires Kite build {v-code} or later.",
 			},
 			{ get: (target, key) => target[key] ?? key },
 		),

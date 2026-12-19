@@ -9,7 +9,7 @@ import prompt from "dialogs/prompt";
 import type * as lsp from "vscode-languageserver-protocol";
 import { addLspLogFor } from "./logs";
 import { safeLspPositionToOffset } from "./positionUtils";
-import type AcodeWorkspace from "./workspace";
+import type KiteWorkspace from "./workspace";
 
 interface RenameParams {
 	newName: string;
@@ -159,7 +159,7 @@ async function performRename(view: EditorView): Promise<boolean> {
 }
 
 async function applyChangesToFile(
-	workspace: AcodeWorkspace,
+	workspace: KiteWorkspace,
 	uri: string,
 	lspChanges: LspChange[],
 	mapping: { mapPos: (uri: string, pos: number, assoc?: number) => number },
@@ -234,7 +234,7 @@ async function doRename(
 	}
 
 	const { response: workspaceEdit, mapping } = response;
-	const workspace = plugin.client.workspace as AcodeWorkspace;
+	const workspace = plugin.client.workspace as KiteWorkspace;
 	let filesChanged = 0;
 
 	if (workspaceEdit.changes) {

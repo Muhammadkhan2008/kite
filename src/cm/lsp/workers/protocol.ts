@@ -379,7 +379,7 @@ async function handleRequest(message: JsonRpcMessage): Promise<void> {
 						...(adapter?.capabilities ?? {}),
 					},
 					serverInfo: {
-						name: `CodeNova built-in ${serverId} worker`,
+						name: `Kite built-in ${serverId} worker`,
 					},
 				});
 				return;

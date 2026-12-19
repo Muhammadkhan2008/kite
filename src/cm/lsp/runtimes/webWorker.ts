@@ -31,7 +31,7 @@ const bundledStatus: InstallCheckResult = {
 	version: "bundled",
 	canInstall: false,
 	canUpdate: false,
-	message: "Built into CodeNova and runs offline in a Web Worker.",
+	message: "Built into Kite and runs offline in a Web Worker.",
 };
 
 async function fileSystemFor(uri: string) {

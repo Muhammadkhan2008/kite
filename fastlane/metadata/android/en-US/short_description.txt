@@ -1,1 +1,1 @@
-Code editor for Android with Linux terminal, Git, plugins and AI tools.
+AI agent code editor for Android with a real Alpine Linux terminal.

@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { transformSync } from "@babel/core";
 
 const compiled = new Map();
-// Compile the actual source with Acode's JSX transform; replace only its environment.
+// Compile the actual source with Kite's JSX transform; replace only its environment.
 export function loadSourceModule(relative, dependencies, globals = {}) {
 	const filename = path.resolve(relative);
 	if (!compiled.has(filename))

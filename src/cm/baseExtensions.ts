@@ -55,7 +55,7 @@ export interface BaseExtensionOptions {
  * Android draws its native selection handles for a DOM selection inside
  * the editor even after focus moves to a menu or page over it, so they
  * float above the ⋮ menu or Settings and can still be dragged there
- * (Acode issue #3059). Focus leaving the editor doesn't clear the DOM
+ * (Kite issue #3059). Focus leaving the editor doesn't clear the DOM
  * selection, so this does. With `drawSelection()` the visible selection
  * is CodeMirror's own layer and stays; CodeMirror writes the DOM selection
  * again from its state when the editor gets focus back.

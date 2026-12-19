@@ -44,9 +44,9 @@ export default {
 	},
 };
 
-/** Nova is the app's own UI; "classic" keeps the original Acode look. */
+/** Kite is the app's own UI; "classic" keeps the original Kite look. */
 export function applyUiStyle(style) {
-	document.documentElement.classList.toggle("nova-ui", style !== "classic");
+	document.documentElement.classList.toggle("kite-ui", style !== "classic");
 }
 
 function applyQuickTools(settings) {

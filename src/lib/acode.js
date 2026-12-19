@@ -96,7 +96,7 @@ import config from "./config";
 import quickToolsAdapters from "./quickToolsAdapter";
 import webview from "./webview";
 
-class Acode {
+class Kite {
 	#modules = {};
 	#pluginsInit = {};
 	#pluginUnmount = {};
@@ -590,7 +590,7 @@ class Acode {
 	}
 
 	/**
-	 * Installs an Acode plugin from registry
+	 * Installs an Kite plugin from registry
 	 * @param {string} pluginId id of the plugin to install
 	 * @param {string} installerPluginName Name of plugin attempting to install
 	 * @returns {Promise<void>}
@@ -1117,7 +1117,7 @@ class Acode {
 	}
 }
 
-const acode = new Acode();
+const acode = new Kite();
 export default acode;
 
 /**

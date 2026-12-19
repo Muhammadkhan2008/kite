@@ -91,7 +91,7 @@ export function toTerminalPath(url) {
 function getFilesDir() {
 	if (filesDir) return Promise.resolve(filesDir);
 	return new Promise((resolve) => {
-		const fallback = `/data/user/0/${globalThis.BuildInfo?.packageName || "com.foxdebug.acode"}/files`;
+		const fallback = `/data/user/0/${globalThis.BuildInfo?.packageName || "com.kite.editor"}/files`;
 		if (!globalThis.system?.getFilesDir) {
 			resolve(fallback);
 			return;

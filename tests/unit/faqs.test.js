@@ -42,7 +42,7 @@ it("renders the bundled FAQs, sanitizes answers, and searches questions and answ
 	);
 });
 
-it("ships CodeNova FAQs that never mention the upstream project", () => {
+it("ships Kite FAQs that never mention the upstream project", () => {
 	expect(faqData.length).toBeGreaterThan(5);
 	for (const faq of faqData) {
 		expect(typeof faq.q).toBe("string");

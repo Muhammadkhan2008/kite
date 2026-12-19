@@ -44,7 +44,7 @@ function findHighlighters(
 
 describe("canvas renderer theme bridge", () => {
 	// What a canvas view draws a theme with: canvas-view resolves the
-	// theme's CSS from the state, and Acode's theme function adjusts it.
+	// theme's CSS from the state, and Kite's theme function adjusts it.
 	const specFor = (id: string, seeThrough = false) => {
 		const state = EditorState.create({
 			extensions: getThemeExtensions(id, [oneDark]),
@@ -67,7 +67,7 @@ describe("canvas renderer theme bridge", () => {
 				findHighlighters(getThemeExtensions(theme.id, [oneDark])),
 				theme.id,
 			).toBe(true);
-			// Acode's own scrollbars are used instead of the canvas thumbs.
+			// Kite's own scrollbars are used instead of the canvas thumbs.
 			expect(spec.scrollbar).toBe("transparent");
 		}
 	});
@@ -282,7 +282,7 @@ describe("canvas renderer settings", () => {
 		rtlText: false,
 	};
 
-	it("maps Acode's editor settings to canvas options", () => {
+	it("maps Kite's editor settings to canvas options", () => {
 		const options = getCanvasDisplayOptions(defaults, { themeId: "one_dark" });
 		expect(options).toMatchObject({
 			lineNumbers: true,

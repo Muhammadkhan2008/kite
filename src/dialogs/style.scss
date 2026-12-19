@@ -288,7 +288,7 @@
       .loader {
         width: 24px;
         height: 24px;
-        color: rgb(153, 153, 255);
+        color: rgb(35, 41, 54);
         color: var(--popup-active-color);
         display: flex;
         flex-shrink: 0;
@@ -359,7 +359,7 @@
     }
 
     &:focus {
-      border-bottom: solid 1px rgb(51, 153, 255);
+      border-bottom: solid 1px rgb(255, 122, 92);
       border-bottom: solid 1px var(--active-color);
     }
   }

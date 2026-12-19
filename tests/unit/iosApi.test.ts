@@ -71,7 +71,7 @@ test("normalizes multipart XHR and cancels pending body preparation", async () =
 });
 afterEach(() => vi.unstubAllGlobals());
 
-test("only routes Acode HTTPS API requests through the iOS transport", async () => {
+test("only routes Kite HTTPS API requests through the iOS transport", async () => {
 	for (const url of [
 		...apiOrigins
 			.filter(({ accepted }) => !accepted)

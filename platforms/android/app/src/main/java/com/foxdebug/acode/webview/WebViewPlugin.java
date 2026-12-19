@@ -20,7 +20,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Bridge service entry point for the Acode WebView API.
+ * Bridge service entry point for the Kite WebView API.
  *
  * <p>Owns the instance registry, routes each JS call to the matching
  * {@link WebViewInstance}, and forwards page/lifecycle events back over the

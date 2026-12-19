@@ -15,6 +15,7 @@ import pluginPage from "pages/plugin";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
 import { isVersionGreater } from "utils/version";
+import cliItems from "./cliItems";
 
 /** @type {HTMLElement} */
 let container;
@@ -113,6 +114,7 @@ function render() {
 	const mine = installed.filter((item) => matches(item.name, item.id));
 
 	$body.content = [
+		section("Agent CLIs", cliItems(matches)),
 		section(
 			"Installed",
 			mine.map(InstalledItem),
@@ -147,7 +149,10 @@ function BuiltinItem(extension) {
 	const enabled = builtins.isEnabled(extension.id);
 	return (
 		<div className={`ext-item${enabled ? "" : " off"}`}>
-			<span className={`ext-icon icon ${extension.icon}`} />
+			<span
+				className={`ext-icon ext-tile icon ${extension.icon}`}
+				data-category={extension.category}
+			/>
 			<div className="ext-text">
 				<strong>{extension.name}</strong>
 				<span>{extension.description}</span>
@@ -174,7 +179,11 @@ function StoreItem(extension) {
 	return (
 		<div className="ext-item">
 			{extension.icon ? (
-				<img className="ext-icon" src={extension.icon} alt="" />
+				<img
+					className="ext-icon"
+					src={extensionStore.iconUrl(extension)}
+					alt=""
+				/>
 			) : (
 				<span className="ext-icon icon extension" />
 			)}

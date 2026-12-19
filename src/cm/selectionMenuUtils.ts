@@ -130,7 +130,7 @@ export function bindSelectionMenuButton(
 	});
 }
 
-/** Filter selection actions using Acode's read-only and selection rules. */
+/** Filter selection actions using Kite's read-only and selection rules. */
 export function filterSelectionMenuItems<T extends SelectionMenuItem>(
 	items: readonly T[],
 	options: SelectionMenuFilterOptions,

@@ -1020,7 +1020,7 @@ async function EditorManager($header, $body) {
 		lspDiagnosticsUiExtension(appSettings?.value?.lintGutter !== false, {
 			canvas: canvasRenderer,
 		});
-	const UNTITLED_URI_PREFIX = "untitled://acode/";
+	const UNTITLED_URI_PREFIX = "untitled://kite/";
 
 	function getEditorFontFamily() {
 		const font = appSettings?.value?.editorFont || "Roboto Mono";

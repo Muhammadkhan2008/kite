@@ -17,13 +17,13 @@ import dracula, { config as draculaConfig } from "./dracula";
 import githubDark, { config as githubDarkConfig } from "./githubDark";
 import githubLight, { config as githubLightConfig } from "./githubLight";
 import gruvboxDark, { config as gruvboxDarkConfig } from "./gruvboxDark";
+import kiteDark, { config as kiteDarkConfig } from "./kiteDark";
 import materialPalenight, {
 	config as materialPalenightConfig,
 } from "./materialPalenight";
 import monokai, { config as monokaiConfig } from "./monokai";
 import noctisLilac, { config as noctisLilacConfig } from "./noctisLilac";
 import nord, { config as nordConfig } from "./nord";
-import novaDark, { config as novaDarkConfig } from "./novaDark";
 import solarizedDark, { config as solarizedDarkConfig } from "./solarizedDark";
 import solarizedLight, {
 	config as solarizedLightConfig,
@@ -113,7 +113,7 @@ function validateThemeExtensions(themeId, extensions) {
 	}
 
 	try {
-		// Validate against Acode's own CodeMirror instance.
+		// Validate against Kite's own CodeMirror instance.
 		EditorState.create({ doc: "", extensions });
 		return true;
 	} catch (error) {
@@ -204,11 +204,11 @@ export function removeTheme(id) {
 }
 
 addBuiltInTheme(
-	novaDarkConfig.name,
-	"Nova Dark",
-	!!novaDarkConfig.dark,
-	() => novaDark(),
-	novaDarkConfig,
+	kiteDarkConfig.name,
+	"Kite Dark",
+	!!kiteDarkConfig.dark,
+	() => kiteDark(),
+	kiteDarkConfig,
 );
 addBuiltInTheme(
 	"one_dark",

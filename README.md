@@ -1,14 +1,14 @@
-# CodeNova
+# Kite
 
 <p align="center">
-  <img src="res/brand/nova-logo.svg" width="96" alt="CodeNova logo">
+  <img src="res/brand/kite-logo.svg" width="96" alt="Kite logo">
 </p>
 
 **An AI agent code editor for Android, with a real Linux terminal.**
 
-Describe what you want to build. The CodeNova agent plans it, creates and edits
+Describe what you want to build. The Kite agent plans it, creates and edits
 the files, runs commands in Alpine Linux and shows every step so you stay in
-control. Bring your own API key; nothing is charged by CodeNova.
+control. Bring your own API key; nothing is charged by Kite.
 
 ## Features
 
@@ -21,22 +21,28 @@ control. Bring your own API key; nothing is charged by CodeNova.
 - **Ask** mode for quick questions about the open file or selection, plus code actions:
   explain, review, write tests, refactor, fix, document, convert language, commit message.
 
+### Agent CLIs
+Install Codex CLI, Claude Code, OpenCode or Gemini CLI from **Extensions → Agent CLIs**.
+Kite installs them in Alpine in the background and adds a chat for each one to the
+sidebar; replies stream back from the CLI running in the open folder.
+
 ### Bring your own key
 OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Ollama
 and any OpenAI-compatible server. Keys are stored only on the device, never in
-settings files or backups. **CodeNova Cloud** (subscription) is coming soon.
+settings files or backups. **Kite Cloud** (subscription) is coming soon.
 
 ### Editor
 - CodeMirror 6 editor with LSP, multi-cursor, search across files, SFTP/FTP and a web preview.
 - Home screen with the same composer as the agent panel: type a task and it starts.
-- Nova Dark and Nova Light design with matching editor and terminal themes, plus 10 more themes.
+- Kite Dark and Kite Light design with matching editor and terminal themes, plus 10 more themes.
 
 ### Extensions
-- **20+ built-in extensions**, switchable from the Extensions panel: snippets,
+- **25 built-in extensions**, switchable from the Extensions panel: snippets,
   scratchpad, TODO tree, bookmarks, markdown outline, regex tester, JSON/Base64/URL/hash
   tools, UUID/lorem/password/date/colour generators, Alpine package presets, project
   runner and git quick actions.
-- **Extension store** backed by [`extensions/registry.json`](extensions/README.md) in this repository.
+- **Extension store** with 30 extensions, backed by [`extensions/registry.json`](extensions/README.md):
+  14 Kite themes and tools bundled with the app (they install offline) and 16 community extensions.
 - Install any extension from GitHub (`owner/repo`), a `.zip` link or a file on the device.
 
 ### Terminal
@@ -45,7 +51,7 @@ Alpine Linux on proot with `apk`, a shared `/public` folder and storage access.
 ## Download
 
 Every push to `main` builds an APK with GitHub Actions
-([`.github/workflows/codenova-apk.yml`](.github/workflows/codenova-apk.yml)) and attaches it to
+([`.github/workflows/kite-apk.yml`](.github/workflows/kite-apk.yml)) and attaches it to
 the latest [release](../../releases).
 
 ## Build
@@ -71,12 +77,12 @@ unit tests and `npx biome check src tests` checks formatting.
 | `src/sidebarApps/extensions/` | Extensions panel (built-in, store, installed) |
 | `src/lib/extensionStore.js` | Registry download, GitHub release resolution, install |
 | `src/pages/welcome/` | Home screen |
-| `src/styles/nova.scss`, `src/theme/` | Nova design and themes |
+| `src/styles/kite.scss`, `src/theme/` | Kite design and themes |
 | `src/lib/brand.js` | Product name, repository and registry links |
 | `platforms/android/` | Native Android app, terminal service and proot |
 
 ## License and credits
 
-CodeNova is released under the MIT License. It is based on
+Kite is released under the MIT License. It is based on
 [Acode](https://github.com/Acode-Foundation/Acode) by Foxbiz Software Pvt. Ltd. and
 contributors (MIT). The upstream readme and history are kept in `docs/`.

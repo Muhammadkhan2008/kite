@@ -418,7 +418,7 @@ async function run(
 	 * @param {string} reqId
 	 */
 	function sendIco(assets, reqId) {
-		const ico = Url.join(assets, "res/logo/favicon.ico");
+		const ico = Url.join(assets, "favicon.ico");
 		sendFile(ico, reqId);
 	}
 

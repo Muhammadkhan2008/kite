@@ -1,5 +1,5 @@
 /**
- * CodeNova's FAQs. They ship with the app, so the page works offline and
+ * Kite's FAQs. They ship with the app, so the page works offline and
  * never depends on a server.
  */
 export default [
@@ -33,11 +33,11 @@ export default [
 	},
 	{
 		q: "Is the cloud subscription available?",
-		a: "Not yet. CodeNova Cloud is coming soon. Until then everything runs with your own API key, and nothing is charged by CodeNova.",
+		a: "Not yet. Kite Cloud is coming soon. Until then everything runs with your own API key, and nothing is charged by Kite.",
 	},
 	{
 		q: "How do I change the theme?",
-		a: "Open **Settings → Themes**, or use the theme chips on the Home screen. Nova Dark and Nova Light are the defaults, and more editor themes are built in.",
+		a: "Open **Settings → Themes**, or use the theme chips on the Home screen. Kite Dark and Kite Light are the defaults, and more editor themes are built in.",
 	},
 	{
 		q: "How do I report a bug?",

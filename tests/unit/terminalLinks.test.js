@@ -30,7 +30,7 @@ test.each([
 	["https://localhost:3000", "https://localhost:3000/"],
 	["http://LOCALHOST.:3000", "http://localhost.:3000/"],
 	["http://user:pass@localhost:3000", "http://user:pass@localhost:3000/"],
-])("iOS previews local server %s without leaving Acode", async (uri, target) => {
+])("iOS previews local server %s without leaving Kite", async (uri, target) => {
 	await openTerminalLink(uri);
 	expect(browser.open).toHaveBeenCalledWith(target, false, {
 		ephemeral: true,
@@ -64,7 +64,7 @@ test("cancelled external navigation does not open a browser", async () => {
 test.each([
 	false,
 	true,
-])("reports preview failures without leaving Acode (throws: %s)", async (throws) => {
+])("reports preview failures without leaving Kite (throws: %s)", async (throws) => {
 	const error = new Error("A browser cannot be presented right now");
 	helpers.error.mockImplementation(function () {
 		expect(this).toBe(helpers);

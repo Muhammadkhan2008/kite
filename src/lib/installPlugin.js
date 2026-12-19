@@ -74,7 +74,7 @@ export default async function installPlugin(
 			pluginUrl.startsWith("file:") ||
 			pluginUrl.startsWith("content:")
 		) {
-			// Use fsOperation for Acode registry URL
+			// Use fsOperation for Kite registry URL
 			plugin = await fsOperation(pluginUrl).readFile(
 				undefined,
 				(loaded, total) => {
@@ -138,9 +138,9 @@ export default async function installPlugin(
 
 				let titleText;
 				if (manifests.length > 1) {
-					titleText = "CodeNova wants to install the following dependencies:";
+					titleText = "Kite wants to install the following dependencies:";
 				} else {
-					titleText = "CodeNova wants to install the following dependency:";
+					titleText = "Kite wants to install the following dependency:";
 				}
 
 				const shouldInstall = await confirm(

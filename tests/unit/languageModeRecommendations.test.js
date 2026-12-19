@@ -53,8 +53,8 @@ describe("language mode recommendations", () => {
 	});
 
 	it("recommends a language-mode extension listed in the store", async () => {
-		storeWith("Syntax highlighting for codenovamode files");
-		recommend("test.codenovamode");
+		storeWith("Syntax highlighting for kitemode files");
+		recommend("test.kitemode");
 		await vi.waitFor(() => {
 			expect(notificationManager.pushNotification).toHaveBeenCalledOnce();
 		});

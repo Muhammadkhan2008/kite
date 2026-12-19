@@ -230,77 +230,77 @@ light.scrollbarColor = "rgba(0, 0, 0, 0.2)";
 light.preferredEditorTheme = getSystemEditorTheme(false);
 light.preferredTerminalTheme = "light";
 
-const NOVA_DARK = {
-	darkenedPrimaryColor: "rgb(9, 9, 11)",
-	primaryColor: "rgb(15, 15, 17)",
-	primaryTextColor: "rgb(237, 237, 239)",
-	secondaryColor: "rgb(24, 24, 27)",
-	secondaryTextColor: "rgb(161, 161, 170)",
-	activeColor: "rgb(251, 146, 60)",
-	activeIconColor: "rgba(255, 255, 255, 0.12)",
-	activeTextColor: "rgb(15, 15, 17)",
-	linkTextColor: "rgb(253, 186, 140)",
-	borderColor: "rgba(255, 255, 255, 0.08)",
-	popupIconColor: "rgb(237, 237, 239)",
-	popupBackgroundColor: "rgb(24, 24, 27)",
-	popupTextColor: "rgb(237, 237, 239)",
-	popupActiveColor: "rgb(251, 146, 60)",
-	popupBorderColor: "rgba(255, 255, 255, 0.1)",
-	buttonBackgroundColor: "rgb(237, 237, 239)",
-	buttonTextColor: "rgb(15, 15, 17)",
-	buttonActiveColor: "rgb(212, 212, 216)",
-	boxShadowColor: "rgba(0, 0, 0, 0.6)",
-	errorTextColor: "rgb(248, 113, 113)",
-	dangerColor: "rgb(239, 68, 68)",
-	scrollbarColor: "rgba(255, 255, 255, 0.16)",
+const KITE_DARK = {
+	darkenedPrimaryColor: "rgb(30, 35, 46)",
+	primaryColor: "rgb(35, 41, 54)",
+	primaryTextColor: "rgb(231, 234, 240)",
+	secondaryColor: "rgb(42, 49, 64)",
+	secondaryTextColor: "rgb(160, 168, 184)",
+	activeColor: "rgb(255, 122, 92)",
+	activeIconColor: "rgba(255, 122, 92, 0.16)",
+	activeTextColor: "rgb(35, 41, 54)",
+	linkTextColor: "rgb(255, 174, 150)",
+	borderColor: "rgb(57, 65, 79)",
+	popupIconColor: "rgb(231, 234, 240)",
+	popupBackgroundColor: "rgb(46, 53, 69)",
+	popupTextColor: "rgb(231, 234, 240)",
+	popupActiveColor: "rgb(255, 122, 92)",
+	popupBorderColor: "rgb(63, 72, 89)",
+	buttonBackgroundColor: "rgb(255, 122, 92)",
+	buttonTextColor: "rgb(35, 41, 54)",
+	buttonActiveColor: "rgb(255, 150, 125)",
+	boxShadowColor: "rgba(10, 13, 20, 0.45)",
+	errorTextColor: "rgb(255, 138, 128)",
+	dangerColor: "rgb(239, 83, 80)",
+	scrollbarColor: "rgba(231, 234, 240, 0.18)",
 };
 
-const NOVA_LIGHT = {
-	darkenedPrimaryColor: "rgb(244, 244, 245)",
-	primaryColor: "rgb(255, 255, 255)",
-	primaryTextColor: "rgb(9, 9, 11)",
-	secondaryColor: "rgb(250, 250, 250)",
-	secondaryTextColor: "rgb(82, 82, 91)",
-	activeColor: "rgb(234, 88, 12)",
-	activeIconColor: "rgba(9, 9, 11, 0.08)",
+const KITE_LIGHT = {
+	darkenedPrimaryColor: "rgb(238, 235, 229)",
+	primaryColor: "rgb(246, 244, 240)",
+	primaryTextColor: "rgb(34, 38, 46)",
+	secondaryColor: "rgb(238, 235, 229)",
+	secondaryTextColor: "rgb(98, 106, 120)",
+	activeColor: "rgb(229, 96, 63)",
+	activeIconColor: "rgba(229, 96, 63, 0.12)",
 	activeTextColor: "rgb(255, 255, 255)",
-	linkTextColor: "rgb(194, 65, 12)",
-	borderColor: "rgb(228, 228, 231)",
-	popupIconColor: "rgb(9, 9, 11)",
-	popupBackgroundColor: "rgb(255, 255, 255)",
-	popupTextColor: "rgb(9, 9, 11)",
-	popupActiveColor: "rgb(234, 88, 12)",
-	popupBorderColor: "rgb(228, 228, 231)",
-	buttonBackgroundColor: "rgb(9, 9, 11)",
+	linkTextColor: "rgb(196, 74, 44)",
+	borderColor: "rgb(218, 213, 204)",
+	popupIconColor: "rgb(34, 38, 46)",
+	popupBackgroundColor: "rgb(252, 251, 249)",
+	popupTextColor: "rgb(34, 38, 46)",
+	popupActiveColor: "rgb(229, 96, 63)",
+	popupBorderColor: "rgb(218, 213, 204)",
+	buttonBackgroundColor: "rgb(229, 96, 63)",
 	buttonTextColor: "rgb(255, 255, 255)",
-	buttonActiveColor: "rgb(39, 39, 42)",
-	boxShadowColor: "rgba(9, 9, 11, 0.08)",
-	errorTextColor: "rgb(220, 38, 38)",
-	dangerColor: "rgb(220, 38, 38)",
-	scrollbarColor: "rgba(9, 9, 11, 0.15)",
+	buttonActiveColor: "rgb(205, 80, 50)",
+	boxShadowColor: "rgba(34, 38, 46, 0.1)",
+	errorTextColor: "rgb(200, 40, 40)",
+	dangerColor: "rgb(210, 45, 45)",
+	scrollbarColor: "rgba(34, 38, 46, 0.18)",
 };
 
 const system = createBuiltInTheme("System", "dark", "free");
 system.autoDarkened = true;
 
-const nova = createBuiltInTheme("Nova", "dark", "free");
-applyNovaPalette(nova, true);
+const kite = createBuiltInTheme("Kite", "dark", "free");
+applyKitePalette(kite, true);
 
-const novaLight = createBuiltInTheme("Nova Light", "light", "free");
-applyNovaPalette(novaLight, false);
+const kiteLight = createBuiltInTheme("Kite Light", "light", "free");
+applyKitePalette(kiteLight, false);
 
 export function getSystemEditorTheme(darkTheme) {
-	return darkTheme ? "novaDark" : "githubLight";
+	return darkTheme ? "kiteDark" : "githubLight";
 }
 
 /**
  * Update the system theme based on the user's preference. System follows the
- * device and uses the Nova palette.
+ * device and uses the Kite palette.
  * @param {boolean} darkTheme Whether the user prefers a dark theme.
  * @param {boolean} applyTheme Whether to apply the refreshed theme immediately.
  */
 export function updateSystemTheme(darkTheme, applyTheme = true) {
-	applyNovaPalette(system, darkTheme);
+	applyKitePalette(system, darkTheme);
 	system.preferredEditorTheme = getSystemEditorTheme(darkTheme);
 
 	if (applyTheme && appSettings?.value?.appTheme === "system") {
@@ -309,12 +309,12 @@ export function updateSystemTheme(darkTheme, applyTheme = true) {
 	}
 }
 
-function applyNovaPalette(theme, dark) {
-	const palette = dark ? NOVA_DARK : NOVA_LIGHT;
+function applyKitePalette(theme, dark) {
+	const palette = dark ? KITE_DARK : KITE_LIGHT;
 	theme.type = dark ? "dark" : "light";
 	Object.assign(theme, palette);
 	theme.preferredEditorTheme = getSystemEditorTheme(dark);
-	theme.preferredTerminalTheme = dark ? "nova" : "light";
+	theme.preferredTerminalTheme = dark ? "kite" : "light";
 }
 
 const glass = createBuiltInTheme("Glass");
@@ -793,9 +793,8 @@ custom.autoDarkened = true;
 
 export default [
 	system,
-	nova,
-	novaLight,
-	createBuiltInTheme("Legacy", "dark", "free"),
+	kite,
+	kiteLight,
 	dark,
 	light,
 	glass,

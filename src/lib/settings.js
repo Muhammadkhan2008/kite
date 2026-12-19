@@ -234,7 +234,7 @@ class Settings {
 			appIcon: "default",
 			iconTheme: "builtin",
 			showWelcomeOnStart: true,
-			uiStyle: "nova",
+			uiStyle: "kite",
 		};
 		this.value = structuredClone(this.#defaultSettings);
 	}

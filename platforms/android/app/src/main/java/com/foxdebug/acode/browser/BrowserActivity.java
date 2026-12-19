@@ -40,7 +40,7 @@ public class BrowserActivity extends Activity {
     browser.setUrl(url);
     setContentView(browser);
 
-    // Match Acode's editor behavior: the console WebView itself is resized when
+    // Match Kite's editor behavior: the console WebView itself is resized when
     // the software keyboard opens, so DOM viewport units and resize events work.
     getWindow().setSoftInputMode(
       WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE

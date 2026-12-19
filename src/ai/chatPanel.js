@@ -1,7 +1,7 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
 import { activeLanguage, selectedText } from "builtins/editorUtils";
-import NovaLogo from "components/novaLogo";
+import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
 import chat from "./client";
 import createComposer, { openAiSettings } from "./composer";
@@ -44,7 +44,7 @@ let composer;
 const ui = {};
 
 export default [
-	"nova-agent",
+	"kite-agent",
 	AI_SIDEBAR_ID,
 	"AI Agent",
 	initPanel,
@@ -143,7 +143,7 @@ function renderEmpty() {
 	const isAgent = mode === "agent";
 	timeline.custom(
 		<div className="ai-empty">
-			{NovaLogo({ size: 40 })}
+			{KiteLogo({ size: 40 })}
 			<h3>{isAgent ? "What should we build?" : "Ask anything"}</h3>
 			<p>
 				{isAgent

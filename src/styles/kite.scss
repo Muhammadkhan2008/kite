@@ -1,0 +1,355 @@
+// Kite: the app's own look. Changes colour, shape, typography and depth only;
+// sizes that the layout depends on (header, tabs, footer) stay untouched.
+
+:root {
+  --kite-mono: "JetBrains Mono", "Fira Code", ui-monospace, "Roboto Mono",
+    monospace;
+  --kite-solid: var(--button-background-color);
+  --kite-on-solid: var(--button-text-color);
+  --kite-radius: 14px;
+  --kite-surface: color-mix(in srgb, var(--secondary-color) 75%, var(--primary-color));
+  --kite-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+  --kite-ring: 0 0 0 3px color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+}
+
+.kite-logo {
+  display: inline-block;
+  flex-shrink: 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The agent's mark: drawn as a mask so it follows the text colour and never
+// depends on a glyph in the icon font.
+.icon.kite-agent::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z'/%3E%3Cpath d='M18 13.5l.95 2.55 2.55.95-2.55.95L18 20.5l-.95-2.55-2.55-.95 2.55-.95z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z'/%3E%3Cpath d='M18 13.5l.95 2.55 2.55.95-2.55.95L18 20.5l-.95-2.55-2.55-.95 2.55-.95z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.kite-ui {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--active-color) 30%, transparent);
+  }
+
+  // App bar
+  #root > header.tile,
+  wc-page > header.tile {
+    background: var(--primary-color);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: none;
+
+    > .text {
+      font-weight: 700;
+      letter-spacing: -0.2px;
+
+      .sub-text,
+      small {
+        font-weight: 500;
+        opacity: 0.6;
+      }
+    }
+
+    > .icon {
+      border-radius: 12px;
+
+      &:active {
+        background: var(--kite-hover);
+      }
+    }
+  }
+
+  // Editor tabs
+  .open-file-list {
+    background: var(--primary-color);
+    border-bottom: 1px solid var(--border-color);
+    box-sizing: border-box;
+    padding: 0 4px;
+    gap: 2px;
+
+    li.tile {
+      margin-top: 3px;
+      height: calc(100% - 3px);
+      border-radius: 9px 9px 0 0;
+      opacity: 0.65;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+
+      &.active {
+        opacity: 1;
+        border-top: none;
+        background: var(--secondary-color);
+        box-shadow: inset 0 -1.5px 0 var(--active-color);
+      }
+    }
+  }
+
+  // Sidebar
+  #sidebar {
+    background: var(--primary-color);
+    border-right: 1px solid var(--border-color);
+
+    &.phone {
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .apps {
+      background: color-mix(in srgb, var(--primary-color) 85%, #000);
+      border-right: 1px solid var(--border-color);
+
+      .app-icons-container .icon {
+        border-radius: 12px;
+
+        &.active {
+          color: var(--primary-text-color);
+          background: var(--kite-hover);
+
+          &::after {
+            background: var(--active-color);
+            width: 2px;
+          }
+        }
+      }
+    }
+
+    .header .title,
+    .title {
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+  }
+
+  // Quick tools bar
+  #quick-tools {
+    background: var(--primary-color);
+    border-top: 1px solid var(--border-color);
+
+    .icon,
+    [data-id] {
+      border-radius: 10px;
+    }
+  }
+
+  // Dialogs
+  .prompt {
+    border-radius: 20px !important;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    max-width: 340px;
+    width: calc(100vw - 40px);
+
+    .title {
+      font-weight: 700;
+      font-size: 1.15em;
+      letter-spacing: -0.2px;
+    }
+
+    .message {
+      line-height: 1.5;
+      opacity: 0.85;
+    }
+
+    .input,
+    input,
+    textarea.input {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      background: var(--kite-surface);
+
+      &:focus {
+        border: 1px solid color-mix(in srgb, var(--primary-text-color) 35%, transparent);
+        box-shadow: var(--kite-ring);
+      }
+    }
+
+    .button-container {
+      gap: 8px;
+      padding: 0 14px 14px;
+
+      > button {
+        border-radius: 12px;
+        min-height: 42px;
+        text-transform: none;
+        background: var(--kite-surface);
+        color: var(--popup-text-color);
+
+        &:last-child {
+          color: var(--kite-on-solid);
+          background: var(--kite-solid);
+          font-weight: 600;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          box-shadow: none;
+        }
+      }
+    }
+
+    &.select ul li,
+    ul li.tile {
+      border-radius: 10px;
+    }
+
+    & + .mask {
+      background: #000;
+      backdrop-filter: blur(2px);
+    }
+  }
+
+  // Command palette
+  #palette {
+    box-sizing: border-box;
+    top: 12px;
+    height: 48px;
+    border-radius: 16px;
+    padding: 0 14px;
+    background: var(--popup-background-color);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+    input {
+      font-size: 15px;
+      background: transparent;
+    }
+
+    & ~ #hints {
+      margin-top: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+
+      li.active,
+      .active {
+        background: var(--kite-hover) !important;
+        color: inherit !important;
+        box-shadow: inset 2px 0 0 var(--active-color);
+      }
+    }
+  }
+
+  // Context menu and toast
+  // Compact command menu: icon first, short rows, quiet separators
+  .context-menu {
+    min-width: 230px;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--popup-border-color);
+    box-shadow: 0 16px 40px var(--box-shadow-color);
+    animation: kite-menu-in 120ms ease-out 1;
+
+    hr {
+      margin: 5px 8px;
+      border-bottom-color: var(--border-color);
+    }
+
+    li {
+      height: 38px;
+      gap: 12px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 14px;
+
+      .icon {
+        order: -1;
+        width: 18px;
+        height: 18px;
+        font-size: 17px;
+        color: var(--secondary-text-color);
+      }
+
+      .text {
+        font-weight: 450;
+      }
+
+      &:active,
+      &:focus {
+        background-color: var(--kite-hover);
+
+        .icon {
+          color: var(--popup-active-color);
+        }
+      }
+
+      &.disabled {
+        opacity: 0.38;
+      }
+    }
+  }
+
+  @keyframes kite-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  #toast {
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  // Settings and list pages
+  wc-page.main-settings-page,
+  wc-page.detail-settings-page {
+    .settings-section-card {
+      width: auto;
+      margin: 0 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--kite-surface);
+      overflow: hidden;
+    }
+
+    .settings-section-label {
+      padding-left: 1.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+      opacity: 0.8;
+    }
+  }
+
+  wc-page.main-settings-page .settings-section-card > .list-item {
+    > .icon:first-child:not(.no-icon) {
+      width: 2.2rem;
+      min-width: 2.2rem;
+      height: 2.2rem;
+      font-size: 1.15rem;
+      border-radius: 10px;
+      color: var(--primary-text-color);
+      background: var(--kite-hover);
+      border: 1px solid var(--border-color);
+    }
+  }
+
+  // Inputs and buttons across pages
+  input[type="text"],
+  input[type="search"],
+  input[type="url"],
+  input[type="number"] {
+    caret-color: var(--active-color);
+  }
+
+  // Scrollbars
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+  }
+}

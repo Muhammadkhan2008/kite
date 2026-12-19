@@ -174,6 +174,6 @@ internal class FileChooser(private val host: Host) {
     }
 
     companion object {
-        private const val LOG_TAG = "AcodeFileChooser"
+        private const val LOG_TAG = "KiteFileChooser"
     }
 }

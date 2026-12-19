@@ -11,7 +11,7 @@ import { getRainbowBracketColors } from "cm/rainbowBrackets";
 import { getThemeById, getThemeConfig } from "cm/themes";
 
 /**
- * Maps Acode's editor settings and themes to @acode.app/canvas-view options.
+ * Maps Kite's editor settings and themes to @acode.app/canvas-view options.
  *
  * The canvas renderer draws line numbers, fold markers, the active line,
  * indent guides, rainbow brackets, whitespace, wrapping and scroll room
@@ -98,14 +98,14 @@ function highlightFromConfig(config: ThemeConfig): TokenStyleSpec[] {
 export type CanvasThemeSource = NonNullable<CanvasViewConfig["theme"]>;
 
 /**
- * The canvas theme for an Acode editor theme. canvas-view resolves the
+ * The canvas theme for an Kite editor theme. canvas-view resolves the
  * colors itself from the theme's own CSS (the `EditorView.theme` and
  * highlight style in the state: background, text, cursor, selection, active
  * line fill or frame, gutter, line numbers, matching brackets, selection
  * matches), like the DOM editor shows them, and again when the theme
  * compartment changes. The CSS is the only source for those: a theme's
  * config doesn't override it, so both renderers draw a theme the same.
- * This adds what the CSS doesn't say: Acode's own scrollbars, a
+ * This adds what the CSS doesn't say: Kite's own scrollbars, a
  * see-through canvas over a picture, the gutter border and config-only
  * syntax colors.
  */
@@ -141,7 +141,7 @@ export function getCanvasTheme(
 			gutterBackground: seeThrough ? undefined : css.gutterBackground,
 			// A line between the gutter and the code, when the theme asks.
 			gutterBorder: config.gutterBorder ?? css.gutterBorder,
-			// Acode draws its own (draggable) scrollbars over the editor.
+			// Kite draws its own (draggable) scrollbars over the editor.
 			scrollbar: "transparent",
 		};
 	};
@@ -250,7 +250,7 @@ export function getCanvasFont(settings: Settings, family: string): FontSpec {
 	};
 }
 
-/** Display options from Acode's editor settings (the live ones). */
+/** Display options from Kite's editor settings (the live ones). */
 export function getCanvasDisplayOptions(
 	settings: Settings,
 	{
@@ -345,7 +345,7 @@ function themeEntryKey(themeId: string): string {
 	if (!n) themeEntryIds.set(entry, (n = nextThemeEntryId++));
 	return String(n);
 }
-// Acode replaces `setTheme` on editor instances with its own (taking a theme
+// Kite replaces `setTheme` on editor instances with its own (taking a theme
 // id), so the view's method is called through the prototype.
 const setViewTheme = CanvasView.prototype.setTheme;
 

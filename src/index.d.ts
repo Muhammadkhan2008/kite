@@ -9,9 +9,9 @@ declare const KEYBINDING_FILE: string;
 declare const ANDROID_SDK_INT: number;
 declare const DOES_SUPPORT_THEME: boolean;
 declare const acode: {
-	webview: AcodeWebViewAPI;
-	require(module: "fullscreen"): AcodeFullscreenAPI;
-	require(module: "orientation"): AcodeOrientationAPI;
+	webview: KiteWebViewAPI;
+	require(module: "fullscreen"): KiteFullscreenAPI;
+	require(module: "orientation"): KiteOrientationAPI;
 	require(module: string): unknown;
 	[key: string]: unknown;
 };
@@ -85,8 +85,8 @@ interface Window {
 interface EditorManager {
 	editor?: import("@codemirror/view").EditorView;
 	isCodeMirror?: boolean;
-	activeFile?: AcodeFile;
-	getLspMetadata?: (file: AcodeFile) => LspFileMetadata | null;
+	activeFile?: KiteFile;
+	getLspMetadata?: (file: KiteFile) => LspFileMetadata | null;
 }
 
 interface LspFileMetadata {
@@ -94,14 +94,14 @@ interface LspFileMetadata {
 	languageId?: string;
 	languageName?: string;
 	view?: import("@codemirror/view").EditorView;
-	file?: AcodeFile;
+	file?: KiteFile;
 	rootUri?: string;
 }
 
 /**
- * Acode file object
+ * Kite file object
  */
-interface AcodeFile {
+interface KiteFile {
 	uri?: string;
 	name?: string;
 	session?: unknown;
@@ -380,7 +380,7 @@ interface AcodeWebViewEvents {
 	readonly DESTROYED: "destroyed";
 }
 
-interface AcodeWebViewAPI {
+interface KiteWebViewAPI {
 	create(options?: WebViewOptions): Promise<AcodeWebView>;
 	/** Feature support of the installed WebView provider. */
 	getCapabilities(): Promise<WebViewCapabilities>;
@@ -423,7 +423,7 @@ interface AcodeWebViewAPI {
 	};
 }
 
-interface AcodeFullscreenAPI {
+interface KiteFullscreenAPI {
 	/**
 	 * Claim Back for the current browser fullscreen owner, or release with null.
 	 * The callback must explicitly exit fullscreen when desired.
@@ -433,7 +433,7 @@ interface AcodeFullscreenAPI {
 }
 
 /** Fullscreen-scoped orientation requests resolve on native acceptance. */
-interface AcodeOrientationAPI {
+interface KiteOrientationAPI {
 	/** Requires a foreground browser fullscreen session. */
 	lock(mode: "landscape" | "portrait"): Promise<void>;
 	/** Restores the previous orientation policy, if overridden. */

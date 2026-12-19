@@ -1547,7 +1547,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 
 			if (ANDROID_SDK_INT === 29) {
 				const rootDirName = Bridge.file.externalRootDirectory;
-				const testDirName = "Acode_Test_file" + helpers.uuid();
+				const testDirName = "Kite_Test_file" + helpers.uuid();
 				const testDirFs = fsOperation(Url.join(rootDirName, testDirName));
 
 				try {

@@ -221,7 +221,7 @@ open class BaseWebActivity : AppCompatActivity() {
                 )
             }
         } catch (exception: JSONException) {
-            Log.e("Acode", "Permission callback failed", exception)
+            Log.e("Kite", "Permission callback failed", exception)
         }
     }
 

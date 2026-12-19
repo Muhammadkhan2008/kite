@@ -4,7 +4,7 @@ import toast from "components/toast";
 import { loadLspClient } from "./clientLoader";
 import { supportsBuiltinFormatting } from "./formattingSupport";
 import serverRegistry from "./serverRegistry";
-import type { AcodeApi, FileMetadata } from "./types";
+import type { FileMetadata, KiteApi } from "./types";
 
 interface Mode {
 	name?: string;
@@ -13,13 +13,13 @@ interface Mode {
 
 interface EditorManagerWithLsp {
 	editor?: EditorView;
-	activeFile?: AcodeFile;
-	getLspMetadata?: (file: AcodeFile) => FileMetadata | null;
+	activeFile?: KiteFile;
+	getLspMetadata?: (file: KiteFile) => FileMetadata | null;
 }
 
 function getActiveMetadata(
 	manager: EditorManagerWithLsp | undefined,
-	file: AcodeFile | undefined,
+	file: KiteFile | undefined,
 ): (FileMetadata & { view?: EditorView }) | null {
 	if (!manager?.getLspMetadata || !file) return null;
 	const metadata = manager.getLspMetadata(file);
@@ -30,7 +30,7 @@ function getActiveMetadata(
 	};
 }
 
-export function registerLspFormatter(acode: AcodeApi): void {
+export function registerLspFormatter(acode: KiteApi): void {
 	const languages = new Set<string>();
 	serverRegistry.listServers().forEach((server) => {
 		if (!supportsBuiltinFormatting(server)) return;

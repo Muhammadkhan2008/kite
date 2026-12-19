@@ -5,7 +5,7 @@ import { TestRunner } from "./tester";
 export async function runFsTests(writeOutput) {
 	const runner = new TestRunner("Filesystem API Tests");
 
-	const testDir = window.CACHE_STORAGE || "file:///sdcard/AcodeCache";
+	const testDir = window.CACHE_STORAGE || "file:///sdcard/KiteCache";
 
 	runner.test("CACHE_STORAGE is defined", (test) => {
 		test.assert(

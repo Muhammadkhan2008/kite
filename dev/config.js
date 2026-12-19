@@ -3,7 +3,7 @@ const path = require("node:path");
 const ads = require("../ads.json");
 const ID_PAID = "com.foxdebug.acode";
 const ID_FREE = "com.foxdebug.acodefree";
-const ID_CODENOVA = "com.codenova.app";
+const ID_KITE = "com.kite.editor";
 const BUILD_MODES = {
 	d: "dev",
 	dev: "dev",
@@ -58,9 +58,9 @@ function getAppConfig(platform = process.env.ACODE_PLATFORM || "android") {
 		fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
 	);
 	if (platform === "ios") return { variant: "free", targetId: appleAppId };
-	if (![ID_CODENOVA, ID_PAID, ID_FREE].includes(androidPackageId)) {
+	if (![ID_KITE, ID_PAID, ID_FREE].includes(androidPackageId)) {
 		throw new Error(
-			`Set package.json androidPackageId to ${ID_CODENOVA} (CodeNova), ${ID_PAID} (paid) or ${ID_FREE} (free).`,
+			`Set package.json androidPackageId to ${ID_KITE} (Kite), ${ID_PAID} (paid) or ${ID_FREE} (free).`,
 		);
 	}
 	return {

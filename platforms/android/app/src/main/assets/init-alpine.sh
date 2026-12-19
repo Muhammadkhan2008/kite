@@ -120,38 +120,36 @@ fi
     echo "$$" > "$PREFIX/pid"
     chmod +x "$PREFIX/axs"
 
-    if [ ! -e "$ALPINE_ROOT/etc/acode_motd" ]; then
-        cat <<EOF > "$ALPINE_ROOT/etc/acode_motd"
-Welcome to Alpine Linux in Acode!
+    if [ ! -e "$ALPINE_ROOT/etc/kite_motd" ]; then
+        cat <<EOF > "$ALPINE_ROOT/etc/kite_motd"
+Kite terminal · Alpine Linux
 
-Working with packages:
-
- - Search:  apk search <query>
- - Install: apk add <package>
- - Uninstall: apk del <package>
- - Upgrade: apk update && apk upgrade
+  apk add <package>     install (python3, nodejs, git, ...)
+  apk search <query>    find a package
+  apk del <package>     remove
+  kite <file|folder>    open in the editor
 
 EOF
     fi
 
-    # Create acode CLI tool
-    if [ ! -e "$ALPINE_ROOT/usr/local/bin/acode" ]; then
+    # Create kite CLI tool
+    if [ ! -e "$ALPINE_ROOT/usr/local/bin/kite" ]; then
         mkdir -p "$ALPINE_ROOT/usr/local/bin"
-        cat <<'ACODE_CLI' > "$ALPINE_ROOT/usr/local/bin/acode"
+        cat <<'KITE_CLI' > "$ALPINE_ROOT/usr/local/bin/kite"
 #!/bin/bash
-# acode - Open files/folders in Acode editor
-# Uses OSC escape sequences to communicate with the Acode terminal
+# kite - Open files/folders in Kite editor
+# Uses OSC escape sequences to communicate with the Kite terminal
 
 usage() {
-    echo "Usage: acode [file/folder...]"
+    echo "Usage: kite [file/folder...]"
     echo ""
-    echo "Open files or folders in Acode editor."
+    echo "Open files or folders in Kite editor."
     echo ""
     echo "Examples:"
-    echo "  acode file.txt      # Open a file"
-    echo "  acode .             # Open current folder"
-    echo "  acode ~/project     # Open a folder"
-    echo "  acode -h, --help    # Show this help"
+    echo "  kite file.txt      # Open a file"
+    echo "  kite .             # Open current folder"
+    echo "  kite ~/project     # Open a folder"
+    echo "  kite -h, --help    # Show this help"
 }
 
 get_abs_path() {
@@ -180,7 +178,7 @@ get_abs_path() {
     echo "$abs_path"
 }
 
-open_in_acode() {
+open_in_kite() {
     local path=$(get_abs_path "$1")
     local type="file"
     [[ -d "$path" ]] && type="folder"
@@ -191,7 +189,7 @@ open_in_acode() {
 }
 
 if [[ $# -eq 0 ]]; then
-    open_in_acode "."
+    open_in_kite "."
     exit 0
 fi
 
@@ -203,7 +201,7 @@ for arg in "$@"; do
             ;;
         *)
             if [[ -e "$arg" ]]; then
-                open_in_acode "$arg"
+                open_in_kite "$arg"
             else
                 echo "Error: '$arg' does not exist" >&2
                 exit 1
@@ -211,8 +209,8 @@ for arg in "$@"; do
             ;;
     esac
 done
-ACODE_CLI
-        chmod +x "$ALPINE_ROOT/usr/local/bin/acode"
+KITE_CLI
+        chmod +x "$ALPINE_ROOT/usr/local/bin/kite"
     fi
 
     # Create initrc if it doesn't exist
@@ -267,8 +265,8 @@ _shorten_path() {
 PROMPT_COMMAND='_PS1_PATH=$(_shorten_path); _PS1_EXIT=$?'
 
 # Display MOTD if available
-if [ -s /etc/acode_motd ]; then
-    cat /etc/acode_motd
+if [ -s /etc/kite_motd ]; then
+    cat /etc/kite_motd
 fi
 
 check_binary_execution() {
@@ -315,7 +313,7 @@ Then run the binary again.
     fi
 }
 
-_acode_preexec() {
+_kite_preexec() {
     # Skip commands executed by the trap itself
     [[ "$BASH_COMMAND" == trap* ]] && return
 
@@ -327,22 +325,22 @@ _acode_preexec() {
 if [ -d /sdcard ] || [ -d /storage ]; then
     # Preserve any existing DEBUG trap and append our handler instead of overwriting it.
     # This avoids clobbering user-installed preexec hooks (starship, fzf, bash-preexec, etc.).
-    __acode_existing_debug_trap="$(trap -p DEBUG 2>/dev/null)"
-    if [[ -n "${__acode_existing_debug_trap}" ]]; then
-        __acode_existing_cmd="$(printf "%s" "${__acode_existing_debug_trap}" | sed -E "s/.*'((.*)?)'.*/\1/")"
+    __kite_existing_debug_trap="$(trap -p DEBUG 2>/dev/null)"
+    if [[ -n "${__kite_existing_debug_trap}" ]]; then
+        __kite_existing_cmd="$(printf "%s" "${__kite_existing_debug_trap}" | sed -E "s/.*'((.*)?)'.*/\1/")"
     else
-        __acode_existing_cmd=""
+        __kite_existing_cmd=""
     fi
 
     # Only add our handler if it's not already present
-    if [[ "${__acode_existing_cmd}" != *"_acode_preexec"* ]]; then
-        if [[ -n "${__acode_existing_cmd}" ]]; then
-            trap "${__acode_existing_cmd}; _acode_preexec" DEBUG
+    if [[ "${__kite_existing_cmd}" != *"_kite_preexec"* ]]; then
+        if [[ -n "${__kite_existing_cmd}" ]]; then
+            trap "${__kite_existing_cmd}; _kite_preexec" DEBUG
         else
-            trap '_acode_preexec' DEBUG
+            trap '_kite_preexec' DEBUG
         fi
     fi
-    unset __acode_existing_debug_trap __acode_existing_cmd
+    unset __kite_existing_debug_trap __kite_existing_cmd
 fi
 
 # Command-not-found handler

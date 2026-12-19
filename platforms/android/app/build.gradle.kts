@@ -8,11 +8,11 @@ plugins {
 val acode = file("../../../package.json").parseJsonObject()
 val ads = file("../../../ads.json").parseJsonObject().jsonObject("android")!!
 val selectedEdition = mapOf(
-    "com.codenova.app" to "paid",
+    "com.kite.editor" to "paid",
     "com.foxdebug.acode" to "paid",
     "com.foxdebug.acodefree" to "free"
 )[acode["androidPackageId"] as String]
-    ?: throw GradleException("Set package.json androidPackageId to com.codenova.app, com.foxdebug.acode (paid) or com.foxdebug.acodefree (free).")
+    ?: throw GradleException("Set package.json androidPackageId to com.kite.editor, com.foxdebug.acode (paid) or com.foxdebug.acodefree (free).")
 val paidApplicationId = (acode["androidPackageId"] as String).takeIf { it != "com.foxdebug.acodefree" } ?: "com.foxdebug.acode"
 
 android {
@@ -74,8 +74,10 @@ android {
         }
         getByName("release") {
             manifestPlaceholders["admobAppId"] = ads.jsonObject("production")!!["appId"] as String
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // No R8 minify or resource shrinking: plugins and the JS bridge look
+            // classes and resources up by name at runtime.
+            isMinifyEnabled = false
+            isShrinkResources = false
             if (signingConfigs.getByName("release").storeFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }

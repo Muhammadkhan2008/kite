@@ -86,7 +86,8 @@ public class CrashActivity extends Activity {
         String webViewVersion = getWebViewVersion();
         String appLanguage = getAppLanguage();
 
-        fullReport = "Acode Crash Report\n" +
+        String appName = getApplicationInfo().loadLabel(getPackageManager()).toString();
+        fullReport = appName + " Crash Report\n" +
                 "==================\n" +
                 "WebView Version: " + webViewVersion + "\n" +
                 "App Language: " + appLanguage + "\n" +
@@ -114,7 +115,7 @@ public class CrashActivity extends Activity {
         rootLayout.setLayoutParams(rootParams);
 
         TextView titleView = new TextView(this);
-        titleView.setText("Acode Crashed");
+        titleView.setText(appName + " stopped working");
         titleView.setTextSize(24);
         titleView.setTextColor(colorPrimaryText);
         titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -126,7 +127,7 @@ public class CrashActivity extends Activity {
         rootLayout.addView(titleView);
 
         TextView descView = new TextView(this);
-        descView.setText("An unrecoverable exception occurred in Acode's native system. The application details and exception logs have been recorded below.");
+        descView.setText("Something went wrong and " + appName + " had to close. The details below help fix it: copy them into a bug report.");
         descView.setTextSize(14);
         descView.setTextColor(colorSecondaryText);
         LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(
@@ -221,7 +222,7 @@ public class CrashActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         buttonsLayout.setLayoutParams(buttonsParams);
 
-        TextView btnRestart = createButton("Restart Acode", colorButtonPrimaryText, colorButtonPrimaryBg, false);
+        TextView btnRestart = createButton("Restart " + appName, colorButtonPrimaryText, colorButtonPrimaryBg, false);
         btnRestart.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -241,7 +242,7 @@ public class CrashActivity extends Activity {
             @Override
             public void onClick(View v) {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Acode Crash Log", fullReport);
+                ClipData clip = ClipData.newPlainText(appName + " crash log", fullReport);
                 clipboard.setPrimaryClip(clip);
                 Toast.makeText(CrashActivity.this, "Copied report to clipboard!", Toast.LENGTH_SHORT).show();
             }

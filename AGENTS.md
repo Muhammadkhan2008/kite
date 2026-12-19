@@ -1,4 +1,4 @@
-# Acode — Coding Rules
+# Kite — Coding Rules
 
 ## Non-Negotiable
 

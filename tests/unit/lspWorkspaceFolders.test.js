@@ -28,8 +28,8 @@ describe("Tailwind document language IDs", () => {
 
 describe("workspace folder initialization", () => {
 	it("does not notify the server twice for the initial folder", async () => {
-		const { default: AcodeWorkspace } = await import("cm/lsp/workspace");
-		const workspace = new AcodeWorkspace(
+		const { default: KiteWorkspace } = await import("cm/lsp/workspace");
+		const workspace = new KiteWorkspace(
 			{ connected: false },
 			{ initialFolders: ["file:///data/user/0/app/project/"] },
 		);

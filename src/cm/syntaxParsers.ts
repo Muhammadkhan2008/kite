@@ -6,7 +6,7 @@ import type { Parser } from "@lezer/common";
  * configured like supportedModes.ts configures the editor's languages: the
  * worker only parses a document whose parser matches the editor's (same
  * node set, dialect and nested-language wrappers), and the editor parses
- * it itself otherwise. Several configurations share a name (Acode's
+ * it itself otherwise. Several configurations share a name (Kite's
  * JavaScript mode uses the JSX dialect, which is named "javascript" too),
  * so all of them are returned and the worker picks the matching one.
  */

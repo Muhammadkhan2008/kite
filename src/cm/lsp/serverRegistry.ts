@@ -8,8 +8,8 @@ import {
 	resolveJsTsLanguageId,
 } from "./servers/shared";
 import type {
-	AcodeClientConfig,
 	BridgeConfig,
+	KiteClientConfig,
 	LanguageResolverContext,
 	LauncherConfig,
 	LspServerDefinition,

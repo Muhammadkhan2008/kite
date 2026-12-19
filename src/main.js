@@ -10,7 +10,7 @@ import "styles/overrideAceStyle.scss";
 import "styles/wideScreen.scss";
 // Editor tabs use a shadow root that only links build/main.css.
 import "pages/welcome/welcome.scss";
-import "styles/nova.scss";
+import "styles/kite.scss";
 // Terminal code loads on demand; keep its styles in main.css as before.
 import "@xterm/xterm/css/xterm.css";
 
@@ -562,7 +562,7 @@ function showSftpMigrationReport({
 
 	alert(
 		"Some SFTP connections were removed",
-		`CodeNova could not move ${failures.length} saved SFTP connection${failures.length === 1 ? "" : "s"} into encrypted storage. The affected connection data and ${removedReferences} saved reference${removedReferences === 1 ? " were" : "s were"} removed so CodeNova could start safely. Please add the connection${failures.length === 1 ? "" : "s"} again.<br><br>${details}${recoveryMessage}`,
+		`Kite could not move ${failures.length} saved SFTP connection${failures.length === 1 ? "" : "s"} into encrypted storage. The affected connection data and ${removedReferences} saved reference${removedReferences === 1 ? " were" : "s were"} removed so Kite could start safely. Please add the connection${failures.length === 1 ? "" : "s"} again.<br><br>${details}${recoveryMessage}`,
 	);
 }
 
@@ -604,7 +604,7 @@ async function setDebugInfo() {
 	const chromeMatch = userAgent.match(/Chrome\/([0-9.]+)/);
 	const webviewVersion = chromeMatch ? chromeMatch[1] : "Unknown";
 	const webviewMajor = Number.parseInt(webviewVersion, 10);
-	const minWebviewMajor = window.__ACODE_MIN_WEBVIEW_MAJOR__ || 84;
+	const minWebviewMajor = window.__KITE_MIN_WEBVIEW_MAJOR__ || 84;
 	const webviewStatus =
 		Number.isFinite(webviewMajor) && webviewMajor < minWebviewMajor
 			? ` (minimum supported: ${minWebviewMajor})`
@@ -762,6 +762,7 @@ async function loadApp() {
 	editorManager.on("switch-file", initIconTooltips());
 	sidebarApps.init($sidebar);
 	await sidebarApps.loadApps();
+	(await import("agentCli")).default.mount();
 	try {
 		await builtins.load();
 	} catch (error) {

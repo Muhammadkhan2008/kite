@@ -373,13 +373,13 @@ public class AlpineDocumentProvider extends DocumentsProvider {
 
     private String getApplicationLabel() {
         Context context = getContext();
-        if (context == null) return "Acode";
+        if (context == null) return "Kite";
         PackageManager pm = context.getPackageManager();
         try {
             CharSequence label = pm.getApplicationLabel(context.getApplicationInfo());
-            return label != null ? label.toString() : "Acode";
+            return label != null ? label.toString() : "Kite";
         } catch (Exception ignored) {
-            return "Acode";
+            return "Kite";
         }
     }
 }

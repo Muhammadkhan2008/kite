@@ -1,13 +1,9 @@
 import fsOperation from "fileSystem";
 import select from "dialogs/select";
-import auth from "lib/auth";
-import config from "lib/config";
 import fileTypeHandler from "lib/fileTypeHandler";
 import { isInitialPluginLoadComplete } from "lib/loadPlugins";
 import openFile, { EXTERNAL_DOCUMENT_PATTERN } from "lib/openFile";
-import { BANNER_SUPPRESSION_REASON, setBannerSuppressed } from "lib/startAd";
 import helpers from "utils/helpers";
-import handleWebLink from "./webLink";
 
 /**
  * How long files opened from other apps wait for plugins at startup. After
@@ -38,9 +34,8 @@ export default async function HandleIntent(intent = {}) {
 			intent.fileUri ||
 			intent.data ||
 			intent.extras?.["android.intent.extra.STREAM"];
-		if (type === "VIEW" && (await handleWebLink(url))) return;
-		if (typeof url === "string" && url.startsWith("acode://")) {
-			const path = url.replace("acode://", "");
+		if (typeof url === "string" && url.startsWith("kite://")) {
+			const path = url.replace("kite://", "");
 			const [module, action, value] = path.split("/");
 
 			if (module === "auth" && action === "callback") {
@@ -58,30 +53,12 @@ export default async function HandleIntent(intent = {}) {
 			if (defaultPrevented) return;
 
 			if (module === "plugin" && action === "install") {
-				const { default: Plugin } = await import("pages/plugin");
-
-				if (!value || !/^([a-z0-9\.]+)$/.test(value)) {
-					return;
-				}
-
-				const installed = await fsOperation(PLUGIN_DIR, value).exists();
-				Plugin({ id: value, installed, install: action === "install" });
-			}
-
-			if (module === "pro") {
-				try {
-					const user = await auth.getLoggedInUser(true);
-					if (user.acode_pro) {
-						config.HAS_PRO = true;
-						setBannerSuppressed(BANNER_SUPPRESSION_REASON.PRO, true);
-						const settings = document.querySelector(
-							'[data-action="list-item"][data-key="removeads"',
-						);
-						if (settings) {
-							settings.remove();
-						}
-					}
-				} catch (error) {}
+				if (!value || !/^([a-z0-9._-]+)$/i.test(value)) return;
+				const { default: extensionStore } = await import("lib/extensionStore");
+				const listed = (await extensionStore.list()).find(
+					(item) => item.id === value,
+				);
+				if (listed) await extensionStore.install(listed);
 			}
 
 			return;

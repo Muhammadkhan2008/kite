@@ -32,7 +32,7 @@ export default function () {
 	);
 	const list = new Ref();
 	let cmPreview = null;
-	const previewDoc = `// CodeNova is awesome!\nconst message = "Welcome to CodeNova";\nconsole.log(message);`;
+	const previewDoc = `// Kite is awesome!\nconst message = "Welcome to Kite";\nconsole.log(message);`;
 
 	function destroyPreview(context) {
 		if (!cmPreview) return;
@@ -268,9 +268,9 @@ export default function () {
 					<span style={`color:${theme.foreground};`}>@</span>
 					<span style={`color:${theme.blue};`}>acode</span>
 					<span style={`color:${theme.foreground};`}>:~$ </span>
-					<span>echo "Hello, CodeNova!"</span>
+					<span>echo "Hello, Kite!"</span>
 				</div>
-				<div className="terminal-line terminal-output">Hello, CodeNova!</div>
+				<div className="terminal-line terminal-output">Hello, Kite!</div>
 				<div className="terminal-line terminal-prompt">
 					<span style={`color:${theme.green};`}>user</span>
 					<span style={`color:${theme.foreground};`}>@</span>
@@ -350,7 +350,7 @@ export default function () {
 		if (!ok) {
 			alert(
 				"Invalid theme",
-				"This editor theme is not compatible with CodeNova's CodeMirror runtime.",
+				"This editor theme is not compatible with Kite's CodeMirror runtime.",
 			);
 			return;
 		}

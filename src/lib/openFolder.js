@@ -32,10 +32,12 @@ import appSettings from "./settings";
 
 const isTermuxSafUri = (value = "") =>
 	value.startsWith("content://com.termux.documents/tree/");
-const isAcodeTerminalPublicSafUri = (value = "") =>
-	value.startsWith("content://com.foxdebug.acode.documents/tree/");
+const isKiteTerminalPublicSafUri = (value = "") =>
+	value.startsWith(
+		`content://${globalThis.BuildInfo?.packageName || "com.kite.editor"}.documents/tree/`,
+	);
 const isTerminalSafUri = (value = "") =>
-	isTermuxSafUri(value) || isAcodeTerminalPublicSafUri(value);
+	isTermuxSafUri(value) || isKiteTerminalPublicSafUri(value);
 
 const getTerminalPaths = () => {
 	const packageName = window.BuildInfo?.packageName || "com.foxdebug.acode";
@@ -48,7 +50,7 @@ const getTerminalPaths = () => {
 const isTerminalAccessiblePath = (url = "") => {
 	// iOS Alpine bind-mounts every app root at its host path.
 	if (platform.isIOS) return /^(file|alpine):\/\//.test(url);
-	if (isAcodeTerminalPublicSafUri(url)) return true;
+	if (isKiteTerminalPublicSafUri(url)) return true;
 	const { alpineRoot, publicDir } = getTerminalPaths();
 	const cleanUrl = url.replace(/^file:\/\//, "");
 	if (cleanUrl.startsWith(alpineRoot) || cleanUrl.startsWith(publicDir)) {
@@ -60,7 +62,7 @@ const isTerminalAccessiblePath = (url = "") => {
 const convertToProotPath = (url = "") => {
 	if (platform.isIOS) return iosGuestPath(url);
 	const { alpineRoot, publicDir } = getTerminalPaths();
-	if (isAcodeTerminalPublicSafUri(url)) {
+	if (isKiteTerminalPublicSafUri(url)) {
 		try {
 			const { docId } = Uri.parse(url);
 			const cleanDocId = /::/.test(url)
@@ -136,7 +138,7 @@ export const addedFolder = [];
  * @type {ClipBoard}
  */
 const clipBoard = { items: [], action: null };
-const ACODE_PLUGIN_MANIFEST_FILE = "plugin.json";
+const PLUGIN_MANIFEST_FILE = "plugin.json";
 /**
  * Open a folder in the sidebar
  * @param {string} _path
@@ -486,9 +488,7 @@ async function handleContextmenu(type, url, name, $target) {
 		options = [SELECT, COPY, CUT, COPY_RELATIVE_PATH, RENAME, REMOVE];
 		if (
 			url.toLowerCase().endsWith(".zip") &&
-			(await fsOperation(
-				Url.dirname(url) + ACODE_PLUGIN_MANIFEST_FILE,
-			).exists())
+			(await fsOperation(Url.dirname(url) + PLUGIN_MANIFEST_FILE).exists())
 		) {
 			options.push(INSTALL_PLUGIN);
 		}
@@ -612,9 +612,9 @@ function execOperation(type, action, url, $target, name) {
 	async function installPlugin() {
 		try {
 			const manifest = JSON.parse(
-				await fsOperation(
-					Url.dirname(url) + ACODE_PLUGIN_MANIFEST_FILE,
-				).readFile("utf8"),
+				await fsOperation(Url.dirname(url) + PLUGIN_MANIFEST_FILE).readFile(
+					"utf8",
+				),
 			);
 			const { default: installPlugin } = await import("lib/installPlugin");
 			await installPlugin(url, manifest.name);

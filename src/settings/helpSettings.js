@@ -1,26 +1,29 @@
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
 import defaultStrings from "lang/en-us.json";
-import config from "lib/config";
 
+/**
+ * Help that works offline: the guide, the FAQs and the bug report all ship
+ * with the app and never depend on a website.
+ */
 export default function help() {
-	const title = strings.help;
 	const items = [
 		{
-			key: "docs",
-			text: strings.documentation,
-			link: config.DOCS_URL,
-			chevron: true,
-		},
-		{
-			key: "help",
-			text: strings.help,
-			link: config.DISCUSSIONS_URL,
+			key: "guide",
+			text: "User guide",
+			info: "How the agent, terminal and extensions work",
 			chevron: true,
 		},
 		{
 			key: "faqs",
 			text: strings.faqs,
+			info: "Answers to common questions",
+			chevron: true,
+		},
+		{
+			key: "bug_report",
+			text: "Report a bug",
+			info: "Share a report with device info and the recent log",
 			chevron: true,
 		},
 		{
@@ -28,21 +31,15 @@ export default function help() {
 			text: strings["view log"] || "View log",
 			chevron: true,
 		},
-		{
-			key: "bug_report",
-			text: strings.bug_report,
-			link: config.ISSUES_URL,
-			chevron: true,
-		},
 	];
 
-	const page = settingsPage(title, items, onSelect, "separate", {
+	const page = settingsPage(strings.help, items, onSelect, "separate", {
 		preserveOrder: true,
 		pageClassName: "detail-settings-page",
 		listClassName: "detail-settings-list",
 		groupByDefault: true,
 	});
-	let openingFaqs = false;
+	let opening = false;
 	let closed = false;
 	page.onClose(() => {
 		closed = true;
@@ -54,18 +51,32 @@ export default function help() {
 			acode.exec("open-log-file");
 			return;
 		}
-		if (key !== "faqs" || openingFaqs || closed) return;
-		openingFaqs = true;
+		if (opening || closed) return;
+		opening = true;
 		try {
-			const { default: FAQs } = await import("pages/faqs/faqs");
-			if (closed || !page.getListElement().isConnected) return;
-			FAQs();
+			await open(key);
 		} catch (error) {
 			if (closed || !page.getListElement().isConnected) return;
-			console.error("Unable to open FAQs", error);
+			console.error("Unable to open help", error);
 			toast(strings["faqs load failed"] || defaultStrings["faqs load failed"]);
 		} finally {
-			openingFaqs = false;
+			opening = false;
 		}
+	}
+
+	async function open(key) {
+		if (key === "bug_report") {
+			const { default: BugReport } = await import("pages/bugReport/bugReport");
+			if (!closed) BugReport();
+			return;
+		}
+		const { default: FAQs } = await import("pages/faqs/faqs");
+		if (closed || !page.getListElement().isConnected) return;
+		if (key === "faqs") {
+			FAQs();
+			return;
+		}
+		const { default: guide } = await import("pages/faqs/guideData");
+		if (!closed) FAQs({ title: "User guide", items: guide, id: "guide" });
 	}
 }

@@ -235,7 +235,7 @@ wc-page {
         left: 0;
         height: 2px;
         width: 1px;
-        background-color: rgb(51, 153, 255);
+        background-color: rgb(255, 122, 92);
         background-color: var(--active-color);
         transform-origin: left center;
         z-index: 1;
@@ -385,7 +385,7 @@ wc-page {
     left: 0;
     width: 100%;
     z-index: 98;
-    background-color: rgb(153, 153, 255);
+    background-color: rgb(35, 41, 54);
     background-color: var(--primary-color);
     padding: 0 calc(1px + var(--safe-area-right)) 0 calc(1px + var(--safe-area-left));
     box-sizing: border-box;

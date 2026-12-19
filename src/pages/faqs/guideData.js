@@ -1,0 +1,79 @@
+/**
+ * Kite's user guide. It ships with the app, so it works offline.
+ */
+export default [
+	{
+		q: "Getting started",
+		a: `1. **Open a folder.** Tap **Open folder** on Home or in the Files panel. Pick a folder on your device, or use the terminal home at \`/public\`.
+2. **Add an AI key.** Open **Settings → AI**, choose a provider and paste your API key.
+3. **Ask the agent.** Type what you want on Home, for example *"Make a Flask todo app"*, and send.
+4. **Run it.** The agent runs commands in the Alpine terminal. You can also open a terminal yourself from the sidebar.`,
+	},
+	{
+		q: "The AI agent",
+		a: `The agent can read and search your project, create and edit files, open files in the editor and run shell commands in Alpine Linux.
+
+**Permission modes** (in the composer):
+- **Ask first**: every edit and command waits for your approval.
+- **Auto-edit**: file edits are applied, commands still ask.
+- **Full auto**: the agent works on its own. Use it only in folders you trust.
+
+Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Chats are kept per folder; open older ones from the history button.`,
+	},
+	{
+		q: "AI providers and keys",
+		a: `Supported: Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek, Mistral, xAI and any OpenAI-compatible server (for example a local Ollama).
+
+Keys are saved only on this device. They are not stored in settings backups and are sent only to the provider you chose. Kite does not charge for anything; your provider bills you directly. **Kite Cloud** (one subscription, no keys) is coming soon.`,
+	},
+	{
+		q: "Alpine Linux terminal",
+		a: `The first start downloads a small Alpine system (about 10 MB). After that it works offline.
+
+- \`apk add python3 nodejs npm git\` installs tools
+- \`apk search <name>\` finds packages
+- \`kite <file|folder>\` opens it in the editor
+- Your device storage is at \`/sdcard\`; the app's home folder is \`/public\`
+
+Terminals keep running in the background. Use the notification to stop them or keep the device awake for long builds.`,
+	},
+	{
+		q: "Extensions and themes",
+		a: `Open **Extensions** in the sidebar.
+
+- **Built-in**: 25 extensions that ship with Kite. Turn each on or off.
+- **Store**: themes and tools you can install with one tap.
+- **+** button: install from a GitHub repository (\`owner/repo\`), a link to a \`.zip\`, or a zip file on your device.
+
+Change the app theme in **Settings → Themes**. Kite and Kite Light are the defaults.`,
+	},
+	{
+		q: "Editing code",
+		a: `- **Command palette**: the ⌘ button or \`Ctrl+Shift+P\`
+- **Find / replace**: \`Ctrl+F\` / \`Ctrl+H\`
+- **Search in files**: the search panel in the sidebar
+- **Go to line**: \`Ctrl+G\`
+- **Save**: \`Ctrl+S\`, or turn on auto-save in **Settings → Editor**
+- **Format**: long-press in the editor and pick **Format**
+
+Language servers give completion and diagnostics for JavaScript, TypeScript, HTML, CSS and JSON out of the box.`,
+	},
+	{
+		q: "Preview and run",
+		a: `Open an HTML or Markdown file and press **Run** (▶). For servers, start one in the terminal, for example \`python3 -m http.server 8080\` or \`npm run dev\`, then open \`http://localhost:8080\` in the preview.`,
+	},
+	{
+		q: "Git, SFTP and FTP",
+		a: `Git works in the terminal: \`apk add git\`, then \`git clone\`, \`git commit\` and \`git push\` as usual. Use a personal access token as the password for HTTPS remotes.
+
+To edit files on a server, open the Files panel, tap **+** and choose **Add SFTP** or **Add FTP**.`,
+	},
+	{
+		q: "Backup and restore",
+		a: `**Settings → Backup** saves your settings, keybindings and installed extensions to a file. API keys are never included. Restore the file on any device to get the same setup.`,
+	},
+	{
+		q: "Reporting a problem",
+		a: `Go to **Settings → Help → Report a bug**. Describe what happened, keep **device info** and **recent log** switched on, and tap **Share report** to send it from the app of your choice, or **Copy** it.`,
+	},
+];

@@ -1,7 +1,9 @@
+import Url from "utils/Url";
 import bundledRegistry from "../../extensions/registry.json";
 import brand from "./brand";
 
-const CACHE_KEY = "codenova.extensionRegistry";
+const CACHE_KEY = "kite.extensionRegistry";
+const BUNDLED = "bundled:";
 const GITHUB_REPO =
 	/^(?:https?:\/\/github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i;
 
@@ -19,7 +21,7 @@ const GITHUB_REPO =
  * @property {string} [license]
  */
 
-export default { list, cached, resolveDownload, install };
+export default { list, cached, resolveDownload, install, iconUrl };
 
 /**
  * The store's extensions: the published registry when it can be reached,
@@ -33,7 +35,7 @@ async function list() {
 		});
 		if (!response.ok) throw new Error(`Registry: HTTP ${response.status}`);
 		const registry = await response.json();
-		const extensions = validate(registry);
+		const extensions = withBundled(validate(registry));
 		localStorage.setItem(CACHE_KEY, JSON.stringify(registry));
 		return extensions;
 	} catch (error) {
@@ -46,7 +48,7 @@ async function list() {
 function cached() {
 	try {
 		const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
-		if (saved) return validate(saved);
+		if (saved) return withBundled(validate(saved));
 	} catch {
 		// Fall through to the bundled copy.
 	}
@@ -61,6 +63,13 @@ function cached() {
  */
 async function resolveDownload(source) {
 	if (typeof source === "object") {
+		if (source.download?.startsWith(BUNDLED)) {
+			return Url.join(
+				ASSETS_DIRECTORY,
+				"extensions",
+				source.download.slice(BUNDLED.length),
+			);
+		}
 		return source.download || resolveDownload(source.repository);
 	}
 	const value = source.trim();
@@ -103,6 +112,28 @@ async function install(source) {
 		url,
 		typeof source === "object" ? source.name : undefined,
 	);
+}
+
+/**
+ * Image URL for a store entry. Kite's own extensions ship their icons in the
+ * app bundle.
+ * @param {StoreExtension} extension
+ */
+function iconUrl(extension) {
+	const { icon } = extension;
+	if (!icon?.startsWith(BUNDLED)) return icon || "";
+	return `extensions/${icon.slice(BUNDLED.length)}`;
+}
+
+/**
+ * Keeps the extensions that ship with this version listed even when a saved
+ * or published registry predates them.
+ * @param {StoreExtension[]} extensions
+ */
+function withBundled(extensions) {
+	const ids = new Set(extensions.map((item) => item.id));
+	const missing = validate(bundledRegistry).filter((item) => !ids.has(item.id));
+	return [...missing, ...extensions];
 }
 
 /** @returns {StoreExtension[]} */

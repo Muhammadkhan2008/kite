@@ -73,7 +73,7 @@ export interface TransportHandle {
 
 export interface TransportContext {
 	uri?: string;
-	file?: AcodeFile;
+	file?: KiteFile;
 	view?: EditorView;
 	languageId?: string;
 	rootUri?: string | null;
@@ -253,7 +253,7 @@ export interface BuiltinExtensionsConfig {
 	documentColors?: boolean;
 }
 
-export interface AcodeClientConfig {
+export interface KiteClientConfig {
 	useDefaultExtensions?: boolean;
 	builtinExtensions?: BuiltinExtensionsConfig;
 	extensions?: (Extension | LSPClientExtension)[];
@@ -271,7 +271,7 @@ export interface LanguageResolverContext {
 	languageId: string;
 	languageName?: string;
 	uri?: string;
-	file?: AcodeFile;
+	file?: KiteFile;
 }
 
 export interface DocumentUriContext extends RootUriContext {
@@ -288,7 +288,7 @@ export interface LspServerManifest {
 	transport?: TransportDescriptor;
 	initializationOptions?: Record<string, unknown>;
 	workspaceConfiguration?: Record<string, unknown>;
-	clientConfig?: Record<string, unknown> | AcodeClientConfig;
+	clientConfig?: Record<string, unknown> | KiteClientConfig;
 	startupTimeout?: number;
 	capabilityOverrides?: Record<string, unknown>;
 	rootUri?:
@@ -345,7 +345,7 @@ export interface LspServerDefinition {
 	transport: TransportDescriptor;
 	initializationOptions?: Record<string, unknown>;
 	workspaceConfiguration?: Record<string, unknown>;
-	clientConfig?: AcodeClientConfig;
+	clientConfig?: KiteClientConfig;
 	startupTimeout?: number;
 	capabilityOverrides?: Record<string, unknown>;
 	rootUri?:
@@ -372,7 +372,7 @@ export interface LspServerDefinition {
 
 export interface RootUriContext {
 	uri?: string;
-	file?: AcodeFile;
+	file?: KiteFile;
 	view?: EditorView;
 	languageId?: string;
 	rootUri?: string;
@@ -394,7 +394,7 @@ export interface FileMetadata {
 	languageId?: string;
 	languageName?: string;
 	view?: EditorView;
-	file?: AcodeFile;
+	file?: KiteFile;
 	rootUri?: string;
 }
 
@@ -603,7 +603,7 @@ export interface RawDiagnosticRelatedInformation {
 // Formatter Types
 // ============================================================================
 
-export interface AcodeApi {
+export interface KiteApi {
 	registerFormatter: (
 		id: string,
 		extensions: string[],
@@ -665,7 +665,7 @@ export interface LSPClientWithWorkspace {
 	workspace: WorkspaceWithFileAccess;
 }
 
-// Extend the LSPClient with Acode-specific properties
+// Extend the LSPClient with Kite-specific properties
 declare module "@acode.app/lsp-client" {
 	interface LSPClient {
 		__acodeLoggedInfo?: boolean;

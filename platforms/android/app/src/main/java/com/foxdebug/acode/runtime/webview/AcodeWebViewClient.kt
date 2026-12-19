@@ -32,7 +32,7 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
     }
 
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-        Log.e("AcodeWebViewClient","RenderProcessGone details: $detail")
+        Log.e("KiteWebViewClient","RenderProcessGone details: $detail")
         return super.onRenderProcessGone(view, detail)
     }
 

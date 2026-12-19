@@ -3,7 +3,7 @@
   --ai-raised: color-mix(in srgb, var(--primary-text-color) 6%, var(--secondary-color));
   --ai-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
   --ai-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-  --ai-mono: var(--nova-mono, ui-monospace, monospace);
+  --ai-mono: var(--kite-mono, ui-monospace, monospace);
 
   flex-shrink: 0;
   padding: 8px 12px 10px;

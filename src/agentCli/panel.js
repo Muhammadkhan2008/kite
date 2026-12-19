@@ -1,0 +1,177 @@
+import "./panel.scss";
+import { getWorkspace } from "agent/workspace";
+import { getProvider } from "ai/providers";
+import toast from "components/toast";
+import runner from "./runner";
+
+/**
+ * Sidebar chat for one installed CLI: each message runs the CLI once in
+ * Alpine and its output streams back as the reply.
+ * @param {import("./clis").AgentCli} cli
+ */
+export default function createPanel(cli) {
+	const state = { busy: false, runId: null, turns: 0 };
+	const $messages = <div className="cli-messages scroll" />;
+	const $input = (
+		<textarea
+			rows="1"
+			placeholder={`Message ${cli.name}…`}
+			onkeydown={onKey}
+			oninput={autosize}
+		/>
+	);
+	const $send = (
+		<button
+			type="button"
+			className="cli-send icon arrow_upward"
+			onclick={send}
+		/>
+	);
+	const $folder = <span className="cli-folder" />;
+
+	return [
+		`kite-cli-${cli.id}`,
+		`kite-cli-${cli.id}`,
+		cli.name,
+		init,
+		false,
+		refreshFolder,
+	];
+
+	function init(container) {
+		container.classList.add("cli-panel");
+		container.append(
+			<header className="cli-header">
+				<span className={`cli-badge kite-cli-${cli.id}`} />
+				<div>
+					<strong>{cli.name}</strong>
+					{$folder}
+				</div>
+				<span className="icon add" title="New session" onclick={reset} />
+			</header>,
+			$messages,
+			<div className="cli-composer">
+				{$input}
+				{$send}
+			</div>,
+		);
+		renderEmpty();
+		refreshFolder();
+	}
+
+	async function refreshFolder() {
+		const workspace = await getWorkspace();
+		$folder.textContent = workspace.terminalPath || "/public";
+	}
+
+	function renderEmpty() {
+		const missing = runner.missingKey(cli);
+		$messages.replaceChildren(
+			<div className="cli-empty">
+				<span className={`cli-badge large kite-cli-${cli.id}`} />
+				<strong>{cli.name}</strong>
+				<p>{cli.description}</p>
+				<p className="cli-note">
+					Runs in Alpine inside the open folder. Each reply may edit files and
+					run commands there.
+				</p>
+				{missing && (
+					<button
+						type="button"
+						className="cli-key"
+						onclick={() => acode.exec("open", "ai-settings")}
+					>
+						Add your {getProvider(missing)?.name || missing} key
+					</button>
+				)}
+			</div>,
+		);
+	}
+
+	async function send() {
+		if (state.busy) {
+			stopRun();
+			return;
+		}
+		const prompt = $input.value.trim();
+		if (!prompt) return;
+		const missing = runner.missingKey(cli);
+		if (missing) {
+			toast(`Add your ${getProvider(missing)?.name || missing} key first`);
+			acode.exec("open", "ai-settings");
+			return;
+		}
+		if (!state.turns) $messages.replaceChildren();
+		$input.value = "";
+		autosize();
+		$messages.append(<div className="cli-msg user">{prompt}</div>);
+		const $output = <pre className="cli-output" />;
+		const $reply = (
+			<div className="cli-msg reply running">
+				<span className="cli-status">Working…</span>
+				{$output}
+			</div>
+		);
+		$messages.append($reply);
+		scroll();
+		setBusy(true);
+		try {
+			const workspace = await getWorkspace();
+			const { id, done } = await runner.run(cli, prompt, {
+				cwd: workspace.terminalPath,
+				resume: state.turns > 0,
+				onOutput(text) {
+					$output.textContent += text;
+					scroll();
+				},
+			});
+			state.runId = id;
+			const code = await done;
+			state.turns++;
+			$reply.classList.remove("running");
+			$reply.querySelector(".cli-status").textContent =
+				code === 0 ? "Done" : `Exited with code ${code}`;
+			if (!$output.textContent.trim()) $output.textContent = "(no output)";
+		} catch (error) {
+			$reply.classList.remove("running");
+			$reply.classList.add("error");
+			$reply.querySelector(".cli-status").textContent =
+				error?.message || String(error);
+		} finally {
+			state.runId = null;
+			setBusy(false);
+			scroll();
+		}
+	}
+
+	function stopRun() {
+		if (state.runId) runner.stop(state.runId);
+	}
+
+	function reset() {
+		stopRun();
+		state.turns = 0;
+		renderEmpty();
+	}
+
+	function setBusy(busy) {
+		state.busy = busy;
+		$send.className = `cli-send icon ${busy ? "stop" : "arrow_upward"}`;
+	}
+
+	function onKey(event) {
+		if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+			event.preventDefault();
+			send();
+		}
+	}
+
+	function autosize() {
+		$input.style.height = "auto";
+		$input.style.height = `${Math.min($input.scrollHeight, 160)}px`;
+	}
+
+	function scroll() {
+		$messages.scrollTop = $messages.scrollHeight;
+	}
+}

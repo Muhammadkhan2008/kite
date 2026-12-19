@@ -114,6 +114,26 @@
     object-fit: cover;
   }
 
+  // Built-in extensions get a tinted tile per category
+  .ext-tile {
+    --tile: #8ea3c4;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tile) 20%, var(--secondary-color));
+    color: var(--tile);
+    font-size: 18px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile) 28%, transparent);
+
+    &[data-category="AI"] { --tile: #ff7a5c; }
+    &[data-category="Encoding"] { --tile: #7cb7ff; }
+    &[data-category="Generators"] { --tile: #f2b84b; }
+    &[data-category="Navigation"] { --tile: #5fcfa8; }
+    &[data-category="Productivity"] { --tile: #c39bff; }
+    &[data-category="Terminal"] { --tile: #9fd36b; }
+    &[data-category="Text"] { --tile: #ff8fb1; }
+  }
+
   .ext-text {
     flex: 1;
     min-width: 0;
@@ -160,6 +180,36 @@
 
     &:disabled {
       opacity: 0.6;
+    }
+
+    &.secondary {
+      background: transparent;
+      color: var(--active-color);
+      box-shadow: inset 0 0 0 1px var(--border-color);
+    }
+  }
+
+  .ext-cli {
+    .cli-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--active-color) 16%, var(--secondary-color));
+      color: var(--active-color);
+      font-size: 12px;
+    }
+
+    .ext-log {
+      color: var(--active-color);
+      font-family: var(--editor-font-family, monospace);
+      font-size: 10.5px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+
+      &:empty {
+        display: none;
+      }
     }
   }
 

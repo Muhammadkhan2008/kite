@@ -45,7 +45,7 @@ describe("plugin review dates", () => {
 		);
 	});
 
-	it("normalizes Acode-specific locale codes", () => {
+	it("normalizes Kite-specific locale codes", () => {
 		expect(getIntlLocale("pu-in")).toBe("pa-IN");
 		expect(getIntlLocale("ir-fa")).toBe("fa-IR");
 		expect(getIntlLocale("mm-unicode")).toBe("my-MM");

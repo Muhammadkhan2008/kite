@@ -6,6 +6,10 @@ import type {
 	WorkspaceKind,
 } from "./types";
 
+// SAF tree served by the app's own Alpine document provider
+const BUILTIN_ALPINE_SAF =
+	/^content:\/\/com\.(?:kite\.editor|foxdebug\.acode(?:free)?)\.documents\//i;
+
 export const BUILTIN_ALPINE_RUNTIME_ID = "builtin-alpine";
 export const EXTERNAL_WEBSOCKET_RUNTIME_ID = "external-websocket";
 export const WEB_WORKER_RUNTIME_ID = "web-worker";
@@ -186,7 +190,7 @@ export function inferWorkspaceKind(
 	}
 	if (scheme !== "content") return "unknown";
 
-	if (/^content:\/\/com\.foxdebug\.acode(?:free)?\.documents\//i.test(uri)) {
+	if (BUILTIN_ALPINE_SAF.test(uri)) {
 		return "builtin-alpine";
 	}
 	if (/termux/i.test(uri)) return "termux-saf";
@@ -207,7 +211,7 @@ export function isBuiltinAlpineAccessible(
 	if (scheme === "alpine") return true;
 	if (scheme !== "content") return false;
 
-	return /^content:\/\/com\.foxdebug\.acode(?:free)?\.documents\//i.test(uri);
+	return BUILTIN_ALPINE_SAF.test(uri);
 }
 
 export default {

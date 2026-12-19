@@ -3,7 +3,7 @@ import type { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 
 /**
- * The editor renderers Acode can create. "dom" is CodeMirror's own
+ * The editor renderers Kite can create. "dom" is CodeMirror's own
  * EditorView; "canvas" is @acode.app/canvas-view, which draws the text with
  * the GPU on CodeMirror's state (opt-in, experimental).
  */
@@ -42,7 +42,7 @@ export function isCanvasView(view: unknown): view is CanvasView {
 
 /**
  * Create the editor view for a pane. Code after construction treats both
- * kinds the same: CanvasView implements the EditorView members Acode and
+ * kinds the same: CanvasView implements the EditorView members Kite and
  * CodeMirror's commands use (`state`, `dispatch`, `setState`, `scrollDOM`,
  * `contentDOM`, `coordsAtPos`, `requestMeasure`...).
  */

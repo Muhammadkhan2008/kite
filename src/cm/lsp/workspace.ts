@@ -7,7 +7,7 @@ import { forgetPullDiagnostics, schedulePullDiagnostics } from "./diagnostics";
 import { addLspLogFor, type LspLogLevel } from "./logs";
 import type { WorkspaceFileUpdate, WorkspaceOptions } from "./types";
 
-class AcodeWorkspaceFile implements WorkspaceFile {
+class KiteWorkspaceFile implements WorkspaceFile {
 	uri: string;
 	languageId: string;
 	version: number;
@@ -37,11 +37,11 @@ class AcodeWorkspaceFile implements WorkspaceFile {
 	}
 }
 
-export default class AcodeWorkspace extends Workspace {
-	files: AcodeWorkspaceFile[];
+export default class KiteWorkspace extends Workspace {
+	files: KiteWorkspaceFile[];
 	options: WorkspaceOptions;
 
-	#fileMap: Map<string, AcodeWorkspaceFile>;
+	#fileMap: Map<string, KiteWorkspaceFile>;
 	#versions: Record<string, number>;
 	#workspaceFolders: Set<string>;
 
@@ -68,7 +68,7 @@ export default class AcodeWorkspace extends Workspace {
 		uri: string,
 		languageId: string,
 		view: EditorView,
-	): AcodeWorkspaceFile {
+	): KiteWorkspaceFile {
 		let file = this.#fileMap.get(uri);
 		if (!file) {
 			const doc = view.state?.doc;
@@ -77,7 +77,7 @@ export default class AcodeWorkspace extends Workspace {
 					`Cannot create workspace file without document: ${uri}`,
 				);
 			}
-			file = new AcodeWorkspaceFile(
+			file = new KiteWorkspaceFile(
 				uri,
 				languageId,
 				this.#nextFileVersion(uri),
@@ -92,11 +92,11 @@ export default class AcodeWorkspace extends Workspace {
 		return file;
 	}
 
-	#getFileEntry(uri: string): AcodeWorkspaceFile | null {
+	#getFileEntry(uri: string): KiteWorkspaceFile | null {
 		return this.#fileMap.get(uri) ?? null;
 	}
 
-	#removeFileEntry(file: AcodeWorkspaceFile): void {
+	#removeFileEntry(file: KiteWorkspaceFile): void {
 		this.#fileMap.delete(file.uri);
 		this.files = this.files.filter((candidate) => candidate !== file);
 	}
@@ -170,11 +170,11 @@ export default class AcodeWorkspace extends Workspace {
 		}
 	}
 
-	getFile(uri: string): AcodeWorkspaceFile | null {
+	getFile(uri: string): KiteWorkspaceFile | null {
 		return this.#getFileEntry(uri);
 	}
 
-	requestFile(uri: string): Promise<AcodeWorkspaceFile | null> {
+	requestFile(uri: string): Promise<KiteWorkspaceFile | null> {
 		return Promise.resolve(this.#getFileEntry(uri));
 	}
 

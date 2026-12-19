@@ -92,7 +92,7 @@ export function createEditorReadOnlyExtension(
 	// cut, paste and drops, takes focus without opening the keyboard (so
 	// its cursor shows and hardware-keyboard shortcuts work), and drops
 	// focus when the editor becomes read-only. It stays editable; only the
-	// filter for Acode's own editing commands applies.
+	// filter for Kite's own editing commands applies.
 	if (canvas) {
 		return [
 			EditorState.readOnly.of(readOnly),

@@ -156,7 +156,7 @@ addMode(
 // tokenizers and that the official Additional Language Modes plugin
 // (acode.additional.langmodes) provides as Lezer grammars. They are left out
 // so the plugin registers them under their canonical names; without it, these
-// files fall back to plain text and Acode recommends the plugin.
+// files fall back to plain text and Kite recommends the plugin.
 const PLUGIN_PROVIDED_LANGUAGES = new Set([
 	"clojure",
 	"clojurescript",
