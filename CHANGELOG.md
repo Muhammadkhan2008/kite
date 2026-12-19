@@ -1,5 +1,28 @@
 # Change Log
 
+## v1.2.0
+
+### Install anything in the terminal
+- Type a missing command and Kite offers to install it: press Enter and it runs `apk add`, then runs your command.
+- New `kite-install <name>`: finds the right Alpine package by command or package name.
+- `sudo` works in install scripts, and `pip install` works without the "externally managed" error. Glibc programs can run after installing gcompat from Dev Tools.
+- Tools installed by pip, npm, go, cargo, bun and deno are on the PATH.
+
+### Dev Tools
+- A new page (Welcome → Toolkit, Profile, or the command palette) with one-tap setup for:
+  - **GitHub CLI:** sign in with a token, clone, list repos, set your git name and email.
+  - **Docker CLI:** install, log in to Docker Hub, and run Docker on your VPS over SSH.
+  - **Ollama:** install, start, download a model and use it as Kite's AI.
+  - **VPS & SSH:** save servers, connect, make an SSH key and copy it to a server.
+  - **Tokens:** GitHub, Docker Hub, Hugging Face and npm tokens stay on this device and never appear in the terminal.
+
+### Fixes from screen recordings
+- No more "keybinding conflict" toast after the update.
+- Model picker with search and a free-models filter; tap the model name under the chat box to change it.
+- Agent and Ask chats are separate, and errors show a button to fix them (choose another model, open AI settings).
+- Rate limits wait and retry once. Empty replies show a clear error.
+- Slimmer scrollbars, a shorter terminal welcome, friendly names in Running processes, and an "Add API key" button for agent CLIs.
+
 ## v1.1.1
 
 - **Run any file:** the Run button now shows for Python, C, C++, Java, Go, Rust, Node, Ruby, PHP, Lua, shell and more. It saves the file and runs it in the terminal, installing the language with apk the first time.

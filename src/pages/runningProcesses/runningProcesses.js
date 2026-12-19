@@ -336,7 +336,20 @@ export default function RunningProcesses() {
 	}
 }
 
+/** Names of Kite's own helpers, shown in words people understand. */
+const FRIENDLY_NAMES = {
+	"init-alpine.sh": "Alpine Linux (proot)",
+	initrc: "Terminal shell",
+	axs: "Terminal server",
+	"com.kite.editor": "Kite app",
+};
+
 function extractProcessName(command, fallbackName) {
+	const name = rawProcessName(command, fallbackName);
+	return FRIENDLY_NAMES[name] || name;
+}
+
+function rawProcessName(command, fallbackName) {
 	if (!command) return fallbackName || "unknown";
 
 	const args = command.trim().split(/\s+/);

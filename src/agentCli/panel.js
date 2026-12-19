@@ -1,7 +1,9 @@
 import "./panel.scss";
 import { getWorkspace } from "agent/workspace";
+import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
 import toast from "components/toast";
+import prompt from "dialogs/prompt";
 import runner from "./runner";
 
 /**
@@ -59,6 +61,19 @@ export default function createPanel(cli) {
 		refreshFolder();
 	}
 
+	async function askKey(providerId) {
+		const provider = getProvider(providerId);
+		const key = await prompt(
+			`${provider?.name || providerId} API key (stays on this device)`,
+			"",
+			"text",
+		);
+		if (!key?.trim()) return;
+		aiConfig.setKey(providerId, key.trim());
+		toast("API key saved on this device");
+		renderEmpty();
+	}
+
 	async function refreshFolder() {
 		const workspace = await getWorkspace();
 		$folder.textContent = workspace.terminalPath || "/public";
@@ -79,9 +94,9 @@ export default function createPanel(cli) {
 					<button
 						type="button"
 						className="cli-key"
-						onclick={() => acode.exec("open", "ai-settings")}
+						onclick={() => askKey(missing)}
 					>
-						Add your {getProvider(missing)?.name || missing} key
+						Add API key
 					</button>
 				)}
 			</div>,

@@ -120,17 +120,79 @@ fi
     echo "$$" > "$PREFIX/pid"
     chmod +x "$PREFIX/axs"
 
-    if [ ! -e "$ALPINE_ROOT/etc/kite_motd" ]; then
-        cat <<EOF > "$ALPINE_ROOT/etc/kite_motd"
+    # Short lines so the welcome fits a narrow phone or the bottom panel.
+    cat <<EOF > "$ALPINE_ROOT/etc/kite_motd"
 Kite terminal · Alpine Linux
-
-  apk add <package>     install (python3, nodejs, git, ...)
-  apk search <query>    find a package
-  apk del <package>     remove
-  kite <file|folder>    open in the editor
+  kite-install <x> install a package or command
+  apk search <q>   find a package
+  kite <path>      open in the editor
+  Missing a command? Kite offers to install it.
 
 EOF
+
+    # Kite helpers are rewritten on every start so updates reach old installs.
+    mkdir -p "$ALPINE_ROOT/usr/local/bin" "$ALPINE_ROOT/etc/profile.d"
+
+    # proot already runs as root; many install scripts still call sudo.
+    if [ ! -e "$ALPINE_ROOT/usr/bin/sudo" ]; then
+        cat <<'SUDO' > "$ALPINE_ROOT/usr/local/bin/sudo"
+#!/bin/sh
+# Kite: everything already runs as root here, so sudo just runs the command.
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -E|-H|-S|-n|-k|--preserve-env|--preserve-env=*) shift ;;
+        -u) shift 2 ;;
+        --) shift; break ;;
+        *) break ;;
+    esac
+done
+[ $# -eq 0 ] && exit 0
+exec "$@"
+SUDO
+        chmod +x "$ALPINE_ROOT/usr/local/bin/sudo"
     fi
+
+    # Alpine marks its Python as externally managed; let pip install anyway.
+    if [ ! -f "$ALPINE_ROOT/etc/pip.conf" ]; then
+        printf '[global]\nbreak-system-packages = true\nroot-user-action = ignore\n' > "$ALPINE_ROOT/etc/pip.conf"
+    fi
+
+    cat <<'PROFILE' > "$ALPINE_ROOT/etc/profile.d/kite.sh"
+# Kite: user-level bin folders that pip, npm, go, cargo and bun install into.
+for kite_dir in "$HOME/.local/bin" "$HOME/.npm-global/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.bun/bin" "$HOME/.deno/bin"; do
+    case ":$PATH:" in
+        *":$kite_dir:"*) ;;
+        *) PATH="$PATH:$kite_dir" ;;
+    esac
+done
+export PATH
+unset kite_dir
+export PIP_BREAK_SYSTEM_PACKAGES=1
+export PIP_ROOT_USER_ACTION=ignore
+PROFILE
+
+    cat <<'INSTALL' > "$ALPINE_ROOT/usr/local/bin/kite-install"
+#!/bin/sh
+# kite-install <command|package>... finds the Alpine package and installs it.
+if [ $# -eq 0 ]; then
+    echo "Usage: kite-install <command or package>..."
+    exit 1
+fi
+status=0
+for name in "$@"; do
+    if apk add "$name" 2>/dev/null; then continue; fi
+    pkg=$(apk search -x "cmd:$name" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
+    if [ -z "$pkg" ]; then
+        apk update >/dev/null 2>&1
+        pkg=$(apk search -x "cmd:$name" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
+    fi
+    if [ -n "$pkg" ] && apk add "$pkg"; then continue; fi
+    echo "No Alpine package for '$name'. Try: pip install $name  or  npm i -g $name" >&2
+    status=1
+done
+exit $status
+INSTALL
+    chmod +x "$ALPINE_ROOT/usr/local/bin/kite-install"
 
     # Create kite CLI tool
     if [ ! -e "$ALPINE_ROOT/usr/local/bin/kite" ]; then
@@ -215,8 +277,11 @@ KITE_CLI
 
     # Create initrc if it doesn't exist
     #initrc runs in bash so we can use bash features
-if [ ! -e "$ALPINE_ROOT/initrc" ]; then
+# initrc belongs to Kite (users customise ~/.bashrc), so a newer version
+# replaces it.
+if ! grep -q 'kite-initrc-v2' "$ALPINE_ROOT/initrc" 2>/dev/null; then
     cat <<'EOF' > "$ALPINE_ROOT/initrc"
+# kite-initrc-v2
 # Source rc files if they exist
 
 if [ -f "/etc/profile" ]; then
@@ -343,21 +408,34 @@ if [ -d /sdcard ] || [ -d /storage ]; then
     unset __kite_existing_debug_trap __kite_existing_cmd
 fi
 
-# Command-not-found handler
+# Command-not-found handler: finds the package and offers to install it.
 command_not_found_handle() {
-    cmd="$1"
-    pkg=""
-    green="\e[1;32m"
-    reset="\e[0m"
+    local cmd="$1" pkg="" answer=""
+    local green="\e[1;32m" reset="\e[0m"
 
-    pkg=$(apk search -x "cmd:$cmd" 2>/dev/null | awk -F'-[0-9]' '{print $1}' | head -n 1)
+    pkg=$(apk search -x "cmd:$cmd" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
 
-    if [ -n "$pkg" ]; then
-        echo -e "The program '$cmd' is not installed.\nInstall it by executing:\n ${green}apk add $pkg${reset}" >&2
-    else
-        echo "The program '$cmd' is not installed and no package provides it." >&2
+    if [ -z "$pkg" ]; then
+        echo "'$cmd' is not installed and no Alpine package provides it." >&2
+        echo "Try: pip install $cmd  or  npm i -g $cmd" >&2
+        return 127
     fi
 
+    if [ -t 0 ] && [ -t 1 ]; then
+        printf "'%s' is not installed. Install ${green}%s${reset} now? [Y/n] " "$cmd" "$pkg" >&2
+        read -r answer
+        case "$answer" in
+            ""|y|Y|yes)
+                if apk add "$pkg"; then
+                    hash -r
+                    "$@"
+                    return $?
+                fi
+                ;;
+        esac
+    else
+        echo -e "'$cmd' is not installed. Install it with:\n ${green}apk add $pkg${reset}" >&2
+    fi
     return 127
 }
 

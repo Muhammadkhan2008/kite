@@ -530,6 +530,12 @@ const commands = {
 				).default();
 				break;
 
+			case "dev-tools":
+				(
+					await import(/* webpackChunkName: "devTools" */ "pages/devTools")
+				).default();
+				break;
+
 			case "builtin-extensions":
 				(
 					await import(

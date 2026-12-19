@@ -31,7 +31,9 @@ const SUGGESTIONS = [
 ];
 
 const agent = new Agent();
-const timeline = new Timeline();
+/** Agent and Ask keep separate conversations. */
+const timelines = { agent: new Timeline(), ask: new Timeline() };
+let timeline = timelines.agent;
 /** @type {import("./client").ChatMessage[]} */
 const askHistory = [];
 let mode = localStorage.getItem("ai.panel.mode") === "ask" ? "ask" : "agent";
@@ -96,7 +98,8 @@ function initPanel(container) {
 				onclick={openAiSettings}
 			></span>
 		</div>,
-		timeline.$el,
+		timelines.agent.$el,
+		timelines.ask.$el,
 		composer.$el,
 	);
 
@@ -125,6 +128,9 @@ function flushPending() {
 
 function setMode(next) {
 	mode = next;
+	timeline = timelines[mode];
+	timelines.agent.$el.hidden = mode !== "agent";
+	timelines.ask.$el.hidden = mode !== "ask";
 	localStorage.setItem("ai.panel.mode", mode);
 	for (const $item of ui.modes.children) {
 		$item.classList.toggle("active", $item.dataset.mode === mode);
@@ -182,29 +188,48 @@ async function send() {
 		openAiSettings();
 		return;
 	}
-	if (timeline.isEmpty) timeline.clear();
+	const tl = timeline;
+	if (tl.isEmpty) tl.clear();
 	composer.clear();
-	timeline.userBubble(text);
+	tl.userBubble(text);
 	controller = new AbortController();
 	composer.setBusy(true);
 
 	try {
-		if (mode === "agent") await runAgent(text, controller.signal);
-		else await runAsk(text, controller.signal);
+		if (mode === "agent") await runAgent(tl, text, controller.signal);
+		else await runAsk(tl, text, controller.signal);
 	} catch (error) {
 		const aborted = error?.name === "AbortError";
-		timeline.notice(
-			aborted ? "Stopped." : error.message || String(error),
-			!aborted,
-		);
+		const message = aborted ? "Stopped." : error.message || String(error);
+		tl.notice(message, !aborted, aborted ? null : errorAction(message));
 	} finally {
 		controller = null;
-		timeline.hideThinking();
+		tl.hideThinking();
 		composer.setBusy(false);
 	}
 }
 
-async function runAgent(text, signal) {
+/** A one-tap fix for errors the user can solve in settings. */
+function errorAction(message) {
+	if (
+		/cannot use tools|no credit|credits|model .*not found|not a valid model|no endpoints/i.test(
+			message,
+		)
+	) {
+		return { label: "Choose another model", run: changeModel };
+	}
+	if (/api key|rejected|unauthori[sz]ed|401|403/i.test(message)) {
+		return { label: "Open AI settings", run: openAiSettings };
+	}
+	return null;
+}
+
+async function changeModel() {
+	const { pickModel } = await import("settings/aiSettings");
+	if (await pickModel()) composer.refresh();
+}
+
+async function runAgent(timeline, text, signal) {
 	const cards = new Map();
 	await agent.run(
 		text,
@@ -231,7 +256,7 @@ async function runAgent(text, signal) {
 	);
 }
 
-async function runAsk(text, signal) {
+async function runAsk(timeline, text, signal) {
 	askHistory.push({ role: "user", content: withContext(text) });
 	const $reply = timeline.assistant();
 	$reply.classList.add("loading");
@@ -241,8 +266,18 @@ async function runAsk(text, signal) {
 			signal,
 			onToken: (_, full) => timeline.render($reply, full),
 		});
+		if (!reply.trim()) {
+			askHistory.pop();
+			$reply.remove();
+			timeline.notice(
+				"The model sent an empty answer. Thinking models sometimes use every token before replying. Send again, raise Max tokens, or pick another model.",
+				true,
+				{ label: "Choose another model", run: changeModel },
+			);
+			return;
+		}
 		askHistory.push({ role: "assistant", content: reply });
-		timeline.render($reply, reply || "_(empty reply)_");
+		timeline.render($reply, reply);
 	} catch (error) {
 		askHistory.pop();
 		$reply.remove();
@@ -266,7 +301,7 @@ function withContext(text) {
 
 function clearChat() {
 	controller?.abort();
-	agent.reset();
-	askHistory.length = 0;
+	if (mode === "agent") agent.reset();
+	else askHistory.length = 0;
 	renderEmpty();
 }

@@ -23,6 +23,9 @@ export default function Profile() {
 			{link("kite-agent", "AI providers and models", () =>
 				openPage("ai-settings"),
 			)}
+			{link("github", "Dev Tools · GitHub, Docker, SSH", () =>
+				openPage("dev-tools"),
+			)}
 			{link("settings", "Settings", () => openPage("settings"))}
 			{link("extension", "Extensions", () => openPage("plugins"))}
 			{link("color_lenspalette", "Themes", () => themeSetting())}

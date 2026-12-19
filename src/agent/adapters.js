@@ -62,6 +62,11 @@ export default async function complete({ system, messages, tools, signal }) {
 			maxTokens = affordable;
 			continue;
 		}
+		const wait = retryAfterSeconds(response, message);
+		if (attempt === 0 && wait) {
+			await sleep(wait * 1000, signal);
+			continue;
+		}
 		throw new Error(friendlyError(response.status, message, provider));
 	}
 	throw new Error("The model did not answer");
@@ -76,6 +81,28 @@ export function affordableTokens(status, message) {
 	const match = /can only afford (\d+)/i.exec(message);
 	const tokens = match ? Math.floor(Number(match[1]) * 0.9) : 0;
 	return tokens >= 256 ? tokens : 0;
+}
+
+/**
+ * Seconds to wait before retrying a rate-limited (429) request, when the
+ * wait is short enough to do it for the user.
+ */
+export function retryAfterSeconds(response, message) {
+	if (response.status !== 429) return 0;
+	const header = Number(response.headers?.get?.("retry-after"));
+	const match = /retry (?:in|after) (\d+(?:\.\d+)?) ?s/i.exec(message);
+	const seconds = header || (match ? Number(match[1]) : 0);
+	return seconds > 0 && seconds <= 20 ? Math.ceil(seconds) : 0;
+}
+
+function sleep(ms, signal) {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(resolve, ms);
+		signal?.addEventListener("abort", () => {
+			clearTimeout(timer);
+			reject(new DOMException("Aborted", "AbortError"));
+		});
+	});
 }
 
 /** Turns provider errors into a next step the user can take. */

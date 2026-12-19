@@ -190,8 +190,7 @@ export default function aiSettings() {
 			}
 
 			case "model":
-				await chooseModel();
-				reopen();
+				if (await pickModel()) reopen();
 				break;
 
 			case "baseUrl": {
@@ -225,43 +224,6 @@ export default function aiSettings() {
 		}
 	}
 
-	async function chooseModel() {
-		const options = [
-			...(await providerModels()),
-			["__custom__", "Custom model id…"],
-		];
-		let model = await select("Model", options, {
-			default: aiConfig.activeModel(),
-		});
-		if (model === "__custom__") {
-			model = await prompt("Model id", aiConfig.activeModel(), "text");
-		}
-		if (!model) return;
-		await aiConfig.update({
-			models: { ...values.models, [provider.id]: model.trim() },
-		});
-	}
-
-	async function providerModels() {
-		const suggested = provider.models.map((model) => [model, model]);
-		if (provider.id !== "openrouter") return suggested;
-		loader.create("Models", "Loading models that support tools…");
-		try {
-			const models = await openRouterToolModels(aiConfig.activeBaseUrl());
-			return [
-				["openrouter/auto", "openrouter/auto · picks a model"],
-				...models.map((model) => [
-					model.id,
-					`${model.id}${model.free ? " · free" : ""} · tools`,
-				]),
-			];
-		} catch {
-			return suggested;
-		} finally {
-			loader.destroy();
-		}
-	}
-
 	function reopen() {
 		page.hide();
 		aiSettings();
@@ -269,18 +231,93 @@ export default function aiSettings() {
 }
 
 async function runTest() {
-	loader.create("AI", "Testing connection…");
+	toast("Testing connection…", 1500);
 	try {
 		const reply = await testConnection();
 		toast(`✓ Connected — model replied: ${reply.trim().slice(0, 40)}`, 4000);
 	} catch (error) {
 		toast(`✗ ${error.message || error}`, 6000);
-	} finally {
-		loader.destroy();
 	}
 }
 
 function maskKey(key) {
 	if (key.length <= 8) return "••••";
 	return `${key.slice(0, 4)}••••${key.slice(-4)}`;
+}
+
+const SEARCH = "__search__";
+const FREE_ONLY = "__free__";
+const CUSTOM = "__custom__";
+
+/**
+ * Lets the user pick a model for the active provider. Long lists get a
+ * search entry and, on OpenRouter, a "free only" filter.
+ * @returns {Promise<boolean>} true when the model changed
+ */
+export async function pickModel() {
+	const provider = aiConfig.activeProvider();
+	const all = await providerModels(provider);
+	let shown = all;
+	for (;;) {
+		const extra = [];
+		if (all.length > 12) extra.push([SEARCH, "🔍  Search models…"]);
+		if (all.some((item) => item.free) && shown === all) {
+			extra.push([FREE_ONLY, "Free models only"]);
+		}
+		const options = [
+			...extra,
+			...shown.map((item) => [item.id, item.label]),
+			[CUSTOM, "Custom model id…"],
+		];
+		let model = await select("Model", options, {
+			default: aiConfig.activeModel(),
+		});
+		if (model === SEARCH) {
+			const query = (await prompt("Search models", "", "text"))?.trim();
+			if (!query) continue;
+			const words = query.toLowerCase().split(/\s+/);
+			shown = all.filter((item) =>
+				words.every((word) => item.id.toLowerCase().includes(word)),
+			);
+			if (!shown.length) {
+				toast(`No model matches "${query}"`);
+				shown = all;
+			}
+			continue;
+		}
+		if (model === FREE_ONLY) {
+			shown = all.filter((item) => item.free);
+			continue;
+		}
+		if (model === CUSTOM) {
+			model = await prompt("Model id", aiConfig.activeModel(), "text");
+		}
+		if (!model?.trim()) return false;
+		await aiConfig.update({
+			models: { ...aiConfig.value.models, [provider.id]: model.trim() },
+		});
+		toast(`Model: ${model.trim()}`);
+		return true;
+	}
+}
+
+async function providerModels(provider) {
+	const suggested = provider.models.map((id) => ({ id, label: id }));
+	if (provider.id !== "openrouter") return suggested;
+	loader.create("Models", "Loading models that support tools…");
+	try {
+		const models = await openRouterToolModels(aiConfig.activeBaseUrl());
+		return [
+			{ id: "openrouter/auto", label: "openrouter/auto · picks a model" },
+			...models.map((model) => ({
+				id: model.id,
+				free: model.free,
+				label: `${model.id}${model.free ? " · free" : ""} · tools`,
+			})),
+		];
+	} catch {
+		return suggested;
+	} finally {
+		loader.destroy();
+	}
 }

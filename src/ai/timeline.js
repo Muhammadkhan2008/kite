@@ -47,9 +47,25 @@ export default class Timeline {
 		return this.#append($message);
 	}
 
-	notice(text, isError) {
+	/**
+	 * @param {string} text
+	 * @param {boolean} [isError]
+	 * @param {{label: string, run: () => void}} [action] button under the text
+	 */
+	notice(text, isError, action) {
 		return this.#append(
-			<div className={`ai-notice${isError ? " error" : ""}`}>{text}</div>,
+			<div className={`ai-notice${isError ? " error" : ""}`}>
+				<span>{text}</span>
+				{action && (
+					<button
+						type="button"
+						className="ai-notice-action"
+						onclick={action.run}
+					>
+						{action.label}
+					</button>
+				)}
+			</div>,
 		);
 	}
 

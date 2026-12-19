@@ -159,6 +159,14 @@ function createWelcomeContent() {
 						subtitle={`${builtins.activeCount} of ${builtins.list().length} built-in on · store and GitHub`}
 						onClick={() => acode.exec("open", "plugins")}
 					/>
+					{platform.localExecution && (
+						<FeatureRow
+							icon="github"
+							title="Dev Tools"
+							subtitle="GitHub, Docker, Ollama, VPS and tokens"
+							onClick={() => acode.exec("open", "dev-tools")}
+						/>
+					)}
 					<FeatureRow
 						icon="settings"
 						title={strings.settings}

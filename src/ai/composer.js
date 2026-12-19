@@ -59,7 +59,17 @@ export default function createComposer({
 			{$permissionLabel}
 		</span>
 	);
-	const $status = <span className="ai-model" onclick={openAiSettings}></span>;
+	const $status = (
+		<span
+			className="ai-model"
+			title="Change model"
+			onclick={async () => {
+				if (!aiConfig.isReady()) return openAiSettings();
+				const { pickModel } = await import("settings/aiSettings");
+				if (await pickModel()) refresh();
+			}}
+		></span>
+	);
 	const $el = (
 		<div className="ai-composer">
 			<div className="ai-box">
@@ -110,7 +120,7 @@ export default function createComposer({
 	async function refresh() {
 		const ready = aiConfig.isReady();
 		$status.textContent = ready
-			? `${aiConfig.activeProvider().name} · ${aiConfig.activeModel()}`
+			? `${aiConfig.activeProvider().name} · ${shortModel(aiConfig.activeModel())} ▾`
 			: "No API key · tap to add one";
 		$status.classList.toggle("warn", !ready);
 		$permissionLabel.textContent =
@@ -140,4 +150,9 @@ async function cyclePermission() {
 function autoGrow() {
 	this.style.height = "auto";
 	this.style.height = `${Math.min(this.scrollHeight, 180)}px`;
+}
+
+/** "qwen/qwen3-coder:free" → "qwen3-coder:free" for the narrow footer. */
+function shortModel(model = "") {
+	return model.split("/").pop() || model;
 }

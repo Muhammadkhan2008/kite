@@ -652,6 +652,17 @@ function registerCoreCommands() {
 		});
 	if (platform.localExecution)
 		addCommand({
+			name: "openDevTools",
+			description: "Dev Tools: GitHub, Docker, Ollama, SSH",
+			readOnly: true,
+			requiresView: false,
+			run() {
+				acode.exec("open", "dev-tools");
+				return true;
+			},
+		});
+	if (platform.localExecution)
+		addCommand({
 			name: "openTerminal",
 			description: "Open Terminal",
 			readOnly: true,
@@ -1723,6 +1734,24 @@ export async function setKeyBindings(view) {
 	return getKeyBindingConflicts();
 }
 
+/**
+ * Defaults that moved to another command in a later version. A saved file
+ * still holding the old default would otherwise shadow the new owner.
+ */
+const MOVED_DEFAULTS = [{ name: "openTerminal", from: "Ctrl-`" }];
+
+function migrateChangedDefaults(bindings) {
+	let changed = false;
+	for (const { name, from } of MOVED_DEFAULTS) {
+		const saved = bindings[name];
+		if (saved?.key === from && keyBindings[name]) {
+			bindings[name] = { ...saved, key: keyBindings[name].key };
+			changed = true;
+		}
+	}
+	return changed;
+}
+
 async function loadCustomKeyBindings() {
 	try {
 		const bindingsFile = fsOperation(KEYBINDING_FILE);
@@ -1736,7 +1765,7 @@ async function loadCustomKeyBindings() {
 				throw new TypeError("Key bindings must be a JSON object");
 			}
 
-			let updated = false;
+			let updated = migrateChangedDefaults(bindings);
 			Object.keys(keyBindings).forEach((key) => {
 				if (!(key in bindings)) {
 					bindings[key] = keyBindings[key];

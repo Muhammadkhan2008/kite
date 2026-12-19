@@ -64,12 +64,15 @@ export function runsInTerminal(filename = "") {
 export default async function runFileInTerminal(file) {
 	const runner = RUNNERS[extension(file?.filename)];
 	if (!runner) return false;
+	if (!file.uri) {
+		toast("Save the file first, then it can run");
+		await file.save();
+		if (!file.uri) return true;
+	}
 	const path = toTerminalPath(file.uri);
 	if (!path) {
 		toast(
-			file.uri
-				? "This file is not on the phone storage, so the terminal cannot run it"
-				: "Save the file first",
+			"This file is not on the phone storage, so the terminal cannot run it",
 		);
 		return true;
 	}

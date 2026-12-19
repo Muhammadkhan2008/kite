@@ -60,7 +60,15 @@ export default class Agent {
 				toolCalls: reply.toolCalls,
 			});
 			if (reply.text) events.onText(reply.text);
-			if (!reply.toolCalls.length) return;
+			if (!reply.toolCalls.length) {
+				if (!reply.text.trim()) {
+					this.messages.pop();
+					throw new Error(
+						"The model sent an empty answer. Thinking models sometimes use every token before replying. Send again, raise Max tokens, or pick another model.",
+					);
+				}
+				return;
+			}
 
 			const results = [];
 			for (const call of reply.toolCalls) {

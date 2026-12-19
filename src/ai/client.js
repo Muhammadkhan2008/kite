@@ -1,4 +1,8 @@
-import { affordableTokens, friendlyError } from "agent/adapters";
+import {
+	affordableTokens,
+	friendlyError,
+	retryAfterSeconds,
+} from "agent/adapters";
 import aiConfig from "./config";
 
 /**
@@ -36,6 +40,12 @@ export default async function chat({ messages, onToken, signal }) {
 		const affordable = affordableTokens(status, message);
 		if (attempt === 0 && affordable) {
 			maxTokens = affordable;
+			continue;
+		}
+		const wait = retryAfterSeconds(response, message);
+		if (attempt === 0 && wait) {
+			await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+			if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 			continue;
 		}
 		throw new Error(friendlyError(status, message, provider));
