@@ -32,6 +32,10 @@ import runLazily from "./runLazily";
 import saveFile from "./saveFile";
 import appSettings from "./settings";
 
+/** Files that run in the terminal panel (see lib/codeRunner). */
+const TERMINAL_RUNNABLE =
+	/\.(py|sh|bash|mjs|cjs|ts|c|cpp|cc|cxx|go|rs|java|kt|rb|php|lua|pl|r|dart)$/i;
+
 let mainCSSStyleSheet = null;
 // Read main.css once at startup: parsing its text for the first tab page is
 // much cheaper than serializing every rule of the document's sheet.
@@ -1369,7 +1373,10 @@ export default class EditorFile {
 			}
 
 			const runnableFile = /\.((html?)|(md)|(js)|(svg))$/;
-			if (runnableFile.test(this.filename)) {
+			if (
+				runnableFile.test(this.filename) ||
+				TERMINAL_RUNNABLE.test(this.filename)
+			) {
 				this.#canRun = Promise.resolve(true);
 				return;
 			}

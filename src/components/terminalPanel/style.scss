@@ -1,0 +1,95 @@
+#root > main.kite-has-panel {
+  display: flex;
+  flex-direction: column;
+
+  > .editor-pane-root {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.kite-terminal-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 120px;
+  border-top: 1px solid var(--border-color);
+  background: var(--primary-color);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .kite-panel-handle {
+    position: absolute;
+    top: -9px;
+    left: 0;
+    right: 0;
+    height: 18px;
+    z-index: 2;
+    touch-action: none;
+    cursor: row-resize;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      width: 36px;
+      height: 4px;
+      margin-left: -18px;
+      border-radius: 2px;
+      background: var(--border-color);
+    }
+  }
+
+  .kite-panel-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 34px;
+    padding: 0 4px 0 12px;
+    flex: 0 0 auto;
+
+    .kite-panel-title {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary-text-color, var(--primary-text-color));
+      opacity: 0.85;
+
+      .icon {
+        font-size: 1rem;
+      }
+    }
+
+    button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--primary-text-color);
+      font-size: 1.1rem;
+
+      &:active {
+        background: var(--active-icon-color, rgba(255, 255, 255, 0.08));
+      }
+    }
+  }
+
+  .kite-panel-body {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding-left: 4px;
+  }
+}

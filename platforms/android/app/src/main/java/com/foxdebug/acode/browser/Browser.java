@@ -101,7 +101,9 @@ public class Browser extends LinearLayout {
     LinearLayout webViewContainer;
     LinearLayout.LayoutParams faviconFrameParams;
 
-    favicon = createIcon(Ui.Icons.LOGO);
+    favicon = new ImageView(context);
+    favicon.setImageBitmap(Ui.Icons.logo(context));
+    styleIcon(favicon);
     menuIcon = createIconButton(Ui.Icons.MORE_VERT);
     menuIcon.setOnClickListener(
       new View.OnClickListener() {

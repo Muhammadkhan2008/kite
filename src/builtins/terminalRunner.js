@@ -13,6 +13,7 @@ const CONNECT_TIMEOUT = 20000;
  * @param {string} [options.name] terminal tab name
  * @param {boolean} [options.inProject] cd into the open project folder first
  * @param {string|null} [options.cwd] folder inside Alpine to cd into first
+ * @param {boolean} [options.reuse] type into the open terminal with this name
  */
 export default async function runInTerminal(command, options = {}) {
 	if (!platform.localExecution) {
@@ -21,10 +22,18 @@ export default async function runInTerminal(command, options = {}) {
 	}
 	try {
 		const terminalManager = await loadTerminalManager();
-		const terminal = await terminalManager.createServerTerminal({
-			name: options.name,
-		});
-		await waitForConnection(terminal.component);
+		let terminal = options.reuse
+			? findOpenTerminal(terminalManager, options.name)
+			: null;
+		if (terminal) {
+			terminal.file.makeActive();
+			terminal.component.write("\x03");
+		} else {
+			terminal = await terminalManager.createServerTerminal({
+				name: options.name,
+			});
+			await waitForConnection(terminal.component);
+		}
 		const projectPath =
 			options.cwd || (options.inProject ? projectPathInTerminal() : null);
 		const prefix = projectPath
@@ -45,6 +54,20 @@ export default async function runInTerminal(command, options = {}) {
  */
 export function projectPathInTerminal() {
 	return toTerminalPath(addedFolder[0]?.url);
+}
+
+function findOpenTerminal(terminalManager, name) {
+	if (!name) return null;
+	for (const terminal of terminalManager.getAllTerminals().values()) {
+		if (
+			terminal.name === name &&
+			terminal.component?.isConnected &&
+			editorManager.files.includes(terminal.file)
+		) {
+			return terminal;
+		}
+	}
+	return null;
 }
 
 function waitForConnection(component) {

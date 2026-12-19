@@ -1,3 +1,4 @@
+import { affordableTokens, friendlyError } from "agent/adapters";
 import aiConfig from "./config";
 
 /**
@@ -20,16 +21,24 @@ export default async function chat({ messages, onToken, signal }) {
 		);
 	}
 
-	const request = buildRequest(provider.format, messages);
-	const response = await fetch(request.url, {
-		method: "POST",
-		headers: request.headers,
-		body: JSON.stringify(request.body),
-		signal,
-	});
-
-	if (!response.ok) {
-		throw new Error(await readError(response));
+	let maxTokens = aiConfig.value.maxTokens;
+	let response;
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const request = buildRequest(provider.format, messages, maxTokens);
+		response = await fetch(request.url, {
+			method: "POST",
+			headers: request.headers,
+			body: JSON.stringify(request.body),
+			signal,
+		});
+		if (response.ok) break;
+		const { status, message } = await readError(response);
+		const affordable = affordableTokens(status, message);
+		if (attempt === 0 && affordable) {
+			maxTokens = affordable;
+			continue;
+		}
+		throw new Error(friendlyError(status, message, provider));
 	}
 
 	const extract = DELTA_EXTRACTORS[provider.format];
@@ -66,8 +75,8 @@ export function testConnection() {
 	return ask("Reply with the single word: pong");
 }
 
-function buildRequest(format, messages) {
-	const { systemPrompt, temperature, maxTokens } = aiConfig.value;
+function buildRequest(format, messages, maxTokens) {
+	const { systemPrompt, temperature } = aiConfig.value;
 	const provider = aiConfig.activeProvider();
 	const key = aiConfig.getKey(provider.id);
 	const model = aiConfig.activeModel();
@@ -176,13 +185,16 @@ function parseLine(line, onData) {
 
 async function readError(response) {
 	const text = await response.text().catch(() => "");
+	let message = "";
 	try {
 		const data = JSON.parse(text);
-		const message =
-			data?.error?.message || data?.message || data?.[0]?.error?.message;
-		if (message) return `${response.status}: ${message}`;
+		message =
+			data?.error?.message || data?.message || data?.[0]?.error?.message || "";
 	} catch {
 		// not JSON
 	}
-	return `${response.status}: ${text.slice(0, 200) || response.statusText}`;
+	return {
+		status: response.status,
+		message: message || text.slice(0, 200) || response.statusText,
+	};
 }

@@ -55,7 +55,7 @@ const providers = [
 			"openai/gpt-4.1-mini",
 			"google/gemini-2.5-flash",
 			"deepseek/deepseek-chat",
-			"qwen/qwen-2.5-coder-32b-instruct",
+			"qwen/qwen3-coder",
 		],
 		needsKey: true,
 		keyUrl: "https://openrouter.ai/keys",

@@ -932,6 +932,10 @@ Additional Info:
 			window.toast("Failed to create terminal");
 		}
 	},
+	async "toggle-terminal-panel"() {
+		const { default: terminalPanel } = await import("components/terminalPanel");
+		await terminalPanel.toggle();
+	},
 	async "running-processes"() {
 		const { default: RunningProcesses } = await import(
 			"pages/runningProcesses"
@@ -960,6 +964,7 @@ Additional Info:
 
 if (!platform.localExecution) {
 	delete commands["new-terminal"];
+	delete commands["toggle-terminal-panel"];
 	delete commands["running-processes"];
 }
 if (!platform.appExit) delete commands.exit;

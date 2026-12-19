@@ -42,6 +42,14 @@ async function run(
 	/** @type {EditorFile} */
 	const activeFile = isConsole ? null : file;
 
+	if (!isConsole) {
+		const codeRunner = await import("./codeRunner");
+		if (codeRunner.runsInTerminal(activeFile?.filename)) {
+			await codeRunner.default(activeFile);
+			return;
+		}
+	}
+
 	if (!isConsole && Url.extname(activeFile?.filename || "") === ".md") {
 		if (!(await activeFile?.canRun())) return;
 		await openMarkdownPreview(activeFile);

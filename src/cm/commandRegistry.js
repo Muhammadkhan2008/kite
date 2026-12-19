@@ -641,6 +641,17 @@ function registerCoreCommands() {
 	});
 	if (platform.localExecution)
 		addCommand({
+			name: "toggleTerminalPanel",
+			description: "Toggle Terminal Panel",
+			readOnly: true,
+			requiresView: false,
+			run() {
+				acode.exec("toggle-terminal-panel");
+				return true;
+			},
+		});
+	if (platform.localExecution)
+		addCommand({
 			name: "openTerminal",
 			description: "Open Terminal",
 			readOnly: true,

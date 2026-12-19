@@ -23,6 +23,7 @@ import {
 } from "cm/quickToolsModifierKeys";
 import { runQuickToolKey } from "cm/quickToolsNavigation";
 import quickTools from "components/quickTools";
+import { focusedPanelTerminal } from "components/terminalPanel/state";
 import actionStack from "lib/actionStack";
 import platform from "lib/platform";
 import quickToolsAdapters from "lib/quickToolsAdapter";
@@ -1154,6 +1155,8 @@ export function getKeys(key = {}) {
 }
 
 function getActiveTerminalComponent() {
+	const panelTerminal = focusedPanelTerminal();
+	if (panelTerminal?.terminal) return panelTerminal;
 	const { activeFile } = editorManager;
 	if (activeFile?.type !== "terminal") return null;
 	return activeFile.terminalComponent || null;

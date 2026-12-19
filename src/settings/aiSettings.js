@@ -1,5 +1,6 @@
 import { testConnection } from "ai/client";
 import aiConfig from "ai/config";
+import { openRouterToolModels } from "ai/models";
 import providers from "ai/providers";
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
@@ -226,7 +227,7 @@ export default function aiSettings() {
 
 	async function chooseModel() {
 		const options = [
-			...provider.models.map((model) => [model, model]),
+			...(await providerModels()),
 			["__custom__", "Custom model id…"],
 		];
 		let model = await select("Model", options, {
@@ -239,6 +240,26 @@ export default function aiSettings() {
 		await aiConfig.update({
 			models: { ...values.models, [provider.id]: model.trim() },
 		});
+	}
+
+	async function providerModels() {
+		const suggested = provider.models.map((model) => [model, model]);
+		if (provider.id !== "openrouter") return suggested;
+		loader.create("Models", "Loading models that support tools…");
+		try {
+			const models = await openRouterToolModels(aiConfig.activeBaseUrl());
+			return [
+				["openrouter/auto", "openrouter/auto · picks a model"],
+				...models.map((model) => [
+					model.id,
+					`${model.id}${model.free ? " · free" : ""} · tools`,
+				]),
+			];
+		} catch {
+			return suggested;
+		} finally {
+			loader.destroy();
+		}
 	}
 
 	function reopen() {

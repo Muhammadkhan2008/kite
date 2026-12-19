@@ -72,6 +72,7 @@ export async function ensureFolders(workspace, parts) {
  * @param {string} url
  */
 export function toTerminalPath(url) {
+	if (url?.startsWith("content://")) return safTerminalPath(url);
 	if (!url?.startsWith("file://")) return null;
 	const path = decodeURIComponent(url.slice("file://".length)).replace(
 		/\/+$/,
@@ -86,6 +87,29 @@ export function toTerminalPath(url) {
 	}
 	if (/^\/(sdcard|storage)(\/|$)/.test(path)) return path;
 	return null;
+}
+
+/**
+ * Phone storage opened through the Android folder picker
+ * (content://com.android.externalstorage.documents/...) maps to /sdcard
+ * (primary) or /storage/<volume> inside Alpine.
+ */
+function safTerminalPath(url) {
+	const match =
+		/^content:\/\/com\.android\.externalstorage\.documents\/(?:tree|document)\/([^/]+)(?:\/document\/([^/]+))?/.exec(
+			url,
+		);
+	if (!match) return null;
+	let docId = url.includes("::")
+		? url.split("::").pop()
+		: decodeURIComponent(match[2] || match[1]);
+	if (!docId.includes(":")) docId = decodeURIComponent(docId);
+	const colon = docId.indexOf(":");
+	if (colon < 0) return null;
+	const volume = docId.slice(0, colon);
+	const rest = docId.slice(colon + 1).replace(/^\/+|\/+$/g, "");
+	const root = volume === "primary" ? "/sdcard" : `/storage/${volume}`;
+	return rest ? `${root}/${rest}` : root;
 }
 
 function getFilesDir() {

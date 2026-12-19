@@ -1,5 +1,13 @@
 # Change Log
 
+## v1.1.1
+
+- **Run any file:** the Run button now shows for Python, C, C++, Java, Go, Rust, Node, Ruby, PHP, Lua, shell and more. It saves the file and runs it in the terminal, installing the language with apk the first time.
+- **Terminal panel:** a VS Code style terminal docked under the editor. Open it from the terminal button in the header, the welcome screen or Ctrl+`. Drag its top edge to resize.
+- **Phone storage in the terminal:** Kite asks for "All files access" so Python and other tools can read files in /sdcard (fixes "Permission denied").
+- **Agent errors explained:** a model without tool support now says so and tells you what to pick. On OpenRouter the model list shows only models that support tools, free ones first. When credit is low, Kite retries with fewer tokens.
+- The in-app browser shows the Kite logo, and the Acode credit on the About page opens the MIT license inside the app.
+
 ## v1.1.0
 
 ### New name and look

@@ -13,6 +13,7 @@ import openFile from "lib/openFile";
 import openFolder from "lib/openFolder";
 import platform from "lib/platform";
 import appSettings from "lib/settings";
+import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
 import TerminalComponent from "./terminal";
@@ -302,6 +303,7 @@ class TerminalManager {
 				if (!installationResult.success) {
 					throw new Error(installationResult.error);
 				}
+				ensureAllFilesAccess().catch(() => {});
 			}
 
 			// Create terminal component

@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.util.Log;
 import android.util.TypedValue;
 import org.json.JSONObject;
@@ -90,6 +91,20 @@ public class Ui {
 
     public static Bitmap get(Context context, String code, int color) {
       return get(context, code, size, color);
+    }
+
+    /** The Kite logo, drawn from res/drawable/kite_logo.xml. */
+    public static Bitmap logo(Context context) {
+      int id = context
+        .getResources()
+        .getIdentifier("kite_logo", "drawable", context.getPackageName());
+      Drawable drawable = id == 0 ? null : context.getDrawable(id);
+      if (drawable == null) return get(context, LOGO);
+      Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+      Canvas canvas = new Canvas(bitmap);
+      drawable.setBounds(0, 0, size, size);
+      drawable.draw(canvas);
+      return bitmap;
     }
 
     public static void setSize(int size) {

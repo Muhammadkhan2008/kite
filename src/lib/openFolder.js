@@ -40,7 +40,7 @@ const isTerminalSafUri = (value = "") =>
 	isTermuxSafUri(value) || isKiteTerminalPublicSafUri(value);
 
 const getTerminalPaths = () => {
-	const packageName = window.BuildInfo?.packageName || "com.foxdebug.acode";
+	const packageName = window.BuildInfo?.packageName || "com.kite.editor";
 	const dataDir = `/data/user/0/${packageName}`;
 	const alpineRoot = `${dataDir}/files/alpine`;
 	const publicDir = `${dataDir}/files/public`;

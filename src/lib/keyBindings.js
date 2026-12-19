@@ -405,9 +405,16 @@ const APP_BINDING_CONFIG = [
 		readOnly: true,
 	},
 	{
-		name: "openTerminal",
-		description: "Open terminal",
+		name: "toggleTerminalPanel",
+		description: "Toggle terminal panel",
 		key: "Ctrl-`",
+		action: "toggle-terminal-panel",
+		readOnly: true,
+	},
+	{
+		name: "openTerminal",
+		description: "Open terminal in a new tab",
+		key: "Ctrl-Shift-`",
 		action: "new-terminal",
 		readOnly: true,
 	},

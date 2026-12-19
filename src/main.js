@@ -707,6 +707,15 @@ async function loadApp() {
 			oncontextmenu={() => acode.exec("run-file")}
 		/>
 	);
+	const $terminalBtn = (
+		<span
+			style={{ fontSize: "1.1em" }}
+			className="icon square-terminal"
+			attr-action="toggle-terminal-panel"
+			title="Terminal panel"
+			onclick={() => acode.exec("toggle-terminal-panel")}
+		/>
+	);
 	const $floatingNavToggler = (
 		<span
 			id="sidebar-toggler"
@@ -720,6 +729,9 @@ async function loadApp() {
 	const folders = helpers.parseJSON(localStorage.folders);
 	const files = helpers.parseJSON(localStorage.files) || [];
 	const editorManager = await EditorManager($header, $main);
+	if (platform.localExecution) {
+		$header.insertBefore($terminalBtn, $header.lastChild);
+	}
 
 	const setMainMenu = () => {
 		if ($mainMenu) {

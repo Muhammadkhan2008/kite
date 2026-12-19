@@ -26,36 +26,77 @@ export default async function complete({ system, messages, tools, signal }) {
 		);
 	}
 	const adapter = ADAPTERS[provider.format];
-	const request = adapter.request({
-		system,
-		messages,
-		tools,
-		model: aiConfig.activeModel(),
-		baseUrl: aiConfig.activeBaseUrl(),
-		key: aiConfig.getKey(provider.id),
-		settings: aiConfig.value,
-		providerId: provider.id,
-	});
-	const response = await fetch(request.url, {
-		method: "POST",
-		headers: request.headers,
-		body: JSON.stringify(request.body),
-		signal,
-	});
-	const text = await response.text();
-	let data = null;
-	try {
-		data = JSON.parse(text);
-	} catch {
-		// handled below
-	}
-	if (!response.ok) {
+	let maxTokens = aiConfig.value.maxTokens;
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const request = adapter.request({
+			system,
+			messages,
+			tools,
+			model: aiConfig.activeModel(),
+			baseUrl: aiConfig.activeBaseUrl(),
+			key: aiConfig.getKey(provider.id),
+			settings: { ...aiConfig.value, maxTokens },
+			providerId: provider.id,
+		});
+		const response = await fetch(request.url, {
+			method: "POST",
+			headers: request.headers,
+			body: JSON.stringify(request.body),
+			signal,
+		});
+		const text = await response.text();
+		let data = null;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			// handled below
+		}
+		if (response.ok) {
+			if (!data) throw new Error("The model returned an invalid response");
+			return adapter.parse(data);
+		}
 		const message =
 			data?.error?.message || data?.message || text.slice(0, 300) || "";
-		throw new Error(`${response.status}: ${message || response.statusText}`);
+		const affordable = affordableTokens(response.status, message);
+		if (attempt === 0 && affordable) {
+			maxTokens = affordable;
+			continue;
+		}
+		throw new Error(friendlyError(response.status, message, provider));
 	}
-	if (!data) throw new Error("The model returned an invalid response");
-	return adapter.parse(data);
+	throw new Error("The model did not answer");
+}
+
+/**
+ * OpenRouter answers 402 with "can only afford N" when the credit left is
+ * below max_tokens; a smaller request still works.
+ */
+export function affordableTokens(status, message) {
+	if (status !== 402) return 0;
+	const match = /can only afford (\d+)/i.exec(message);
+	const tokens = match ? Math.floor(Number(match[1]) * 0.9) : 0;
+	return tokens >= 256 ? tokens : 0;
+}
+
+/** Turns provider errors into a next step the user can take. */
+export function friendlyError(status, message, provider) {
+	if (
+		/support tool use|does not support tools|tool use is not supported|tools? (are|is) not supported/i.test(
+			message,
+		)
+	) {
+		return `The model "${aiConfig.activeModel()}" cannot use tools, so the agent cannot edit files or run commands with it. Pick another model in Settings › AI Agent › Model (models marked "tools"), or use Ask mode.`;
+	}
+	if (status === 402) {
+		return `${provider.name} has no credit left for this request. Add credit on ${provider.name}, pick a free model, or lower "Max tokens" in Settings › AI Agent.`;
+	}
+	if (status === 401 || status === 403) {
+		return `${provider.name} rejected the API key (${status}: ${message}). Check the key in Settings › AI Agent.`;
+	}
+	if (status === 429) {
+		return `${provider.name} rate limit reached. Wait a moment and try again. ${message}`.trim();
+	}
+	return `${status}: ${message || "Request failed"}`;
 }
 
 export const ADAPTERS = {

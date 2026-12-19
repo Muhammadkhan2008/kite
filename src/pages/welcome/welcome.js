@@ -126,8 +126,8 @@ function createWelcomeContent() {
 						<QuickTile
 							icon="square-terminal"
 							label="Alpine terminal"
-							hint={kb("openTerminal")}
-							onClick={() => acode.exec("new-terminal")}
+							hint={kb("toggleTerminalPanel")}
+							onClick={() => acode.exec("toggle-terminal-panel")}
 						/>
 					)}
 					<QuickTile
