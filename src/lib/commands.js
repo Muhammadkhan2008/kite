@@ -530,6 +530,12 @@ const commands = {
 				).default();
 				break;
 
+			case "offline-ai":
+				(
+					await import(/* webpackChunkName: "offlineAi" */ "pages/offlineAi")
+				).default();
+				break;
+
 			case "dev-tools":
 				(
 					await import(/* webpackChunkName: "devTools" */ "pages/devTools")
@@ -941,6 +947,17 @@ Additional Info:
 	async "toggle-terminal-panel"() {
 		const { default: terminalPanel } = await import("components/terminalPanel");
 		await terminalPanel.toggle();
+	},
+	async "ai-chat"() {
+		const { openChat } = await import("ai/chatPanel");
+		openChat();
+	},
+	async "ai-agent-task"() {
+		const { default: prompt } = await import("dialogs/prompt");
+		const task = await prompt("What should the agent do?", "", "textarea");
+		if (!task) return;
+		const { openAgent } = await import("ai/chatPanel");
+		openAgent(task);
 	},
 	async "running-processes"() {
 		const { default: RunningProcesses } = await import(

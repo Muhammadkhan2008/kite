@@ -7,7 +7,7 @@ import actionStack from "lib/actionStack";
 import platform from "lib/platform";
 
 /**
- * Dev Tools: one place to set up GitHub, Docker, Ollama, servers and the
+ * Dev Tools: one place to set up GitHub, Docker, offline AI, servers and the
  * tokens they need. Every button types a script into the terminal panel.
  */
 export default function devTools() {
@@ -56,13 +56,17 @@ export default function devTools() {
 			)}
 			{card(
 				"brain",
-				"Ollama",
-				"Run small models on the phone. 4 GB+ RAM recommended.",
+				"Offline AI (Ollama)",
+				"Download a model and use Kite AI without internet.",
 				[
-					["Install & start", actions.ollamaInstall, true],
-					["Download model", actions.ollamaPull],
-					["Use in Kite AI", actions.useOllamaInKite],
-					["Stop", actions.ollamaStop],
+					[
+						"Open Offline AI",
+						() => {
+							page.hide();
+							acode.exec("open", "offline-ai");
+						},
+						true,
+					],
 				],
 			)}
 			{$servers}

@@ -1,5 +1,30 @@
 # Change Log
 
+## v1.3.0
+
+### Offline AI
+- New **Offline AI** page (AI settings, Welcome, Dev Tools or Ctrl+Alt+O). One tap installs Ollama, then download a model with a live progress bar and use it with no internet.
+- Fixed: Ollama would not install because Alpine 3.21 has no Ollama package. Kite now takes it from Alpine 3.23 together with the C++ runtime it needs.
+- Kite starts Ollama by itself in the background when you send a message, and the model picker lists the models you downloaded.
+- Six phone-sized models with size, RAM and "Agent + Ask" or "Ask only" labels.
+
+### AI coding agents
+- Each agent CLI has its own extension page with the official badge, which key it uses, and **Chat in sidebar**, **Run in terminal** and **Uninstall** buttons.
+- After installing, its chat opens in the sidebar right away.
+- **Run in terminal** opens the CLI's own full-screen interface in the terminal panel, with your key passed privately.
+- New: **Qwen Code** (works with OpenRouter, including free models) and **GitHub Copilot CLI**.
+- Claude Code now also works with an OpenRouter key.
+- New icons for every CLI.
+
+### Store: 30 extensions, all made for Kite
+- Removed the third-party plugins that were written for another editor.
+- New: TODO Finder (sidebar), HTTP Client, Color Palette, Code Snapshot, Share Server (public link through a Cloudflare tunnel), CSS Animation Preview, Regex Tester, JSON Tools, Encoders, Case Converter, Line Tools, Generators, File Stats, Coding Pet, and the Chai and Rose Dusk themes.
+- Extensions can run commands in the terminal panel (`terminal.run`) and open files at a line (`openFile`).
+
+### Shortcuts
+- Ctrl+Alt+I AI agent panel, Ctrl+Alt+A give the agent a task, Ctrl+Alt+D Dev Tools, Ctrl+Alt+O Offline AI.
+- Quick tools: new Run, Terminal, AI, Comment, Format and Find file buttons.
+
 ## v1.2.0
 
 ### Install anything in the terminal

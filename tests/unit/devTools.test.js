@@ -3,7 +3,6 @@ import {
 	docker,
 	envFileContent,
 	github,
-	ollama,
 	parseRepo,
 	parseServer,
 	ssh,
@@ -47,9 +46,6 @@ describe("dev tools scripts", () => {
 
 	it("quotes user input", () => {
 		expect(github.clone("a/b")).toContain("gh repo clone 'a/b'");
-		expect(ollama.pull("x'; reboot")).toContain(
-			"ollama pull 'x'\"'\"'; reboot'",
-		);
 		expect(docker.login("/f", "me")).toContain("docker login -u 'me'");
 	});
 

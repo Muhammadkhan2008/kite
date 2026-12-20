@@ -722,6 +722,36 @@ const APP_BINDING_CONFIG = [
 		editorOnly: true,
 	},
 	{
+		name: "openAiChat",
+		description: "Open AI agent panel",
+		key: "Ctrl-Alt-I",
+		action: "ai-chat",
+	},
+	{
+		name: "aiAgentTask",
+		description: "Give the AI agent a task",
+		key: "Ctrl-Alt-A",
+		action: "ai-agent-task",
+	},
+	{
+		name: "openDevTools",
+		description: "Dev Tools: GitHub, Docker, SSH, tokens",
+		key: "Ctrl-Alt-D",
+		action: "dev-tools",
+	},
+	{
+		name: "openOfflineAi",
+		description: "Offline AI (Ollama)",
+		key: "Ctrl-Alt-O",
+		action: "offline-ai",
+	},
+	{
+		name: "openRunningProcesses",
+		description: "Running processes",
+		key: null,
+		action: "running-processes",
+	},
+	{
 		name: "acode:showWelcome",
 		description: "Show Welcome",
 		key: "Ctrl-Shift-W",

@@ -6,6 +6,7 @@ import toast from "components/toast";
 import chat from "./client";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
+import ollama, { isLocal } from "./ollama";
 import Timeline from "./timeline";
 
 export const AI_SIDEBAR_ID = "ai-assistant";
@@ -196,6 +197,7 @@ async function send() {
 	composer.setBusy(true);
 
 	try {
+		await startOfflineModel(tl);
 		if (mode === "agent") await runAgent(tl, text, controller.signal);
 		else await runAsk(tl, text, controller.signal);
 	} catch (error) {
@@ -209,6 +211,15 @@ async function send() {
 	}
 }
 
+/** Starts Ollama on this phone when it is the active provider. */
+async function startOfflineModel(tl) {
+	if (aiConfig.activeProvider().id !== "ollama") return;
+	if (!isLocal(aiConfig.activeBaseUrl())) return;
+	if (await ollama.isRunning()) return;
+	tl.notice("Starting offline AI…", false);
+	await ollama.ensureRunning();
+}
+
 /** A one-tap fix for errors the user can solve in settings. */
 function errorAction(message) {
 	if (
@@ -218,10 +229,20 @@ function errorAction(message) {
 	) {
 		return { label: "Choose another model", run: changeModel };
 	}
+	if (/ollama|11434|failed to fetch/i.test(message) && isOllama()) {
+		return {
+			label: "Open Offline AI",
+			run: () => acode.exec("open", "offline-ai"),
+		};
+	}
 	if (/api key|rejected|unauthori[sz]ed|401|403/i.test(message)) {
 		return { label: "Open AI settings", run: openAiSettings };
 	}
 	return null;
+}
+
+function isOllama() {
+	return aiConfig.activeProvider().id === "ollama";
 }
 
 async function changeModel() {

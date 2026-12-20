@@ -248,6 +248,7 @@ class Kite {
 			add: sidebarApps.add,
 			get: sidebarApps.get,
 			remove: sidebarApps.remove,
+			open: sidebarApps.open,
 		};
 
 		const lspModule = {
@@ -319,6 +320,11 @@ class Kite {
 			get: (id) => getLoadedTerminalManager()?.getTerminal(id) ?? null,
 			getAll: () => getLoadedTerminalManager()?.getAllTerminals() ?? new Map(),
 			write: (id, data) => this.#secureTerminalWrite(id, data),
+			/** Types a command into Kite's terminal panel and shows it. */
+			run: async (command) => {
+				if (!this.#secureTerminalWrite(null, command, true)) return false;
+				return (await import("components/terminalPanel")).default.run(command);
+			},
 			clear: (id) => getLoadedTerminalManager()?.clearTerminal(id),
 			close: async (id) => (await loadTerminalManager()).closeTerminal(id),
 			moreOptions: terminalTouchSelectionMoreOptions,
@@ -467,6 +473,9 @@ class Kite {
 		this.define("@lezer/lr", lezerLR);
 		this.define("createKeyboardEvent", KeyboardEvent);
 		this.define("toInternalUrl", helpers.toInternalUri);
+		this.define("openFile", async (file, options) =>
+			(await import("lib/openFile")).default(file, options),
+		);
 		this.define("commands", this.#createCommandApi());
 
 		registerLspFormatter(this);
@@ -478,7 +487,11 @@ class Kite {
 	 * @param {string} id - Terminal ID
 	 * @param {string} data - Data to write
 	 */
-	#secureTerminalWrite(id, data) {
+	/**
+	 * Blocks dangerous input. With `checkOnly`, returns true when the input is
+	 * allowed instead of writing it.
+	 */
+	#secureTerminalWrite(id, data, checkOnly = false) {
 		if (typeof data !== "string") {
 			console.warn("Terminal write data must be a string");
 			return;
@@ -563,6 +576,7 @@ class Kite {
 			data = data.substring(0, maxLength) + "\n[Data truncated for security]\n";
 		}
 
+		if (checkOnly) return true;
 		// If all security checks pass, proceed with writing
 		return getLoadedTerminalManager()?.writeToTerminal(id, data);
 	}

@@ -1,4 +1,5 @@
 import agentCli from "agentCli";
+import cliDetail from "agentCli/detail";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import helpers from "utils/helpers";
@@ -22,12 +23,12 @@ function CliItem(cli) {
 	const $log = <small className="ext-log" />;
 	const $action = <button type="button" className="ext-action" />;
 	const $row = (
-		<div className="ext-item ext-cli">
+		<div className="ext-item ext-cli" onclick={showDetail}>
 			<span className={`ext-icon cli-badge kite-cli-${cli.id}`} />
 			<div className="ext-text">
 				<strong>{cli.name}</strong>
 				<span>{cli.description}</span>
-				<small>{`${cli.vendor} · npm ${cli.npm}`}</small>
+				<small>{`${cli.vendor} · Official CLI`}</small>
 				{$log}
 			</div>
 			{$action}
@@ -42,10 +43,24 @@ function CliItem(cli) {
 		$action.disabled = !!job;
 		$action.textContent = job ? "Installing" : ready ? "Open" : "Install";
 		$action.classList.toggle("secondary", ready && !job);
-		$action.onclick = ready ? openCli : install;
+		$action.onclick = (event) => {
+			event.stopPropagation();
+			if (ready) openCli();
+			else install();
+		};
 		$row.oncontextmenu = ready ? remove : null;
 		$log.textContent =
-			job?.line || (ready ? "Installed · long-press to remove" : "");
+			job?.line || (ready ? "Installed · tap for options" : "");
+	}
+
+	function showDetail() {
+		cliDetail(cli, {
+			install,
+			open: openCli,
+			terminal: () => agentCli.openTerminal(cli),
+			remove: () => remove(),
+			busy: () => installing.get(cli.id)?.line || "",
+		});
 	}
 
 	function openCli() {
@@ -61,7 +76,8 @@ function CliItem(cli) {
 				job.line = line.slice(0, 120);
 				render();
 			});
-			toast(`${cli.name} installed. Open it from the sidebar.`);
+			toast(`${cli.name} is ready. Its chat is open in the sidebar.`);
+			agentCli.open(cli);
 		} catch (error) {
 			console.error(error);
 			toast(helpers.errorMessage(error));
@@ -72,7 +88,7 @@ function CliItem(cli) {
 	}
 
 	async function remove(event) {
-		event.preventDefault();
+		event?.preventDefault();
 		if (!(await confirm(cli.name, `Remove ${cli.name} from Alpine?`))) return;
 		await agentCli.runner.uninstall(cli, () => {});
 		render();

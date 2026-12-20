@@ -652,17 +652,6 @@ function registerCoreCommands() {
 		});
 	if (platform.localExecution)
 		addCommand({
-			name: "openDevTools",
-			description: "Dev Tools: GitHub, Docker, Ollama, SSH",
-			readOnly: true,
-			requiresView: false,
-			run() {
-				acode.exec("open", "dev-tools");
-				return true;
-			},
-		});
-	if (platform.localExecution)
-		addCommand({
 			name: "openTerminal",
 			description: "Open Terminal",
 			readOnly: true,

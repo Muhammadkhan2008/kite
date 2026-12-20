@@ -1,4 +1,8 @@
 import sidebarApps from "sidebarApps";
+import { getWorkspace } from "agent/workspace";
+import { getProvider } from "ai/providers";
+import terminalPanel from "components/terminalPanel";
+import toast from "components/toast";
 import clis from "./clis";
 import createPanel from "./panel";
 import runner from "./runner";
@@ -9,7 +13,7 @@ const mounted = new Set();
  * Agent CLIs: a sidebar chat appears for each installed CLI and goes away
  * when it is removed.
  */
-export default { clis, runner, mount, open };
+export default { clis, runner, mount, open, openTerminal };
 
 function mount() {
 	sync(runner.installed());
@@ -19,6 +23,26 @@ function mount() {
 function open(cli) {
 	sync(runner.installed());
 	sidebarApps.open(`kite-cli-${cli.id}`);
+}
+
+/** Opens the CLI's own full-screen interface in the terminal panel. */
+async function openTerminal(cli) {
+	const missing = runner.missingKey(cli);
+	if (missing) {
+		toast(
+			missing.startsWith("token:")
+				? "Add a GitHub token in Dev Tools › Tokens first"
+				: `Add your ${getProvider(missing)?.name || missing} key first`,
+		);
+		acode.exec(
+			"open",
+			missing.startsWith("token:") ? "dev-tools" : "ai-settings",
+		);
+		return;
+	}
+	const workspace = await getWorkspace();
+	const command = await runner.terminalCommand(cli, workspace.terminalPath);
+	await terminalPanel.run(`clear; ${command}`);
 }
 
 function sync(ids) {

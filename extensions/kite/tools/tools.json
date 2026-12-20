@@ -1,8 +1,182 @@
 [
-  {"file":"jwt-decoder.js","id":"kite.tools.jwtdecoder","name":"JWT Decoder","category":"Web","description":"Decode the selected JSON Web Token: header, payload and expiry.","glyph":"JWT","color":"#7cb7ff"},
-  {"file":"number-base.js","id":"kite.tools.numberbase","name":"Number Base Converter","category":"Tools","description":"Convert the selected number between decimal, hex, binary and octal.","glyph":"0x","color":"#f2b84b"},
-  {"file":"css-units.js","id":"kite.tools.cssunits","name":"CSS Unit Converter","category":"Web","description":"Convert px to rem and rem to px in the selection or the whole file.","glyph":"rem","color":"#5fcfa8"},
-  {"file":"cron-explainer.js","id":"kite.tools.cron","name":"Cron Explainer","category":"Tools","description":"Explain the cron expression on the current line in plain words.","glyph":"⏱","color":"#ff8fb1"},
-  {"file":"markdown-table.js","id":"kite.tools.mdtable","name":"Markdown Table Formatter","category":"Formatting","description":"Aligns the columns of the Markdown table under the cursor.","glyph":"| |","color":"#c39bff"},
-  {"file":"zen-mode.js","id":"kite.tools.zenmode","name":"Zen Mode","category":"Editor","description":"Hide the header, tabs and quick tools to focus on the code.","glyph":"Z","color":"#ff7a5c"}
+ {
+  "file": "jwt-decoder.js",
+  "id": "kite.tools.jwtdecoder",
+  "name": "JWT Decoder",
+  "category": "Web",
+  "description": "Decode the selected JSON Web Token: header, payload and expiry.",
+  "glyph": "JWT",
+  "color": "#7cb7ff"
+ },
+ {
+  "file": "number-base.js",
+  "id": "kite.tools.numberbase",
+  "name": "Number Base Converter",
+  "category": "Tools",
+  "description": "Convert the selected number between decimal, hex, binary and octal.",
+  "glyph": "0x",
+  "color": "#f2b84b"
+ },
+ {
+  "file": "css-units.js",
+  "id": "kite.tools.cssunits",
+  "name": "CSS Unit Converter",
+  "category": "Web",
+  "description": "Convert px to rem and rem to px in the selection or the whole file.",
+  "glyph": "rem",
+  "color": "#5fcfa8"
+ },
+ {
+  "file": "cron-explainer.js",
+  "id": "kite.tools.cron",
+  "name": "Cron Explainer",
+  "category": "Tools",
+  "description": "Explain the cron expression on the current line in plain words.",
+  "glyph": "\u23f1",
+  "color": "#ff8fb1"
+ },
+ {
+  "file": "markdown-table.js",
+  "id": "kite.tools.mdtable",
+  "name": "Markdown Table Formatter",
+  "category": "Formatting",
+  "description": "Aligns the columns of the Markdown table under the cursor.",
+  "glyph": "| |",
+  "color": "#c39bff"
+ },
+ {
+  "file": "zen-mode.js",
+  "id": "kite.tools.zenmode",
+  "name": "Zen Mode",
+  "category": "Editor",
+  "description": "Hide the header, tabs and quick tools to focus on the code.",
+  "glyph": "Z",
+  "color": "#ff7a5c"
+ },
+ {
+  "file": "todo-finder.js",
+  "id": "kite.tools.todos",
+  "name": "TODO Finder",
+  "category": "Productivity",
+  "description": "Sidebar that lists TODO, FIXME, BUG and NOTE comments in your project. Tap to jump.",
+  "glyph": "\u2713",
+  "color": "#4fa3ff"
+ },
+ {
+  "file": "http-client.js",
+  "id": "kite.tools.http",
+  "name": "HTTP Client",
+  "category": "Web",
+  "description": "Send GET, POST and other requests and read the response, like a small Postman.",
+  "glyph": "API",
+  "color": "#5fcfa8"
+ },
+ {
+  "file": "color-palette.js",
+  "id": "kite.tools.colors",
+  "name": "Color Palette",
+  "category": "Design",
+  "description": "Shades, complementary and analogous colors from any base color. Tap to insert.",
+  "glyph": "\u25d0",
+  "color": "#ff8fb1"
+ },
+ {
+  "file": "code-snapshot.js",
+  "id": "kite.tools.codesnap",
+  "name": "Code Snapshot",
+  "category": "Sharing",
+  "description": "Turn the selection into a beautiful PNG and save it to Downloads.",
+  "glyph": "\u25a3",
+  "color": "#c39bff"
+ },
+ {
+  "file": "share-server.js",
+  "id": "kite.tools.share",
+  "name": "Share Server",
+  "category": "Web",
+  "description": "Give a local server a public https link with a free Cloudflare tunnel.",
+  "glyph": "\u21ea",
+  "color": "#f2b84b"
+ },
+ {
+  "file": "css-animation.js",
+  "id": "kite.tools.cssanim",
+  "name": "CSS Animation Preview",
+  "category": "Web",
+  "description": "Play any @keyframes animation in the file on a sample box.",
+  "glyph": "~",
+  "color": "#7cb7ff"
+ },
+ {
+  "file": "json-tools.js",
+  "id": "kite.tools.json",
+  "name": "JSON Tools",
+  "category": "Formatting",
+  "description": "Pretty print, minify, validate and sort keys of JSON.",
+  "glyph": "{}",
+  "color": "#f2b84b"
+ },
+ {
+  "file": "encoders.js",
+  "id": "kite.tools.encoders",
+  "name": "Encoders",
+  "category": "Web",
+  "description": "Base64, URL and HTML entity encode and decode for the selection.",
+  "glyph": "%",
+  "color": "#5fcfa8"
+ },
+ {
+  "file": "case-converter.js",
+  "id": "kite.tools.case",
+  "name": "Case Converter",
+  "category": "Editing",
+  "description": "camelCase, snake_case, kebab-case, PascalCase, Title Case and more.",
+  "glyph": "Aa",
+  "color": "#ff7a5c"
+ },
+ {
+  "file": "line-tools.js",
+  "id": "kite.tools.lines",
+  "name": "Line Tools",
+  "category": "Editing",
+  "description": "Sort, reverse, shuffle and remove duplicate or empty lines.",
+  "glyph": "\u2261",
+  "color": "#9aa4b2"
+ },
+ {
+  "file": "generators.js",
+  "id": "kite.tools.generators",
+  "name": "Generators",
+  "category": "Editing",
+  "description": "Insert a UUID, strong password, timestamp or lorem ipsum.",
+  "glyph": "#",
+  "color": "#c39bff"
+ },
+ {
+  "file": "coding-pet.js",
+  "id": "kite.tools.pet",
+  "name": "Coding Pet",
+  "category": "Fun",
+  "description": "A cat, dog, fox or dino that walks on your screen and cheers when you save.",
+  "glyph": "\ud83d\udc3e",
+  "color": "#ffb199"
+ },
+ {
+  "file": "regex-tester.js",
+  "id": "kite.tools.regex",
+  "name": "Regex Tester",
+  "category": "Tools",
+  "description": "Try a regular expression on sample text and see every match and group live.",
+  "glyph": ".*",
+  "color": "#ff8fb1"
+ },
+ {
+  "file": "file-stats.js",
+  "id": "kite.tools.stats",
+  "name": "File Stats",
+  "category": "Tools",
+  "description": "Lines, code lines, words, characters and reading time for the file or selection.",
+  "glyph": "123",
+  "color": "#7cb7ff"
+ }
 ]

@@ -84,6 +84,12 @@
     background: var(--button-background-color);
     color: var(--button-text-color);
     font-weight: 600;
+
+    &.secondary {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--primary-text-color);
+    }
   }
 
   .cli-msg {
@@ -195,7 +201,7 @@
   }
 }
 
-// Two-letter marks for the CLIs, used in the sidebar and the panels
+// Marks for the CLIs, used in the sidebar, the store and the panels
 .cli-badge,
 #sidebar .icon[class*="kite-cli-"] {
   display: inline-grid;
@@ -208,9 +214,9 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--active-color) 16%, var(--secondary-color));
-  color: var(--active-color);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--cli-color, var(--active-color)) 20%, var(--secondary-color));
+  color: var(--cli-color, var(--active-color));
+  font-size: 14px;
   font-weight: 800;
 
   &.large {
@@ -223,27 +229,68 @@
 
 .icon.kite-cli-codex::before,
 .cli-badge.kite-cli-codex::before {
-  content: "Cx";
+  content: "›_";
+}
+
+.cli-badge.kite-cli-codex,
+#sidebar .icon.kite-cli-codex {
+  --cli-color: #10a37f;
 }
 
 .icon.kite-cli-claude::before,
 .cli-badge.kite-cli-claude::before {
-  content: "CC";
+  content: "✳";
 }
 
-.icon.kite-cli-opencode::before,
-.cli-badge.kite-cli-opencode::before {
-  content: "OC";
+.cli-badge.kite-cli-claude,
+#sidebar .icon.kite-cli-claude {
+  --cli-color: #d97757;
 }
 
 .icon.kite-cli-gemini::before,
 .cli-badge.kite-cli-gemini::before {
-  content: "Gm";
+  content: "✦";
+}
+
+.cli-badge.kite-cli-gemini,
+#sidebar .icon.kite-cli-gemini {
+  --cli-color: #4f8df5;
+}
+
+.icon.kite-cli-qwen::before,
+.cli-badge.kite-cli-qwen::before {
+  content: "Q";
+}
+
+.cli-badge.kite-cli-qwen,
+#sidebar .icon.kite-cli-qwen {
+  --cli-color: #7c5cff;
+}
+
+.icon.kite-cli-opencode::before,
+.cli-badge.kite-cli-opencode::before {
+  content: "{ }";
+}
+
+.cli-badge.kite-cli-opencode,
+#sidebar .icon.kite-cli-opencode {
+  --cli-color: #9aa4b2;
+}
+
+.icon.kite-cli-copilot::before,
+.cli-badge.kite-cli-copilot::before {
+  content: "◎";
+}
+
+.cli-badge.kite-cli-copilot,
+#sidebar .icon.kite-cli-copilot {
+  --cli-color: #a371f7;
 }
 
 #sidebar .icon[class*="kite-cli-"]::before {
   font-family: var(--app-font-family), system-ui, sans-serif;
-  font-size: 12px;
+  color: var(--cli-color, currentColor);
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.3px;
 }

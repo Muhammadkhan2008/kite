@@ -114,7 +114,7 @@ function render() {
 	const mine = installed.filter((item) => matches(item.name, item.id));
 
 	$body.content = [
-		section("Agent CLIs", cliItems(matches)),
+		section("AI coding agents", cliItems(matches)),
 		section(
 			"Installed",
 			mine.map(InstalledItem),

@@ -1,7 +1,9 @@
 import "./panel.scss";
+import vault from "devTools/vault";
 import { getWorkspace } from "agent/workspace";
 import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
+import terminalPanel from "components/terminalPanel";
 import toast from "components/toast";
 import prompt from "dialogs/prompt";
 import runner from "./runner";
@@ -49,6 +51,11 @@ export default function createPanel(cli) {
 					<strong>{cli.name}</strong>
 					{$folder}
 				</div>
+				<span
+					className="icon square-terminal"
+					title="Open full screen in the terminal"
+					onclick={openInTerminal}
+				/>
 				<span className="icon add" title="New session" onclick={reset} />
 			</header>,
 			$messages,
@@ -62,6 +69,19 @@ export default function createPanel(cli) {
 	}
 
 	async function askKey(providerId) {
+		if (providerId.startsWith("token:")) {
+			const kind = providerId.slice(6);
+			const token = await prompt(
+				"GitHub token with Copilot Requests permission",
+				"",
+				"text",
+			);
+			if (!token?.trim()) return;
+			vault.setToken(kind, token.trim());
+			toast("Token saved on this device");
+			renderEmpty();
+			return;
+		}
 		const provider = getProvider(providerId);
 		const key = await prompt(
 			`${provider?.name || providerId} API key (stays on this device)`,
@@ -72,6 +92,31 @@ export default function createPanel(cli) {
 		aiConfig.setKey(providerId, key.trim());
 		toast("API key saved on this device");
 		renderEmpty();
+	}
+
+	function credentialNote() {
+		const found = runner.credential(cli);
+		if (!found) return "";
+		const name =
+			found.provider === "github"
+				? "GitHub token"
+				: `${getProvider(found.provider)?.name || found.provider} key`;
+		return <p className="cli-note">Uses your {name}.</p>;
+	}
+
+	async function openInTerminal() {
+		const missing = runner.missingKey(cli);
+		if (missing) {
+			await askKey(missing);
+			if (runner.missingKey(cli)) return;
+		}
+		try {
+			const workspace = await getWorkspace();
+			const command = await runner.terminalCommand(cli, workspace.terminalPath);
+			await terminalPanel.run(`clear; ${command}`);
+		} catch (error) {
+			toast(error?.message || String(error));
+		}
 	}
 
 	async function refreshFolder() {
@@ -90,6 +135,14 @@ export default function createPanel(cli) {
 					Runs in Alpine inside the open folder. Each reply may edit files and
 					run commands there.
 				</p>
+				{credentialNote()}
+				<button
+					type="button"
+					className="cli-key secondary"
+					onclick={openInTerminal}
+				>
+					Open full screen in terminal
+				</button>
 				{missing && (
 					<button
 						type="button"
@@ -112,9 +165,8 @@ export default function createPanel(cli) {
 		if (!prompt) return;
 		const missing = runner.missingKey(cli);
 		if (missing) {
-			toast(`Add your ${getProvider(missing)?.name || missing} key first`);
-			acode.exec("open", "ai-settings");
-			return;
+			await askKey(missing);
+			if (runner.missingKey(cli)) return;
 		}
 		if (!state.turns) $messages.replaceChildren();
 		$input.value = "";

@@ -161,6 +161,14 @@ function createWelcomeContent() {
 					/>
 					{platform.localExecution && (
 						<FeatureRow
+							icon="brain"
+							title="Offline AI"
+							subtitle="Run a model on this phone, no internet needed"
+							onClick={() => acode.exec("open", "offline-ai")}
+						/>
+					)}
+					{platform.localExecution && (
+						<FeatureRow
 							icon="github"
 							title="Dev Tools"
 							subtitle="GitHub, Docker, Ollama, VPS and tokens"

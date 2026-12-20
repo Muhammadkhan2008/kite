@@ -1,4 +1,3 @@
-import aiConfig from "ai/config";
 import { projectPathInTerminal } from "builtins/terminalRunner";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
@@ -8,8 +7,6 @@ import {
 	docker,
 	github,
 	installPackages,
-	OLLAMA_MODELS,
-	ollama,
 	POPULAR_PACKAGES,
 	parseRepo,
 	parseServer,
@@ -33,10 +30,6 @@ export default function createActions(run) {
 		dockerInstall: () => run(docker.install()),
 		dockerLogin,
 		dockerServer,
-		ollamaInstall: () => run(ollama.serve()),
-		ollamaPull,
-		ollamaStop: () => run(ollama.stop()),
-		useOllamaInKite,
 		sshKey: () => run(ssh.keygen()),
 		addServer,
 		serverMenu,
@@ -142,47 +135,6 @@ export default function createActions(run) {
 			return;
 		}
 		await run(docker.useServer(list.find((server) => server.name === name)));
-	}
-
-	async function ollamaPull() {
-		const model = await select(
-			"Download a model",
-			[
-				...OLLAMA_MODELS.map((item) => ({
-					value: item.id,
-					text: item.id,
-					subText: item.note,
-				})),
-				{
-					value: "custom",
-					text: "Other model…",
-					subText: "Any ollama.com tag",
-				},
-			],
-			{ textTransform: false },
-		);
-		if (!model) return;
-		const id =
-			model === "custom"
-				? (
-						await prompt("Model tag", "", "text", { placeholder: "phi3:mini" })
-					)?.trim()
-				: model;
-		if (!id) return;
-		localStorage.setItem("kite.devTools.ollamaModel", id);
-		await run(ollama.pull(id));
-	}
-
-	async function useOllamaInKite() {
-		const model =
-			localStorage.getItem("kite.devTools.ollamaModel") || OLLAMA_MODELS[0].id;
-		const settings = aiConfig.value;
-		await aiConfig.update({
-			enabled: true,
-			provider: "ollama",
-			models: { ...settings.models, ollama: model },
-		});
-		toast(`Kite AI now uses Ollama · ${model}`);
 	}
 
 	async function addServer() {

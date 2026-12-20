@@ -201,7 +201,8 @@ class Settings {
 			touchMoveThreshold: Math.round((1 / devicePixelRatio) * 10) / 20,
 			quicktoolsItems: [
 				2, 1, 5, 3, 4, 18, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 33, 21, 20,
-				16, 19, 17, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+				16, 19, 17, 23, 24, 25, 26, 27, 28, 29, 30, 31, 49, 50, 51, 52, 53, 54,
+				32, 47,
 			],
 			excludeFolders: this.#excludeFolders,
 			useFileOperationExclusions: true,

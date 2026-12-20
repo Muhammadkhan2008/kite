@@ -4,17 +4,6 @@
  * env file, the script sources it, deletes it, then uses the variables.
  */
 
-export const OLLAMA_MODELS = [
-	{ id: "qwen2.5-coder:1.5b", note: "Coding · 1 GB · fast on phones" },
-	{ id: "qwen2.5-coder:3b", note: "Coding · 2 GB" },
-	{ id: "llama3.2:1b", note: "Chat · 1.3 GB" },
-	{ id: "llama3.2:3b", note: "Chat · 2 GB" },
-	{ id: "deepseek-coder:1.3b", note: "Coding · 0.8 GB" },
-	{ id: "gemma3:1b", note: "Chat · 0.8 GB" },
-];
-
-export const OLLAMA_URL = "http://127.0.0.1:11434/v1";
-
 export function quote(value) {
 	return `'${String(value).replaceAll("'", `'"'"'`)}'`;
 }
@@ -117,27 +106,6 @@ export const docker = {
 	},
 	local() {
 		return "sed -i '/^export DOCKER_HOST=/d' ~/.profile 2>/dev/null; unset DOCKER_HOST; echo 'DOCKER_HOST removed'";
-	},
-};
-
-export const ollama = {
-	install() {
-		return [
-			"command -v ollama >/dev/null || apk add ollama || apk add ollama --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community",
-			"ollama --version",
-		].join(" && ");
-	},
-	serve() {
-		return `${ollama.install()} && (pgrep -x ollama >/dev/null || (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve >/tmp/ollama.log 2>&1 &)) && sleep 2 && echo 'Ollama is running on 127.0.0.1:11434'`;
-	},
-	pull(model) {
-		return `${ollama.serve()} && ollama pull ${quote(model)} && ollama list`;
-	},
-	list() {
-		return "ollama list";
-	},
-	stop() {
-		return "pkill -x ollama && echo 'Ollama stopped'";
 	},
 };
 

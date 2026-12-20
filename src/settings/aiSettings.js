@@ -1,6 +1,7 @@
 import { testConnection } from "ai/client";
 import aiConfig from "ai/config";
 import { openRouterToolModels } from "ai/models";
+import ollama, { isLocal } from "ai/ollama";
 import providers from "ai/providers";
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
@@ -52,6 +53,14 @@ export default function aiSettings() {
 				: provider.needsKey
 					? "Required. Stored only on this device, never in settings.json."
 					: "Optional for this provider.",
+			chevron: true,
+			category: categories.byok,
+		},
+		{
+			key: "offline",
+			text: "Offline AI (Ollama)",
+			info: "Download a model and use AI without internet",
+			icon: "brain",
 			chevron: true,
 			category: categories.byok,
 		},
@@ -219,6 +228,11 @@ export default function aiSettings() {
 				cloudPlans();
 				break;
 
+			case "offline":
+				page.hide();
+				acode.exec("open", "offline-ai");
+				break;
+
 			default:
 				break;
 		}
@@ -303,6 +317,7 @@ export async function pickModel() {
 
 async function providerModels(provider) {
 	const suggested = provider.models.map((id) => ({ id, label: id }));
+	if (provider.id === "ollama") return ollamaModels(suggested);
 	if (provider.id !== "openrouter") return suggested;
 	loader.create("Models", "Loading models that support tools…");
 	try {
@@ -319,5 +334,25 @@ async function providerModels(provider) {
 		return suggested;
 	} finally {
 		loader.destroy();
+	}
+}
+
+/** Models already downloaded to Ollama, then the suggested ones. */
+async function ollamaModels(suggested) {
+	const baseUrl = aiConfig.activeBaseUrl();
+	if (!isLocal(baseUrl)) return suggested;
+	try {
+		await ollama.ensureRunning();
+		const downloaded = await ollama.models();
+		const names = downloaded.map((model) => model.name);
+		return [
+			...downloaded.map((model) => ({
+				id: model.name,
+				label: `${model.name} · downloaded`,
+			})),
+			...suggested.filter((item) => !names.includes(item.id)),
+		];
+	} catch {
+		return suggested;
 	}
 }

@@ -48,6 +48,12 @@ export default [
 	item("hyphen", "letters", "insert", "-", "-"),
 	item("paste", "paste", "command", "paste"),
 	item("select all", "text_format", "command", "selectall"),
+	item("run", "play_arrow", "command", "run"),
+	item("terminal", "square-terminal", "command", "toggleTerminalPanel"),
+	item("ai", "kite-agent", "command", "openAiChat"),
+	item("comment", "letters", "command", "togglecomment", "//"),
+	item("format", "tune", "command", "formatCode"),
+	item("find-file", "document-search-outline", "command", "findFile"),
 ];
 
 /**
