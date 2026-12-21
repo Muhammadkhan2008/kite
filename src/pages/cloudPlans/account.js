@@ -58,8 +58,9 @@ export default function cloudAccount() {
 					</li>
 					<li>
 						<span className="icon check"></span>
-						Model: {status.model}
-						{status.provider ? ` (${status.provider})` : ""}
+						{(status.models?.length || 0) > 1
+							? `Models: ${status.models.map((model) => model.id).join(", ")}`
+							: `Model: ${status.model}`}
 					</li>
 					<li>
 						<span className="icon check"></span>

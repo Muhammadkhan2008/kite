@@ -6,6 +6,55 @@
  */
 export default function pgStore(sql) {
 	return {
+		async listProviders() {
+			const rows = await sql`SELECT * FROM kite_cloud.providers ORDER BY priority, created`;
+			return rows.map((row) => ({
+				id: row.id,
+				name: row.name,
+				baseUrl: row.base_url,
+				keyEnc: row.key_enc,
+				keyHint: row.key_hint,
+				models: row.models || [],
+				rpm: row.rpm,
+				concurrency: row.concurrency,
+				dailyTokens: Number(row.daily_tokens),
+				priority: row.priority,
+				enabled: row.enabled,
+			}));
+		},
+		async saveProvider(p) {
+			await sql`
+				INSERT INTO kite_cloud.providers
+					(id, name, base_url, key_enc, key_hint, models, rpm, concurrency, daily_tokens, priority, enabled, created)
+				VALUES (${p.id}, ${p.name}, ${p.baseUrl}, ${p.keyEnc}, ${p.keyHint}, ${sql.json(p.models)},
+					${p.rpm}, ${p.concurrency}, ${p.dailyTokens}, ${p.priority}, ${p.enabled}, ${Date.now()})
+				ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, base_url = EXCLUDED.base_url,
+					key_enc = EXCLUDED.key_enc, key_hint = EXCLUDED.key_hint, models = EXCLUDED.models,
+					rpm = EXCLUDED.rpm, concurrency = EXCLUDED.concurrency, daily_tokens = EXCLUDED.daily_tokens,
+					priority = EXCLUDED.priority, enabled = EXCLUDED.enabled`;
+		},
+		async removeProvider(id) {
+			await sql`DELETE FROM kite_cloud.providers WHERE id = ${id}`;
+		},
+		async providerTokensSince(providerId, since) {
+			const [row] = await sql`
+				SELECT COALESCE(SUM(input + output), 0) AS tokens FROM kite_cloud.usage
+				WHERE provider_id = ${providerId} AND at >= ${since} AND status = 200`;
+			return Number(row?.tokens || 0);
+		},
+		async providerUsageSince(since) {
+			const rows = await sql`
+				SELECT provider_id, COUNT(*) AS requests, COALESCE(SUM(input + output), 0) AS tokens
+				FROM kite_cloud.usage WHERE at >= ${since} AND status = 200 AND provider_id IS NOT NULL
+				GROUP BY provider_id`;
+			return Object.fromEntries(
+				rows.map((row) => [row.provider_id, { requests: Number(row.requests), tokens: Number(row.tokens) }]),
+			);
+		},
+		async countUsers() {
+			const [row] = await sql`SELECT COUNT(*) AS users FROM kite_cloud.users`;
+			return Number(row?.users || 0);
+		},
 		async upsertUser(id, login) {
 			await sql`
 				INSERT INTO kite_cloud.users (id, login, created) VALUES (${id}, ${login}, ${Date.now()})
@@ -51,10 +100,10 @@ export default function pgStore(sql) {
 		async removeSession(hash) {
 			await sql`DELETE FROM kite_cloud.sessions WHERE hash = ${hash}`;
 		},
-		async addUsage({ userId, at, model, input, output, status }) {
+		async addUsage({ userId, at, model, input, output, status, providerId = null }) {
 			await sql`
-				INSERT INTO kite_cloud.usage (user_id, at, model, input, output, status)
-				VALUES (${userId}, ${at}, ${model}, ${input}, ${output}, ${status})`;
+				INSERT INTO kite_cloud.usage (user_id, at, model, input, output, status, provider_id)
+				VALUES (${userId}, ${at}, ${model}, ${input}, ${output}, ${status}, ${providerId})`;
 		},
 		async usageSince(userId, since) {
 			const [row] = await sql`

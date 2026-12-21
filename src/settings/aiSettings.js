@@ -72,9 +72,9 @@ export default function aiSettings() {
 			key: "model",
 			text: "Model",
 			info: provider.cloud
-				? `${aiConfig.activeModel()} (chosen by Kite Cloud)`
+				? `${aiConfig.activeModel()} · Kite Cloud`
 				: aiConfig.activeModel(),
-			chevron: !provider.cloud,
+			chevron: true,
 			category: categories.byok,
 		},
 		{
@@ -224,7 +224,6 @@ export default function aiSettings() {
 			}
 
 			case "model":
-				if (provider.cloud) return;
 				if (await pickModel()) reopen();
 				break;
 
@@ -304,11 +303,12 @@ export async function pickModel() {
 		if (all.some((item) => item.free) && shown === all) {
 			extra.push([FREE_ONLY, "Free models only"]);
 		}
-		const options = [
-			...extra,
-			...shown.map((item) => [item.id, item.label]),
-			[CUSTOM, "Custom model id…"],
-		];
+		const options = [...extra, ...shown.map((item) => [item.id, item.label])];
+		if (!provider.cloud) options.push([CUSTOM, "Custom model id…"]);
+		if (!options.length) {
+			toast("Kite Cloud has no models yet");
+			return false;
+		}
 		let model = await select("Model", options, {
 			default: aiConfig.activeModel(),
 		});
@@ -342,6 +342,7 @@ export async function pickModel() {
 }
 
 async function providerModels(provider) {
+	if (provider.cloud) return cloudModels();
 	const suggested = provider.models.map((id) => ({ id, label: id }));
 	if (provider.id === "ollama") return ollamaModels(suggested);
 	if (provider.id !== "openrouter") return suggested;
@@ -361,6 +362,22 @@ async function providerModels(provider) {
 	} finally {
 		loader.destroy();
 	}
+}
+
+/** The models Kite Cloud offers now (falls back to the last known list). */
+async function cloudModels() {
+	loader.create("Models", "Loading Kite Cloud models…");
+	try {
+		await cloud.status();
+	} catch {
+		// offline: use the list saved last time
+	} finally {
+		loader.destroy();
+	}
+	return (cloud.cachedStatus().models || []).map((model) => ({
+		id: model.id,
+		label: model.label || model.id,
+	}));
 }
 
 /** Models already downloaded to Ollama, then the suggested ones. */

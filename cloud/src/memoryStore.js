@@ -7,8 +7,36 @@ export default function memoryStore() {
 	const users = new Map();
 	const sessions = new Map();
 	const pending = new Map();
+	const providers = new Map();
 	let ledger = [];
 	return {
+		async listProviders() {
+			return [...providers.values()].map((provider) => ({ ...provider }));
+		},
+		async saveProvider(provider) {
+			providers.set(provider.id, { ...provider });
+		},
+		async removeProvider(id) {
+			providers.delete(id);
+		},
+		async providerTokensSince(providerId, since) {
+			return ledger
+				.filter((entry) => entry.providerId === providerId && entry.at >= since && entry.status === 200)
+				.reduce((sum, entry) => sum + entry.input + entry.output, 0);
+		},
+		async providerUsageSince(since) {
+			const totals = {};
+			for (const entry of ledger) {
+				if (entry.at < since || entry.status !== 200 || !entry.providerId) continue;
+				totals[entry.providerId] ||= { requests: 0, tokens: 0 };
+				totals[entry.providerId].requests++;
+				totals[entry.providerId].tokens += entry.input + entry.output;
+			}
+			return totals;
+		},
+		async countUsers() {
+			return users.size;
+		},
 		async upsertUser(id, login) {
 			users.set(id, { id, login });
 			return users.get(id);

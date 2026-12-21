@@ -80,7 +80,8 @@ function activeProvider() {
 
 function activeModel() {
 	const provider = activeProvider();
-	if (provider.cloud) return cloud.cachedStatus().model || "kite-cloud";
+	if (provider.cloud)
+		return cloud.chosenModel(getAiSettings().models[provider.id]);
 	return getAiSettings().models[provider.id] || provider.defaultModel;
 }
 

@@ -48,6 +48,41 @@ describe.skipIf(!url)("Kite Cloud on Postgres", () => {
 		expect(await store.userForSession(`s-${id}`)).toBe(null);
 	});
 
+	it("stores providers with their models and counts their usage", async () => {
+		const store = pgStore(sql);
+		const id = `p-${Date.now()}`;
+		const now = Date.now();
+		await store.saveProvider({
+			id,
+			name: "A",
+			baseUrl: "https://a.example/v1",
+			keyEnc: "v1.x.y",
+			keyHint: "1234",
+			models: [{ id: "kimi", upstream: "moonshotai/kimi-k2" }],
+			rpm: 10,
+			concurrency: 5,
+			dailyTokens: 500000000,
+			priority: 1,
+			enabled: true,
+		});
+		const saved = (await store.listProviders()).find((provider) => provider.id === id);
+		expect(saved).toMatchObject({
+			name: "A",
+			models: [{ id: "kimi", upstream: "moonshotai/kimi-k2" }],
+			dailyTokens: 500000000,
+			enabled: true,
+		});
+		await store.saveProvider({ ...saved, enabled: false });
+		expect((await store.listProviders()).find((provider) => provider.id === id).enabled).toBe(false);
+		await store.addUsage({ userId: "u", at: now, model: "kimi", input: 3, output: 4, status: 200, providerId: id });
+		expect(await store.providerTokensSince(id, now - 1)).toBe(7);
+		expect((await store.providerUsageSince(now - 1))[id]).toEqual({ requests: 1, tokens: 7 });
+		expect(typeof (await store.countUsers())).toBe("number");
+		await store.removeProvider(id);
+		await store.cleanup(now + 1, now);
+		expect((await store.listProviders()).some((provider) => provider.id === id)).toBe(false);
+	});
+
 	it("runs the whole app on Postgres", async () => {
 		const app = createApp({
 			store: pgStore(sql),

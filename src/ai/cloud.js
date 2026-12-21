@@ -15,6 +15,7 @@ export default {
 	session,
 	status,
 	cachedStatus,
+	chosenModel,
 	startSignIn,
 	finishSignIn,
 	me,
@@ -49,13 +50,25 @@ export async function status() {
 	return data;
 }
 
-/** @returns {{model?: string, provider?: string, plan?: object}} */
+/** @returns {{model?: string, models?: Array<{id: string, label: string}>, provider?: string, plan?: object}} */
 export function cachedStatus() {
 	try {
 		return JSON.parse(localStorage.getItem(STATUS) || "{}");
 	} catch {
 		return {};
 	}
+}
+
+/**
+ * The model to ask Kite Cloud for: the user's pick while the server still
+ * offers it, else the server's first model.
+ * @param {string} [picked]
+ */
+export function chosenModel(picked) {
+	const status = cachedStatus();
+	const offered = (status.models || []).map((model) => model.id);
+	if (picked && offered.includes(picked)) return picked;
+	return status.model || offered[0] || "kite-cloud";
 }
 
 /** @returns {Promise<{deviceCode: string, userCode: string, verificationUri: string, interval: number, expiresIn: number, method?: string}>} */

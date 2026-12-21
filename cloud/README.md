@@ -6,6 +6,31 @@ daily limit, and sees their usage and reset time in the app.
 
 Until a server is set, the app shows Kite Cloud as **Coming soon**.
 
+## Many providers and keys
+
+Kite Cloud can use many OpenAI-compatible providers and keys at once (for
+example several DeepSeek, Kimi, GLM or OpenRouter keys). The owner adds them
+on **`<server>/admin`** (Clerk sign-in; only ids in `ADMIN_USER_IDS`):
+
+- **Models**: one per line, `kite-name` or `kite-name = provider-model-id`.
+  Users pick a model in Kite › Settings › AI › Model.
+- **Limits per key**: requests per minute, requests at once, tokens per day
+  (0 = no limit) and a priority (lower is tried first).
+- A request goes to the first key that serves the model and has room. A key
+  that answers 429 is paused (Retry-After or 60 s), a refused key
+  (401/403/402) for 10 minutes, a failing one (5xx, unreachable) for 30 s, and
+  the next key is tried. Other errors (e.g. context too long) go to the user.
+- **Test** sends a one-word request to check a key and model.
+- Keys are sealed with AES-256-GCM using `PROVIDER_KEY_SECRET` (32 random
+  bytes, base64) before they reach the database, and are never sent back
+  (only the last 4 characters).
+
+Check each provider's terms before sharing its keys with your users or
+combining several accounts.
+
+`UPSTREAM_URL`, `UPSTREAM_KEY` and `MODEL` still add one provider from the
+environment, tried after the stored ones.
+
 ## How sign-in works
 
 1. The app asks the server for a code (`POST /v1/auth/device`).
@@ -26,7 +51,8 @@ instead (`GITHUB_CLIENT_ID`).
 | Clerk user id and a display name | Prompts, code, file contents |
 | Sign-in sessions (only a SHA-256 hash of the token) | Clerk or GitHub tokens (checked once, then dropped) |
 | Sign-ins waiting for approval (10 minutes) | The provider key never reaches the phone |
-| Usage list: time, model, input/output token counts, status | |
+| Usage list: time, model, provider, input/output token counts, status | |
+| Provider keys, encrypted (admin page) | |
 
 Usage rows, expired sessions and old sign-ins are deleted after
 `RETENTION_DAYS` (daily). **Delete account and data** in the app removes
@@ -48,11 +74,13 @@ everything at once.
    | `DATABASE_URL` | `postgres://kite_cloud_server.<project-ref>:<password>@<pooler-host>:5432/postgres` (Supabase › Connect › Session pooler host) |
    | `CLERK_PUBLISHABLE_KEY` | `pk_...` |
    | `PUBLIC_URL` | the service URL, e.g. `https://kite-cloud.onrender.com` |
-   | `UPSTREAM_URL`, `MODEL`, `PROVIDER_NAME` | an OpenAI-compatible provider |
-   | `UPSTREAM_KEY` | the provider's API key (set it in the Render dashboard only) |
+   | `PROVIDER_KEY_SECRET` | 32 random bytes, base64 (`openssl rand -base64 32`) |
+   | `ADMIN_USER_IDS` | your Clerk user id(s), comma separated (open `/admin` once to see yours) |
+   | `UPSTREAM_URL`, `UPSTREAM_KEY`, `MODEL`, `PROVIDER_NAME` | optional single provider from the environment |
    | `PLAN_NAME`, `DAILY_REQUESTS`, `DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`, `RETENTION_DAYS` | limits |
 
-4. Open `<PUBLIC_URL>/v1/status`. It must say `"ok": true`.
+4. Open `<PUBLIC_URL>/admin`, sign in, add providers, press **Test**.
+   `<PUBLIC_URL>/v1/status` must then say `"ok": true` and list the models.
 5. Test on a phone first: Kite › Settings › AI Agent › **Kite Cloud server
    (testing)** › paste the URL. Do the clean-account check below.
 6. When it passes, put the URL in `src/lib/brand.js` (`cloudUrl`) and ship a

@@ -127,7 +127,7 @@ describe("Kite Cloud", () => {
 		const { call } = setup({ model: outage });
 		const token = await signIn(call);
 		const response = await call("POST", "/v1/chat/completions", ask(), token);
-		expect(response.status).toBe(502);
+		expect(response.status).toBe(503);
 		const me = await (await call("GET", "/v1/me", null, token)).json();
 		expect(me.usage.requests).toBe(0);
 		expect(me.recent[0].status).toBe(503);

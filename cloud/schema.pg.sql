@@ -34,13 +34,33 @@ CREATE TABLE IF NOT EXISTS kite_cloud.usage (
   output integer NOT NULL,
   status integer NOT NULL
 );
+ALTER TABLE kite_cloud.usage ADD COLUMN IF NOT EXISTS provider_id text;
 CREATE INDEX IF NOT EXISTS usage_user_at ON kite_cloud.usage (user_id, at);
+CREATE INDEX IF NOT EXISTS usage_provider_at ON kite_cloud.usage (provider_id, at);
+
+-- Model providers added on the admin page. key_enc is AES-GCM sealed with
+-- PROVIDER_KEY_SECRET, which only the server has; key_hint is the last 4.
+CREATE TABLE IF NOT EXISTS kite_cloud.providers (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  base_url text NOT NULL,
+  key_enc text NOT NULL,
+  key_hint text NOT NULL,
+  models jsonb NOT NULL,
+  rpm integer NOT NULL DEFAULT 0,
+  concurrency integer NOT NULL DEFAULT 0,
+  daily_tokens bigint NOT NULL DEFAULT 0,
+  priority integer NOT NULL DEFAULT 100,
+  enabled boolean NOT NULL DEFAULT true,
+  created bigint NOT NULL
+);
 CREATE INDEX IF NOT EXISTS usage_at ON kite_cloud.usage (at);
 
 ALTER TABLE kite_cloud.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.pending ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.usage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.providers ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
@@ -60,7 +80,9 @@ DROP POLICY IF EXISTS server_only ON kite_cloud.users;
 DROP POLICY IF EXISTS server_only ON kite_cloud.sessions;
 DROP POLICY IF EXISTS server_only ON kite_cloud.pending;
 DROP POLICY IF EXISTS server_only ON kite_cloud.usage;
+DROP POLICY IF EXISTS server_only ON kite_cloud.providers;
 CREATE POLICY server_only ON kite_cloud.users TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.sessions TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.pending TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.usage TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.providers TO kite_cloud_server USING (true) WITH CHECK (true);

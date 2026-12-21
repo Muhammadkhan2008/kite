@@ -13,7 +13,11 @@
  * polling until the user approved.
  */
 
+import adminPage from "./adminPage.js";
+import adminRoutes from "./admin.js";
 import clerkAuth from "./clerk.js";
+import providerPool from "./providerPool.js";
+import secretBox from "./secretBox.js";
 import signinPage from "./signinPage.js";
 
 const SESSION_DAYS = 90;
@@ -51,7 +55,6 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		dailyTokens: Number(env.DAILY_TOKENS || 1500000),
 		maxOutputTokens: Number(env.MAX_OUTPUT_TOKENS || 8192),
 	};
-	const model = env.MODEL;
 	const github = env.GITHUB_URL || "https://github.com";
 	const githubApi = env.GITHUB_API_URL || "https://api.github.com";
 	const publicUrl = String(env.PUBLIC_URL || "").replace(/\/+$/, "");
@@ -63,6 +66,9 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				now,
 			})
 		: null;
+	const box = secretBox(env.PROVIDER_KEY_SECRET);
+	const pool = providerPool({ store, box, env, fetch: send, now });
+	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart });
 
 	return async function handle(request) {
 		if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -77,7 +83,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const { pathname } = new URL(request.url);
 		const method = request.method;
 		if (method === "GET" && pathname === "/v1/status") return status();
-		if (method === "GET" && (pathname === "/signin" || pathname === "/")) return page(pathname);
+		if (method === "GET" && ["/", "/signin", "/admin"].includes(pathname)) return page(pathname);
+		if (pathname.startsWith("/v1/admin/")) return admin(request, pathname);
 		if (method === "POST" && pathname === "/v1/auth/approve") return approve(request);
 		if (method === "POST" && pathname === "/v1/auth/device") return startSignIn();
 		if (method === "POST" && pathname === "/v1/auth/token") return finishSignIn(request);
@@ -103,17 +110,23 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		return json({ error: { message: "Not found" } }, 404);
 	}
 
-	function status() {
+	async function status() {
+		const models = await pool.models();
 		return json({
-			ok: Boolean(
-				model && env.UPSTREAM_URL && env.UPSTREAM_KEY && (clerk ? publicUrl : env.GITHUB_CLIENT_ID),
-			),
+			ok: Boolean(models.length && (clerk ? publicUrl : env.GITHUB_CLIENT_ID)),
 			plan,
-			model,
-			provider: env.PROVIDER_NAME || "",
+			model: models[0]?.id || "",
+			models,
+			provider: await providerNames(),
 			retentionDays: Number(env.RETENTION_DAYS || 90),
 			signIn: [clerk ? "clerk" : "github"],
 		});
+	}
+
+	/** The providers' names, for the "where your messages go" note. */
+	async function providerNames() {
+		const names = [...new Set((await pool.all()).map((provider) => provider.name))];
+		return names.join(", ");
 	}
 
 	function page(pathname) {
@@ -122,7 +135,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				headers: { "Content-Type": "text/plain; charset=utf-8" },
 			});
 		}
-		return new Response(signinPage({ ...clerk, publishableKey: env.CLERK_PUBLISHABLE_KEY }), {
+		const render = pathname === "/admin" ? adminPage : signinPage;
+		return new Response(render({ ...clerk, publishableKey: env.CLERK_PUBLISHABLE_KEY }), {
 			headers: {
 				"Content-Type": "text/html; charset=utf-8",
 				"Cache-Control": "no-store",
@@ -260,11 +274,13 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 
 	async function me(user) {
 		const usage = await todayUsage(user);
+		const models = await pool.models();
 		return json({
 			user: { login: user.login },
 			plan,
-			model,
-			provider: env.PROVIDER_NAME || "",
+			model: models[0]?.id || "",
+			models,
+			provider: await providerNames(),
 			usage,
 			recent: await store.recentUsage(user.id, 20),
 		});
@@ -282,26 +298,28 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		};
 	}
 
-	/** OpenAI-compatible chat, sent on with the server's provider key. */
+	/** OpenAI-compatible chat, sent on to a provider from the pool. */
 	async function chat(request, user) {
-		if (!model || !env.UPSTREAM_URL || !env.UPSTREAM_KEY) {
+		const length = Number(request.headers.get("content-length") || 0);
+		if (length > MAX_BODY) {
+			return json({ error: { message: "The request is too large for Kite Cloud." } }, 413);
+		}
+		const models = await pool.models();
+		if (!models.length) {
 			return json(
 				{ error: { message: "Kite Cloud is being set up and cannot answer yet." } },
 				503,
 			);
 		}
-		const length = Number(request.headers.get("content-length") || 0);
-		if (length > MAX_BODY) {
-			return json({ error: { message: "The request is too large for Kite Cloud." } }, 413);
-		}
 		const body = await readJson(request);
-		if (body.model && body.model !== model) {
+		const modelId = body.model || models[0].id;
+		if (!models.some((item) => item.id === modelId)) {
 			// Never swap the model silently: the user sees what they asked for.
 			return json(
 				{
 					error: {
 						code: "kite_model",
-						message: `Kite Cloud runs ${model}. Pick it in the model list.`,
+						message: `Kite Cloud has no model "${modelId}". Pick one of: ${models.map((item) => item.id).join(", ")}.`,
 					},
 				},
 				400,
@@ -320,61 +338,36 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				429,
 			);
 		}
+		const { model: asked, ...rest } = body;
 		const forwarded = {
-			...body,
-			model,
+			...rest,
 			stream: false,
 			max_tokens: Math.min(Number(body.max_tokens) || plan.maxOutputTokens, plan.maxOutputTokens),
 		};
-		let upstream;
-		try {
-			upstream = await send(`${env.UPSTREAM_URL.replace(/\/+$/, "")}/chat/completions`, {
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${env.UPSTREAM_KEY}`,
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(forwarded),
-			});
-		} catch {
-			await record(user, 0, 0, 502);
-			return json({ error: { message: "The model provider could not be reached." } }, 502);
+		const result = await pool.complete(forwarded, modelId, dayStart(now()));
+		if (result.error) {
+			await record(user, modelId, 0, 0, result.error.status, result.providerId);
+			return json({ error: { message: result.error.message } }, result.error.status);
 		}
-		const text = await upstream.text();
-		let data = null;
-		try {
-			data = JSON.parse(text);
-		} catch {
-			// handled below
-		}
-		if (!upstream.ok) {
-			await record(user, 0, 0, upstream.status);
-			// The user has no key to fix: a provider auth error is ours.
-			if (upstream.status === 401 || upstream.status === 403) {
-				return json(
-					{ error: { message: "Kite Cloud cannot use its model right now. Try again later." } },
-					503,
-				);
-			}
-			const message =
-				data?.error?.message || `The model provider answered ${upstream.status}.`;
-			return json({ error: { message } }, upstream.status >= 500 ? 502 : upstream.status);
-		}
-		if (!data) {
-			await record(user, 0, 0, 502);
-			return json({ error: { message: "The model provider sent an unreadable answer." } }, 502);
-		}
+		const data = result.data;
 		const input = Number(data.usage?.prompt_tokens || 0);
 		const output = Number(data.usage?.completion_tokens || 0);
-		await record(user, input, output, 200);
-		const after = usage.requests + 1;
+		await record(user, modelId, input, output, 200, result.providerId);
 		return json(data, 200, {
-			"X-Kite-Usage": `${after}/${usage.limitRequests}`,
+			"X-Kite-Usage": `${usage.requests + 1}/${usage.limitRequests}`,
 		});
 	}
 
-	function record(user, input, output, code) {
-		return store.addUsage({ userId: user.id, at: now(), model, input, output, status: code });
+	function record(user, modelId, input, output, code, providerId = null) {
+		return store.addUsage({
+			userId: user.id,
+			at: now(),
+			model: modelId,
+			input,
+			output,
+			status: code,
+			providerId,
+		});
 	}
 
 	async function signedIn(request) {

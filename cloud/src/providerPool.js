@@ -1,0 +1,192 @@
+/**
+ * Kite Cloud's model providers: many OpenAI-compatible endpoints and keys,
+ * each with its own limits. A request for a model goes to the first
+ * provider (by priority) that serves it and has room: requests per minute,
+ * requests at once and tokens per day. Busy, failing or refused keys are
+ * skipped for a while and the next one is tried, so users see one service.
+ *
+ * Providers come from the store (added on the admin page, keys encrypted)
+ * and, for a quick start, from UPSTREAM_URL / UPSTREAM_KEY / MODEL.
+ */
+
+const CACHE_MS = 15 * 1000;
+const MINUTE = 60 * 1000;
+const COOL_BUSY = MINUTE;
+const COOL_FAILING = 30 * 1000;
+const COOL_REFUSED = 10 * MINUTE;
+
+/**
+ * @typedef {object} Provider
+ * @property {string} id
+ * @property {string} name
+ * @property {string} baseUrl
+ * @property {string} [key] plain key (environment provider only)
+ * @property {string} [keyEnc] sealed key (stored providers)
+ * @property {Array<{id: string, upstream: string}>} models
+ * @property {number} rpm requests per minute, 0 = no limit
+ * @property {number} concurrency requests at once, 0 = no limit
+ * @property {number} dailyTokens tokens per UTC day, 0 = no limit
+ * @property {number} priority lower goes first
+ * @property {boolean} enabled
+ */
+
+/**
+ * @param {{store: any, box: ReturnType<import("./secretBox.js").default>, env: Record<string, string>, fetch: typeof fetch, now: () => number}} deps
+ */
+export default function providerPool({ store, box, env, fetch: send, now }) {
+	const live = new Map();
+	let cache = null;
+	let cachedAt = 0;
+
+	return { all, models, complete, ask, health, forget };
+
+	/** @returns {Promise<Provider[]>} enabled providers, best first */
+	async function all() {
+		if (!cache || now() - cachedAt > CACHE_MS) {
+			const stored = (await store.listProviders?.()) || [];
+			const list = stored.filter((provider) => provider.enabled);
+			if (env.UPSTREAM_URL && env.UPSTREAM_KEY && env.MODEL) {
+				list.push({
+					id: "env",
+					name: env.PROVIDER_NAME || "Default",
+					baseUrl: env.UPSTREAM_URL,
+					key: env.UPSTREAM_KEY,
+					models: [{ id: env.MODEL, upstream: env.MODEL }],
+					rpm: 0,
+					concurrency: 0,
+					dailyTokens: 0,
+					priority: 1000,
+					enabled: true,
+				});
+			}
+			cache = list.sort((a, b) => a.priority - b.priority);
+			cachedAt = now();
+		}
+		return cache;
+	}
+
+	/** The models users can pick, in provider priority order. */
+	async function models() {
+		const seen = new Map();
+		for (const provider of await all()) {
+			for (const model of provider.models) {
+				if (!seen.has(model.id)) seen.set(model.id, { id: model.id, label: model.id });
+			}
+		}
+		return [...seen.values()];
+	}
+
+	/**
+	 * @param {object} body the chat request, without model
+	 * @param {string} modelId
+	 * @param {number} dayStart
+	 * @returns {Promise<{data?: any, error?: {status: number, message: string}, providerId?: string}>}
+	 */
+	async function complete(body, modelId, dayStart) {
+		let busy = false;
+		for (const provider of await all()) {
+			const model = provider.models.find((item) => item.id === modelId);
+			if (!model) continue;
+			if (!(await hasRoom(provider, dayStart))) {
+				busy = true;
+				continue;
+			}
+			const state = stateOf(provider.id);
+			state.active++;
+			state.times.push(now());
+			try {
+				const result = await ask(provider, { ...body, model: model.upstream });
+				if (result.data) return { data: { ...result.data, model: modelId }, providerId: provider.id };
+				if (result.retry) {
+					state.coolUntil = now() + result.retry;
+					state.reason = result.reason;
+					if (result.reason === "busy") busy = true;
+					continue;
+				}
+				return { error: result.error, providerId: provider.id };
+			} finally {
+				state.active--;
+			}
+		}
+		return {
+			error: {
+				status: 503,
+				message: busy
+					? "Kite Cloud is busy right now. Try again in a minute."
+					: "Kite Cloud cannot use this model right now. Try again later.",
+			},
+		};
+	}
+
+	/** One call to one provider. Says whether the next provider should be tried. */
+	async function ask(provider, body) {
+		let response;
+		try {
+			const key = provider.key ?? (await box.open(provider.keyEnc));
+			response = await send(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+				method: "POST",
+				headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+				body: JSON.stringify(body),
+			});
+		} catch {
+			return { retry: COOL_FAILING, reason: "unreachable" };
+		}
+		const text = await response.text().catch(() => "");
+		let data = null;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			// an unreadable answer counts as a failing provider
+		}
+		if (response.ok && Array.isArray(data?.choices)) return { data };
+		const status = response.status;
+		if (status === 429) return { retry: retryAfter(response), reason: "busy" };
+		if (status === 401 || status === 403) return { retry: COOL_REFUSED, reason: "key refused" };
+		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
+		if (status >= 500 || response.ok) {
+			return { retry: COOL_FAILING, reason: `failing (${status})` };
+		}
+		return {
+			error: { status, message: data?.error?.message || `The model provider answered ${status}.` },
+		};
+	}
+
+	async function hasRoom(provider, dayStart) {
+		const state = stateOf(provider.id);
+		if (state.coolUntil > now()) return false;
+		if (provider.concurrency && state.active >= provider.concurrency) return false;
+		state.times = state.times.filter((time) => time > now() - MINUTE);
+		if (provider.rpm && state.times.length >= provider.rpm) return false;
+		if (provider.dailyTokens && store.providerTokensSince) {
+			const used = await store.providerTokensSince(provider.id, dayStart);
+			if (used >= provider.dailyTokens) return false;
+		}
+		return true;
+	}
+
+	/** What each provider is doing now, for the admin page. */
+	function health(id) {
+		const state = stateOf(id);
+		return {
+			active: state.active,
+			lastMinute: state.times.filter((time) => time > now() - MINUTE).length,
+			pausedFor: Math.max(0, Math.round((state.coolUntil - now()) / 1000)),
+			reason: state.coolUntil > now() ? state.reason : "",
+		};
+	}
+
+	function forget(id) {
+		cache = null;
+		if (id) live.delete(id);
+	}
+
+	function stateOf(id) {
+		if (!live.has(id)) live.set(id, { active: 0, times: [], coolUntil: 0, reason: "" });
+		return live.get(id);
+	}
+}
+
+function retryAfter(response) {
+	const seconds = Number(response.headers.get("retry-after"));
+	return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 600) * 1000 : COOL_BUSY;
+}
