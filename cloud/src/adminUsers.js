@@ -5,10 +5,11 @@ const PAGE = 50;
 
 /**
  * Kite Cloud's users: search, usage, block, personal limits, sign out and
- * delete. Blocking also signs the user out everywhere.
- * @param {{store: any, now: () => number, dayStart: (time: number) => number}} deps
+ * delete. Blocking also signs the user out everywhere. Only a founder can
+ * block, sign out or delete a founder's own Kite account.
+ * @param {{store: any, now: () => number, dayStart: (time: number) => number, owners: string[]}} deps
  */
-export default function adminUsers({ store, now, dayStart }) {
+export default function adminUsers({ store, now, dayStart, owners }) {
 	const one = (tail = "") => new RegExp(`^/v1/admin/users/([\\w-]+)${tail}$`);
 	return [
 		{ method: "GET", path: /^\/v1\/admin\/users$/, need: "view", run: list },
@@ -35,15 +36,17 @@ export default function adminUsers({ store, now, dayStart }) {
 				...user,
 				...stats[user.id],
 				// The Clerk id, for appointing this user to the team.
-				clerkId: user.id.startsWith("clerk-") ? user.id.slice(6) : "",
+				clerkId: clerkIdOf(user.id),
+				founder: owners.includes(clerkIdOf(user.id)),
 			})),
 		});
 	}
 
-	async function block({ request, match, audit }) {
+	async function block({ request, match, actor, audit }) {
 		const { blocked } = await body(request);
+		const refused = await guard(match[1], actor);
+		if (refused) return refused;
 		const user = await store.updateUser(match[1], { blocked: blocked !== false });
-		if (!user) return bad("User not found.", 404);
 		if (user.blocked) await store.removeSessionsOf(user.id);
 		await audit(user.blocked ? "user.block" : "user.unblock", user.id, { login: user.login });
 		return json({ user });
@@ -59,21 +62,43 @@ export default function adminUsers({ store, now, dayStart }) {
 		}
 		const user = await store.updateUser(match[1], { limits: value });
 		if (!user) return bad("User not found.", 404);
-		await audit("user.limits", user.id, { login: user.login, ...value });
+		await audit("user.limits", user.id, {
+			login: user.login,
+			requests: value.dailyRequests ?? "plan",
+			tokens: value.dailyTokens ?? "plan",
+		});
 		return json({ user });
 	}
 
-	async function signOut({ match, audit }) {
-		await store.removeSessionsOf(match[1]);
-		await audit("user.signout", match[1]);
+	async function signOut({ match, actor, audit }) {
+		const refused = await guard(match[1], actor);
+		if (refused) return refused;
+		const user = await store.getUser(match[1]);
+		await store.removeSessionsOf(user.id);
+		await audit("user.signout", user.id, { login: user.login });
 		return json({ ok: true });
 	}
 
-	async function remove({ match, audit }) {
+	async function remove({ match, actor, audit }) {
+		const refused = await guard(match[1], actor);
+		if (refused) return refused;
 		const user = await store.getUser(match[1]);
-		if (!user) return bad("User not found.", 404);
 		await store.removeUser(user.id);
 		await audit("user.delete", user.id, { login: user.login });
 		return json({ ok: true });
 	}
+
+	/** A refusal for a missing user, or a founder's account touched by the team. */
+	async function guard(id, actor) {
+		const user = await store.getUser(id);
+		if (!user) return bad("User not found.", 404);
+		if (owners.includes(clerkIdOf(user.id)) && actor.role !== "owner") {
+			return bad("This is a founder's account. Only a founder can block, sign out or delete it.", 403);
+		}
+		return null;
+	}
+}
+
+function clerkIdOf(id) {
+	return id.startsWith("clerk-") ? id.slice(6) : "";
 }

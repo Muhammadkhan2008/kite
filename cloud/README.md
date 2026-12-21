@@ -37,12 +37,12 @@ One page to run Kite Cloud from a phone. Sign in with Clerk.
 
 | Tab | What it does |
 | --- | --- |
-| Overview | Users, today's requests, tokens, errors and active users, the last 7 days, requests by model, and the health of the database, the server and every provider key |
-| Users | Search, usage today and all time, last active; Block (signs out everywhere), Sign out, personal daily limits, Delete, Make team member |
+| Overview | Users, today's requests, tokens, failures and active users; the last 7 or 30 days (every day, quiet ones as 0); use by model and by provider key, and requests no key could take; the health of the database, the server and every provider key |
+| Users | Search, usage today and all time, last active; Block (signs out everywhere), Sign out, personal daily limits (empty = the plan's, 0 = none), Delete, Make team member |
 | Team | The founder appoints people by their Clerk id (`user_…`, shown to them on `/admin`) as Admin, Support or Viewer, changes or removes them |
 | Providers | Providers, keys, models and per-key limits, with Test |
-| Settings | Plan (requests and tokens per day, longest answer), per-model daily limits (e.g. `opus = 20`), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app |
-| Log | Every change made on the page, who made it and when (never keys) |
+| Settings | Plan (requests and tokens per day, longest answer of at least 256 tokens), per-model daily limits (e.g. `opus = 20`; ids no provider offers are flagged), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app. An emptied number box keeps its old value |
+| Log | Every change made on the page, who made it (by name) and when; settings show old → new (never keys) |
 
 Roles:
 
@@ -52,6 +52,9 @@ Roles:
 | Admin | users (block, limits, delete), providers, settings |
 | Support | see everything, block and sign out users |
 | Viewer | see everything |
+
+Only a founder can block, sign out or delete a founder's own Kite account.
+Daily limits reset at 00:00 UTC.
 
 Settings saved on the page win over the env defaults (`PLAN_NAME`,
 `DAILY_REQUESTS`, `DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`) and apply within a few

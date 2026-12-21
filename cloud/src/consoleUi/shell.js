@@ -6,8 +6,12 @@
  */
 export default async function consoleShell(makers) {
 	const $ = (id) => document.getElementById(id);
-	const say = (text) => {
+	let sayTimer = 0;
+	// A short note at the bottom; it goes away by itself after a while.
+	const say = (text, keep = false) => {
+		clearTimeout(sayTimer);
 		$("status").textContent = text || "";
+		if (text && !keep) sayTimer = setTimeout(() => say(""), Math.max(6000, text.length * 80));
 	};
 	const el = (tag, props = {}, ...kids) => {
 		const node = Object.assign(document.createElement(tag), props);
@@ -21,6 +25,7 @@ export default async function consoleShell(makers) {
 		const hours = Math.round(minutes / 60);
 		return hours < 48 ? `${hours} h` : `${Math.round(hours / 24)} days`;
 	};
+	const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? "" : "s"}`;
 	const card = (title, ...kids) => el("div", { className: "card" }, el("h2", { textContent: title }), ...kids);
 	try {
 		await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
@@ -45,7 +50,7 @@ export default async function consoleShell(makers) {
 	];
 	let shown = null;
 	let current = "overview";
-	const ui = { api, el, say, fmt, ago, card, me: null, go };
+	const ui = { api, el, say, fmt, ago, card, plural, me: null, go };
 	const tabs = {};
 	clerk.addListener(show);
 	show();
@@ -65,7 +70,7 @@ export default async function consoleShell(makers) {
 	}
 
 	async function start() {
-		say("Loading…");
+		say("Loading…", true);
 		try {
 			ui.me = await api("GET", "/v1/admin/me");
 		} catch (error) {
@@ -92,7 +97,7 @@ export default async function consoleShell(makers) {
 		current = tabs[id] ? id : "overview";
 		history.replaceState(null, "", `#${current}`);
 		for (const $tab of $("tabs").children) $tab.classList.toggle("on", $tab.dataset.tab === current);
-		say("Loading…");
+		say("Loading…", true);
 		try {
 			await tabs[current]($("view"), options);
 			say("");

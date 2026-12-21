@@ -19,9 +19,9 @@ export default function adminRoutes(deps) {
 	const { store, clerk, env, now } = deps;
 	const owners = ownerIds(env);
 	const routes = [
-		...adminOverview(deps),
+		...adminOverview({ ...deps, owners }),
 		...adminProviders(deps),
-		...adminUsers(deps),
+		...adminUsers({ ...deps, owners }),
 		...adminTeam({ ...deps, owners }),
 	];
 

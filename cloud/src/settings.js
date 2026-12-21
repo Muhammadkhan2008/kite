@@ -11,7 +11,8 @@ export const FIELDS = {
 	planName: { env: "PLAN_NAME", fallback: "Free", clean: text(30) },
 	dailyRequests: { env: "DAILY_REQUESTS", fallback: 150, clean: count },
 	dailyTokens: { env: "DAILY_TOKENS", fallback: 1500000, clean: count },
-	maxOutputTokens: { env: "MAX_OUTPUT_TOKENS", fallback: 8192, clean: count },
+	// Never 0: providers refuse an answer of 0 tokens.
+	maxOutputTokens: { env: "MAX_OUTPUT_TOKENS", fallback: 8192, clean: (value) => Math.max(256, count(value)) },
 	modelLimits: { fallback: {}, clean: modelLimits },
 	signupsOpen: { fallback: true, clean: (value) => value !== false },
 	maintenance: { fallback: "", clean: text(300) },
@@ -41,7 +42,11 @@ export default function settingsOf({ store, env, now }) {
 	async function save(input) {
 		const stored = (await store.getSettings?.()) || {};
 		for (const [key, field] of Object.entries(FIELDS)) {
-			if (key in input) stored[key] = field.clean(input[key]);
+			if (!(key in input)) continue;
+			// An emptied number box keeps the old value; it never means 0.
+			const blank = input[key] === "" || input[key] === null;
+			if (blank && typeof field.fallback === "number") continue;
+			stored[key] = field.clean(input[key]);
 		}
 		await store.saveSettings(stored);
 		cached = null;

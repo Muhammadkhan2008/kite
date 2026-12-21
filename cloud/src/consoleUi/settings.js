@@ -6,15 +6,16 @@
 export default function settingsTab(ui) {
 	const { api, el, say, me } = ui;
 	return async function render($root) {
-		const { settings: s } = await api("GET", "/v1/admin/settings");
+		const { settings: s, unknownModels } = await api("GET", "/v1/admin/settings");
 		const edit = me.can.includes("settings");
 		const field = (label, input, note) =>
 			el("div", {}, el("label", { textContent: label }), input, note ? el("p", { className: "mut small", textContent: note }) : "");
-		const number = (value) => el("input", { type: "number", min: "0", value: String(value), disabled: !edit });
+		const number = (value) => el("input", { type: "number", min: "0", required: true, value: String(value), disabled: !edit });
 		const $plan = el("input", { value: s.planName, maxLength: 30, disabled: !edit });
 		const $requests = number(s.dailyRequests);
 		const $tokens = number(s.dailyTokens);
 		const $output = number(s.maxOutputTokens);
+		$output.min = "256";
 		const $models = el("textarea", { disabled: !edit, placeholder: "opus = 20\nkimi = 100", value: Object.entries(s.modelLimits).map(([id, n]) => `${id} = ${n}`).join("\n") });
 		const $signups = el("input", { type: "checkbox", checked: s.signupsOpen, disabled: !edit, style: "width:auto" });
 		const $maintenance = el("input", { value: s.maintenance, maxLength: 300, disabled: !edit, placeholder: "Empty = Kite Cloud is open" });
@@ -25,12 +26,13 @@ export default function settingsTab(ui) {
 				event.preventDefault();
 				if ($maintenance.value.trim() && !s.maintenance && !confirm("Turn on maintenance? Users cannot chat until you clear it.")) return;
 				try {
-					await api("POST", "/v1/admin/settings", {
+					const saved = await api("POST", "/v1/admin/settings", {
 						planName: $plan.value, dailyRequests: $requests.value, dailyTokens: $tokens.value,
 						maxOutputTokens: $output.value, modelLimits: $models.value, signupsOpen: $signups.checked,
 						maintenance: $maintenance.value, announcement: $announcement.value,
 					});
-					say("Settings saved. They apply within a few seconds.");
+					const odd = saved.unknownModels || [];
+					say(odd.length ? `Saved. No provider offers ${odd.join(", ")}: check the model id.` : "Settings saved. They apply within a few seconds.");
 					render($root);
 				} catch (error) {
 					say(error.message);
@@ -39,8 +41,10 @@ export default function settingsTab(ui) {
 			el("h2", { textContent: "Plan for every user" }),
 			field("Plan name", $plan),
 			el("div", { className: "grid" }, field("Requests per day", $requests), field("Tokens per day", $tokens)),
-			field("Longest answer (tokens)", $output),
-			field("Per-model requests per user per day", $models, "One per line: model = number. Use it for expensive models. Users' own limits on the Users tab override the plan."),
+			el("p", { className: "mut small", textContent: "Per user, reset at 00:00 UTC. 0 = nobody can use Kite Cloud (own API keys still work). A user's own limits on the Users tab replace these." }),
+			field("Longest answer (tokens)", $output, "The most tokens one answer may use. At least 256."),
+			field("Per-model requests per user per day", $models, "One per line: model = number, using the model id the Providers tab shows. Use it for expensive models. 0 or a removed line = no extra limit."),
+			unknownModels?.length ? el("p", { className: "warn", textContent: `No provider offers ${unknownModels.join(", ")}: this limit does nothing until the id matches a model.` }) : "",
 			el("h2", { textContent: "Access" }),
 			el("label", {}, $signups, " New users can sign up"),
 			field("Maintenance message", $maintenance, "While set, nobody can chat and the app shows this message."),

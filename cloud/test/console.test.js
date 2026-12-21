@@ -193,13 +193,77 @@ describe.each(backends)("Kite Cloud founder console on %s", (name, make) => {
 		expect(overview.health.database.ok).toBe(true);
 		expect(overview.health.providers.find((p) => p.name === "B").health.pausedFor).toBeGreaterThan(0);
 
+		expect(overview.week.days).toHaveLength(7);
+		expect(overview.week.days.slice(0, 6).every((day) => day.requests === 0)).toBe(true);
+		expect(overview.week.providers[0]).toMatchObject({ name: "A", requests: 1 });
+		expect(overview.week.unanswered).toBe(0);
+
 		const usage = (await call("GET", "/v1/admin/usage?days=30", null, owner)).data;
+		expect(usage.days).toHaveLength(30);
+		expect(usage.days[29]).toMatchObject({ requests: 1, users: 1 });
+		expect(usage.days[29].day - usage.days[28].day).toBe(24 * 60 * 60 * 1000);
 		expect(usage.models).toEqual([{ model: "fast", requests: 1, tokens: 20, errors: 0 }]);
 		expect(usage.providers[0]).toMatchObject({ name: "A", requests: 1 });
 
 		const log = (await call("GET", "/v1/admin/audit", null, owner)).data.entries;
 		expect(log.map((entry) => entry.action)).toEqual(["user.block", "provider.add", "provider.add"]);
-		expect(log[0]).toMatchObject({ actor: "user_owner", target: "clerk-user_amy" });
+		expect(log[0]).toMatchObject({ actor: "user_owner", actorName: "Founder", target: "clerk-user_amy" });
 		expect(JSON.stringify(log)).not.toContain("k-a");
+	});
+
+	it("logs only the settings that changed, as old → new, and never turns a blank box into 0", async () => {
+		const { call, owner, addProvider } = await setup();
+		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "fast" });
+		const saved = await call(
+			"POST",
+			"/v1/admin/settings",
+			{ planName: "Free", dailyRequests: "", dailyTokens: 5000, maxOutputTokens: 0, modelLimits: "fast = 3\nfsat = 2" },
+			owner,
+		);
+		expect(saved.data.settings).toMatchObject({ dailyRequests: 100, dailyTokens: 5000, maxOutputTokens: 256 });
+		expect(saved.data.unknownModels).toEqual(["fsat"]);
+		const [entry] = (await call("GET", "/v1/admin/audit", null, owner)).data.entries;
+		expect(entry.action).toBe("settings.change");
+		expect(entry.detail).toEqual({
+			dailyTokens: "1500000 → 5000",
+			maxOutputTokens: "8192 → 256",
+			modelLimits: "(none) → fast=3, fsat=2",
+		});
+		await call("POST", "/v1/admin/settings", { planName: "Free" }, owner);
+		expect((await call("GET", "/v1/admin/audit", null, owner)).data.entries).toHaveLength(2);
+	});
+
+	it("lets only a founder block, sign out or delete a founder's own account", async () => {
+		const { call, owner, admin, support, user } = await withTeam();
+		const mine = await user("user_owner");
+		for (const [method, path, token] of [
+			["POST", "/v1/admin/users/clerk-user_owner/block", support],
+			["POST", "/v1/admin/users/clerk-user_owner/signout", support],
+			["DELETE", "/v1/admin/users/clerk-user_owner", admin],
+		]) {
+			expect((await call(method, path, {}, token)).status).toBe(403);
+		}
+		expect((await call("GET", "/v1/me", null, mine)).status).toBe(200);
+		const listed = (await call("GET", "/v1/admin/users", null, admin)).data.users;
+		expect(listed.find((row) => row.id === "clerk-user_owner").founder).toBe(true);
+		expect((await call("POST", "/v1/admin/users/nobody/signout", {}, owner)).status).toBe(404);
+		await call("POST", "/v1/admin/users/clerk-user_owner/limits", { dailyRequests: 9 }, admin);
+		const [limits] = (await call("GET", "/v1/admin/audit", null, owner)).data.entries;
+		expect(limits).toMatchObject({ actor: ADMIN, actorName: "admin", action: "user.limits" });
+		expect(limits.detail).toEqual({ login: "Kite user", requests: 9, tokens: "plan" });
+		expect((await call("POST", "/v1/admin/users/clerk-user_owner/signout", {}, owner)).status).toBe(200);
+		expect((await call("GET", "/v1/me", null, mine)).status).toBe(401);
+	});
+
+	it("counts requests that no key could take", async () => {
+		const { call, owner, user, addProvider } = await setup({
+			"c.example": () => new Response("{}", { status: 500 }),
+		});
+		await addProvider({ name: "C", baseUrl: "https://c.example/v1", key: "k-c", models: "fast" });
+		const amy = await user("user_amy");
+		expect((await call("POST", "/v1/chat/completions", ask("fast"), amy)).status).toBe(503);
+		const week = (await call("GET", "/v1/admin/overview", null, owner)).data.week;
+		expect(week.days.at(-1)).toMatchObject({ requests: 0, errors: 1 });
+		expect(week.unanswered).toBe(1);
 	});
 });
