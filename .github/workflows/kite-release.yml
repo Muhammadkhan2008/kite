@@ -3,6 +3,9 @@ name: Kite release
 # Publishes a release-signed APK for a version tag (v1.7.0) and points the
 # in-app updater at it (release/update.json on main).
 #
+# It starts on a pushed v* tag, or on a push to the "release-upload" branch
+# holding one Kite-<version>.apk: then the tag v<version> is created on main.
+#
 # The APK is either built and signed here, when the signing secrets exist
 # (KITE_KEYSTORE_B64, KITE_KEYSTORE_PASSWORD, KITE_KEY_ALIAS), or taken
 # already signed from the "release-upload" branch (Kite-<version>.apk).
@@ -12,6 +15,7 @@ name: Kite release
 on:
   push:
     tags: ["v*"]
+    branches: [release-upload]
 
 permissions:
   contents: write
@@ -32,14 +36,26 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ github.ref_type == 'tag' && github.ref || 'main' }}
 
       - name: Read version
         id: version
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+            VERSION="${TAG#v}"
+          else
+            git fetch origin release-upload
+            UPLOADED="$(git ls-tree --name-only origin/release-upload | grep -m1 '^Kite-.*\.apk$')"
+            test -n "$UPLOADED" || { echo "No Kite-<version>.apk on release-upload"; exit 1; }
+            VERSION="${UPLOADED#Kite-}"
+            VERSION="${VERSION%.apk}"
+            TAG="v$VERSION"
+          fi
           PKG="$(node -p "require('./package.json').version")"
-          test "$VERSION" = "$PKG" || { echo "Tag $TAG does not match package.json $PKG"; exit 1; }
+          test "$VERSION" = "$PKG" || { echo "Version $VERSION does not match package.json $PKG"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "apk=Kite-$VERSION.apk" >> "$GITHUB_OUTPUT"
 
@@ -122,12 +138,13 @@ jobs:
           NOTES="$(node dev/scripts/release-notes.js "${{ steps.version.outputs.version }}")"
           FILES="$APK SHA256SUMS verify.txt"
           test -f test-report.xml && FILES="$FILES test-report.xml"
-          gh release delete "$GITHUB_REF_NAME" --yes -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create "$GITHUB_REF_NAME" $FILES -R "$GITHUB_REPOSITORY" \
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release delete "$TAG" --yes -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "$TAG" $FILES -R "$GITHUB_REPOSITORY" --target "${{ steps.version.outputs.sha }}" \
             --title "Kite ${{ steps.version.outputs.version }}" \
             --notes "$NOTES
 
-          Commit: $GITHUB_SHA
+          Commit: ${{ steps.version.outputs.sha }}
           APK SHA-256: ${{ steps.verify.outputs.sha256 }}
           Signing certificate SHA-256: $(cat release/signing-cert.sha256)"
 
@@ -135,7 +152,7 @@ jobs:
         run: |
           node dev/scripts/release-notes.js "${{ steps.version.outputs.version }}" --manifest \
             "${{ steps.verify.outputs.code }}" "${{ steps.verify.outputs.sha256 }}" "${{ steps.verify.outputs.size }}" \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/${{ steps.version.outputs.apk }}" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/${{ steps.version.outputs.tag }}/${{ steps.version.outputs.apk }}" \
             > "$RUNNER_TEMP/update.json"
           cat "$RUNNER_TEMP/update.json"
           git config user.name "github-actions[bot]"

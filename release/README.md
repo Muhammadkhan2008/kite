@@ -23,7 +23,9 @@ installed over existing Kite installs again.
 
 1. Bump `version` and `versionCode` in `package.json`, add a `## vX.Y.Z`
    section to `CHANGELOG.md`.
-2. Push a tag `vX.Y.Z`. The **Kite release** workflow then:
+2. Push a tag `vX.Y.Z`, or push a signed `Kite-X.Y.Z.apk` as the only file on
+   the `release-upload` branch (the workflow then creates the tag on `main`).
+   The **Kite release** workflow then:
    - builds and signs in CI when the repository has the secrets
      `KITE_KEYSTORE_B64`, `KITE_KEYSTORE_PASSWORD`, `KITE_KEY_ALIAS`;
      otherwise it takes `Kite-X.Y.Z.apk` from the `release-upload` branch
