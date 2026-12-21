@@ -48,16 +48,18 @@ async function token(pair, claims, kid = "k1") {
 	return `${head}.${body}.${b64url(sig)}`;
 }
 
-async function setup() {
+async function setup(env = {}) {
 	const { pair, jwk } = await keys();
 	const network = fakeNetwork();
+	const calls = [];
 	const fetch = async (url, init) => {
+		calls.push(url);
 		if (url === `https://${FAPI}/.well-known/jwks.json`) {
 			return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
 		}
 		return network(url, init);
 	};
-	const app = createApp({ store: memoryStore(), env: ENV, fetch });
+	const app = createApp({ store: memoryStore(), env: { ...ENV, ...env }, fetch });
 	const call = async (method, path, body, auth) => {
 		const response = await app(
 			new Request(`${ORIGIN}${path}`, {
@@ -73,7 +75,7 @@ async function setup() {
 	};
 	const now = Math.floor(Date.now() / 1000);
 	const claims = { iss: `https://${FAPI}`, sub: "user_1", azp: ORIGIN, exp: now + 60, nbf: now - 1 };
-	return { call, pair, claims, app };
+	return { call, pair, claims, app, calls };
 }
 
 describe("Kite Cloud with Clerk", () => {
@@ -142,6 +144,22 @@ describe("Kite Cloud with Clerk", () => {
 		expect(html).toContain(`https://${FAPI}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`);
 		expect(html).toContain(PK);
 		expect(html).not.toContain("alert(1)");
+	});
+
+	it("does not call the provider while it has no provider key", async () => {
+		const { call, pair, claims, calls } = await setup({ UPSTREAM_KEY: "" });
+		const start = (await call("POST", "/v1/auth/device")).data;
+		await call("POST", "/v1/auth/approve", { userCode: start.userCode }, await token(pair, claims));
+		const session = (await call("POST", "/v1/auth/token", { deviceCode: start.deviceCode })).data.token;
+		const answer = await call(
+			"POST",
+			"/v1/chat/completions",
+			{ model: "m-1", messages: [{ role: "user", content: "hi" }] },
+			session,
+		);
+		expect(answer.status).toBe(503);
+		expect(calls.some((url) => url.includes("/chat/completions"))).toBe(false);
+		expect((await call("GET", "/v1/status")).data.ok).toBe(false);
 	});
 
 	it("is not ready without the public address the sign-in page lives at", async () => {

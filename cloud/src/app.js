@@ -284,6 +284,12 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 
 	/** OpenAI-compatible chat, sent on with the server's provider key. */
 	async function chat(request, user) {
+		if (!model || !env.UPSTREAM_URL || !env.UPSTREAM_KEY) {
+			return json(
+				{ error: { message: "Kite Cloud is being set up and cannot answer yet." } },
+				503,
+			);
+		}
 		const length = Number(request.headers.get("content-length") || 0);
 		if (length > MAX_BODY) {
 			return json({ error: { message: "The request is too large for Kite Cloud." } }, 413);

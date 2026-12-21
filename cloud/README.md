@@ -58,6 +58,9 @@ everything at once.
 6. When it passes, put the URL in `src/lib/brand.js` (`cloudUrl`) and ship a
    release. Everyone then sees Kite Cloud instead of Coming soon.
 
+A service made from the public repository URL does not deploy by itself on
+push: deploy from the Render dashboard (or connect GitHub to Render).
+
 Render's free plan sleeps after 15 idle minutes; the first request after
 that takes up to a minute. A Clerk development instance shows a
 "Development mode" badge; a production instance needs your own domain.
