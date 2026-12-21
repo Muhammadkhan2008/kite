@@ -33,6 +33,7 @@ export default async function searchText(args, { workspace, signal }) {
 	let searched = 0;
 	let skipped = 0;
 	let stoppedAt = null;
+	let truncated = false;
 	for (const file of scan.files) {
 		if (signal?.aborted) break;
 		if (matches.length >= MAX_MATCHES) {
@@ -52,9 +53,12 @@ export default async function searchText(args, { workspace, signal }) {
 		}
 		searched++;
 		text.split("\n").forEach((line, index) => {
-			if (matches.length < MAX_MATCHES && pattern.test(line)) {
-				matches.push(`${file.path}:${index + 1}: ${line.trim().slice(0, 200)}`);
+			if (!pattern.test(line)) return;
+			if (matches.length >= MAX_MATCHES) {
+				truncated = true;
+				return;
 			}
+			matches.push(`${file.path}:${index + 1}: ${line.trim().slice(0, 200)}`);
 		});
 	}
 	const notes = [
@@ -62,9 +66,10 @@ export default async function searchText(args, { workspace, signal }) {
 	];
 	if (skipped)
 		notes.push(`${skipped} skipped (binary, too big or unreadable).`);
-	if (stoppedAt) {
+	if (truncated || stoppedAt) {
+		const where = stoppedAt ? `, before ${stoppedAt}` : "";
 		notes.push(
-			`Stopped at ${MAX_MATCHES} matches, before ${stoppedAt}. Narrow the query or path to see the rest.`,
+			`TRUNCATED: showing the first ${MAX_MATCHES} matches only${where}. Narrow the query or path to see the rest.`,
 		);
 	}
 	if (scan.capped) {
@@ -72,11 +77,13 @@ export default async function searchText(args, { workspace, signal }) {
 			`INCOMPLETE: the project has more than ${MAX_SEARCH_FILES} files and the rest were not searched. Search a smaller folder with path before concluding something is missing.`,
 		);
 	}
-	const head = matches.length
-		? matches.join("\n")
-		: scan.capped || stoppedAt
-			? "No matches in the files searched"
-			: "No matches";
+	const partial = scan.capped || stoppedAt || skipped || signal?.aborted;
+	let head = matches.join("\n");
+	if (!searched && scan.files.length) {
+		head = `No files could be searched. ${skipped} of ${scan.files.length} files were skipped, so this is not a "no matches" result.`;
+	} else if (!matches.length) {
+		head = partial ? "No matches in the files searched" : "No matches";
+	}
 	return `${head}\n\n${notes.join(" ")}`;
 }
 

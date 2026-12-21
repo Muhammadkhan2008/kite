@@ -136,8 +136,12 @@ export default function createComposer({
 		$status.classList.toggle("warn", !ready);
 		$permissionLabel.textContent =
 			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;
+		const missing = missingProject();
+		$workspace.parentElement?.classList.toggle("warn", !!missing);
 		try {
-			$workspace.textContent = (await getWorkspace()).name;
+			$workspace.textContent = missing
+				? `${missing.name} (closed)`
+				: (await getWorkspace()).name;
 		} catch (error) {
 			console.error(error);
 			$workspace.textContent = "";

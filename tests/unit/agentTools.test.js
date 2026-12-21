@@ -144,6 +144,28 @@ describe("agent tools", () => {
 		expect(stop).toHaveBeenCalledWith("p3");
 	});
 
+	it("says so when it cannot confirm a stopped process ended", async () => {
+		globalThis.Executor = {
+			BackgroundExecutor: {
+				start: vi.fn(async () => "p4"),
+				stop: vi.fn(async () => {
+					throw new Error("no such process");
+				}),
+			},
+		};
+		const controller = new AbortController();
+		const run = getTool("run_command").run(
+			{ command: "sleep 100" },
+			{ ...ctx, signal: controller.signal },
+		);
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		controller.abort();
+		await expect(run).rejects.toMatchObject({
+			name: "AbortError",
+			unconfirmed: true,
+		});
+	}, 8000);
+
 	it("says when a search did not cover every file", async () => {
 		const files = Array.from({ length: 2005 }, (_, i) => ({
 			name: `f${i + 1}.js`,
@@ -161,6 +183,27 @@ describe("agent tools", () => {
 		const small = await getTool("search_text").run({ query: "needle" }, ctx);
 		expect(small).toMatch(/^f401\.js:1: needle/);
 		expect(small).toMatch(/Searched 450 of 450 files/);
+	});
+
+	it("says when one file has more matches than are shown", async () => {
+		listing.set("file:///w", [
+			{ name: "big.txt", url: "file:///w/big.txt", isDirectory: false },
+		]);
+		disk.set("file:///w/big.txt", Array(150).fill("needle").join("\n"));
+		const result = await getTool("search_text").run({ query: "needle" }, ctx);
+		expect(
+			result.split("\n").filter((line) => line.startsWith("big")),
+		).toHaveLength(100);
+		expect(result).toMatch(/TRUNCATED: showing the first 100 matches/);
+	});
+
+	it("does not answer 'No matches' when no file could be read", async () => {
+		listing.set("file:///w", [
+			{ name: "gone.js", url: "file:///w/gone.js", isDirectory: false },
+		]);
+		const result = await getTool("search_text").run({ query: "x" }, ctx);
+		expect(result).toMatch(/^No files could be searched/);
+		expect(result).not.toMatch(/^No matches/);
 	});
 
 	it("refuses to delete the workspace root", async () => {

@@ -110,6 +110,10 @@
     }
   }
 
+  .ai-chip.warn {
+    color: var(--error-text-color);
+  }
+
   .ai-model {
     display: block;
     margin-top: 7px;

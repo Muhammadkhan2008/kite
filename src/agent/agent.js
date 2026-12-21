@@ -32,6 +32,8 @@ export default class Agent {
 	alwaysAllowed = new Set();
 	/** URL of the project this conversation belongs to. */
 	project = null;
+	/** Permission mode the "Always" grants were given under. */
+	#grantMode = null;
 
 	/**
 	 * Runs the agent until it answers without calling a tool.
@@ -51,7 +53,18 @@ export default class Agent {
 	 */
 	async resume(events, signal) {
 		if (!this.canResume) throw new Error("Nothing to resume");
-		const workspace = await this.#workspace(events);
+		const workspace = await getWorkspace();
+		if (this.project && this.project !== workspace.url) {
+			// The unfinished task belongs to its own project: never continue it
+			// somewhere else.
+			throw Object.assign(
+				new Error(
+					`This task started in another project (${projectName(this.project)}). Switch back to it to continue, or start a new task here.`,
+				),
+				{ code: "project-mismatch", project: this.project },
+			);
+		}
+		this.project = workspace.url;
 		await this.#loop(workspace, events, signal);
 	}
 
@@ -65,14 +78,15 @@ export default class Agent {
 		this.messages = [];
 		this.alwaysAllowed.clear();
 		this.project = null;
+		this.#grantMode = null;
 	}
 
 	async #workspace(events) {
 		const workspace = await getWorkspace();
 		if (this.project && this.project !== workspace.url) {
-			const pending = this.messages[this.messages.length - 1];
+			// A new project starts a new conversation; an unfinished request from
+			// the old project is dropped, not carried over.
 			this.reset();
-			if (pending?.role === "user") this.messages.push(pending);
 			events.onProjectChange?.(workspace);
 		}
 		this.project = workspace.url;
@@ -141,10 +155,13 @@ export default class Agent {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
 		}
 		if (this.#needsApproval(tool, workspace)) {
+			const asked = grantKey(tool, workspace);
 			const decision = await events.onApproval(call, tool, workspace);
 			throwIfAborted(signal);
-			if (decision === "always") {
-				this.alwaysAllowed.add(grantKey(tool, workspace));
+			// A decision made for a mode that changed meanwhile is not kept.
+			if (decision === "always" && asked === grantKey(tool, workspace)) {
+				this.alwaysAllowed.add(asked);
+				this.#grantMode = permissionMode();
 			}
 			if (decision === "deny") {
 				const result = toolResult(call, "The user declined this action.", true);
@@ -159,8 +176,11 @@ export default class Agent {
 			result = toolResult(call, content, false);
 		} catch (error) {
 			if (error?.name === "AbortError" || signal?.aborted) {
-				events.onToolEnd(call, toolResult(call, "Stopped.", true));
-				throw abortError();
+				events.onToolEnd(
+					call,
+					toolResult(call, error?.message || "Stopped.", true),
+				);
+				throw error?.name === "AbortError" ? error : abortError();
 			}
 			result = toolResult(call, `Error: ${error?.message || error}`, true);
 		}
@@ -170,6 +190,11 @@ export default class Agent {
 
 	#needsApproval(tool, workspace) {
 		if (tool.risk === "read") return false;
+		// Changing the permission mode clears every "Always" grant.
+		if (this.#grantMode && this.#grantMode !== permissionMode()) {
+			this.alwaysAllowed.clear();
+			this.#grantMode = null;
+		}
 		if (this.alwaysAllowed.has(grantKey(tool, workspace))) return false;
 		const mode = permissionMode();
 		if (mode === "auto") return false;
@@ -181,6 +206,12 @@ export default class Agent {
 /** An "Always" only covers one tool, in one project, under one mode. */
 function grantKey(tool, workspace) {
 	return `${workspace.url}\n${permissionMode()}\n${tool.name}`;
+}
+
+function projectName(url) {
+	return decodeURIComponent(
+		String(url).split("/").filter(Boolean).pop() || url,
+	);
 }
 
 function permissionMode() {
@@ -207,7 +238,7 @@ function systemPrompt(workspace) {
 		`Workspace: "${workspace.name}". All file paths are relative to it.${
 			workspace.terminalPath
 				? ` In the terminal it is ${workspace.terminalPath}.`
-				: " The terminal cannot reach it (storage-access folder), so commands run in /public."
+				: " The terminal cannot reach it (storage-access folder), so shell commands cannot run here; use the file tools and tell the user to open the folder from phone storage if commands are needed."
 		}`,
 		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish, start_in_terminal for servers and watchers.",
 		"Processes: stop only what you started, by the PID you saved (e.g. `cmd & echo $! > .kite-pid`). Never use pkill, killall or `pgrep -f ... | kill`: they can stop other projects. If a port is busy, report what holds it instead of killing it.",

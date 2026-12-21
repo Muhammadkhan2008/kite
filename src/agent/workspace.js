@@ -6,18 +6,34 @@ const PROJECT_KEY = "kite.project";
 const listeners = new Set();
 let filesDir = null;
 
+const PUBLIC = "public";
+
 /**
- * The project the agent, CLIs and runners work in. The user's pick wins; with
- * no pick it is the open folder that holds the active file, then the first
- * open folder. Never guesses between folders silently once one is chosen.
+ * The project the agent, CLIs and runners work in. The user's pick wins. A
+ * picked folder that was closed is never swapped for another one: it stays
+ * selected and missing (see missingProject) until the user picks again.
+ * Before any pick (first launch) it is the folder of the active file, then
+ * the first open folder.
  * @returns {{url: string, title?: string}|null}
  */
 export function projectFolder() {
-	const folders = openFolders();
-	if (!folders.length) return null;
 	const saved = localStorage.getItem(PROJECT_KEY);
-	const chosen = folders.find((folder) => trimUrl(folder.url) === saved);
-	return chosen || ownerOf(activeFileUrl(), folders) || folders[0];
+	if (saved === PUBLIC) return null;
+	const folders = openFolders();
+	if (saved) {
+		return folders.find((folder) => trimUrl(folder.url) === saved) || null;
+	}
+	return ownerOf(activeFileUrl(), folders) || folders[0] || null;
+}
+
+/** The picked project when it is no longer open, else null. */
+export function missingProject() {
+	const saved = localStorage.getItem(PROJECT_KEY);
+	if (!saved || saved === PUBLIC) return null;
+	if (openFolders().some((folder) => trimUrl(folder.url) === saved)) {
+		return null;
+	}
+	return { url: saved, name: Url.basename(saved) || saved };
 }
 
 /** The open folder that holds the active file when it is not the project. */
@@ -30,8 +46,9 @@ export function otherProjectOfActiveFile() {
 	return owner;
 }
 
+/** Picks the project; `"public"` picks the shared /public folder. */
 export function setProject(url) {
-	localStorage.setItem(PROJECT_KEY, trimUrl(url));
+	localStorage.setItem(PROJECT_KEY, url === PUBLIC ? PUBLIC : trimUrl(url));
 	for (const listener of listeners) listener();
 }
 
@@ -41,20 +58,32 @@ export function onProjectChange(listener) {
 	return () => listeners.delete(listener);
 }
 
-/** Lets the user pick the project from the open folders. */
+/** Lets the user pick the project from the open folders or /public. */
 export async function chooseProject() {
 	const folders = openFolders();
-	if (folders.length < 2) return projectFolder();
-	const current = trimUrl(projectFolder()?.url || "");
+	const current = projectFolder()
+		? trimUrl(projectFolder().url)
+		: missingProject()
+			? ""
+			: PUBLIC;
 	const { default: select } = await import("dialogs/select");
 	const url = await select(
 		"Project",
-		folders.map((folder) => ({
-			value: trimUrl(folder.url),
-			text: folder.title || Url.basename(folder.url),
-			subText: toTerminalPath(folder.url) || "Not reachable from the terminal",
-			icon: trimUrl(folder.url) === current ? "check" : "folder",
-		})),
+		[
+			...folders.map((folder) => ({
+				value: trimUrl(folder.url),
+				text: folder.title || Url.basename(folder.url),
+				subText:
+					toTerminalPath(folder.url) || "Not reachable from the terminal",
+				icon: trimUrl(folder.url) === current ? "check" : "folder",
+			})),
+			{
+				value: PUBLIC,
+				text: "public",
+				subText: "Kite's shared folder (/public)",
+				icon: current === PUBLIC ? "check" : "folder",
+			},
+		],
 		{ default: current },
 	).catch(() => null);
 	if (url) setProject(url);
@@ -63,10 +92,20 @@ export async function chooseProject() {
 
 /**
  * The folder the agent works in: the chosen project, or the terminal's shared
- * /public folder when no folder is open.
+ * /public folder when none is open or it was picked. Throws when the picked
+ * project was closed, so nothing runs in another folder by accident.
  * @returns {Promise<{url: string, name: string, terminalPath: string|null}>}
  */
 export async function getWorkspace() {
+	const missing = missingProject();
+	if (missing) {
+		throw Object.assign(
+			new Error(
+				`The project "${missing.name}" is closed. Open it again or pick another project (folder chip under the prompt). Nothing was run.`,
+			),
+			{ code: "project-missing" },
+		);
+	}
 	const folder = projectFolder();
 	if (folder?.url) {
 		return {

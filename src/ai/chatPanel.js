@@ -1,6 +1,7 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
 import {
+	chooseProject,
 	otherProjectOfActiveFile,
 	projectFolder,
 	setProject,
@@ -82,7 +83,7 @@ function initPanel(container) {
 	container.classList.add("ai-chat");
 	composer = createComposer({
 		onSubmit: send,
-		onStop: () => controller?.abort(),
+		onStop: requestStop,
 	});
 	ui.input = composer.$input;
 	ui.modes = (
@@ -218,25 +219,66 @@ async function execute(tl, agentMode, task) {
 		await startOfflineModel(tl);
 		await task(controller.signal);
 	} catch (error) {
-		const aborted = error?.name === "AbortError";
-		const message = aborted
-			? "Stopped. Nothing else will run."
-			: failureText(error);
-		const actions = [];
-		if (agentMode && agent.canResume) {
-			actions.push({
-				label: aborted ? "Resume" : "Retry",
-				run: () => resume(tl),
-			});
-		}
-		const fix = aborted ? null : errorAction(message);
-		if (fix) actions.push(fix);
-		tl.notice(message, !aborted, actions);
+		tl.$el.querySelector(".ai-stop-requested")?.remove();
+		tl.notice(...failureNotice(tl, error, agentMode));
 	} finally {
 		controller = null;
 		tl.hideThinking();
 		composer.setBusy(false);
 	}
+}
+
+/** Text, error flag and buttons for a failed or stopped request. */
+function failureNotice(tl, error, agentMode) {
+	const aborted = error?.name === "AbortError";
+	if (error?.code === "project-mismatch") {
+		return [
+			error.message,
+			true,
+			[
+				{
+					label: "Switch back and continue",
+					run: () => {
+						setProject(error.project);
+						resume(tl);
+					},
+				},
+				{ label: "Start a new task here", run: clearChat },
+			],
+		];
+	}
+	if (error?.code === "project-missing") {
+		return [error.message, true, { label: "Choose project", run: pickProject }];
+	}
+	const message = !aborted
+		? failureText(error)
+		: error.unconfirmed
+			? `${error.message} Later steps are cancelled.`
+			: "Stopped. Nothing else will run.";
+	const actions = [];
+	if (agentMode && agent.canResume) {
+		actions.push({
+			label: aborted ? "Resume" : "Retry",
+			run: () => resume(tl),
+		});
+	}
+	const fix = aborted ? null : errorAction(message);
+	if (fix) actions.push(fix);
+	return [message, !aborted || !!error.unconfirmed, actions];
+}
+
+/** Stop: says it was asked for; "Stopped" only shows once it has ended. */
+function requestStop() {
+	if (!controller || controller.signal.aborted) return;
+	timeline
+		.notice("Stop requested… waiting for the running step to end.", false)
+		.classList.add("ai-stop-requested");
+	controller.abort();
+}
+
+async function pickProject() {
+	await chooseProject();
+	composer.refresh();
 }
 
 function resume(tl) {

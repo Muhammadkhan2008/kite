@@ -204,4 +204,34 @@ describe("agent loop", () => {
 		expect(ev.texts).toEqual(["done"]);
 		expect(agent.canResume).toBe(false);
 	});
+
+	it("asks again after the permission mode changes", async () => {
+		state.permissionMode = "ask";
+		const agent = new Agent();
+		const ev = events("always");
+		const ask = () => {
+			state.replies = [
+				{ text: "", toolCalls: [call(String(Math.random()), "run_command")] },
+				{ text: "ok", toolCalls: [] },
+			];
+			return agent.run("again", ev);
+		};
+		await ask();
+		state.permissionMode = "edits";
+		await ask();
+		state.permissionMode = "ask";
+		await ask();
+		expect(ev.approvals).toEqual(["run_command", "run_command", "run_command"]);
+	});
+
+	it("will not resume a failed request in another project", async () => {
+		state.replies = [{ text: "", toolCalls: [call("1", "write_file")] }];
+		const agent = new Agent();
+		await expect(agent.run("task", events())).rejects.toThrow();
+		state.project = "file:///other";
+		await expect(agent.resume(events())).rejects.toMatchObject({
+			code: "project-mismatch",
+		});
+		expect(state.ran).toEqual(["write_file"]);
+	});
 });

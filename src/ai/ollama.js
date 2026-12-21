@@ -129,8 +129,8 @@ async function stopServer() {
 	if (serverId) {
 		const id = serverId;
 		serverId = null;
-		await stop(id);
-		return { stopped: true, external: false };
+		const stopped = await stop(id);
+		return { stopped, external: false };
 	}
 	return { stopped: false, external: await isRunning() };
 }

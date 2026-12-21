@@ -60,8 +60,7 @@ async function install(cli, onLog) {
 		`npm install -g --no-fund --no-audit ${cli.npm}`,
 		"set +e",
 		`hash -r; path=$(command -v ${bin}) || { echo "${cli.bin} was not found after installing"; exit 4; }`,
-		`version=$(${bin} --version 2>&1 | head -n 1); status=$?`,
-		`if [ $status -ne 0 ] || [ -z "$version" ]; then echo "${cli.bin} is installed at $path but does not start: $version"; exit 5; fi`,
+		versionCheck(cli),
 		`echo "Installed: $version ($path)"`,
 	].join("\n");
 	const tail = [];
@@ -79,14 +78,31 @@ async function install(cli, onLog) {
 	save([...new Set([...installed(), cli.id])]);
 }
 
-/** Checks the program is really there, fixing the saved state if not. */
+/**
+ * Shell lines that run `<bin> --version` and exit 5 unless it exits 0 and
+ * prints something. The exit status is read from the program itself, not
+ * from a pipe after it.
+ */
+function versionCheck(cli) {
+	const bin = quote(cli.bin);
+	return [
+		`out=$(${bin} --version 2>&1); status=$?`,
+		`version=$(printf '%s\\n' "$out" | head -n 1)`,
+		`if [ $status -ne 0 ] || [ -z "$(printf '%s' "$version" | tr -d '[:space:]')" ]; then echo "${cli.bin} is installed but does not start (exit $status): $version"; exit 5; fi`,
+	].join("\n");
+}
+
+/**
+ * Checks the program is there and starts, fixing the saved state if not.
+ * @returns {Promise<boolean>}
+ */
 async function verify(cli) {
 	if (!globalThis.Executor) return isInstalled(cli);
 	try {
-		const { output } = await capture(
-			`command -v ${quote(cli.bin)} >/dev/null 2>&1 && echo present || echo missing`,
+		const { code } = await capture(
+			`command -v ${quote(cli.bin)} >/dev/null 2>&1 || exit 4\n${versionCheck(cli)}`,
 		);
-		const present = output.includes("present");
+		const present = code === 0;
 		if (present !== isInstalled(cli)) {
 			save(
 				present
@@ -100,11 +116,19 @@ async function verify(cli) {
 	}
 }
 
-/** Removes the CLI; the state changes only when the program is really gone. */
+/**
+ * Removes the CLI. npm's own result and the program on PATH are checked
+ * separately; the CLI stays listed unless both say it is gone.
+ */
 async function uninstall(cli, onLog) {
 	const lines = [];
 	const code = await stream(
-		`npm uninstall -g ${cli.npm}; hash -r; if command -v ${quote(cli.bin)} >/dev/null 2>&1; then echo "${cli.bin} is still installed"; exit 6; fi`,
+		[
+			`npm uninstall -g ${cli.npm}; npm_status=$?`,
+			"hash -r",
+			`if command -v ${quote(cli.bin)} >/dev/null 2>&1; then echo "${cli.bin} is still installed"; exit 6; fi`,
+			'if [ $npm_status -ne 0 ]; then echo "npm uninstall failed (exit $npm_status)"; exit $npm_status; fi',
+		].join("\n"),
 		(line) => {
 			lines.push(line);
 			onLog(line);

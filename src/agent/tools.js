@@ -285,7 +285,11 @@ async function runCommand(args, { workspace, signal }) {
 		output += text;
 		if (output.length > MAX_OUTPUT * 4) output = output.slice(-MAX_OUTPUT * 2);
 	});
-	const code = await untilExit(proc, signal);
+	const code = await untilExit(proc, signal, args.command);
+	// `kite <path>` in the command: report what the editor actually did.
+	const opened = (await Promise.all(proc.opened)).map(
+		(result) => `Kite: ${result.message}`,
+	);
 	if (code === 97 && output.includes("__KITE_CWD_FAILED")) {
 		throw new Error(
 			`Nothing was run: could not enter ${cwd}. The folder may have been moved or storage access was removed. Reconnect the folder, then try again.`,
@@ -296,20 +300,21 @@ async function runCommand(args, { workspace, signal }) {
 		text = `… (${text.length - MAX_OUTPUT} chars cut)\n${text.slice(-MAX_OUTPUT)}`;
 	}
 	const timedOut = code === 124 ? " (timed out)" : "";
-	return `exit code: ${code}${timedOut} (in ${cwd})\n${text || "(no output)"}`;
+	const opens = opened.length ? `\n${opened.join("\n")}` : "";
+	return `exit code: ${code}${timedOut} (in ${cwd})\n${text || "(no output)"}${opens}`;
 }
 
-/** Waits for the process; on Stop, ends it and waits until it has exited. */
-async function untilExit(proc, signal) {
+/**
+ * Waits for the process. On Stop it ends the process and waits for the exit;
+ * when the exit cannot be confirmed the error says so (`unconfirmed`).
+ */
+async function untilExit(proc, signal, label) {
 	if (!signal) return proc.done;
-	if (signal.aborted) {
-		await alpine.stop(proc.id);
-		throw stoppedError();
-	}
 	let onAbort;
 	const aborted = new Promise((resolve) => {
 		onAbort = resolve;
-		signal.addEventListener("abort", onAbort, { once: true });
+		if (signal.aborted) resolve();
+		else signal.addEventListener("abort", onAbort, { once: true });
 	});
 	const winner = await Promise.race([
 		proc.done.then((code) => ({ code })),
@@ -317,9 +322,40 @@ async function untilExit(proc, signal) {
 	]);
 	signal.removeEventListener("abort", onAbort);
 	if (winner) return winner.code;
-	await alpine.stop(proc.id);
-	await Promise.race([proc.done, new Promise((r) => setTimeout(r, 3000))]);
-	throw stoppedError();
+	const sent = await alpine.stop(proc.id);
+	const exited = await Promise.race([
+		proc.done.then(() => true),
+		new Promise((resolve) => setTimeout(resolve, 3000, false)),
+	]);
+	if (sent && exited) throw stoppedError();
+	throw Object.assign(stoppedError(), {
+		unconfirmed: true,
+		message: `Could not confirm that "${label}" stopped.`,
+	});
+}
+
+/**
+ * The project folder inside Alpine, checked to exist before anything is
+ * typed into a terminal. Throws when it is missing or unreachable.
+ */
+async function checkedFolder(workspace) {
+	const cwd = workspace.terminalPath;
+	if (!cwd) {
+		throw new Error(
+			`Nothing was started: "${workspace.name}" is not reachable from the terminal.`,
+		);
+	}
+	if (globalThis.Executor) {
+		const { output } = await alpine.capture(
+			`[ -d ${alpine.quote(cwd)} ] && echo __KITE_DIR_OK`,
+		);
+		if (!output.includes("__KITE_DIR_OK")) {
+			throw new Error(
+				`Nothing was started: ${cwd} does not exist or cannot be opened. Reconnect the folder, then try again.`,
+			);
+		}
+	}
+	return cwd;
 }
 
 function stoppedError() {
@@ -327,9 +363,10 @@ function stoppedError() {
 }
 
 async function startInTerminal(args, { workspace }) {
+	const cwd = await checkedFolder(workspace);
 	const terminal = await runInTerminal(args.command, {
 		name: args.name || "agent",
-		cwd: workspace.terminalPath,
+		cwd,
 	});
 	if (!terminal) throw new Error("Could not open a terminal");
 	return `Started in terminal tab "${args.name || "agent"}". Its output is shown to the user, not returned here.`;

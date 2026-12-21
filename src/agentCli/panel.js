@@ -196,7 +196,11 @@ export default function createPanel(cli) {
 		setBusy(true);
 		try {
 			const workspace = await getWorkspace();
-			const { id, done } = await runner.run(cli, prompt, {
+			const {
+				id,
+				done,
+				opened = [],
+			} = await runner.run(cli, prompt, {
 				cwd: runner.projectPath(workspace),
 				resume: state.turns > 0,
 				onOutput(text) {
@@ -206,6 +210,9 @@ export default function createPanel(cli) {
 			});
 			state.runId = id;
 			const code = await done;
+			for (const result of await Promise.all(opened)) {
+				$output.textContent += `\nKite: ${result.message}`;
+			}
 			// Only a finished run leaves a session the CLI can continue.
 			if (code === 0) state.turns++;
 			$reply.classList.remove("running");

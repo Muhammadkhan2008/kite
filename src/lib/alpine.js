@@ -1,4 +1,4 @@
-import { handleOpenRequests } from "lib/kiteOpen";
+import { openRequestReader } from "lib/kiteOpen";
 
 /**
  * Runs shell scripts inside Alpine (proot) in the background and streams
@@ -12,12 +12,25 @@ export function quote(value) {
 }
 
 /**
+ * The whole command runs only after entering the folder; if that fails,
+ * nothing of it runs (not even the part after a `;`).
+ */
+export function inFolder(command, folder) {
+	if (!folder) return command;
+	const quoted = `'${folder.replace(/'/g, "'\\''")}'`;
+	return `if cd ${quoted}; then\n${command}\nelse echo "Kite: could not open ${folder.replace(/["$`\\]/g, "")}. Nothing was run." >&2; fi`;
+}
+
+/**
  * Starts a script and returns its process id and a promise of the exit code.
+ * `opened` collects what Kite reported for each `kite <path>` the script ran.
  * @param {string} script
  * @param {(text: string) => void} onOutput
- * @returns {Promise<{id: string, done: Promise<number>}>}
+ * @returns {Promise<{id: string, done: Promise<number>, opened: Array<Promise<{ok: boolean, message: string}>>}>}
  */
 export async function start(script, onOutput) {
+	const opened = [];
+	const readRequests = openRequestReader((result) => opened.push(result));
 	let finish;
 	const done = new Promise((resolve) => {
 		finish = resolve;
@@ -26,11 +39,11 @@ export async function start(script, onOutput) {
 		`sh -c ${quote(`export KITE_BACKGROUND=1\n${script}\n`)}`,
 		(type, data) => {
 			if (type === "exit") finish(Number(data));
-			else onOutput(stripAnsi(handleOpenRequests(data)));
+			else onOutput(stripAnsi(readRequests(data)));
 		},
 		true,
 	);
-	return { id, done };
+	return { id, done, opened };
 }
 
 /**
@@ -54,8 +67,17 @@ export async function capture(script) {
 	return { code, output };
 }
 
+/**
+ * Asks Alpine to end a process.
+ * @returns {Promise<boolean>} false when the request itself failed
+ */
 export function stop(id) {
-	return Executor.BackgroundExecutor.stop(id).catch(() => {});
+	return Promise.resolve()
+		.then(() => Executor.BackgroundExecutor.stop(id))
+		.then(
+			() => true,
+			() => false,
+		);
 }
 
 /** Makes sure Alpine is installed, installing it when needed. */

@@ -1,6 +1,7 @@
 import { projectFolder, toTerminalPath } from "agent/workspace";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
+import { inFolder } from "lib/alpine";
 import platform from "lib/platform";
 
 const CONNECT_TIMEOUT = 20000;
@@ -19,6 +20,12 @@ export default async function runInTerminal(command, options = {}) {
 		toast("The Alpine terminal is not available on this device");
 		return null;
 	}
+	const projectPath =
+		options.cwd || (options.inProject ? projectPathInTerminal() : null);
+	if (options.inProject && !projectPath) {
+		toast("This project is not reachable from the terminal. Nothing was run.");
+		return null;
+	}
 	try {
 		const terminalManager = await loadTerminalManager();
 		let terminal = options.reuse
@@ -33,12 +40,7 @@ export default async function runInTerminal(command, options = {}) {
 			});
 			await waitForConnection(terminal.component);
 		}
-		const projectPath =
-			options.cwd || (options.inProject ? projectPathInTerminal() : null);
-		const prefix = projectPath
-			? `cd '${projectPath.replace(/'/g, "'\\''")}' && `
-			: "";
-		terminal.component.write(`${prefix}${command}\r`);
+		terminal.component.write(`${inFolder(command, projectPath)}\r`);
 		return terminal;
 	} catch (error) {
 		console.error("Failed to run command in terminal:", error);

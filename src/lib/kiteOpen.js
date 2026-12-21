@@ -48,11 +48,30 @@ export async function openAlpinePath(type, path) {
 	}
 }
 
-/** Opens every request found in `text` and returns the cleaned text. */
-export function handleOpenRequests(text) {
-	const { text: rest, requests } = extractOpenRequests(text);
-	for (const { type, path } of requests) void openAlpinePath(type, path);
-	return rest;
+/**
+ * Reads `kite` requests from a stream of output chunks. A request split
+ * across chunks is held back until it is complete. `onRequest` gets, for
+ * each request, a promise of what Kite reported after opening the path.
+ * @param {(result: Promise<{ok: boolean, message: string}>) => void} [onRequest]
+ * @returns {(chunk: string) => string} chunk without the requests
+ */
+export function openRequestReader(onRequest) {
+	let held = "";
+	return (chunk) => {
+		const data = held + String(chunk);
+		held = "";
+		const start = data.lastIndexOf("\u001b]7777");
+		let text = data;
+		if (start >= 0 && !/[\u0007]|\u001b\\/.test(data.slice(start + 1))) {
+			held = data.slice(start);
+			text = data.slice(0, start);
+		}
+		const { text: rest, requests } = extractOpenRequests(text);
+		for (const { type, path } of requests) {
+			onRequest?.(openAlpinePath(type, path));
+		}
+		return rest;
+	};
 }
 
 function normalize(path) {
