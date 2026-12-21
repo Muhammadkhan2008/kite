@@ -27,6 +27,37 @@ describe("agent web tools", () => {
 		]);
 	});
 
+	it("tells a failed search apart from an empty one", async () => {
+		const answer = (status, data) =>
+			vi.stubGlobal("Bridge", {
+				http: {
+					sendRequest: (url, options, ok, fail) =>
+						status >= 400
+							? fail({ status, error: data })
+							: ok({ status, data }),
+				},
+			});
+		const search = () => tool("web_search").run({ query: "vite port" }, {});
+		answer(429, "Too Many Requests");
+		await expect(search()).rejects.toThrow(/rate-limited.*not a "no results"/);
+		answer(503, "Service Unavailable");
+		await expect(search()).rejects.toThrow(/HTTP 503.*not a "no results"/);
+		answer(
+			200,
+			"<html><body><form id='challenge-form'>Are you a robot?</form></body></html>",
+		);
+		await expect(search()).rejects.toThrow(/could not read/);
+		answer(
+			200,
+			"<html><body><div class='results'><div class='no-results'>No results.</div></div></body></html>",
+		);
+		expect(await search()).toBe('No results for "vite port".');
+		answer(200, SEARCH_PAGE);
+		const found = await search();
+		expect(found).toMatch(/^1\. Server Options \| Vite/);
+		expect(found.split("\n")).toHaveLength(3);
+	});
+
 	it("turns a page into readable text with links and code", () => {
 		const text = htmlToText(
 			`<html><head><title>Docs</title><style>.x{}</style></head><body><nav>menu</nav>

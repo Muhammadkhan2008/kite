@@ -52,6 +52,7 @@ export default async function complete({
 			providerId: provider.id,
 		});
 		let response;
+		let text;
 		try {
 			response = await fetch(request.url, {
 				method: "POST",
@@ -59,6 +60,9 @@ export default async function complete({
 				body: JSON.stringify(request.body),
 				signal,
 			});
+			// The body can drop after the headers arrived: that is a lost
+			// connection too, so it is read inside the same retry.
+			text = await response.text();
 		} catch (error) {
 			if (signal?.aborted || error?.name === "AbortError") throw error;
 			// Phone networks drop often: wait and try again before giving up.
@@ -69,7 +73,6 @@ export default async function complete({
 			}
 			throw error;
 		}
-		const text = await response.text();
 		let data = null;
 		try {
 			data = JSON.parse(text);
@@ -77,6 +80,11 @@ export default async function complete({
 			// handled below
 		}
 		if (response.ok) {
+			if (!data && attempt < MAX_ATTEMPTS) {
+				onRetry?.(attempt, "incomplete response");
+				await sleep(backoff(attempt), signal);
+				continue;
+			}
 			if (!data) throw new Error("The model returned an invalid response");
 			return adapter.parse(data);
 		}

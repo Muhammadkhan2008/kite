@@ -47,6 +47,74 @@ describe("agent staying on track", () => {
 		expect(retries).toEqual(["502 from the provider", "connection lost"]);
 	});
 
+	it("retries when the body drops after 200 headers arrived", async () => {
+		vi.useFakeTimers();
+		const dropped = {
+			ok: true,
+			status: 200,
+			text: () => Promise.reject(new TypeError("network error")),
+		};
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(dropped)
+			.mockResolvedValueOnce(ok("done"));
+		vi.stubGlobal("fetch", fetch);
+		const retries = [];
+		const reply = complete({
+			system: "",
+			messages: [{ role: "user", content: "hi" }],
+			tools: [],
+			onRetry: (attempt, reason) => retries.push(reason),
+		});
+		await vi.advanceTimersByTimeAsync(20000);
+		expect((await reply).text).toBe("done");
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(retries).toEqual(["connection lost"]);
+	});
+
+	it("retries a 200 whose body was cut off mid-JSON", async () => {
+		vi.useFakeTimers();
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(
+				new Response('{"choices":[{"mess', { status: 200 }),
+			)
+			.mockResolvedValueOnce(ok("done"));
+		vi.stubGlobal("fetch", fetch);
+		const retries = [];
+		const reply = complete({
+			system: "",
+			messages: [{ role: "user", content: "hi" }],
+			tools: [],
+			onRetry: (attempt, reason) => retries.push(reason),
+		});
+		await vi.advanceTimersByTimeAsync(20000);
+		expect((await reply).text).toBe("done");
+		expect(retries).toEqual(["incomplete response"]);
+	});
+
+	it("does not retry a body read that was cancelled", async () => {
+		const controller = new AbortController();
+		const fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			text: () => {
+				controller.abort();
+				return Promise.reject(new DOMException("Aborted", "AbortError"));
+			},
+		});
+		vi.stubGlobal("fetch", fetch);
+		await expect(
+			complete({
+				system: "",
+				messages: [],
+				tools: [],
+				signal: controller.signal,
+			}),
+		).rejects.toThrow(/Aborted/);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
 	it("does not retry a rejected key", async () => {
 		const fetch = vi
 			.fn()

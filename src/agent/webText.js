@@ -24,6 +24,20 @@ export function htmlToText(html, baseUrl) {
  * Reads DuckDuckGo's HTML results page.
  * @returns {{title: string, url: string, snippet: string}[]}
  */
+/**
+ * Tells a real empty results page apart from a page Kite does not know
+ * (a captcha, an error page or a changed layout).
+ * @param {string} html DuckDuckGo's HTML results page
+ * @returns {{state: "results"|"empty"|"unknown", results: {title: string, url: string, snippet: string}[]}}
+ */
+export function readSearchPage(html) {
+	const results = parseSearchResults(html);
+	if (results.length) return { state: "results", results };
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	const empty = doc.querySelector(".no-results, .result--no-result");
+	return { state: empty ? "empty" : "unknown", results };
+}
+
 export function parseSearchResults(html) {
 	const doc = new DOMParser().parseFromString(html, "text/html");
 	const results = [];

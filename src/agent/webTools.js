@@ -1,4 +1,4 @@
-import { htmlToText, parseSearchResults } from "./webText";
+import { htmlToText, readSearchPage } from "./webText";
 
 const MAX_TEXT = 12000;
 const PREVIEW_WAIT = 4000;
@@ -71,9 +71,27 @@ async function webSearch(args, { signal }) {
 		`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
 		signal,
 	);
-	const results = parseSearchResults(html.text).slice(0, 8);
-	if (!results.length) return `No results for "${query}".`;
-	return results
+	// A failed search is not an empty search: say which one it was, so the
+	// model does not conclude that nothing exists.
+	if (html.status === 429) {
+		throw new Error(
+			'Web search is rate-limited right now (HTTP 429). This is not a "no results" answer. Wait, or read a known docs URL with read_url.',
+		);
+	}
+	if (html.status >= 400) {
+		throw new Error(
+			`The search service failed (HTTP ${html.status}). This is not a "no results" answer. Try again later, or read a known docs URL with read_url.`,
+		);
+	}
+	const page = readSearchPage(html.text);
+	if (page.state === "unknown") {
+		throw new Error(
+			'The search service returned a page Kite could not read (maybe a captcha or an error page). This is not a "no results" answer.',
+		);
+	}
+	if (page.state === "empty") return `No results for "${query}".`;
+	return page.results
+		.slice(0, 8)
 		.map(
 			(item, i) =>
 				`${i + 1}. ${item.title}\n   ${item.url}\n   ${item.snippet}`,

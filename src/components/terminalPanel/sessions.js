@@ -15,6 +15,8 @@ const MAX_SESSIONS = 8;
 /** @type {Session[]} */
 const sessions = [];
 let nextId = 1;
+/** Tabs being set up right now: they count toward the limit. */
+let starting = 0;
 let onEmpty = () => {};
 /** @type {HTMLElement|null} */
 let $tabs = null;
@@ -53,14 +55,26 @@ function active() {
 }
 
 /**
- * Opens a new shell tab and shows it.
+ * Opens a new shell tab and shows it. A slot is reserved before anything is
+ * awaited, so taps at the same time cannot pass the limit together.
+ * @param {{name?: string, index?: number}} [place] reuse a closed tab's name
+ * and position (Restart)
  * @returns {Promise<Session|null>}
  */
-async function add() {
-	if (sessions.length >= MAX_SESSIONS) {
+async function add(place = {}) {
+	if (sessions.length + starting >= MAX_SESSIONS) {
 		toast(`Up to ${MAX_SESSIONS} terminal tabs`);
-		return active() || null;
+		return null;
 	}
+	starting++;
+	try {
+		return await open(place);
+	} finally {
+		starting--;
+	}
+}
+
+async function open({ name, index }) {
 	const terminalManager = await loadTerminalManager();
 	const installed = await terminalManager.checkAndInstallTerminal();
 	if (!installed?.success) {
@@ -76,20 +90,21 @@ async function add() {
 	const { default: TerminalComponent } = await import(
 		"components/terminal/terminal"
 	);
+	removeRetry();
 	const $el = document.createElement("div");
 	$el.className = "kite-panel-session";
 	$body.append($el);
 	const component = new TerminalComponent({ serverMode: true });
 	component.mount($el);
 	const session = { id: nextId++, name: "", component, $el };
-	session.name = `Terminal ${session.id}`;
-	sessions.push(session);
+	session.name = name || `Terminal ${session.id}`;
+	sessions.splice(index ?? sessions.length, 0, session);
 	component.onProcessExit = () => close(session);
 	show(session);
 	try {
 		await component.connectToSession();
 	} catch (error) {
-		close(session);
+		close(session, { keepPanel: true });
 		toast(`Terminal failed to start: ${error?.message || error}`);
 		return null;
 	}
@@ -106,7 +121,12 @@ function show(session) {
 	});
 }
 
-function close(session) {
+/**
+ * @param {Session} session
+ * @param {{keepPanel?: boolean}} [options] keepPanel: a replacement is
+ * coming (Restart), or a failed start shows Retry instead
+ */
+function close(session, { keepPanel = false } = {}) {
 	const index = sessions.indexOf(session);
 	if (index < 0) return;
 	sessions.splice(index, 1);
@@ -118,7 +138,7 @@ function close(session) {
 		if (next) show(next);
 	}
 	render();
-	if (!sessions.length) onEmpty();
+	if (!sessions.length && !keepPanel) onEmpty();
 }
 
 function closeActive() {
@@ -126,10 +146,42 @@ function closeActive() {
 	if (session) close(session);
 }
 
+/**
+ * Replaces the shown shell with a fresh one in the same tab. The panel stays
+ * open, even when it was the only tab, and offers Retry if the new shell
+ * fails.
+ */
 async function restartActive() {
 	const session = active();
-	if (session) close(session);
-	await add();
+	const place = session
+		? { name: session.name, index: sessions.indexOf(session) }
+		: {};
+	if (session) close(session, { keepPanel: true });
+	const next = await add(place);
+	if (!next && !sessions.length) showRetry(place);
+	return next;
+}
+
+function showRetry(place) {
+	removeRetry();
+	if (!$body) return;
+	const $retry = document.createElement("div");
+	$retry.className = "kite-panel-retry";
+	const $text = document.createElement("p");
+	$text.textContent = "The terminal did not start.";
+	const $button = document.createElement("button");
+	$button.type = "button";
+	$button.textContent = "Retry";
+	$button.onclick = async () => {
+		$button.disabled = true;
+		if (!(await add(place)) && !sessions.length) showRetry(place);
+	};
+	$retry.append($text, $button);
+	$body.append($retry);
+}
+
+function removeRetry() {
+	$body?.querySelector(".kite-panel-retry")?.remove();
 }
 
 function render() {

@@ -76,13 +76,14 @@ function start(options) {
 	const kind = options.kind === "static" ? "static" : "server";
 	const command = kind === "static" ? "" : String(options.command || "").trim();
 	const key = `${options.projectUrl}\n${kind}\n${command}`;
-	if (pending.has(key)) {
-		return pending.get(key).then(({ server }) => ({ server, reused: true }));
+	const flight = `${key}\n${options.port}`;
+	if (pending.has(flight)) {
+		return pending.get(flight).then(({ server }) => ({ server, reused: true }));
 	}
 	const job = launch({ ...options, kind, command }, key).finally(() => {
-		pending.delete(key);
+		pending.delete(flight);
 	});
-	pending.set(key, job);
+	pending.set(flight, job);
 	return job;
 }
 
@@ -104,6 +105,7 @@ async function launch({ project, projectUrl, cwd, command, kind, port }, key) {
 	}
 	if (
 		same &&
+		same.port === port &&
 		isLive(same) &&
 		(same.status === "starting" || (await respond(same.port)))
 	) {
@@ -154,6 +156,11 @@ async function claimed(
 	}
 	const server = same || {
 		id: `srv-${Date.now().toString(36)}-${++counter}`,
+		log: [],
+	};
+	// A task started again takes everything from this request, above all
+	// the port the user picked now.
+	Object.assign(server, {
 		project,
 		projectUrl,
 		cwd: cwd || null,
@@ -161,9 +168,6 @@ async function claimed(
 		kind,
 		port,
 		url: `http://127.0.0.1:${port}`,
-		log: [],
-	};
-	Object.assign(server, {
 		handle: null,
 		startedAt: Date.now(),
 		status: "starting",

@@ -189,6 +189,56 @@ describe("Run panel servers", () => {
 		expect(sent[1].status).toBe(403);
 		expect(await servers.stop(server.id)).toBe(true);
 	});
+
+	it("uses the newly picked port when a stopped task runs again", async () => {
+		const { server } = await servers.start(options(8173));
+		await ready(server);
+		expect(await servers.stop(server.id)).toBe(true);
+		const again = await servers.start(options(8260));
+		expect(again.reused).toBe(false);
+		expect(again.server.port).toBe(8260);
+		expect(again.server.url).toBe("http://127.0.0.1:8260");
+		const scripts = Executor.BackgroundExecutor.start.mock.calls.map(
+			([script]) => script,
+		);
+		expect(scripts.at(-1)).toContain("PORT=8260");
+		await ready(again.server);
+		expect(listening.has(8260)).toBe(true);
+	}, 15000);
+
+	it("moves a running task to a new port instead of reusing the old one", async () => {
+		const { server } = await servers.start(options(8174));
+		await ready(server);
+		const moved = await servers.start(options(8175));
+		expect(moved.reused).toBe(false);
+		expect(moved.server.url).toBe("http://127.0.0.1:8175");
+		await ready(moved.server);
+		expect(listening.has(8174)).toBe(false);
+		expect(listening.has(8175)).toBe(true);
+	}, 15000);
+
+	it("starts static files on the port picked after the old one got busy", async () => {
+		const ports = [];
+		vi.stubGlobal("CreateServer", (port, onStart) => {
+			ports.push(port);
+			setTimeout(onStart);
+			return {
+				setOnRequestHandler() {},
+				send() {},
+				stop: (ok) => ok(),
+			};
+		});
+		const statics = (port) => ({ ...options(port), kind: "static", cwd: null });
+		const { server } = await servers.start(statics(8290));
+		expect(await servers.stop(server.id)).toBe(true);
+		listening.add(8290);
+		await expect(servers.start(statics(8290))).rejects.toMatchObject({
+			code: "port-busy",
+		});
+		const { server: next } = await servers.start(statics(8291));
+		expect(ports).toEqual([8290, 8291]);
+		expect(next.url).toBe("http://127.0.0.1:8291");
+	});
 });
 
 describe("agent server tools", () => {
