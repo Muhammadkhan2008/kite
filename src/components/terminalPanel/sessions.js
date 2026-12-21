@@ -1,6 +1,9 @@
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
+import shellNames from "lib/shellNames";
 import state from "./state";
+import showStopNotice from "./stopNotice";
+import tabStrip from "./tabStrip";
 
 const MAX_SESSIONS = 8;
 
@@ -10,6 +13,7 @@ const MAX_SESSIONS = 8;
  * @property {string} name
  * @property {import("components/terminal/terminal").default} component
  * @property {HTMLElement} $el
+ * @property {boolean} [stopping]
  */
 
 /** @type {Session[]} */
@@ -19,13 +23,12 @@ let nextId = 1;
 let starting = 0;
 let onEmpty = () => {};
 /** @type {HTMLElement|null} */
-let $tabs = null;
-/** @type {HTMLElement|null} */
 let $body = null;
 
 /**
  * The panel's terminal tabs. Each tab is its own Alpine shell; switching
- * keeps every shell running.
+ * keeps every shell running. Panel tabs are named "Shell N" so they never
+ * share a name with the editor's "Terminal N" tabs.
  */
 export default {
 	attach,
@@ -33,6 +36,7 @@ export default {
 	active,
 	closeActive,
 	restartActive,
+	reveal: () => tabStrip.reveal(),
 	get count() {
 		return sessions.length;
 	},
@@ -44,9 +48,9 @@ export default {
  * @param {() => void} whenEmpty called after the last tab closes
  */
 function attach(tabs, body, whenEmpty) {
-	$tabs = tabs;
 	$body = body;
 	onEmpty = whenEmpty;
+	tabStrip.attach(tabs, { show, rename });
 	render();
 }
 
@@ -97,17 +101,28 @@ async function open({ name, index }) {
 	const component = new TerminalComponent({ serverMode: true });
 	component.mount($el);
 	const session = { id: nextId++, name: "", component, $el };
-	session.name = name || `Terminal ${session.id}`;
+	session.name = name || `Shell ${session.id}`;
+	component.label = session.name;
 	sessions.splice(index ?? sessions.length, 0, session);
-	component.onProcessExit = () => close(session);
+	component.onProcessExit = () => remove(session);
 	show(session);
 	try {
 		await component.connectToSession();
 	} catch (error) {
-		close(session, { keepPanel: true });
+		if (error?.cancelled || !sessions.includes(session)) {
+			// The tab was closed while its shell was starting.
+			if (error?.stop && !error.stop.stopped) {
+				toast(`Stop unconfirmed for PID ${error.pid}: ${error.stop.error}`);
+			}
+			return null;
+		}
+		remove(session, { keepPanel: true });
 		toast(`Terminal failed to start: ${error?.message || error}`);
 		return null;
 	}
+	if (!sessions.includes(session)) return null;
+	shellNames.set(component.pid, session.name);
+	await enterProject(component);
 	return session;
 }
 
@@ -122,44 +137,81 @@ function show(session) {
 }
 
 /**
+ * Takes a tab away once its shell is stopped.
  * @param {Session} session
- * @param {{keepPanel?: boolean}} [options] keepPanel: a replacement is
- * coming (Restart), or a failed start shows Retry instead
+ * @param {{keepPanel?: boolean, showNext?: boolean}} [options] keepPanel: a
+ * replacement is coming (Restart), or a failed start shows Retry instead
  */
-function close(session, { keepPanel = false } = {}) {
+function remove(session, { keepPanel = false, showNext = true } = {}) {
 	const index = sessions.indexOf(session);
 	if (index < 0) return;
 	sessions.splice(index, 1);
-	session.component.dispose();
+	shellNames.remove(session.component.pid);
+	void session.component.dispose();
 	session.$el.remove();
 	if (state.component === session.component) {
 		state.component = null;
 		const next = sessions[Math.min(index, sessions.length - 1)];
-		if (next) show(next);
+		if (next && showNext) show(next);
 	}
 	render();
 	if (!sessions.length && !keepPanel) onEmpty();
 }
 
+/**
+ * Stops the shell first. Its tab stays, with Check status and Retry, until
+ * the stop is confirmed, then `next` runs.
+ * @param {Session} session
+ * @param {() => unknown} next
+ */
+async function stopThen(session, next) {
+	if (session.stopping) return null;
+	session.stopping = true;
+	const result = await session.component.terminate();
+	session.stopping = false;
+	if (!sessions.includes(session)) return null;
+	if (result.stopped) return next();
+	showStopNotice(session.$el, session, result.error, next);
+	return null;
+}
+
 function closeActive() {
 	const session = active();
-	if (session) close(session);
+	if (session) return stopThen(session, () => remove(session));
 }
 
 /**
- * Replaces the shown shell with a fresh one in the same tab. The panel stays
- * open, even when it was the only tab, and offers Retry if the new shell
- * fails.
+ * Replaces the shown shell with a fresh one in the same tab: same name, same
+ * position. The old shell must be confirmed stopped first. The panel stays
+ * open and offers Retry if the new shell fails.
  */
 async function restartActive() {
 	const session = active();
-	const place = session
-		? { name: session.name, index: sessions.indexOf(session) }
-		: {};
-	if (session) close(session, { keepPanel: true });
-	const next = await add(place);
-	if (!next && !sessions.length) showRetry(place);
-	return next;
+	if (!session) return add();
+	const place = { name: session.name, index: sessions.indexOf(session) };
+	return stopThen(session, async () => {
+		starting++;
+		try {
+			remove(session, { keepPanel: true, showNext: false });
+			const next = await open(place);
+			if (!next && !sessions.length) showRetry(place);
+			return next;
+		} finally {
+			starting--;
+		}
+	});
+}
+
+/** New shells start in the open project's folder, when Alpine can reach it. */
+async function enterProject(component) {
+	try {
+		const { projectFolder, toTerminalPath } = await import("agent/workspace");
+		const path = toTerminalPath(projectFolder()?.url);
+		if (!path) return;
+		component.write(`cd -- '${path.replace(/'/g, "'\\''")}'\r`);
+	} catch (error) {
+		console.warn("Could not open the project folder in the terminal:", error);
+	}
 }
 
 function showRetry(place) {
@@ -185,19 +237,7 @@ function removeRetry() {
 }
 
 function render() {
-	if (!$tabs) return;
-	$tabs.replaceChildren(
-		...sessions.map((session) => {
-			const current = session.component === state.component;
-			const $tab = document.createElement("button");
-			$tab.type = "button";
-			$tab.className = `kite-panel-tab${current ? " active" : ""}`;
-			$tab.textContent = session.name;
-			$tab.title = current ? "Tap to rename" : session.name;
-			$tab.onclick = () => (current ? rename(session) : show(session));
-			return $tab;
-		}),
-	);
+	tabStrip.render(sessions, state.component);
 }
 
 async function rename(session) {
@@ -205,5 +245,7 @@ async function rename(session) {
 	const name = await prompt("Tab name", session.name, "text");
 	if (!name?.trim()) return;
 	session.name = name.trim().slice(0, 24);
+	session.component.label = session.name;
+	shellNames.set(session.component.pid, session.name);
 	render();
 }

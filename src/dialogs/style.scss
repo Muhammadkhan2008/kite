@@ -94,6 +94,26 @@
       justify-content: center;
     }
 
+    .tile.with-sub-text:not(.recent-entry) {
+      height: auto;
+      min-height: 56px;
+      padding: 6px 0;
+
+      > .text.has-sub-text {
+        white-space: normal;
+        line-height: 1.3;
+
+        > .select-sub-text {
+          display: block;
+          margin-top: 2px;
+          font-size: 0.78rem;
+          opacity: 0.75;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+
     .tile.destructive {
       &,
       .icon {
@@ -395,6 +415,20 @@
       &:last-child {
         font-weight: 600;
       }
+    }
+  }
+}
+
+.prompt.select.paste-guard {
+  .tile.paste-preview {
+    cursor: default;
+
+    > .text.has-sub-text > .select-sub-text {
+      max-height: 6.5em;
+      overflow: hidden;
+      font-family: monospace;
+      font-size: 0.72rem;
+      white-space: pre-wrap;
     }
   }
 }

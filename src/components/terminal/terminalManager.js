@@ -13,6 +13,7 @@ import openFile from "lib/openFile";
 import openFolder from "lib/openFolder";
 import platform from "lib/platform";
 import appSettings from "lib/settings";
+import shellNames from "lib/shellNames";
 import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
@@ -366,6 +367,8 @@ class TerminalManager {
 
 						// Use PID as unique ID if available, otherwise fall back to terminalId
 						const uniqueId = terminalComponent.pid || terminalId;
+						terminalComponent.label = terminalName;
+						shellNames.set(terminalComponent.pid, terminalName);
 
 						// Setup event handlers
 						this.setupTerminalHandlers(
@@ -400,6 +403,8 @@ class TerminalManager {
 						resolve(instance);
 					} catch (error) {
 						console.error("Failed to initialize terminal:", error);
+						// The user closed the tab while it was starting: no alert.
+						const closedFirst = terminalComponent.disposed;
 
 						// Cleanup on failure - dispose component and remove broken tab
 						try {
@@ -420,7 +425,7 @@ class TerminalManager {
 						}
 
 						// Show alert for terminal creation failure
-						if (!isReconnecting && !error?.reported) {
+						if (!isReconnecting && !error?.reported && !closedFirst) {
 							const errorMessage = error?.message || "Unknown error";
 							alert(
 								strings["error"],
@@ -975,8 +980,16 @@ class TerminalManager {
 				terminal.component.cleanupFocusHandlers();
 			}
 
-			// Dispose terminal component
-			terminal.component.dispose();
+			// Dispose terminal component; say so when the shell may still run.
+			const pid = terminal.component.pid;
+			shellNames.remove(pid);
+			void terminal.component.dispose().then((result) => {
+				if (!result?.stopped) {
+					toast(
+						`${terminal.name}: stop unconfirmed (PID ${pid}). Check Running processes.`,
+					);
+				}
+			});
 
 			// Remove from map before tab removal so onclose re-entry is a no-op
 			this.terminals.delete(terminalId);
