@@ -1,0 +1,10 @@
+{
+  "version": "1.7.0",
+  "versionCode": 1041,
+  "notes": "Fixes from the tester's fourth review, a review card for the agent's edits, Kite Cloud, release signing and in-app updates.",
+  "apk": {
+    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.7.0/Kite-1.7.0.apk",
+    "sha256": "ebdc139de60215aed9045e7ad4da5b332963f2469b1594e17b62c43f5961c0f6",
+    "size": 33586481
+  }
+}
