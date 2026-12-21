@@ -23,6 +23,7 @@ import { quotePosixShellArg } from "utils/shell";
 import LigaturesAddon from "./ligatures";
 import openTerminalLink from "./openTerminalLink";
 import guardedPaste from "./pasteGuard";
+import { cancelledStart, requestStop } from "./sessionStop";
 import {
 	DEFAULT_TERMINAL_SETTINGS,
 	getTerminalSettings,
@@ -74,6 +75,8 @@ export default class TerminalComponent {
 		this.container = null;
 		this.websocket = null;
 		this.pid = null;
+		/** Tab name shown in dialogs, set by whoever shows this terminal. */
+		this.label = "";
 		this.isConnected = false;
 		this.serverMode = options.serverMode !== false; // Default true
 		this.remoteSsh = options.remoteSsh || null;
@@ -361,6 +364,7 @@ export default class TerminalComponent {
 					showContextMenu:
 						terminalSettings.touchSelectionShowContextMenu !== false,
 					onFontSizeChange: (fontSize) => this.updateFontSize(fontSize),
+					onPaste: (text) => this.pasteGuarded(text),
 				},
 			);
 		}
@@ -553,10 +557,22 @@ export default class TerminalComponent {
 				if (!/\n\s*\S/.test(text.trim())) return;
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				guardedPaste((value) => this.terminal?.paste(value), text);
+				this.pasteGuarded(text);
 			},
 			true,
 		);
+	}
+
+	/**
+	 * Pastes text, asking first when it has several lines. The dialog names
+	 * this tab and says whether the shell waits for Enter.
+	 * @param {string} text
+	 */
+	pasteGuarded(text) {
+		return guardedPaste((value) => this.terminal?.paste(value), text, {
+			label: this.label,
+			waitsForEnter: !!this.terminal?.modes?.bracketedPasteMode,
+		});
 	}
 
 	/**
@@ -565,7 +581,7 @@ export default class TerminalComponent {
 	pasteFromClipboard() {
 		if (Bridge?.clipboard) {
 			Bridge.clipboard.paste((text) => {
-				guardedPaste((value) => this.terminal?.paste(value), text);
+				this.pasteGuarded(text);
 			});
 		}
 	}
@@ -763,6 +779,7 @@ export default class TerminalComponent {
 			// This is especially noticeable during a cold app start.
 			await this.waitForServerReady();
 
+			if (this.disposed) throw cancelledStart();
 			const requestBody = {
 				cols: this.terminal.cols,
 				rows: this.terminal.rows,
@@ -849,8 +866,15 @@ export default class TerminalComponent {
 			return this.connectToRemoteShell();
 		}
 
+		if (this.disposed) throw cancelledStart();
 		if (!pid) {
 			pid = await this.createSession();
+			if (this.disposed) {
+				// The tab closed while the shell was starting: end that shell and
+				// never connect or focus it.
+				const stop = await requestStop({ port: this.options.port, pid });
+				throw Object.assign(cancelledStart(), { pid, stop });
+			}
 		}
 
 		this.pid = pid;
@@ -1520,9 +1544,21 @@ export default class TerminalComponent {
 	}
 
 	/**
-	 * Terminate terminal session
+	 * Ends the shell and says whether that was confirmed. Calling it again
+	 * while a stop is running returns the same answer.
+	 * @returns {Promise<{stopped: true} | {stopped: false, error: string}>}
 	 */
-	async terminate() {
+	terminate() {
+		if (this.stopping) return this.stopping;
+		this.stopping = this.stopSession().then((result) => {
+			// A failed stop can be retried.
+			if (!result.stopped) this.stopping = null;
+			return result;
+		});
+		return this.stopping;
+	}
+
+	async stopSession() {
 		this.intentionalClose = true;
 		this.remoteInputDisposable?.dispose?.();
 		this.remoteInputDisposable = null;
@@ -1534,7 +1570,7 @@ export default class TerminalComponent {
 			await new Promise((resolve) => {
 				sftp.closeShell(shellID, resolve, resolve);
 			});
-			return;
+			return { stopped: true };
 		}
 
 		if (this.websocket) {
@@ -1546,29 +1582,19 @@ export default class TerminalComponent {
 			this.websocket = null;
 		}
 
-		if (this.pid && this.serverMode) {
+		if (!this.pid || !this.serverMode) return { stopped: true };
+		if (this.usesNativeSession) {
 			try {
-				if (this.usesNativeSession) {
-					if (!this.processExited) {
-						await Terminal.terminateSession(String(this.pid));
-					}
-					return;
+				if (!this.processExited) {
+					await Terminal.terminateSession(String(this.pid));
 				}
-				await new Promise((resolve, reject) => {
-					Bridge.http.sendRequest(
-						`http://127.0.0.1:${this.options.port}/terminals/${this.pid}/terminate`,
-						{
-							method: "POST",
-							data: {}, // Added empty object to satisfy the plugin's type checker
-						},
-						(res) => resolve(res),
-						(err) => reject(err),
-					);
-				});
+				return { stopped: true };
 			} catch (error) {
 				console.error("Failed to terminate terminal:", error);
+				return { stopped: false, error: error?.message || String(error) };
 			}
 		}
+		return requestStop({ port: this.options.port, pid: this.pid });
 	}
 
 	/**
@@ -1576,7 +1602,8 @@ export default class TerminalComponent {
 	 */
 	dispose() {
 		this.intentionalClose = true;
-		this.terminate();
+		this.disposed = true;
+		const stopped = this.terminate();
 
 		if (this.boundResumeConnection) {
 			document.removeEventListener("resume", this.boundResumeConnection);
@@ -1615,6 +1642,7 @@ export default class TerminalComponent {
 		if (this.container) {
 			this.container.remove();
 		}
+		return stopped;
 	}
 
 	// Event handlers (can be overridden)

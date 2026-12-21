@@ -1186,7 +1186,8 @@ export default class TerminalTouchSelection {
 	pasteFromClipboard() {
 		if (Bridge?.clipboard) {
 			Bridge.clipboard.paste((text) => {
-				guardedPaste((value) => this.terminal.paste(value), text);
+				if (this.options.onPaste) this.options.onPaste(text);
+				else guardedPaste((value) => this.terminal.paste(value), text);
 				this.forceClearSelection();
 			});
 		}

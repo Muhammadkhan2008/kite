@@ -1,13 +1,19 @@
 import select from "dialogs/select";
 
+const PREVIEW_LINES = 4;
+const PREVIEW_WIDTH = 60;
+
 /**
  * Pasting several lines into a shell runs every line as a command. For code
  * (JavaScript, Python, …) that means a stream of "command not found" errors,
- * so a multi-line paste asks first where the text should go.
+ * so a multi-line paste asks first where the text should go. The dialog
+ * names the tab, previews the text and says whether the shell waits for
+ * Enter. It never presses Enter itself.
  * @param {(text: string) => void} pasteIntoShell
  * @param {string} text
+ * @param {{label?: string, waitsForEnter?: boolean}} [target]
  */
-export default async function guardedPaste(pasteIntoShell, text) {
+export default async function guardedPaste(pasteIntoShell, text, target = {}) {
 	const lines = String(text || "")
 		.replace(/\r\n?/g, "\n")
 		.split("\n")
@@ -20,8 +26,8 @@ export default async function guardedPaste(pasteIntoShell, text) {
 	const choices = [
 		{
 			value: "shell",
-			text: "Run in terminal",
-			subText: `Runs all ${lines.length} lines as shell commands`,
+			text: "Paste into terminal",
+			subText: shellNote(target),
 			icon: "terminal",
 		},
 		{
@@ -38,9 +44,16 @@ export default async function guardedPaste(pasteIntoShell, text) {
 		},
 	];
 	if (code) choices.push(choices.shift());
-	const choice = await select(`Paste ${lines.length} lines`, choices).catch(
-		() => null,
-	);
+	choices.unshift({
+		value: undefined,
+		text: "Preview",
+		subText: preview(lines),
+		icon: "notes",
+		className: "paste-preview",
+	});
+	const choice = await select(`Paste ${lines.length} lines`, choices, {
+		className: "paste-guard",
+	}).catch(() => null);
 	if (choice === "shell") pasteIntoShell(text);
 	else if (choice === "file") await pasteIntoFile(text);
 	else if (choice === "agent") await sendToAgent(text);
@@ -53,6 +66,26 @@ export function looksLikeCode(lines) {
 			line,
 		),
 	);
+}
+
+/** Where the text goes and when it runs. */
+export function shellNote({ label, waitsForEnter } = {}) {
+	const where = label ? `Goes to ${label}. ` : "";
+	return waitsForEnter
+		? `${where}Nothing runs until you press Enter.`
+		: `${where}Each line runs as a command when pasted.`;
+}
+
+/** The first lines, shortened, with a count of the rest. */
+export function preview(lines) {
+	const shown = lines
+		.slice(0, PREVIEW_LINES)
+		.map((line) =>
+			line.length > PREVIEW_WIDTH ? `${line.slice(0, PREVIEW_WIDTH)}…` : line,
+		);
+	const rest = lines.length - shown.length;
+	if (rest > 0) shown.push(`… ${rest} more line${rest === 1 ? "" : "s"}`);
+	return shown.join("\n");
 }
 
 async function pasteIntoFile(text) {

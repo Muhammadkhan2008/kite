@@ -4,6 +4,7 @@ import searchBar from "components/searchbar";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import actionStack from "lib/actionStack";
+import shellNames from "lib/shellNames";
 
 const text = (key, fallback) => strings[key] || fallback;
 
@@ -205,7 +206,7 @@ export default function RunningProcesses() {
 	function renderSearch(query) {
 		const q = query.toLowerCase().trim();
 		const filtered = allProcesses.filter((p) => {
-			const name = extractProcessName(p.command, p.name);
+			const name = displayName(p);
 			return (
 				name.toLowerCase().includes(q) ||
 				p.command.toLowerCase().includes(q) ||
@@ -218,7 +219,7 @@ export default function RunningProcesses() {
 
 	function createProcessItem(proc) {
 		const isExpanded = expandedPids.has(proc.pid);
-		const name = extractProcessName(proc.command, proc.name);
+		const name = displayName(proc);
 		const uptime = formatUptime(proc.startedAt);
 
 		const classes = ["process-item"];
@@ -332,7 +333,9 @@ export default function RunningProcesses() {
 	}
 
 	function displayName(proc) {
-		return extractProcessName(proc.command, proc.name);
+		const name = extractProcessName(proc.command, proc.name);
+		const tab = shellNames.get(proc.pid);
+		return tab ? `${name} · ${tab}` : name;
 	}
 }
 

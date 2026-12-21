@@ -159,6 +159,7 @@ function select(title, items, options = {}) {
 			});
 
 			$item.tabIndex = "0";
+			if (itemOptions.subText) $item.classList.add("with-sub-text");
 			if (itemOptions.className) $item.classList.add(itemOptions.className);
 			if (itemOptions.title) {
 				$item.title = itemOptions.title;
