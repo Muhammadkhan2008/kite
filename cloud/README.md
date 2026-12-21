@@ -1,46 +1,80 @@
 # Kite Cloud
 
 Lets people use Kite Agent **without their own API key**. The provider key
-stays on this server. Each user signs in with GitHub, gets a daily limit,
-and sees their usage and reset time in the app.
+stays on this server. Each user signs in (Clerk: Google or email), gets a
+daily limit, and sees their usage and reset time in the app.
 
 Until a server is set, the app shows Kite Cloud as **Coming soon**.
+
+## How sign-in works
+
+1. The app asks the server for a code (`POST /v1/auth/device`).
+2. The app opens `<server>/signin?code=XXXX-XXXX` in the browser. That page
+   signs the user in with Clerk and shows the code; the user taps **Link**.
+3. The page sends Clerk's short-lived session token once
+   (`POST /v1/auth/approve`). The server checks it with Clerk's public keys
+   (no Clerk secret key is stored) and marks the code approved.
+4. The app polls `POST /v1/auth/token` and gets its own Kite session.
+
+Without `CLERK_PUBLISHABLE_KEY` the server uses GitHub's device flow
+instead (`GITHUB_CLIENT_ID`).
 
 ## What it stores
 
 | Kept | Not kept |
 | --- | --- |
-| GitHub user id and username | Prompts, code, file contents |
-| Sign-in sessions (only a SHA-256 hash of the token) | GitHub access tokens (used once, then dropped) |
-| Usage list: time, model, input/output token counts, status | The provider key never reaches the phone |
+| Clerk user id and a display name | Prompts, code, file contents |
+| Sign-in sessions (only a SHA-256 hash of the token) | Clerk or GitHub tokens (checked once, then dropped) |
+| Sign-ins waiting for approval (10 minutes) | The provider key never reaches the phone |
+| Usage list: time, model, input/output token counts, status | |
 
-Usage rows and expired sessions are deleted after `RETENTION_DAYS` (daily
-cron). **Delete account and data** in the app removes everything at once.
+Usage rows, expired sessions and old sign-ins are deleted after
+`RETENTION_DAYS` (daily). **Delete account and data** in the app removes
+everything at once.
 
-## Deploy (Cloudflare Workers, free tier)
+## Deploy: Render + Supabase + Clerk
 
-1. Create a GitHub OAuth App: GitHub › Settings › Developer settings ›
-   OAuth Apps › New. Any homepage/callback URL. Tick **Enable Device Flow**.
-   Copy the **Client ID**.
-2. Get an API key from an OpenAI-compatible provider (DeepSeek, OpenRouter,
-   Groq, Gemini's OpenAI endpoint…). Set `UPSTREAM_URL`, `MODEL` and
-   `PROVIDER_NAME` in `wrangler.toml`.
-3. In this folder:
+1. **Supabase**: run `schema.pg.sql` (SQL editor or a migration). It makes
+   the `kite_cloud` schema and the `kite_cloud_server` role, hidden from the
+   Data API and from `anon`/`authenticated`. Give the role a password:
+   `ALTER ROLE kite_cloud_server WITH LOGIN PASSWORD '...';`
+2. **Clerk**: create an application. Copy its publishable key (`pk_...`).
+3. **Render**: new Web Service from this repository, root directory
+   `cloud`, build `npm install --omit=dev`, start `node server.js`, health
+   check `/v1/status`. Environment:
 
-   ```sh
-   npx wrangler login
-   npx wrangler d1 create kite-cloud        # paste the id into wrangler.toml
-   npx wrangler d1 execute kite-cloud --remote --file schema.sql
-   npx wrangler secret put UPSTREAM_KEY
-   npx wrangler secret put GITHUB_CLIENT_ID
-   npx wrangler deploy
-   ```
+   | Name | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `postgres://kite_cloud_server.<project-ref>:<password>@<pooler-host>:5432/postgres` (Supabase › Connect › Session pooler host) |
+   | `CLERK_PUBLISHABLE_KEY` | `pk_...` |
+   | `PUBLIC_URL` | the service URL, e.g. `https://kite-cloud.onrender.com` |
+   | `UPSTREAM_URL`, `MODEL`, `PROVIDER_NAME` | an OpenAI-compatible provider |
+   | `UPSTREAM_KEY` | the provider's API key (set it in the Render dashboard only) |
+   | `PLAN_NAME`, `DAILY_REQUESTS`, `DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`, `RETENTION_DAYS` | limits |
 
-4. Open `https://<your-worker>.workers.dev/v1/status`. It must say `"ok": true`.
+4. Open `<PUBLIC_URL>/v1/status`. It must say `"ok": true`.
 5. Test on a phone first: Kite › Settings › AI Agent › **Kite Cloud server
-   (testing)** › paste the worker URL. Do the clean-account check below.
+   (testing)** › paste the URL. Do the clean-account check below.
 6. When it passes, put the URL in `src/lib/brand.js` (`cloudUrl`) and ship a
    release. Everyone then sees Kite Cloud instead of Coming soon.
+
+Render's free plan sleeps after 15 idle minutes; the first request after
+that takes up to a minute. A Clerk development instance shows a
+"Development mode" badge; a production instance needs your own domain.
+
+## Deploy: Cloudflare Workers (alternative)
+
+Uses D1 (`schema.sql`) and GitHub sign-in. Create a GitHub OAuth App with
+**Enable Device Flow**, then in this folder:
+
+```sh
+npx wrangler login
+npx wrangler d1 create kite-cloud        # paste the id into wrangler.toml
+npx wrangler d1 execute kite-cloud --remote --file schema.sql
+npx wrangler secret put UPSTREAM_KEY
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler deploy
+```
 
 ## Limits and cost
 
@@ -52,7 +86,7 @@ set these from your provider's price. No payment is collected from users.
 
 On a phone with **no provider key saved**:
 
-1. Sign in with GitHub. The page shows the model, plan limits and usage 0.
+1. Sign in. The page shows the model, plan limits and usage 0.
 2. Ask the agent for a small app over several files. Review the diff card,
    Undo one file, Keep the others. Run it.
 3. Stop a task midway, then Resume.
@@ -65,7 +99,9 @@ On a phone with **no provider key saved**:
 ## Develop
 
 ```sh
-node dev-server.js --fake    # fake GitHub and fake model, no network
+node dev-server.js --fake    # fake GitHub sign-in and fake model, no network
 ```
 
-Tests: `npx vitest run cloud/test` from the repository root.
+Tests: `npx vitest run cloud/test` from the repository root. The Postgres
+store test runs when `KITE_TEST_DATABASE_URL` points at a database with
+`schema.pg.sql` applied (as `kite_cloud_server`).

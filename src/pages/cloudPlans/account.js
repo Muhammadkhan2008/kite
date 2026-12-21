@@ -5,8 +5,9 @@ import toast from "components/toast";
 import confirm from "dialogs/confirm";
 
 /**
- * The live Kite Cloud section: what leaves the phone, sign-in with a GitHub
- * code, today's usage with the reset time, and account controls.
+ * The live Kite Cloud section: what leaves the phone, sign-in with a code
+ * the user approves in the browser, today's usage with the reset time, and
+ * account controls.
  * @returns {HTMLElement}
  */
 export default function cloudAccount() {
@@ -88,24 +89,22 @@ export default function cloudAccount() {
 				</p>
 				<p>
 					Secret files (.env, keys, keystores, credentials) are never sent with
-					Kite Cloud. Kite Cloud keeps your GitHub username and a usage list
-					(time, model, token counts) for {status.retentionDays} days, never
-					your prompts or code. You can delete it below at any time.
+					Kite Cloud. Kite Cloud keeps your account name and a usage list (time,
+					model, token counts) for {status.retentionDays} days, never your
+					prompts or code. You can delete it below at any time.
 				</p>
 			</section>
 		);
 	}
 
 	function signInCard() {
+		const words = signInWords(cloud.cachedStatus().signIn?.[0]);
 		return (
 			<section className="plan-card">
 				<h2>Sign in</h2>
-				<p className="cloud-muted">
-					Kite asks GitHub only for your username. No GitHub access to your code
-					is requested.
-				</p>
+				<p className="cloud-muted">{words.about}</p>
 				<button type="button" onclick={startSignIn}>
-					Sign in with GitHub
+					{words.button}
 				</button>
 			</section>
 		);
@@ -120,21 +119,22 @@ export default function cloudAccount() {
 			return;
 		}
 		signIn = new AbortController();
+		const words = signInWords(start.method);
 		const $code = <div className="cloud-code">{start.userCode}</div>;
 		$body.lastElementChild.replaceWith(
 			<section className="plan-card">
-				<h2>Enter this code on GitHub</h2>
+				<h2>{words.title}</h2>
 				{$code}
 				<button
 					type="button"
 					onclick={() => {
-						copyText(start.userCode);
+						if (words.copy) copyText(start.userCode);
 						system.openInBrowser(start.verificationUri);
 					}}
 				>
-					Copy code and open GitHub
+					{words.open}
 				</button>
-				<p className="cloud-muted">Waiting for you to approve on GitHub…</p>
+				<p className="cloud-muted">{words.waiting}</p>
 				<button
 					type="button"
 					className="secondary"
@@ -172,7 +172,7 @@ export default function cloudAccount() {
 		return (
 			<section className="plan-card">
 				<div className="plan-top">
-					<h2>@{account.user.login}</h2>
+					<h2>{account.user.login}</h2>
 					<span className="plan-badge ok">{account.plan.name}</span>
 				</div>
 				{meter("Requests today", usage.requests, usage.limitRequests)}
@@ -299,4 +299,29 @@ function localTime(date) {
 		hour: "2-digit",
 		minute: "2-digit",
 	});
+}
+
+/** What the sign-in steps say, for Clerk (a Kite page) or GitHub (a code). */
+function signInWords(method) {
+	if (method === "clerk") {
+		return {
+			about:
+				"Sign in with Google or email on Kite's sign-in page. Kite Cloud keeps only your account name.",
+			button: "Sign in",
+			title: "Finish sign-in in your browser",
+			open: "Open sign-in page",
+			waiting:
+				"Check that the page shows this code, then tap Link. Kite signs in by itself…",
+			copy: false,
+		};
+	}
+	return {
+		about:
+			"Kite asks GitHub only for your username. No GitHub access to your code is requested.",
+		button: "Sign in with GitHub",
+		title: "Enter this code on GitHub",
+		open: "Copy code and open GitHub",
+		waiting: "Waiting for you to approve on GitHub…",
+		copy: true,
+	};
 }

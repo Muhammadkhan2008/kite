@@ -5,8 +5,7 @@
  */
 export default function d1Store(db) {
 	return {
-		async upsertUser(githubId, login) {
-			const id = `gh-${githubId}`;
+		async upsertUser(id, login) {
 			await db
 				.prepare(
 					"INSERT INTO users (id, login, created) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET login = ?2",
@@ -14,6 +13,41 @@ export default function d1Store(db) {
 				.bind(id, login, Date.now())
 				.run();
 			return { id, login };
+		},
+		async getUser(id) {
+			return db.prepare("SELECT id, login FROM users WHERE id = ?1").bind(id).first();
+		},
+		async addPending({ hash, userCode, expires }) {
+			await db
+				.prepare("INSERT INTO pending (hash, user_code, expires) VALUES (?1, ?2, ?3)")
+				.bind(hash, userCode, expires)
+				.run();
+		},
+		async approvePending(userCode, userId, now) {
+			const result = await db
+				.prepare(
+					"UPDATE pending SET user_id = ?2 WHERE user_code = ?1 AND expires > ?3 AND user_id IS NULL",
+				)
+				.bind(userCode, userId, now)
+				.run();
+			return (result.meta?.changes || 0) > 0;
+		},
+		async findPending(hash, now) {
+			const row = await db
+				.prepare("SELECT user_id FROM pending WHERE hash = ?1 AND expires > ?2")
+				.bind(hash, now)
+				.first();
+			return row ? { userId: row.user_id || null } : null;
+		},
+		async removePending(hash) {
+			await db.prepare("DELETE FROM pending WHERE hash = ?1").bind(hash).run();
+		},
+		async cleanup(usageBefore, now) {
+			await db.batch([
+				db.prepare("DELETE FROM usage WHERE at < ?1").bind(usageBefore),
+				db.prepare("DELETE FROM sessions WHERE expires < ?1").bind(now),
+				db.prepare("DELETE FROM pending WHERE expires < ?1").bind(now),
+			]);
 		},
 		async addSession(hash, userId, expires) {
 			await db

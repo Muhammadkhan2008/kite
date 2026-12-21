@@ -20,3 +20,10 @@ CREATE TABLE IF NOT EXISTS usage (
   status INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS usage_user_at ON usage (user_id, at);
+-- Sign-ins waiting for the user to approve a code (Clerk). Minutes only.
+CREATE TABLE IF NOT EXISTS pending (
+  hash TEXT PRIMARY KEY,
+  user_code TEXT NOT NULL UNIQUE,
+  expires INTEGER NOT NULL,
+  user_id TEXT
+);

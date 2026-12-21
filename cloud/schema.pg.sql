@@ -1,0 +1,66 @@
+-- Kite Cloud storage for Postgres (Supabase). Holds accounts, sign-in
+-- sessions (hashed), sign-ins waiting for approval and a usage ledger of
+-- counts. No prompts, code or provider keys are stored.
+--
+-- The server connects as its own role (kite_cloud_server) that can only
+-- read and write these tables. Supabase's Data API never exposes this
+-- schema, and row level security is on with policies only for that role,
+-- so the public anon and authenticated roles can see nothing.
+CREATE SCHEMA IF NOT EXISTS kite_cloud;
+
+CREATE TABLE IF NOT EXISTS kite_cloud.users (
+  id text PRIMARY KEY,
+  login text NOT NULL,
+  created bigint NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kite_cloud.sessions (
+  hash text PRIMARY KEY,
+  user_id text NOT NULL,
+  expires bigint NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user ON kite_cloud.sessions (user_id);
+CREATE TABLE IF NOT EXISTS kite_cloud.pending (
+  hash text PRIMARY KEY,
+  user_code text NOT NULL UNIQUE,
+  expires bigint NOT NULL,
+  user_id text
+);
+CREATE TABLE IF NOT EXISTS kite_cloud.usage (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id text NOT NULL,
+  at bigint NOT NULL,
+  model text NOT NULL,
+  input integer NOT NULL,
+  output integer NOT NULL,
+  status integer NOT NULL
+);
+CREATE INDEX IF NOT EXISTS usage_user_at ON kite_cloud.usage (user_id, at);
+CREATE INDEX IF NOT EXISTS usage_at ON kite_cloud.usage (at);
+
+ALTER TABLE kite_cloud.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.pending ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.usage ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
+
+-- The server's role. Its password is set separately and never committed:
+--   ALTER ROLE kite_cloud_server WITH LOGIN PASSWORD '...';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kite_cloud_server') THEN
+    CREATE ROLE kite_cloud_server NOLOGIN;
+  END IF;
+END $$;
+GRANT USAGE ON SCHEMA kite_cloud TO kite_cloud_server;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA kite_cloud TO kite_cloud_server;
+
+DROP POLICY IF EXISTS server_only ON kite_cloud.users;
+DROP POLICY IF EXISTS server_only ON kite_cloud.sessions;
+DROP POLICY IF EXISTS server_only ON kite_cloud.pending;
+DROP POLICY IF EXISTS server_only ON kite_cloud.usage;
+CREATE POLICY server_only ON kite_cloud.users TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.sessions TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.pending TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.usage TO kite_cloud_server USING (true) WITH CHECK (true);

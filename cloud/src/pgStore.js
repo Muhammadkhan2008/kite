@@ -1,0 +1,91 @@
+/**
+ * Postgres storage (Supabase or any Postgres), see schema.pg.sql.
+ * Tables live in the kite_cloud schema. Times are milliseconds.
+ * @param {any} sql a `postgres` (porsager/postgres) client
+ * @returns {import("./app.js").Store}
+ */
+export default function pgStore(sql) {
+	return {
+		async upsertUser(id, login) {
+			await sql`
+				INSERT INTO kite_cloud.users (id, login, created) VALUES (${id}, ${login}, ${Date.now()})
+				ON CONFLICT (id) DO UPDATE SET login = EXCLUDED.login`;
+			return { id, login };
+		},
+		async getUser(id) {
+			const [row] = await sql`SELECT id, login FROM kite_cloud.users WHERE id = ${id}`;
+			return row || null;
+		},
+		async addPending({ hash, userCode, expires }) {
+			await sql`
+				INSERT INTO kite_cloud.pending (hash, user_code, expires)
+				VALUES (${hash}, ${userCode}, ${expires})`;
+		},
+		async approvePending(userCode, userId, now) {
+			const rows = await sql`
+				UPDATE kite_cloud.pending SET user_id = ${userId}
+				WHERE user_code = ${userCode} AND expires > ${now} AND user_id IS NULL
+				RETURNING hash`;
+			return rows.length > 0;
+		},
+		async findPending(hash, now) {
+			const [row] = await sql`
+				SELECT user_id FROM kite_cloud.pending WHERE hash = ${hash} AND expires > ${now}`;
+			return row ? { userId: row.user_id || null } : null;
+		},
+		async removePending(hash) {
+			await sql`DELETE FROM kite_cloud.pending WHERE hash = ${hash}`;
+		},
+		async addSession(hash, userId, expires) {
+			await sql`
+				INSERT INTO kite_cloud.sessions (hash, user_id, expires)
+				VALUES (${hash}, ${userId}, ${expires})`;
+		},
+		async userForSession(hash) {
+			const [row] = await sql`
+				SELECT u.id, u.login FROM kite_cloud.sessions s
+				JOIN kite_cloud.users u ON u.id = s.user_id
+				WHERE s.hash = ${hash} AND s.expires > ${Date.now()}`;
+			return row || null;
+		},
+		async removeSession(hash) {
+			await sql`DELETE FROM kite_cloud.sessions WHERE hash = ${hash}`;
+		},
+		async addUsage({ userId, at, model, input, output, status }) {
+			await sql`
+				INSERT INTO kite_cloud.usage (user_id, at, model, input, output, status)
+				VALUES (${userId}, ${at}, ${model}, ${input}, ${output}, ${status})`;
+		},
+		async usageSince(userId, since) {
+			const [row] = await sql`
+				SELECT COUNT(*) AS requests, COALESCE(SUM(input + output), 0) AS tokens
+				FROM kite_cloud.usage WHERE user_id = ${userId} AND at >= ${since} AND status = 200`;
+			return { requests: Number(row?.requests || 0), tokens: Number(row?.tokens || 0) };
+		},
+		async recentUsage(userId, limit) {
+			const rows = await sql`
+				SELECT at, model, input, output, status FROM kite_cloud.usage
+				WHERE user_id = ${userId} ORDER BY at DESC LIMIT ${limit}`;
+			return rows.map((row) => ({
+				at: Number(row.at),
+				model: row.model,
+				input: Number(row.input),
+				output: Number(row.output),
+				status: Number(row.status),
+			}));
+		},
+		async removeUser(userId) {
+			await sql.begin((tx) => [
+				tx`DELETE FROM kite_cloud.usage WHERE user_id = ${userId}`,
+				tx`DELETE FROM kite_cloud.sessions WHERE user_id = ${userId}`,
+				tx`DELETE FROM kite_cloud.pending WHERE user_id = ${userId}`,
+				tx`DELETE FROM kite_cloud.users WHERE id = ${userId}`,
+			]);
+		},
+		async cleanup(usageBefore, now) {
+			await sql`DELETE FROM kite_cloud.usage WHERE at < ${usageBefore}`;
+			await sql`DELETE FROM kite_cloud.sessions WHERE expires < ${now}`;
+			await sql`DELETE FROM kite_cloud.pending WHERE expires < ${now}`;
+		},
+	};
+}

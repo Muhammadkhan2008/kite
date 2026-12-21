@@ -4,18 +4,33 @@
  * checked against the user's daily plan and written to a usage ledger
  * (counts only: never prompts or code).
  *
- * Runs on Cloudflare Workers (see index.js) and under Node for tests and
- * local development (see dev-server.js). Storage and the network are
- * passed in, so the same code runs everywhere.
+ * Runs under Node (server.js, e.g. on Render with Postgres), on Cloudflare
+ * Workers (index.js) and in tests (dev-server.js). Storage and the network
+ * are passed in, so the same code runs everywhere.
+ *
+ * Sign-in is Clerk (when CLERK_PUBLISHABLE_KEY is set) or GitHub's device
+ * flow. Both look the same to the phone: a code, a page to open, and
+ * polling until the user approved.
  */
+
+import clerkAuth from "./clerk.js";
+import signinPage from "./signinPage.js";
 
 const SESSION_DAYS = 90;
 const MAX_BODY = 1024 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
+const PENDING_MINUTES = 10;
+const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ23456789";
 
 /**
  * @typedef {object} Store
- * @property {(githubId: number, login: string) => Promise<{id: string, login: string}>} upsertUser
+ * @property {(id: string, login: string) => Promise<{id: string, login: string}>} upsertUser
+ * @property {(id: string) => Promise<{id: string, login: string}|null>} getUser
+ * @property {(usageBefore: number, now: number) => Promise<void>} cleanup
+ * @property {(entry: {hash: string, userCode: string, expires: number}) => Promise<void>} addPending
+ * @property {(userCode: string, userId: string, now: number) => Promise<boolean>} approvePending
+ * @property {(hash: string, now: number) => Promise<{userId: string|null}|null>} findPending
+ * @property {(hash: string) => Promise<void>} removePending
  * @property {(hash: string, userId: string, expires: number) => Promise<void>} addSession
  * @property {(hash: string) => Promise<{id: string, login: string}|null>} userForSession
  * @property {(hash: string) => Promise<void>} removeSession
@@ -39,6 +54,15 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	const model = env.MODEL;
 	const github = env.GITHUB_URL || "https://github.com";
 	const githubApi = env.GITHUB_API_URL || "https://api.github.com";
+	const publicUrl = String(env.PUBLIC_URL || "").replace(/\/+$/, "");
+	const clerk = env.CLERK_PUBLISHABLE_KEY
+		? clerkAuth({
+				publishableKey: env.CLERK_PUBLISHABLE_KEY,
+				origin: publicUrl,
+				fetch: send,
+				now,
+			})
+		: null;
 
 	return async function handle(request) {
 		if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -53,6 +77,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const { pathname } = new URL(request.url);
 		const method = request.method;
 		if (method === "GET" && pathname === "/v1/status") return status();
+		if (method === "GET" && (pathname === "/signin" || pathname === "/")) return page(pathname);
+		if (method === "POST" && pathname === "/v1/auth/approve") return approve(request);
 		if (method === "POST" && pathname === "/v1/auth/device") return startSignIn();
 		if (method === "POST" && pathname === "/v1/auth/token") return finishSignIn(request);
 		const user = await signedIn(request);
@@ -79,17 +105,99 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 
 	function status() {
 		return json({
-			ok: Boolean(model && env.UPSTREAM_URL && env.UPSTREAM_KEY && env.GITHUB_CLIENT_ID),
+			ok: Boolean(
+				model && env.UPSTREAM_URL && env.UPSTREAM_KEY && (clerk ? publicUrl : env.GITHUB_CLIENT_ID),
+			),
 			plan,
 			model,
 			provider: env.PROVIDER_NAME || "",
 			retentionDays: Number(env.RETENTION_DAYS || 90),
-			signIn: ["github"],
+			signIn: [clerk ? "clerk" : "github"],
 		});
+	}
+
+	function page(pathname) {
+		if (pathname === "/" || !clerk) {
+			return new Response("Kite Cloud. Open it from the Kite app.", {
+				headers: { "Content-Type": "text/plain; charset=utf-8" },
+			});
+		}
+		return new Response(signinPage({ ...clerk, publishableKey: env.CLERK_PUBLISHABLE_KEY }), {
+			headers: {
+				"Content-Type": "text/html; charset=utf-8",
+				"Cache-Control": "no-store",
+				"X-Frame-Options": "DENY",
+				"Referrer-Policy": "no-referrer",
+			},
+		});
+	}
+
+	/** Clerk, step 1: a secret for the phone and a short code it shows. */
+	async function clerkStart() {
+		const deviceCode = randomToken();
+		const userCode = randomCode();
+		await store.addPending({
+			hash: await sha256(deviceCode),
+			userCode,
+			expires: now() + PENDING_MINUTES * 60 * 1000,
+		});
+		return json({
+			deviceCode,
+			userCode,
+			verificationUri: `${publicUrl}/signin?code=${userCode}`,
+			interval: 3,
+			expiresIn: PENDING_MINUTES * 60,
+			method: "clerk",
+		});
+	}
+
+	/** Clerk, step 2: the sign-in page approves the code for a Clerk user. */
+	async function approve(request) {
+		if (!clerk) return json({ error: { message: "Not found" } }, 404);
+		const token = /^Bearer (.+)$/.exec(request.headers.get("authorization") || "")?.[1];
+		let identity;
+		try {
+			identity = await clerk.verify(token);
+		} catch (error) {
+			return json({ error: { message: error.message } }, 401);
+		}
+		const { userCode, name } = await readJson(request);
+		const code = String(userCode || "").toUpperCase();
+		const id = `clerk-${identity.userId}`;
+		if (!(await store.approvePending(code, id, now()))) {
+			return json(
+				{ error: { message: "This code has expired or was used. Start sign-in again in Kite." } },
+				400,
+			);
+		}
+		const label = String(name || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60);
+		await store.upsertUser(id, label || "Kite user");
+		return json({ ok: true });
+	}
+
+	/** Clerk, step 3: the phone polls until the code was approved. */
+	async function clerkFinish(deviceCode) {
+		const hash = await sha256(deviceCode);
+		const pending = await store.findPending(hash, now());
+		if (!pending) {
+			return json({ error: { message: "Sign-in expired. Start again." } }, 400);
+		}
+		if (!pending.userId) return json({ pending: true, interval: 3 });
+		await store.removePending(hash);
+		return newSession(pending.userId);
+	}
+
+	async function newSession(userId) {
+		const user = await store.getUser(userId);
+		if (!user) return json({ error: { message: "Sign-in was not completed." } }, 400);
+		const token = randomToken();
+		await store.addSession(await sha256(token), user.id, now() + SESSION_DAYS * DAY);
+		return json({ token, user: { login: user.login } });
 	}
 
 	/** GitHub device flow, step 1: a code the user enters on github.com. */
 	async function startSignIn() {
+		if (clerk) return clerkStart();
 		const response = await send(`${github}/login/device/code`, {
 			method: "POST",
 			headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -115,6 +223,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	async function finishSignIn(request) {
 		const { deviceCode } = await readJson(request);
 		if (!deviceCode) return json({ error: { message: "deviceCode is required" } }, 400);
+		if (clerk) return clerkFinish(deviceCode);
 		const response = await send(`${github}/login/oauth/access_token`, {
 			method: "POST",
 			headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -145,10 +254,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		if (!profile.ok || !account.id) {
 			return json({ error: { message: "Could not read your GitHub account." } }, 502);
 		}
-		const user = await store.upsertUser(account.id, account.login);
-		const token = randomToken();
-		await store.addSession(await sha256(token), user.id, now() + SESSION_DAYS * DAY);
-		return json({ token, user: { login: user.login } });
+		await store.upsertUser(`gh-${account.id}`, account.login);
+		return newSession(`gh-${account.id}`);
 	}
 
 	async function me(user) {
@@ -296,6 +403,13 @@ export async function sha256(text) {
 function randomToken() {
 	const bytes = crypto.getRandomValues(new Uint8Array(32));
 	return `kc_${btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c])}`;
+}
+
+/** Eight letters and digits that are hard to mix up, as XXXX-XXXX. */
+function randomCode() {
+	const bytes = crypto.getRandomValues(new Uint8Array(8));
+	const letters = [...bytes].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join("");
+	return `${letters.slice(0, 4)}-${letters.slice(4)}`;
 }
 
 function json(data, status = 200, headers = {}) {

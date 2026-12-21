@@ -6,12 +6,39 @@
 export default function memoryStore() {
 	const users = new Map();
 	const sessions = new Map();
+	const pending = new Map();
 	let ledger = [];
 	return {
-		async upsertUser(githubId, login) {
-			const id = `gh-${githubId}`;
+		async upsertUser(id, login) {
 			users.set(id, { id, login });
 			return users.get(id);
+		},
+		async getUser(id) {
+			return users.get(id) || null;
+		},
+		async addPending({ hash, userCode, expires }) {
+			pending.set(hash, { userCode, expires, userId: null });
+		},
+		async approvePending(userCode, userId, now) {
+			for (const entry of pending.values()) {
+				if (entry.userCode === userCode && entry.expires > now && !entry.userId) {
+					entry.userId = userId;
+					return true;
+				}
+			}
+			return false;
+		},
+		async findPending(hash, now) {
+			const entry = pending.get(hash);
+			return entry && entry.expires > now ? { userId: entry.userId } : null;
+		},
+		async removePending(hash) {
+			pending.delete(hash);
+		},
+		async cleanup(usageBefore, now) {
+			ledger = ledger.filter((entry) => entry.at >= usageBefore);
+			for (const [hash, session] of sessions) if (session.expires < now) sessions.delete(hash);
+			for (const [hash, entry] of pending) if (entry.expires < now) pending.delete(hash);
 		},
 		async addSession(hash, userId, expires) {
 			sessions.set(hash, { userId, expires });

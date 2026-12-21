@@ -4,7 +4,14 @@
   "type": "module",
   "description": "Kite Cloud: the agent without your own API key",
   "scripts": {
+    "start": "node server.js",
     "dev": "node dev-server.js",
     "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "postgres": "^3.4.11"
   }
 }

@@ -5,30 +5,16 @@
  *   node dev-server.js --fake     fake GitHub sign-in and a fake model, so the
  *                                 whole no-key journey can be tried offline
  */
-import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import createApp from "./src/app.js";
 import memoryStore from "./src/memoryStore.js";
+import serve from "./src/node.js";
 
 /**
  * @param {{port?: number, env?: Record<string, string>, fetch?: typeof fetch}} [options]
  */
 export function startDevServer({ port = 8787, env = process.env, fetch: send = fetch } = {}) {
-	const app = createApp({ store: memoryStore(), env, fetch: send });
-	const server = createServer(async (req, res) => {
-		const chunks = [];
-		for await (const chunk of req) chunks.push(chunk);
-		const body = chunks.length ? Buffer.concat(chunks) : undefined;
-		const request = new Request(`http://127.0.0.1:${port}${req.url}`, {
-			method: req.method,
-			headers: req.headers,
-			body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
-		});
-		const response = await app(request);
-		res.writeHead(response.status, Object.fromEntries(response.headers));
-		res.end(Buffer.from(await response.arrayBuffer()));
-	});
-	return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+	return serve(createApp({ store: memoryStore(), env, fetch: send }), { port });
 }
 
 /** GitHub and a model, both pretend, for trying Kite Cloud offline. */

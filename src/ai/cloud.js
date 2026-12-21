@@ -5,9 +5,9 @@ const SESSION = "kite.cloud.session";
 const STATUS = "kite.cloud.status";
 
 /**
- * The Kite Cloud client: sign-in with GitHub (device code), account usage,
- * and the session the agent uses instead of a provider key. The session
- * token lives only on this device, like provider keys.
+ * The Kite Cloud client: sign-in (a code the user approves in the browser),
+ * account usage, and the session the agent uses instead of a provider key.
+ * The session token lives only on this device, like provider keys.
  */
 export default {
 	url,
@@ -58,13 +58,13 @@ export function cachedStatus() {
 	}
 }
 
-/** @returns {Promise<{deviceCode: string, userCode: string, verificationUri: string, interval: number, expiresIn: number}>} */
+/** @returns {Promise<{deviceCode: string, userCode: string, verificationUri: string, interval: number, expiresIn: number, method?: string}>} */
 export function startSignIn() {
 	return call("POST", "/v1/auth/device");
 }
 
 /**
- * Waits until the user approved the code on GitHub, then keeps the session.
+ * Waits until the user approved the code in the browser, then keeps the session.
  * @param {{deviceCode: string, interval: number, expiresIn: number}} start
  * @param {AbortSignal} [signal]
  */
