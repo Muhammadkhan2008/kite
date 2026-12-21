@@ -52,14 +52,21 @@ button:disabled{opacity:.6}
     return;
   }
   const clerk = window.Clerk;
+  let mounted = false;
+  let shown = null;
   const show = () => {
-    if (!clerk.user) {
+    const signedIn = !!clerk.user;
+    if (signedIn === shown) return;
+    shown = signedIn;
+    if (!signedIn) {
       $("approve").hidden = true;
       $("lead").textContent = "Sign in to use the Kite agent without your own API key.";
-      clerk.mountSignIn($("signin"), { forceRedirectUrl: location.href, signUpForceRedirectUrl: location.href });
+      if (!mounted) clerk.mountSignIn($("signin"), { forceRedirectUrl: location.href, signUpForceRedirectUrl: location.href });
+      mounted = true;
       return;
     }
-    try { clerk.unmountSignIn($("signin")); } catch {}
+    if (mounted) clerk.unmountSignIn($("signin"));
+    mounted = false;
     $("lead").textContent = "Signed in. One more step.";
     $("code").textContent = code;
     $("who").textContent = name() || "my account";
