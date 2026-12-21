@@ -1,9 +1,9 @@
 /** Product identity shown in the UI. Change these to rebrand the app. */
-const repo = "Muhammadkhan2008/Codenova";
+const repo = "Muhammadkhan2008/kite";
 
 export default {
 	name: "Kite",
-	tagline: "AI agent code editor with a real Linux terminal",
+	tagline: "An AI code editor for Android with an Alpine terminal",
 	/** GitHub "owner/repo" of the app's source. */
 	repo,
 	/** GitHub "owner/repo" whose versioned releases (v1.2.3) the app checks for updates. Empty = off. */

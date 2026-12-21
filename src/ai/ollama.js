@@ -58,7 +58,9 @@ async function install(onLog) {
 		'arch=$(uname -m); case "$arch" in aarch64|x86_64) ;; *) echo "Ollama needs a 64-bit phone (this one is $arch)"; exit 3;; esac',
 		'if ! command -v ollama >/dev/null; then echo "Downloading Ollama (about 15 MB)…"',
 		`apk add --no-cache --repository=${REPO}/main --repository=${REPO}/community ollama libstdc++ libgcc; fi`,
-		'echo "Installed: $(ollama --version 2>&1 | tail -n 1)"',
+		// Alpine's build reports version 0.0.0, so name the package instead.
+		'ollama --version >/dev/null 2>&1 || { echo "Ollama was installed but does not start"; exit 5; }',
+		'echo "Installed: $(apk info -e -v ollama 2>/dev/null)"',
 	].join("\n");
 	const tail = [];
 	const code = await stream(script, (line) => {

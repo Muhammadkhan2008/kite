@@ -38,6 +38,25 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Install native unit test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y clang libsqlite3-dev
+
+      # No APK is published unless the unit tests and the type check pass.
+      - name: Unit tests
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=test-report.xml
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report-${{ github.sha }}
+          path: test-report.xml
+
       - name: Install Android SDK packages
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
 

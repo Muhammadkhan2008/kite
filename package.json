@@ -31,12 +31,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Muhammadkhan2008/Codenova.git"
+    "url": "git+https://github.com/Muhammadkhan2008/kite.git"
   },
   "bugs": {
-    "url": "https://github.com/Muhammadkhan2008/Codenova/issues"
+    "url": "https://github.com/Muhammadkhan2008/kite/issues"
   },
-  "homepage": "https://github.com/Muhammadkhan2008/Codenova",
+  "homepage": "https://github.com/Muhammadkhan2008/kite",
   "devDependencies": {
     "@babel/core": "^8.0.1",
     "@babel/generator": "^7.29.8",

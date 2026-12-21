@@ -4,7 +4,7 @@
   <img src="res/brand/kite-logo.svg" width="96" alt="Kite logo">
 </p>
 
-**An AI agent code editor for Android, with a real Linux terminal.**
+**An AI code editor for Android with an Alpine terminal.**
 
 Describe what you want to build. The Kite agent plans it, creates and edits
 the files, runs commands in Alpine Linux and shows every step so you stay in
