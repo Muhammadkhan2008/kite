@@ -1,5 +1,32 @@
 # Change Log
 
+## v1.6.0
+
+Fixes from the tester's third review, a smarter agent, terminal tabs and a built-in browser for the agent.
+
+### Agent: gets unstuck
+- A 502, a gateway error or a dropped connection is retried automatically (up to 4 tries) and the chat says so.
+- An answer cut off at the token limit continues by itself. A file write that was cut off is not run half-done; the agent is told to write in smaller parts.
+- The agent shows a live **Plan** checklist for bigger tasks.
+- It starts with a look at the project tree and the open file, so it does not waste steps.
+- Old command output is shortened in later requests, so long tasks stay fast.
+- If the same action fails twice, the agent is told to change approach instead of repeating it.
+
+### Agent: built-in browser
+- **web_search** and **read_url**: the agent can look up docs and error messages and read pages as text.
+- **preview_page**: the agent opens its own web app in a hidden, sandboxed browser and sees the title, the text on screen, script errors (with line numbers) and files that failed to load. The sandbox cannot reach Kite's storage or your keys.
+
+### Terminal
+- The bottom terminal panel has **tabs**: +, tap to switch, tap the active tab to rename, bin to close. Every shell keeps running in the background.
+
+### Run panel (review 3)
+- The agent only sees and stops servers of its own project. Another project's server is refused.
+- Tapping Run twice quickly starts one server, not two.
+- If Stop cannot be confirmed, the card keeps the process: Restart and Run stay blocked, with **Retry stop** and **Check status**.
+- **Serve static files** no longer needs Python: Kite's own server serves the folder with UTF-8.
+- Agent "Always" approvals reset on any permission-mode change, even Ask → Edits → Ask.
+- `kite .` requests split anywhere in the output (even inside the marker) are no longer lost.
+
 ## v1.5.0
 
 Fixes from the tester's second review, plus the Run panel.
