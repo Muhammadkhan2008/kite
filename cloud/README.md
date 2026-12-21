@@ -10,7 +10,7 @@ Until a server is set, the app shows Kite Cloud as **Coming soon**.
 
 Kite Cloud can use many OpenAI-compatible providers and keys at once (for
 example several DeepSeek, Kimi, GLM or OpenRouter keys). The owner adds them
-on **`<server>/admin`** (Clerk sign-in; only ids in `ADMIN_USER_IDS`):
+on **`<server>/admin`**, the founder console (see below):
 
 - **Models**: one per line, `kite-name` or `kite-name = provider-model-id`.
   Users pick a model in Kite › Settings › AI › Model.
@@ -30,6 +30,32 @@ combining several accounts.
 
 `UPSTREAM_URL`, `UPSTREAM_KEY` and `MODEL` still add one provider from the
 environment, tried after the stored ones.
+
+## Founder console (`/admin`)
+
+One page to run Kite Cloud from a phone. Sign in with Clerk.
+
+| Tab | What it does |
+| --- | --- |
+| Overview | Users, today's requests, tokens, errors and active users, the last 7 days, requests by model, and the health of the database, the server and every provider key |
+| Users | Search, usage today and all time, last active; Block (signs out everywhere), Sign out, personal daily limits, Delete, Make team member |
+| Team | The founder appoints people by their Clerk id (`user_…`, shown to them on `/admin`) as Admin, Support or Viewer, changes or removes them |
+| Providers | Providers, keys, models and per-key limits, with Test |
+| Settings | Plan (requests and tokens per day, longest answer), per-model daily limits (e.g. `opus = 20`), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app |
+| Log | Every change made on the page, who made it and when (never keys) |
+
+Roles:
+
+| Role | Can |
+| --- | --- |
+| Founder | everything, and appoint the team. Set on the server: `OWNER_USER_IDS` (or `ADMIN_USER_IDS`); cannot be removed on the page |
+| Admin | users (block, limits, delete), providers, settings |
+| Support | see everything, block and sign out users |
+| Viewer | see everything |
+
+Settings saved on the page win over the env defaults (`PLAN_NAME`,
+`DAILY_REQUESTS`, `DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`) and apply within a few
+seconds, without a redeploy.
 
 ## How sign-in works
 
@@ -53,6 +79,7 @@ instead (`GITHUB_CLIENT_ID`).
 | Sign-ins waiting for approval (10 minutes) | The provider key never reaches the phone |
 | Usage list: time, model, provider, input/output token counts, status | |
 | Provider keys, encrypted (admin page) | |
+| Team members, console settings and a log of console changes | |
 
 Usage rows, expired sessions and old sign-ins are deleted after
 `RETENTION_DAYS` (daily). **Delete account and data** in the app removes
@@ -109,8 +136,10 @@ npx wrangler deploy
 
 ## Limits and cost
 
-`DAILY_REQUESTS`, `DAILY_TOKENS` and `MAX_OUTPUT_TOKENS` cap what one user
-can spend per day (reset 00:00 UTC). You pay the provider for all users, so
+The plan on the console's Settings tab (defaults: `DAILY_REQUESTS`,
+`DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`) caps what one user can spend per day
+(reset 00:00 UTC). Per-model limits and a user's own limits can be lower or
+higher. You pay the provider for all users, so
 set these from your provider's price. No payment is collected from users.
 
 ## Clean-account check (before you advertise it)
@@ -134,5 +163,7 @@ node dev-server.js --fake    # fake GitHub sign-in and fake model, no network
 ```
 
 Tests: `npx vitest run cloud/test` from the repository root. The Postgres
-store test runs when `KITE_TEST_DATABASE_URL` points at a database with
-`schema.pg.sql` applied (as `kite_cloud_server`).
+store test and the console test also run on Postgres when
+`KITE_TEST_DATABASE_URL` points at a **test** database with `schema.pg.sql`
+applied (as `kite_cloud_server`, with TRUNCATE granted there only). The
+console test empties its tables, so add `--no-file-parallelism`.

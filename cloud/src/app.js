@@ -18,6 +18,7 @@ import adminRoutes from "./admin.js";
 import clerkAuth from "./clerk.js";
 import providerPool from "./providerPool.js";
 import secretBox from "./secretBox.js";
+import settingsOf from "./settings.js";
 import signinPage from "./signinPage.js";
 
 const SESSION_DAYS = 90;
@@ -49,12 +50,7 @@ const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ23456789";
  * @returns {(request: Request) => Promise<Response>}
  */
 export default function createApp({ store, env, fetch: send = fetch, now = Date.now }) {
-	const plan = {
-		name: env.PLAN_NAME || "Free",
-		dailyRequests: Number(env.DAILY_REQUESTS || 150),
-		dailyTokens: Number(env.DAILY_TOKENS || 1500000),
-		maxOutputTokens: Number(env.MAX_OUTPUT_TOKENS || 8192),
-	};
+	const settings = settingsOf({ store, env, now });
 	const github = env.GITHUB_URL || "https://github.com";
 	const githubApi = env.GITHUB_API_URL || "https://api.github.com";
 	const publicUrl = String(env.PUBLIC_URL || "").replace(/\/+$/, "");
@@ -68,7 +64,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		: null;
 	const box = secretBox(env.PROVIDER_KEY_SECRET);
 	const pool = providerPool({ store, box, env, fetch: send, now });
-	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart });
+	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings });
 
 	return async function handle(request) {
 		if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -95,6 +91,20 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				401,
 			);
 		}
+		const leaving =
+			(method === "POST" && pathname === "/v1/signout") ||
+			(method === "DELETE" && pathname === "/v1/me");
+		if (user.blocked && !leaving) {
+			return json(
+				{
+					error: {
+						code: "kite_blocked",
+						message: "This Kite Cloud account is blocked. You can still use your own API key.",
+					},
+				},
+				403,
+			);
+		}
 		if (method === "GET" && pathname === "/v1/me") return me(user);
 		if (method === "POST" && pathname === "/v1/chat/completions") {
 			return chat(request, user);
@@ -110,11 +120,28 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		return json({ error: { message: "Not found" } }, 404);
 	}
 
+	/** The plan everyone gets, from the console's settings. */
+	async function planOf(current) {
+		const value = current || (await settings.get());
+		return {
+			name: value.planName,
+			dailyRequests: value.dailyRequests,
+			dailyTokens: value.dailyTokens,
+			maxOutputTokens: value.maxOutputTokens,
+		};
+	}
+
 	async function status() {
 		const models = await pool.models();
+		const current = await settings.get();
 		return json({
-			ok: Boolean(models.length && (clerk ? publicUrl : env.GITHUB_CLIENT_ID)),
-			plan,
+			ok: Boolean(
+				models.length && !current.maintenance && (clerk ? publicUrl : env.GITHUB_CLIENT_ID),
+			),
+			plan: await planOf(current),
+			announcement: current.announcement,
+			maintenance: current.maintenance,
+			signupsOpen: current.signupsOpen,
 			model: models[0]?.id || "",
 			models,
 			provider: await providerNames(),
@@ -178,6 +205,16 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const { userCode, name } = await readJson(request);
 		const code = String(userCode || "").toUpperCase();
 		const id = `clerk-${identity.userId}`;
+		const known = await store.getUser(id);
+		if (known?.blocked) {
+			return json({ error: { message: "This Kite Cloud account is blocked." } }, 403);
+		}
+		if (!known && !(await settings.get()).signupsOpen) {
+			return json(
+				{ error: { message: "Kite Cloud is not taking new accounts right now. Try again later." } },
+				403,
+			);
+		}
 		if (!(await store.approvePending(code, id, now()))) {
 			return json(
 				{ error: { message: "This code has expired or was used. Start sign-in again in Kite." } },
@@ -185,7 +222,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			);
 		}
 		const label = String(name || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60);
-		await store.upsertUser(id, label || "Kite user");
+		await store.upsertUser(id, label || known?.login || "Kite user");
 		return json({ ok: true });
 	}
 
@@ -268,16 +305,28 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		if (!profile.ok || !account.id) {
 			return json({ error: { message: "Could not read your GitHub account." } }, 502);
 		}
+		const known = await store.getUser(`gh-${account.id}`);
+		if (known?.blocked) {
+			return json({ error: { message: "This Kite Cloud account is blocked." } }, 403);
+		}
+		if (!known && !(await settings.get()).signupsOpen) {
+			return json(
+				{ error: { message: "Kite Cloud is not taking new accounts right now. Try again later." } },
+				403,
+			);
+		}
 		await store.upsertUser(`gh-${account.id}`, account.login);
 		return newSession(`gh-${account.id}`);
 	}
 
 	async function me(user) {
-		const usage = await todayUsage(user);
+		const current = await settings.get();
+		const usage = await todayUsage(user, current);
 		const models = await pool.models();
 		return json({
 			user: { login: user.login },
-			plan,
+			plan: await planOf(current),
+			announcement: current.announcement,
 			model: models[0]?.id || "",
 			models,
 			provider: await providerNames(),
@@ -286,14 +335,16 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		});
 	}
 
-	async function todayUsage(user) {
+	/** Today's use against the plan, or the user's own limits when set. */
+	async function todayUsage(user, current) {
 		const start = dayStart(now());
 		const used = await store.usageSince(user.id, start);
+		const own = user.limits || {};
 		return {
 			requests: used.requests,
 			tokens: used.tokens,
-			limitRequests: plan.dailyRequests,
-			limitTokens: plan.dailyTokens,
+			limitRequests: own.dailyRequests ?? current.dailyRequests,
+			limitTokens: own.dailyTokens ?? current.dailyTokens,
 			resetAt: new Date(start + DAY).toISOString(),
 		};
 	}
@@ -303,6 +354,10 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const length = Number(request.headers.get("content-length") || 0);
 		if (length > MAX_BODY) {
 			return json({ error: { message: "The request is too large for Kite Cloud." } }, 413);
+		}
+		const current = await settings.get();
+		if (current.maintenance) {
+			return json({ error: { code: "kite_maintenance", message: current.maintenance } }, 503);
 		}
 		const models = await pool.models();
 		if (!models.length) {
@@ -325,7 +380,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				400,
 			);
 		}
-		const usage = await todayUsage(user);
+		const usage = await todayUsage(user, current);
 		if (usage.requests >= usage.limitRequests || usage.tokens >= usage.limitTokens) {
 			return json(
 				{
@@ -338,11 +393,28 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				429,
 			);
 		}
+		const modelLimit = current.modelLimits[modelId];
+		if (modelLimit) {
+			const usedModel = await store.usageSince(user.id, dayStart(now()), modelId);
+			if (usedModel.requests >= modelLimit) {
+				return json(
+					{
+						error: {
+							code: "kite_quota",
+							message: `Today's limit for ${modelId} is used up (${usedModel.requests}/${modelLimit} requests). Pick another model or try again after ${usage.resetAt}.`,
+							resetAt: usage.resetAt,
+						},
+					},
+					429,
+				);
+			}
+		}
 		const { model: asked, ...rest } = body;
+		const cap = current.maxOutputTokens;
 		const forwarded = {
 			...rest,
 			stream: false,
-			max_tokens: Math.min(Number(body.max_tokens) || plan.maxOutputTokens, plan.maxOutputTokens),
+			max_tokens: Math.min(Number(body.max_tokens) || cap, cap),
 		};
 		const result = await pool.complete(forwarded, modelId, dayStart(now()));
 		if (result.error) {

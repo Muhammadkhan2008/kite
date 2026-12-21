@@ -56,11 +56,42 @@ CREATE TABLE IF NOT EXISTS kite_cloud.providers (
 );
 CREATE INDEX IF NOT EXISTS usage_at ON kite_cloud.usage (at);
 
+-- Founder console: blocked accounts and per-user limits, the team the
+-- founder appointed, settings changed on /admin and an audit log of every
+-- change made there.
+ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS blocked boolean NOT NULL DEFAULT false;
+ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS limits jsonb NOT NULL DEFAULT '{}'::jsonb;
+CREATE INDEX IF NOT EXISTS users_created ON kite_cloud.users (created);
+CREATE TABLE IF NOT EXISTS kite_cloud.team (
+  user_id text PRIMARY KEY,
+  role text NOT NULL,
+  name text NOT NULL DEFAULT '',
+  added_by text NOT NULL,
+  added bigint NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kite_cloud.settings (
+  id text PRIMARY KEY,
+  value jsonb NOT NULL,
+  updated bigint NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kite_cloud.audit (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  at bigint NOT NULL,
+  actor text NOT NULL,
+  action text NOT NULL,
+  target text NOT NULL DEFAULT '',
+  detail jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+CREATE INDEX IF NOT EXISTS audit_at ON kite_cloud.audit (at);
+
 ALTER TABLE kite_cloud.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.pending ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.providers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.team ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.audit ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
@@ -81,8 +112,14 @@ DROP POLICY IF EXISTS server_only ON kite_cloud.sessions;
 DROP POLICY IF EXISTS server_only ON kite_cloud.pending;
 DROP POLICY IF EXISTS server_only ON kite_cloud.usage;
 DROP POLICY IF EXISTS server_only ON kite_cloud.providers;
+DROP POLICY IF EXISTS server_only ON kite_cloud.team;
+DROP POLICY IF EXISTS server_only ON kite_cloud.settings;
+DROP POLICY IF EXISTS server_only ON kite_cloud.audit;
 CREATE POLICY server_only ON kite_cloud.users TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.sessions TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.pending TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.usage TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.providers TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.team TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.settings TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.audit TO kite_cloud_server USING (true) WITH CHECK (true);

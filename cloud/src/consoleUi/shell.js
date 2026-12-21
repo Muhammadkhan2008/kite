@@ -1,0 +1,104 @@
+/**
+ * The console's frame in the browser: Clerk sign-in, the API helper, the
+ * tab bar and small helpers every tab uses. Tabs only show when the
+ * signed-in role may see them.
+ * @param {Record<string, (ui: any) => (root: HTMLElement, options?: any) => Promise<void>>} makers
+ */
+export default async function consoleShell(makers) {
+	const $ = (id) => document.getElementById(id);
+	const say = (text) => {
+		$("status").textContent = text || "";
+	};
+	const el = (tag, props = {}, ...kids) => {
+		const node = Object.assign(document.createElement(tag), props);
+		node.append(...kids);
+		return node;
+	};
+	const fmt = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+	const ago = (ms) => {
+		const minutes = Math.round(ms / 60000);
+		if (minutes < 60) return `${minutes} min`;
+		const hours = Math.round(minutes / 60);
+		return hours < 48 ? `${hours} h` : `${Math.round(hours / 24)} days`;
+	};
+	const card = (title, ...kids) => el("div", { className: "card" }, el("h2", { textContent: title }), ...kids);
+	try {
+		await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+	} catch {
+		$("lead").textContent = "Sign-in could not load. Reload the page.";
+		return;
+	}
+	const clerk = window.Clerk;
+	const api = async (method, path, body) => {
+		const res = await fetch(path, {
+			method,
+			headers: { "Content-Type": "application/json", Authorization: `Bearer ${await clerk.session.getToken()}` },
+			body: body ? JSON.stringify(body) : undefined,
+		});
+		const data = await res.json().catch(() => ({}));
+		if (!res.ok) throw Object.assign(new Error(data.error?.message || `Failed (${res.status})`), { data });
+		return data;
+	};
+	const TABS = [
+		["overview", "Overview"], ["users", "Users"], ["team", "Team"],
+		["providers", "Providers"], ["settings", "Settings"], ["log", "Log"],
+	];
+	let shown = null;
+	let current = "overview";
+	const ui = { api, el, say, fmt, ago, card, me: null, go };
+	const tabs = {};
+	clerk.addListener(show);
+	show();
+
+	function show() {
+		const signedIn = !!clerk.user;
+		if (signedIn === shown) return;
+		shown = signedIn;
+		if (!signedIn) {
+			$("app").hidden = true;
+			$("lead").textContent = "Sign in with your Kite Cloud team account.";
+			clerk.mountSignIn($("signin"), { forceRedirectUrl: location.href });
+			return;
+		}
+		clerk.unmountSignIn($("signin"));
+		start();
+	}
+
+	async function start() {
+		say("Loading…");
+		try {
+			ui.me = await api("GET", "/v1/admin/me");
+		} catch (error) {
+			$("lead").textContent = error.message;
+			say("");
+			return;
+		}
+		$("lead").textContent = `Signed in as ${ui.me.name || clerk.user.fullName || ui.me.userId} · ${ui.me.label}`;
+		for (const [id] of TABS) tabs[id] = makers[id](ui);
+		$("tabs").replaceChildren(
+			...TABS.map(([id, label]) => {
+				const $tab = el("button", { type: "button", className: "tab", textContent: label, onclick: () => go(id) });
+				$tab.dataset.tab = id;
+				return $tab;
+			}),
+		);
+		$("signout").onclick = () => clerk.signOut();
+		$("refresh").onclick = () => go(current);
+		$("app").hidden = false;
+		go(location.hash.slice(1) || "overview");
+	}
+
+	async function go(id, options) {
+		current = tabs[id] ? id : "overview";
+		history.replaceState(null, "", `#${current}`);
+		for (const $tab of $("tabs").children) $tab.classList.toggle("on", $tab.dataset.tab === current);
+		say("Loading…");
+		try {
+			await tabs[current]($("view"), options);
+			say("");
+		} catch (error) {
+			say(error.message);
+		}
+		window.scrollTo(0, 0);
+	}
+}

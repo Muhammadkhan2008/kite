@@ -29,9 +29,9 @@ describe.skipIf(!url)("Kite Cloud on Postgres", () => {
 
 		await store.upsertUser(id, "Sana");
 		await store.upsertUser(id, "Sana K");
-		expect(await store.getUser(id)).toEqual({ id, login: "Sana K" });
+		expect(await store.getUser(id)).toMatchObject({ id, login: "Sana K", blocked: false, limits: {} });
 		await store.addSession(`s-${id}`, id, now + 60000);
-		expect(await store.userForSession(`s-${id}`)).toEqual({ id, login: "Sana K" });
+		expect(await store.userForSession(`s-${id}`)).toMatchObject({ id, login: "Sana K" });
 
 		await store.addUsage({ userId: id, at: now, model: "m", input: 10, output: 5, status: 200 });
 		await store.addUsage({ userId: id, at: now, model: "m", input: 0, output: 0, status: 502 });

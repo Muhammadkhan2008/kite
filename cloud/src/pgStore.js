@@ -1,3 +1,5 @@
+import pgConsole, { user } from "./pgConsole.js";
+
 /**
  * Postgres storage (Supabase or any Postgres), see schema.pg.sql.
  * Tables live in the kite_cloud schema. Times are milliseconds.
@@ -6,6 +8,7 @@
  */
 export default function pgStore(sql) {
 	return {
+		...pgConsole(sql),
 		async listProviders() {
 			const rows = await sql`SELECT * FROM kite_cloud.providers ORDER BY priority, created`;
 			return rows.map((row) => ({
@@ -62,8 +65,9 @@ export default function pgStore(sql) {
 			return { id, login };
 		},
 		async getUser(id) {
-			const [row] = await sql`SELECT id, login FROM kite_cloud.users WHERE id = ${id}`;
-			return row || null;
+			const [row] = await sql`
+				SELECT id, login, created, blocked, limits FROM kite_cloud.users WHERE id = ${id}`;
+			return row ? user(row) : null;
 		},
 		async addPending({ hash, userCode, expires }) {
 			await sql`
@@ -92,10 +96,10 @@ export default function pgStore(sql) {
 		},
 		async userForSession(hash) {
 			const [row] = await sql`
-				SELECT u.id, u.login FROM kite_cloud.sessions s
+				SELECT u.id, u.login, u.created, u.blocked, u.limits FROM kite_cloud.sessions s
 				JOIN kite_cloud.users u ON u.id = s.user_id
 				WHERE s.hash = ${hash} AND s.expires > ${Date.now()}`;
-			return row || null;
+			return row ? user(row) : null;
 		},
 		async removeSession(hash) {
 			await sql`DELETE FROM kite_cloud.sessions WHERE hash = ${hash}`;
@@ -105,10 +109,11 @@ export default function pgStore(sql) {
 				INSERT INTO kite_cloud.usage (user_id, at, model, input, output, status, provider_id)
 				VALUES (${userId}, ${at}, ${model}, ${input}, ${output}, ${status}, ${providerId})`;
 		},
-		async usageSince(userId, since) {
+		async usageSince(userId, since, model) {
 			const [row] = await sql`
 				SELECT COUNT(*) AS requests, COALESCE(SUM(input + output), 0) AS tokens
-				FROM kite_cloud.usage WHERE user_id = ${userId} AND at >= ${since} AND status = 200`;
+				FROM kite_cloud.usage WHERE user_id = ${userId} AND at >= ${since} AND status = 200
+				${model ? sql`AND model = ${model}` : sql``}`;
 			return { requests: Number(row?.requests || 0), tokens: Number(row?.tokens || 0) };
 		},
 		async recentUsage(userId, limit) {

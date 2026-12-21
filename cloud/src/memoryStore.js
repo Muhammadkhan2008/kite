@@ -1,6 +1,8 @@
+import memoryConsole from "./memoryConsole.js";
+
 /**
  * In-memory storage for tests and local development. Same interface as
- * the D1 store in d1Store.js.
+ * pgStore.js.
  * @returns {import("./app.js").Store}
  */
 export default function memoryStore() {
@@ -10,6 +12,7 @@ export default function memoryStore() {
 	const providers = new Map();
 	let ledger = [];
 	return {
+		...memoryConsole({ users, sessions, ledger: () => ledger }),
 		async listProviders() {
 			return [...providers.values()].map((provider) => ({ ...provider }));
 		},
@@ -38,11 +41,13 @@ export default function memoryStore() {
 			return users.size;
 		},
 		async upsertUser(id, login) {
-			users.set(id, { id, login });
-			return users.get(id);
+			const old = users.get(id);
+			users.set(id, { blocked: false, limits: {}, created: Date.now(), ...old, id, login });
+			return { id, login };
 		},
 		async getUser(id) {
-			return users.get(id) || null;
+			const user = users.get(id);
+			return user ? { ...user } : null;
 		},
 		async addPending({ hash, userCode, expires }) {
 			pending.set(hash, { userCode, expires, userId: null });
@@ -74,7 +79,8 @@ export default function memoryStore() {
 		async userForSession(hash) {
 			const session = sessions.get(hash);
 			if (!session || session.expires < Date.now()) return null;
-			return users.get(session.userId) || null;
+			const user = users.get(session.userId);
+			return user ? { ...user } : null;
 		},
 		async removeSession(hash) {
 			sessions.delete(hash);
@@ -82,9 +88,13 @@ export default function memoryStore() {
 		async addUsage(entry) {
 			ledger.push(entry);
 		},
-		async usageSince(userId, since) {
+		async usageSince(userId, since, model) {
 			const mine = ledger.filter(
-				(entry) => entry.userId === userId && entry.at >= since && entry.status === 200,
+				(entry) =>
+					entry.userId === userId &&
+					entry.at >= since &&
+					entry.status === 200 &&
+					(!model || entry.model === model),
 			);
 			return {
 				requests: mine.length,
