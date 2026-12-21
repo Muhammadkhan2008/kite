@@ -32,8 +32,8 @@ export default class Agent {
 	alwaysAllowed = new Set();
 	/** URL of the project this conversation belongs to. */
 	project = null;
-	/** Permission mode the "Always" grants were given under. */
-	#grantMode = null;
+	/** aiConfig.modeChanges when the "Always" grants were given. */
+	#grantEpoch = null;
 
 	/**
 	 * Runs the agent until it answers without calling a tool.
@@ -78,7 +78,7 @@ export default class Agent {
 		this.messages = [];
 		this.alwaysAllowed.clear();
 		this.project = null;
-		this.#grantMode = null;
+		this.#grantEpoch = null;
 	}
 
 	async #workspace(events) {
@@ -156,12 +156,17 @@ export default class Agent {
 		}
 		if (this.#needsApproval(tool, workspace)) {
 			const asked = grantKey(tool, workspace);
+			const epoch = aiConfig.modeChanges;
 			const decision = await events.onApproval(call, tool, workspace);
 			throwIfAborted(signal);
-			// A decision made for a mode that changed meanwhile is not kept.
-			if (decision === "always" && asked === grantKey(tool, workspace)) {
+			// A decision made while the mode changed (even and back) is not kept.
+			if (
+				decision === "always" &&
+				epoch === aiConfig.modeChanges &&
+				asked === grantKey(tool, workspace)
+			) {
 				this.alwaysAllowed.add(asked);
-				this.#grantMode = permissionMode();
+				this.#grantEpoch = epoch;
 			}
 			if (decision === "deny") {
 				const result = toolResult(call, "The user declined this action.", true);
@@ -190,10 +195,13 @@ export default class Agent {
 
 	#needsApproval(tool, workspace) {
 		if (tool.risk === "read") return false;
-		// Changing the permission mode clears every "Always" grant.
-		if (this.#grantMode && this.#grantMode !== permissionMode()) {
+		// Any permission-mode change, even Ask → Edits → Ask, clears "Always".
+		if (
+			this.#grantEpoch !== null &&
+			this.#grantEpoch !== aiConfig.modeChanges
+		) {
 			this.alwaysAllowed.clear();
-			this.#grantMode = null;
+			this.#grantEpoch = null;
 		}
 		if (this.alwaysAllowed.has(grantKey(tool, workspace))) return false;
 		const mode = permissionMode();

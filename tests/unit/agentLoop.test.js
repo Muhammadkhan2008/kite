@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
 	replies: [],
 	permissionMode: "edits",
+	modeChanges: 0,
 	ran: [],
 	project: "file:///w",
 	onRun: null,
@@ -12,6 +13,9 @@ vi.mock("ai/config", () => ({
 	default: {
 		get value() {
 			return { permissionMode: state.permissionMode, agentInstructions: "" };
+		},
+		get modeChanges() {
+			return state.modeChanges;
 		},
 	},
 }));
@@ -218,8 +222,10 @@ describe("agent loop", () => {
 		};
 		await ask();
 		state.permissionMode = "edits";
+		state.modeChanges++;
 		await ask();
 		state.permissionMode = "ask";
+		state.modeChanges++;
 		await ask();
 		expect(ev.approvals).toEqual(["run_command", "run_command", "run_command"]);
 	});
@@ -233,5 +239,26 @@ describe("agent loop", () => {
 			code: "project-mismatch",
 		});
 		expect(state.ran).toEqual(["write_file"]);
+	});
+
+	it("forgets 'always' after a quick Ask → Edits → Ask switch", async () => {
+		state.permissionMode = "ask";
+		const agent = new Agent();
+		const ev = events("always");
+		const ask = () => {
+			state.replies = [
+				{ text: "", toolCalls: [call(String(Math.random()), "run_command")] },
+				{ text: "ok", toolCalls: [] },
+			];
+			return agent.run("again", ev);
+		};
+		await ask();
+		// Edits and back, with no tool run in between.
+		state.permissionMode = "edits";
+		state.modeChanges++;
+		state.permissionMode = "ask";
+		state.modeChanges++;
+		await ask();
+		expect(ev.approvals).toEqual(["run_command", "run_command"]);
 	});
 });

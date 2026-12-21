@@ -6,7 +6,12 @@ const listening = vi.hoisted(() => new Set());
 const procs = vi.hoisted(() => new Map());
 
 vi.mock("lib/kiteOpen", () => ({ openRequestReader: () => (text) => text }));
-vi.mock("fileSystem", () => ({ default: vi.fn() }));
+vi.mock("fileSystem", () => ({
+	default: (url) => ({
+		stat: async () => ({ isDirectory: !/\.\w+$/.test(url) }),
+		readFile: async () => "<h1>नमस्ते</h1>",
+	}),
+}));
 
 const { default: servers } = await import("runPanel/servers");
 const { serverPort } = await import("runPanel/tasks");
@@ -53,8 +58,9 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-const options = (port, command = "npm run dev") => ({
-	project: "shop",
+const options = (port, command = "npm run dev", project = "shop") => ({
+	project,
+	projectUrl: `file:///sdcard/${project}`,
 	cwd: "/sdcard/shop",
 	command,
 	port,
@@ -73,7 +79,7 @@ describe("Run panel servers", () => {
 		expect(server.url).toBe("http://127.0.0.1:5173");
 		await ready(server);
 		expect(server.status).toBe("ready");
-		const { script } = procs.get(server.processId);
+		const { script } = procs.get(server.handle.id);
 		const inner = execFileSync("sh", ["-c", `printf %s ${script.slice(6)}`], {
 			encoding: "utf8",
 		});
@@ -105,7 +111,7 @@ describe("Run panel servers", () => {
 		await ready(a);
 		await ready(b);
 		expect(await servers.stop(a.id)).toBe(true);
-		expect(Executor.BackgroundExecutor.stop).toHaveBeenCalledWith(a.processId);
+		expect(Executor.BackgroundExecutor.stop).toHaveBeenCalledWith(a.handle.id);
 		expect(a.status).toBe("stopped");
 		expect(b.status).toBe("ready");
 	});
@@ -120,5 +126,98 @@ describe("Run panel servers", () => {
 		expect(serverPort("dev", "vite")).toBe(5173);
 		expect(serverPort("start", "next start -p 4000")).toBe(4000);
 		expect(serverPort("build", "tsc")).toBe(0);
+	});
+
+	it("launches once when Run is tapped twice at the same time", async () => {
+		const [a, b] = await Promise.all([
+			servers.start(options(4200)),
+			servers.start(options(4200)),
+		]);
+		expect(a.server).toBe(b.server);
+		expect(b.reused).toBe(true);
+		expect(Executor.BackgroundExecutor.start).toHaveBeenCalledTimes(1);
+	});
+
+	it("blocks Restart and Run while a stop is unconfirmed", async () => {
+		const { server } = await servers.start(options(4300));
+		await ready(server);
+		// The process ignores stop and its listener goes away.
+		Executor.BackgroundExecutor.stop.mockImplementation(async () => {
+			listening.delete(4300);
+			throw new Error("no answer");
+		});
+		expect(await servers.stop(server.id)).toBe(false);
+		expect(server.status).toBe("stop-unconfirmed");
+		await expect(servers.restart(server.id)).rejects.toThrow(/did not confirm/);
+		await expect(servers.start(options(4300))).rejects.toMatchObject({
+			code: "stop-unconfirmed",
+		});
+		expect(Executor.BackgroundExecutor.start).toHaveBeenCalledTimes(1);
+		expect(await servers.check(server.id)).toBe("stop-unconfirmed");
+		procs.get(server.handle.id).exit(137);
+		expect(await servers.check(server.id)).toBe("stopped");
+	}, 15000);
+
+	it("serves static files with the built-in server and UTF-8", async () => {
+		const sent = [];
+		let handler;
+		vi.stubGlobal("CreateServer", (port, onStart) => {
+			setTimeout(onStart);
+			return {
+				setOnRequestHandler: (fn) => {
+					handler = fn;
+				},
+				send: (id, data) => sent.push(data),
+				stop: (ok) => ok(),
+			};
+		});
+		vi.stubGlobal("CACHE_STORAGE", "file:///cache");
+		const { server } = await servers.start({
+			...options(8090),
+			kind: "static",
+			cwd: null,
+		});
+		expect(server.status).toBe("ready");
+		expect(Executor.BackgroundExecutor.start).not.toHaveBeenCalled();
+		await handler({ requestId: "1", path: "/" });
+		await handler({ requestId: "2", path: "/../secret" });
+		expect(sent[0]).toMatchObject({
+			status: 200,
+			path: "file:///sdcard/shop/index.html",
+			headers: { "Content-Type": "text/html; charset=utf-8" },
+		});
+		expect(sent[1].status).toBe(403);
+		expect(await servers.stop(server.id)).toBe(true);
+	});
+});
+
+describe("agent server tools", () => {
+	const ctx = (name) => ({
+		workspace: {
+			url: `file:///sdcard/${name}`,
+			name,
+			terminalPath: `/sdcard/${name}`,
+		},
+	});
+	const tool = async (name) =>
+		(await import("agent/serverTools")).default.find((t) => t.name === name);
+
+	it("keep each project to its own servers", async () => {
+		const a = (await servers.start(options(4400, "npm run dev", "A"))).server;
+		await ready(a);
+		const list = await (await tool("list_servers")).run({}, ctx("B"));
+		expect(list).not.toMatch(/4400/);
+		const refused = await (await tool("stop_server")).run(
+			{ port: 4400 },
+			ctx("B"),
+		);
+		expect(refused).toMatch(/another project/);
+		expect(a.status).toBe("ready");
+		const stopped = await (await tool("stop_server")).run(
+			{ port: 4400 },
+			ctx("A"),
+		);
+		expect(stopped).toMatch(/Stopped/);
+		expect(a.status).toBe("stopped");
 	});
 });

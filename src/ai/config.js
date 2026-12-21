@@ -5,6 +5,8 @@ import { getProvider } from "./providers";
 const KEYS_STORAGE = "ai.byok.keys";
 
 const listeners = new Set();
+/** Goes up on every permission-mode change, even A → B → A. */
+let modeChanges = 0;
 
 export default {
 	get value() {
@@ -19,6 +21,9 @@ export default {
 	activeBaseUrl,
 	isReady,
 	onChange,
+	get modeChanges() {
+		return modeChanges;
+	},
 };
 
 function getAiSettings() {
@@ -27,6 +32,12 @@ function getAiSettings() {
 }
 
 async function update(partial) {
+	if (
+		"permissionMode" in partial &&
+		partial.permissionMode !== getAiSettings().permissionMode
+	) {
+		modeChanges++;
+	}
 	settings.value.ai = { ...getAiSettings(), ...partial };
 	await settings.update(false);
 	notify();

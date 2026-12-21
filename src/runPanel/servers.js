@@ -1,15 +1,16 @@
 import * as alpine from "lib/alpine";
+import startStaticServer from "./staticServer";
 
 const LOG_LINES = 300;
 const READY_TIMEOUT = 90000;
 const STOP_WAIT = 3000;
 
-/** Static files are served with a UTF-8 charset so non-English text shows. */
-const STATIC_SERVER =
-	"python3 -c \"import http.server as s;H=s.SimpleHTTPRequestHandler;H.extensions_map.update({e:t+'; charset=utf-8' for e,t in {'.html':'text/html','.htm':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.txt':'text/plain','.md':'text/plain','.svg':'image/svg+xml'}.items()});s.test(HandlerClass=H,port=int(__import__('os').environ['PORT']),bind='127.0.0.1')\"";
-
 /** @type {Map<string, Server>} */
 const servers = new Map();
+/** Starts in flight, by task key, so a double tap launches once. */
+const pending = new Map();
+/** Ports claimed by a start that has not finished yet. */
+const reserved = new Set();
 const listeners = new Set();
 let counter = 0;
 
@@ -17,12 +18,13 @@ let counter = 0;
  * @typedef {object} Server
  * @property {string} id Kite's own id for this server
  * @property {string} project project name
- * @property {string} cwd folder inside Alpine
+ * @property {string} projectUrl the project's folder URL: its stable id
+ * @property {string|null} cwd folder inside Alpine (null for static files)
  * @property {string} command what the user (or agent) asked to run
  * @property {"static"|"server"} kind
  * @property {number} port
  * @property {string} url always loopback
- * @property {string|null} processId the background process Kite owns
+ * @property {{id: string, done: Promise<number>, stop: () => Promise<boolean>}|null} handle
  * @property {number} startedAt
  * @property {"starting"|"ready"|"exited"|"stopped"|"stop-unconfirmed"} status
  * @property {number|null} exitCode
@@ -30,24 +32,31 @@ let counter = 0;
  */
 
 /**
- * Servers Kite started. Each one is stopped through its own process handle,
- * never by name, so other servers and other apps are left alone.
+ * Servers Kite started. Each one is stopped through its own handle, never by
+ * name. A server whose stop was not confirmed keeps its handle and blocks a
+ * new start of the same task until its exit is confirmed.
  */
 export default {
 	list,
+	forProject,
 	get,
 	start,
 	stop,
 	restart,
+	check,
 	remove,
 	isPortBusy,
 	freePort,
 	onChange,
-	STATIC_SERVER,
 };
 
 function list() {
 	return [...servers.values()].sort((a, b) => b.startedAt - a.startedAt);
+}
+
+/** Servers that belong to one project (matched by folder URL). */
+function forProject(projectUrl) {
+	return list().filter((server) => server.projectUrl === projectUrl);
 }
 
 function get(id) {
@@ -55,37 +64,86 @@ function get(id) {
 }
 
 /**
- * Starts a server, or returns the running one for the same folder and command.
+ * Starts a server, or returns the running one for the same task. Two calls
+ * at the same time share one launch.
  * Throws `{code: "port-busy"}` when something Kite did not start holds the
- * port, and `{code: "port-owned", server}` when another Kite server does.
- * @param {{project: string, cwd: string, command?: string, kind?: "static"|"server", port: number}} options
+ * port, `{code: "port-owned", server}` when another Kite server does, and
+ * `{code: "stop-unconfirmed", server}` while an earlier copy may still run.
+ * @param {{project: string, projectUrl: string, cwd?: string|null, command?: string, kind?: "static"|"server", port: number}} options
  * @returns {Promise<{server: Server, reused: boolean}>}
  */
-async function start({ project, cwd, command, kind = "server", port }) {
-	if (!cwd) {
+function start(options) {
+	const kind = options.kind === "static" ? "static" : "server";
+	const command = kind === "static" ? "" : String(options.command || "").trim();
+	const key = `${options.projectUrl}\n${kind}\n${command}`;
+	if (pending.has(key)) {
+		return pending.get(key).then(({ server }) => ({ server, reused: true }));
+	}
+	const job = launch({ ...options, kind, command }, key).finally(() => {
+		pending.delete(key);
+	});
+	pending.set(key, job);
+	return job;
+}
+
+async function launch({ project, projectUrl, cwd, command, kind, port }, key) {
+	if (kind === "server" && !cwd) {
 		throw new Error(
 			`"${project}" is not reachable from the terminal, so nothing was started.`,
 		);
 	}
-	const wanted = kind === "static" ? STATIC_SERVER : String(command || "");
-	if (!wanted.trim()) throw new Error("Nothing to run");
-	const same = list().find(
-		(server) =>
-			server.cwd === cwd && server.command === wanted && isLive(server),
-	);
-	if (same && (same.status === "starting" || (await respond(same.port)))) {
+	if (kind === "server" && !command) throw new Error("Nothing to run");
+	const same = list().find((server) => taskKey(server) === key);
+	if (same?.status === "stop-unconfirmed") {
+		throw Object.assign(
+			new Error(
+				"The previous copy did not confirm it stopped. Use Retry stop or Check status first.",
+			),
+			{ code: "stop-unconfirmed", server: same },
+		);
+	}
+	if (
+		same &&
+		isLive(same) &&
+		(same.status === "starting" || (await respond(same.port)))
+	) {
 		return { server: same, reused: true };
 	}
 	const owner = list().find(
-		(server) => server.port === port && isLive(server) && server !== same,
+		(server) => server.port === port && holdsHandle(server) && server !== same,
 	);
-	if (owner) {
+	if (owner || reserved.has(port)) {
 		throw Object.assign(
-			new Error(`Port ${port} is used by ${owner.project}: ${label(owner)}`),
+			new Error(
+				owner
+					? `Port ${port} is used by ${owner.project}: ${label(owner)}`
+					: `Port ${port} is being started by another task`,
+			),
 			{ code: "port-owned", server: owner },
 		);
 	}
-	if (same) await stop(same.id);
+	reserved.add(port);
+	try {
+		return await claimed(
+			{ project, projectUrl, cwd, command, kind, port },
+			same,
+		);
+	} finally {
+		reserved.delete(port);
+	}
+}
+
+/** The rest of a launch, while the port is reserved for it. */
+async function claimed(
+	{ project, projectUrl, cwd, command, kind, port },
+	same,
+) {
+	if (same && isLive(same) && !(await stop(same.id))) {
+		throw Object.assign(new Error("The previous copy did not stop."), {
+			code: "stop-unconfirmed",
+			server: same,
+		});
+	}
 	if (await respond(port)) {
 		throw Object.assign(
 			new Error(
@@ -97,53 +155,66 @@ async function start({ project, cwd, command, kind = "server", port }) {
 	const server = same || {
 		id: `srv-${Date.now().toString(36)}-${++counter}`,
 		project,
-		cwd,
-		command: wanted,
+		projectUrl,
+		cwd: cwd || null,
+		command,
 		kind,
 		port,
 		url: `http://127.0.0.1:${port}`,
 		log: [],
 	};
 	Object.assign(server, {
-		processId: null,
+		handle: null,
 		startedAt: Date.now(),
 		status: "starting",
 		exitCode: null,
 	});
 	addLog(
 		server,
-		`$ ${kind === "static" ? `static server on :${port}` : wanted}`,
+		`$ ${kind === "static" ? `static files on :${port}` : command}`,
 	);
-	const proc = await alpine.start(script(server), (text) => {
-		for (const line of text.split("\n")) if (line.trim()) addLog(server, line);
-	});
-	server.processId = proc.id;
-	server.done = proc.done;
+	const handle =
+		kind === "static"
+			? await startStaticServer(projectUrl, port, (line) =>
+					addLog(server, line),
+				)
+			: await startProcess(server);
+	server.handle = handle;
 	servers.set(server.id, server);
-	proc.done.then((code) => {
-		if (server.processId !== proc.id) return;
+	handle.done.then((code) => {
+		if (server.handle !== handle) return;
 		server.exitCode = code;
-		if (server.status !== "stopped") server.status = "exited";
+		server.status =
+			server.status === "stopped" || server.status === "stop-unconfirmed"
+				? "stopped"
+				: "exited";
 		addLog(server, `Exited with code ${code}`);
-		emit();
 	});
 	emit();
-	waitUntilReady(server, proc.id);
+	if (kind === "static") {
+		server.status = "ready";
+		addLog(server, `Ready at ${server.url}`);
+	} else waitUntilReady(server, handle);
 	return { server, reused: false };
 }
 
+async function startProcess(server) {
+	const proc = await alpine.start(script(server), (text) => {
+		for (const line of text.split("\n")) if (line.trim()) addLog(server, line);
+	});
+	return { id: proc.id, done: proc.done, stop: () => alpine.stop(proc.id) };
+}
+
 /**
- * Stops one server through its own process handle and waits for its exit.
+ * Stops one server through its own handle and waits for its exit. Also used
+ * to retry a stop that was not confirmed.
  * @returns {Promise<boolean>} false when the exit could not be confirmed
  */
 async function stop(id) {
 	const server = servers.get(id);
-	if (!server || !isLive(server)) return true;
-	const sent = await alpine.stop(server.processId);
-	const exited = await Promise.race([
-		server.done.then(() => true),
-		new Promise((resolve) => setTimeout(resolve, STOP_WAIT, false)),
-	]);
+	if (!server || !holdsHandle(server)) return true;
+	const sent = await server.handle.stop();
+	const exited = await settled(server.handle.done, STOP_WAIT);
 	server.status = sent && exited ? "stopped" : "stop-unconfirmed";
 	addLog(
 		server,
@@ -151,8 +222,31 @@ async function stop(id) {
 			? "Stopped by Kite"
 			: "Kite asked the server to stop but could not confirm it ended",
 	);
-	emit();
 	return server.status === "stopped";
+}
+
+/**
+ * Looks again at a server whose stop was not confirmed.
+ * @returns {Promise<Server["status"]>}
+ */
+async function check(id) {
+	const server = servers.get(id);
+	if (!server) return "stopped";
+	if (
+		server.status === "stop-unconfirmed" &&
+		(await settled(server.handle.done, 300))
+	) {
+		server.status = "stopped";
+		addLog(server, "Exit confirmed");
+	} else if (server.status === "stop-unconfirmed") {
+		addLog(
+			server,
+			(await respond(server.port))
+				? `Still answering on port ${server.port}`
+				: `No answer on port ${server.port}, but the process has not reported its exit`,
+		);
+	}
+	return server.status;
 }
 
 async function restart(id) {
@@ -163,15 +257,14 @@ async function restart(id) {
 			"The old server did not confirm it stopped, so it was not started again.",
 		);
 	}
-	servers.delete(id);
-	const { project, cwd, command, kind, port } = server;
-	return start({ project, cwd, command, kind, port });
+	const { project, projectUrl, cwd, command, kind, port } = server;
+	return start({ project, projectUrl, cwd, command, kind, port });
 }
 
-/** Forgets a server that is no longer running. */
+/** Forgets a server whose process has ended. */
 function remove(id) {
 	const server = servers.get(id);
-	if (server && isLive(server)) return false;
+	if (server && holdsHandle(server)) return false;
 	servers.delete(id);
 	emit();
 	return true;
@@ -180,7 +273,8 @@ function remove(id) {
 /** True when something answers on the port, Kite-owned or not. */
 async function isPortBusy(port) {
 	return (
-		list().some((server) => server.port === port && isLive(server)) ||
+		reserved.has(port) ||
+		list().some((server) => server.port === port && holdsHandle(server)) ||
 		respond(port)
 	);
 }
@@ -202,8 +296,24 @@ function isLive(server) {
 	return server.status === "starting" || server.status === "ready";
 }
 
+/** Running, or possibly still running. */
+function holdsHandle(server) {
+	return isLive(server) || server.status === "stop-unconfirmed";
+}
+
+function taskKey(server) {
+	return `${server.projectUrl}\n${server.kind}\n${server.command}`;
+}
+
 function label(server) {
 	return server.kind === "static" ? "static files" : server.command;
+}
+
+function settled(promise, ms) {
+	return Promise.race([
+		promise.then(() => true),
+		new Promise((resolve) => setTimeout(resolve, ms, false)),
+	]);
 }
 
 function script(server) {
@@ -211,23 +321,18 @@ function script(server) {
 	return [
 		`cd ${folder} || { echo "Kite: could not open ${server.cwd.replace(/["$`\\]/g, "")}. Nothing was started." >&2; exit 97; }`,
 		`export PORT=${server.port} HOST=127.0.0.1`,
-		server.kind === "static"
-			? 'command -v python3 >/dev/null || { echo "Kite: the static server needs Python. Run: apk add python3" >&2; exit 127; }'
-			: "",
 		`exec sh -c ${alpine.quote(server.command)}`,
-	]
-		.filter(Boolean)
-		.join("\n");
+	].join("\n");
 }
 
 /** Polls the URL until it answers, the process ends or time runs out. */
-async function waitUntilReady(server, processId) {
+async function waitUntilReady(server, handle) {
 	const until = Date.now() + READY_TIMEOUT;
-	while (server.processId === processId && server.status === "starting") {
+	while (server.handle === handle && server.status === "starting") {
 		if (await respond(server.port)) {
+			if (server.status !== "starting") return;
 			server.status = "ready";
 			addLog(server, `Ready at ${server.url}`);
-			emit();
 			return;
 		}
 		if (Date.now() > until) {
@@ -235,7 +340,6 @@ async function waitUntilReady(server, processId) {
 				server,
 				`No answer on port ${server.port} yet. Is it the port the app uses?`,
 			);
-			emit();
 			return;
 		}
 		await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -262,8 +366,9 @@ async function respond(port) {
 
 function addLog(server, line) {
 	server.log.push(alpine.stripAnsi(line).slice(0, 500));
-	if (server.log.length > LOG_LINES)
+	if (server.log.length > LOG_LINES) {
 		server.log.splice(0, server.log.length - LOG_LINES);
+	}
 	emit();
 }
 

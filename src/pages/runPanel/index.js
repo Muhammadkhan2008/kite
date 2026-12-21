@@ -80,6 +80,7 @@ export default function runPanel({ task } = {}) {
 
 	function card(server) {
 		const live = server.status === "starting" || server.status === "ready";
+		const unconfirmed = server.status === "stop-unconfirmed";
 		const open = expanded.has(server.id);
 		return (
 			<article className={`rp-card ${server.status}`}>
@@ -90,7 +91,7 @@ export default function runPanel({ task } = {}) {
 							{server.kind === "static" ? "Static files" : server.command}
 						</strong>
 						<small>
-							{server.project} · {server.cwd}
+							{server.project} · {server.cwd || "built-in server"}
 						</small>
 					</div>
 					<span className="rp-status">{statusText(server)}</span>
@@ -112,10 +113,29 @@ export default function runPanel({ task } = {}) {
 					<button type="button" onclick={() => copy(server.url)}>
 						Copy URL
 					</button>
-					<button type="button" onclick={() => restart(server)}>
+					<button
+						type="button"
+						disabled={unconfirmed}
+						onclick={() => restart(server)}
+					>
 						Restart
 					</button>
-					{live ? (
+					{unconfirmed ? (
+						<button
+							type="button"
+							className="danger"
+							onclick={() => stop(server)}
+						>
+							Retry stop
+						</button>
+					) : (
+						""
+					)}
+					{unconfirmed ? (
+						<button type="button" onclick={() => servers.check(server.id)}>
+							Check status
+						</button>
+					) : live ? (
 						<button
 							type="button"
 							className="danger"
@@ -179,17 +199,18 @@ export default function runPanel({ task } = {}) {
 	}
 
 	async function launch(item, known) {
-		if (!platform.localExecution) {
-			toast("The Run panel needs the Alpine terminal on this device.");
+		if (item.kind !== "static" && !platform.localExecution) {
+			toast("Servers need the Alpine terminal on this device.");
 			return;
 		}
-		const workspace = known || (await currentWorkspace());
+		const workspace = known || (await currentWorkspace(item.kind !== "static"));
 		if (!workspace) return;
 		let port = item.port;
 		for (;;) {
 			try {
 				const { server, reused } = await servers.start({
 					project: workspace.name,
+					projectUrl: workspace.url,
 					cwd: workspace.terminalPath,
 					command: item.command,
 					kind: item.kind,
@@ -229,10 +250,10 @@ export default function runPanel({ task } = {}) {
 	}
 }
 
-async function currentWorkspace() {
+async function currentWorkspace(needsTerminal = true) {
 	try {
 		const workspace = await getWorkspace();
-		if (!workspace.terminalPath) {
+		if (needsTerminal && !workspace.terminalPath) {
 			toast(`"${workspace.name}" is not reachable from the terminal.`);
 			return null;
 		}

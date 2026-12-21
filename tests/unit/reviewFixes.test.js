@@ -186,6 +186,19 @@ describe("kite launcher requests split across output chunks", () => {
 	});
 });
 
+describe("kite launcher requests split anywhere", () => {
+	it("finds the request at every split point, including inside the marker", () => {
+		const request = "a\u001b]7777;open;folder;/tmp/QA\u0007b";
+		for (let cut = 1; cut < request.length; cut++) {
+			const seen = [];
+			const read = openRequestReader((result) => seen.push(result));
+			const text = read(request.slice(0, cut)) + read(request.slice(cut));
+			expect(seen, `split at ${cut}`).toHaveLength(1);
+			expect(text).toBe("ab");
+		}
+	});
+});
+
 describe("project commands", () => {
 	const bash = (script) =>
 		execFileSync("bash", ["-c", script], { encoding: "utf8" });

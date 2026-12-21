@@ -32,7 +32,7 @@ export default [
 	{
 		name: "stop_server",
 		description:
-			"Stop a server you started with start_server, by its port. Never stops anything else.",
+			"Stop a server of this project (started with start_server) by its port. Servers of other projects are refused.",
 		risk: "command",
 		parameters: {
 			type: "object",
@@ -60,6 +60,7 @@ async function startServer(args, { workspace, signal }) {
 	}
 	const { server, reused } = await servers.start({
 		project: workspace.name,
+		projectUrl: workspace.url,
 		cwd: workspace.terminalPath,
 		command: args.command,
 		kind: args.kind === "static" ? "static" : "server",
@@ -80,29 +81,37 @@ async function startServer(args, { workspace, signal }) {
 	return `${reused ? "Already running; reused. " : ""}${state}\n${tail}`;
 }
 
-async function stopServer(args) {
-	const server = servers
-		.list()
-		.find(
-			(item) =>
-				item.port === Number(args.port) &&
-				(item.status === "starting" || item.status === "ready"),
-		);
-	if (!server)
-		return `No running Kite server on port ${args.port}. Nothing was stopped.`;
+async function stopServer(args, { workspace }) {
+	const port = Number(args.port);
+	const holding = (item) =>
+		item.port === port &&
+		["starting", "ready", "stop-unconfirmed"].includes(item.status);
+	const server = servers.forProject(workspace.url).find(holding);
+	if (!server) {
+		const other = servers.list().find(holding);
+		return other
+			? `Port ${port} belongs to another project ("${other.project}"). Nothing was stopped: only the user can stop it, from the Run panel.`
+			: `No running Kite server on port ${port} in this project. Nothing was stopped.`;
+	}
 	const ok = await servers.stop(server.id);
 	return ok
-		? `Stopped the server on port ${args.port}.`
-		: `Asked the server on port ${args.port} to stop, but could not confirm it ended.`;
+		? `Stopped the server on port ${port}.`
+		: `Asked the server on port ${port} to stop, but could not confirm it ended. Do not start it again; tell the user to use Retry stop in the Run panel.`;
 }
 
-async function listServers() {
-	const list = servers.list();
-	if (!list.length) return "No servers in the Run panel.";
-	return list
-		.map(
-			(server) =>
-				`:${server.port} ${server.status} ${server.kind === "static" ? "static files" : server.command} (${server.project}, ${server.cwd})\n${server.log.slice(-5).join("\n")}`,
-		)
-		.join("\n\n");
+async function listServers(args, { workspace }) {
+	const list = servers.forProject(workspace.url);
+	const others = servers.list().length - list.length;
+	const note = others
+		? `\n(${others} server(s) of other projects are hidden.)`
+		: "";
+	if (!list.length) return `No servers for this project.${note}`;
+	return (
+		list
+			.map(
+				(server) =>
+					`:${server.port} ${server.status} ${server.kind === "static" ? "static files" : server.command}\n${server.log.slice(-5).join("\n")}`,
+			)
+			.join("\n\n") + note
+	);
 }
