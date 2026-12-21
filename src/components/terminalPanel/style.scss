@@ -50,8 +50,39 @@
     align-items: center;
     gap: 2px;
     height: 34px;
-    padding: 0 4px 0 12px;
+    padding: 0 4px 0 8px;
     flex: 0 0 auto;
+
+    .kite-panel-tabs {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      button.kite-panel-tab {
+        flex: none;
+        width: auto;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 13px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        color: var(--secondary-text-color, var(--primary-text-color));
+        border: 1px solid transparent;
+
+        &.active {
+          color: var(--primary-text-color);
+          border-color: var(--border-color);
+          background: var(--secondary-color);
+        }
+      }
+    }
 
     .kite-panel-title {
       flex: 1;
@@ -91,5 +122,15 @@
     min-height: 0;
     overflow: hidden;
     padding-left: 4px;
+    position: relative;
+
+    .kite-panel-session {
+      position: absolute;
+      inset: 0;
+
+      &[hidden] {
+        display: none;
+      }
+    }
   }
 }

@@ -2,6 +2,7 @@ import "./style.scss";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
 import platform from "lib/platform";
+import sessions from "./sessions";
 import state from "./state";
 
 const HEIGHT_KEY = "kite.terminalPanel.height";
@@ -47,10 +48,13 @@ async function open() {
 	createPanel($main);
 	$panel.hidden = false;
 	$main.classList.add("kite-has-panel");
-	opening ??= startShell().finally(() => {
-		opening = null;
-	});
-	const component = await opening;
+	opening ??= (sessions.count ? Promise.resolve() : sessions.add()).finally(
+		() => {
+			opening = null;
+		},
+	);
+	await opening;
+	const component = state.component;
 	requestAnimationFrame(() => component?.fitAndResizeTerminal?.());
 	return component;
 }
@@ -78,64 +82,19 @@ async function run(command) {
 }
 
 async function restart() {
-	const old = state.component;
-	state.component = null;
-	old?.dispose();
-	if ($body) $body.innerHTML = "";
-	await open();
-}
-
-async function startShell() {
-	if (state.component?.terminal) return state.component;
-	const terminalManager = await loadTerminalManager();
-	const installed = await terminalManager.checkAndInstallTerminal();
-	if (!installed?.success) {
-		toast(installed?.error || "Terminal is not installed");
-		hide();
-		return null;
-	}
-	if (!document.getElementById("acode-terminal-styles")) {
-		document.body.append(
-			tag("style", {
-				id: "acode-terminal-styles",
-				textContent: terminalManager.getTerminalStyles(),
-			}),
-		);
-	}
-	const { default: TerminalComponent } = await import(
-		"components/terminal/terminal"
-	);
-	const component = new TerminalComponent({ serverMode: true });
-	component.mount($body);
-	component.onProcessExit = () => {
-		if (state.component === component) state.component = null;
-		component.dispose();
-		hide();
-	};
-	state.component = component;
-	try {
-		await component.connectToSession();
-	} catch (error) {
-		state.component = null;
-		component.dispose();
-		hide();
-		toast(`Terminal failed to start: ${error?.message || error}`);
-		return null;
-	}
-	return component;
+	await sessions.restartActive();
 }
 
 function createPanel($main) {
 	if ($panel?.isConnected) return;
 	$body = <div className="kite-panel-body terminal-content"></div>;
+	const $tabs = <div className="kite-panel-tabs"></div>;
 	const $handle = <div className="kite-panel-handle"></div>;
 	$panel = (
 		<section className="kite-terminal-panel">
 			{$handle}
 			<div className="kite-panel-bar">
-				<span className="kite-panel-title">
-					<span className="icon square-terminal"></span>Terminal
-				</span>
+				{$tabs}
 				<button
 					type="button"
 					className="icon replay"
@@ -145,7 +104,19 @@ function createPanel($main) {
 				<button
 					type="button"
 					className="icon add"
-					title="Open a terminal tab"
+					title="New terminal tab"
+					onclick={() => sessions.add()}
+				></button>
+				<button
+					type="button"
+					className="icon delete_outline"
+					title="Close this terminal"
+					onclick={() => sessions.closeActive()}
+				></button>
+				<button
+					type="button"
+					className="icon launchopen_in_new"
+					title="Open a full-screen terminal"
 					onclick={openTab}
 				></button>
 				<button
@@ -160,6 +131,7 @@ function createPanel($main) {
 	);
 	$panel.hidden = true;
 	$main.append($panel);
+	sessions.attach($tabs, $body, hide);
 	setHeight(Number(localStorage.getItem(HEIGHT_KEY)) || 0);
 	$panel.addEventListener("focusin", () => {
 		state.focused = true;
