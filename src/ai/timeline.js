@@ -16,6 +16,9 @@ const TOOL_LABELS = {
 	start_server: ["play_arrow", "Server"],
 	stop_server: ["power_settings_new", "Stop server"],
 	list_servers: ["public", "Servers"],
+	web_search: ["search", "Web search"],
+	read_url: ["public", "Read page"],
+	preview_page: ["remove_red_eyevisibility", "Preview"],
 };
 
 /**

@@ -6,6 +6,7 @@ import platform from "lib/platform";
 import Url from "utils/Url";
 import searchText, { IGNORED } from "./search";
 import serverTools from "./serverTools";
+import webTools from "./webTools";
 import { ensureFolders, readText, resolvePath } from "./workspace";
 
 const MAX_READ = 80000;
@@ -169,6 +170,7 @@ const tools = [
 		run: getEditorState,
 	},
 	...serverTools,
+	...webTools,
 ];
 
 export default tools;
