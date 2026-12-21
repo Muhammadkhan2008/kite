@@ -11,7 +11,9 @@ const path = require("node:path");
 
 const [version, flag, code, sha256, size, url] = process.argv.slice(2);
 if (!version) {
-	console.error("Usage: release-notes.js <version> [--manifest code sha256 size url]");
+	console.error(
+		"Usage: release-notes.js <version> [--manifest code sha256 size url]",
+	);
 	process.exit(2);
 }
 
