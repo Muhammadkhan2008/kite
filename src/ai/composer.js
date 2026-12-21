@@ -69,6 +69,10 @@ export default function createComposer({
 			className="ai-model"
 			title="Change model"
 			onclick={async () => {
+				if (aiConfig.activeProvider().cloud) {
+					const { default: cloudPage } = await import("pages/cloudPlans");
+					return cloudPage();
+				}
 				if (!aiConfig.isReady()) return openAiSettings();
 				const { pickModel } = await import("settings/aiSettings");
 				if (await pickModel()) refresh();
@@ -135,9 +139,12 @@ export default function createComposer({
 
 	async function refresh() {
 		const ready = aiConfig.isReady();
+		const cloudProvider = aiConfig.activeProvider().cloud;
 		$status.textContent = ready
 			? `${aiConfig.activeProvider().name} · ${shortModel(aiConfig.activeModel())} ▾`
-			: "No API key · tap to add one";
+			: cloudProvider
+				? "Kite Cloud · tap to sign in"
+				: "No API key · tap to add one";
 		$status.classList.toggle("warn", !ready);
 		$permissionLabel.textContent =
 			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;

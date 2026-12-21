@@ -6,6 +6,7 @@ import platform from "lib/platform";
 import Url from "utils/Url";
 import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
+import { isSecretPath, secretRefusal } from "./secrets";
 import serverTools from "./serverTools";
 import webTools from "./webTools";
 import { ensureFolders, readText, resolvePath } from "./workspace";
@@ -213,8 +214,10 @@ async function walk(url, prefix, depth, lines) {
 	}
 }
 
-async function readFileTool(args, { workspace }) {
+async function readFileTool(args, { workspace, privateFiles }) {
 	const { url, relative } = resolvePath(workspace, args.path);
+	if (privateFiles && isSecretPath(relative))
+		throw new Error(secretRefusal(relative));
 	const text = await readText(url);
 	const all = text.split("\n");
 	const start = clamp(args.start_line ?? 1, 1, all.length);

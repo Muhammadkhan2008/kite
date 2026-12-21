@@ -9,10 +9,21 @@
  * @property {boolean} needsKey
  * @property {string} [keyUrl] where the user creates a key
  * @property {boolean} [editableUrl] base URL can be changed by the user
+ * @property {boolean} [cloud] Kite Cloud: no key, the account pays (see ai/cloud)
  */
 
 /** @type {AiProvider[]} */
 const providers = [
+	{
+		id: "kite-cloud",
+		name: "Kite Cloud",
+		format: "openai",
+		baseUrl: "",
+		defaultModel: "",
+		models: [],
+		needsKey: false,
+		cloud: true,
+	},
 	{
 		id: "openai",
 		name: "OpenAI",
@@ -133,5 +144,8 @@ export default providers;
  * @returns {AiProvider}
  */
 export function getProvider(id) {
-	return providers.find((provider) => provider.id === id) || providers[0];
+	return (
+		providers.find((provider) => provider.id === id) ||
+		providers.find((provider) => provider.id === "openai")
+	);
 }

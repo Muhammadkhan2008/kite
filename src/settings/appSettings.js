@@ -356,6 +356,12 @@ export default function otherSettings() {
 						info: strings["info-checkForAppUpdates"],
 						category: categories.advanced,
 					},
+					{
+						key: "checkUpdateNow",
+						text: "Check for updates now",
+						info: "Download a newer signed Kite release and install it",
+						category: categories.advanced,
+					},
 				]
 			: []),
 		{
@@ -428,6 +434,11 @@ export default function otherSettings() {
 
 	async function callback(key, value) {
 		switch (key) {
+			case "checkUpdateNow": {
+				const { default: appUpdate } = await import("lib/appUpdate");
+				await appUpdate.check({ manual: true });
+				return;
+			}
 			case "keybindings": {
 				value = await select(strings["key bindings"], [
 					["edit", strings.edit],

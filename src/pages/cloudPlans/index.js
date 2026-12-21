@@ -1,69 +1,61 @@
 import "./style.scss";
+import cloud from "ai/cloud";
 import Page from "components/page";
 import toast from "components/toast";
 import actionStack from "lib/actionStack";
+import cloudAccount from "./account";
 
 const WAITLIST_STORAGE = "ai.cloud.waitlist";
 
 const PLANS = [
 	{
 		id: "byok",
-		name: "BYOK",
+		name: "Your own key",
 		price: "Free",
 		status: "Available now",
 		available: true,
 		features: [
-			"Use your own API key",
 			"OpenAI, Claude, Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI",
 			"Local models with Ollama",
 			"Keys stay on your device",
+			"Your provider bills you directly",
 		],
 	},
 	{
-		id: "cloud-pro",
-		name: "Cloud Pro",
-		price: "Subscription",
+		id: "kite-cloud",
+		name: "Kite Cloud",
+		price: "Plan limits shown before launch",
 		status: "Coming soon",
 		highlight: true,
 		features: [
-			"No API key needed",
-			"Top coding models included",
-			"Chat history synced across devices",
-			"Project-wide context & agent mode",
-		],
-	},
-	{
-		id: "cloud-team",
-		name: "Cloud Team",
-		price: "Subscription",
-		status: "Coming soon",
-		features: [
-			"Everything in Pro",
-			"Shared prompts & snippets",
-			"Central billing and usage limits",
-			"Priority support",
+			"Use Kite Agent without your own API key",
+			"Sign in with GitHub",
+			"Daily usage shown in the app, with its reset time",
 		],
 	},
 ];
 
-/** Plans page: BYOK today, cloud subscriptions announced as coming soon. */
+/**
+ * Kite Cloud: the live account when a server is set up, otherwise your-own-
+ * key today and Kite Cloud announced as coming soon.
+ */
 export default function cloudPlans() {
-	const $page = Page("AI Cloud");
+	const live = cloud.isAvailable();
+	const $page = Page("Kite Cloud");
 	$page.body = (
 		<main className="cloud-plans main scroll">
 			<header className="cloud-hero">
 				<span className="icon cloud"></span>
-				<h1>AI Cloud</h1>
+				<h1>Kite Cloud</h1>
 				<p>
-					Today the assistant runs on your own key. A managed cloud subscription
-					is on the way — no keys, bigger models, synced chats.
+					{live
+						? "Use Kite Agent without bringing your own API key. Usage and limits are shown below."
+						: "Today the agent runs on your own key. Kite Cloud will let you use it without one."}
 				</p>
 			</header>
-			{PLANS.map(planCard)}
-			<p className="cloud-note">
-				No payment is collected in this version. Subscriptions will be offered
-				through the app store when they launch.
-			</p>
+			{live ? cloudAccount() : PLANS.map(planCard)}
+			{live && planCard(PLANS[0])}
+			<p className="cloud-note">No payment is collected in this version.</p>
 		</main>
 	);
 

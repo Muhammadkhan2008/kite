@@ -6,10 +6,15 @@ export default {
 	tagline: "An AI code editor for Android with an Alpine terminal",
 	/** GitHub "owner/repo" of the app's source. */
 	repo,
-	/** GitHub "owner/repo" whose versioned releases (v1.2.3) the app checks for updates. Empty = off. */
-	releasesRepo: "",
+	/** GitHub "owner/repo" that publishes signed releases and release/update.json. Empty = off. */
+	releasesRepo: repo,
 	/** JSON index of installable extensions, see extensions/README.md. */
 	extensionsRegistry: `https://raw.githubusercontent.com/${repo}/main/extensions/registry.json`,
+	/**
+	 * The Kite Cloud server (see cloud/README.md). Empty = "Coming soon".
+	 * Testers can point the app at a server in Settings › AI Agent.
+	 */
+	cloudUrl: "",
 	/** Show the account (sign-in) button in the sidebar. */
 	accounts: false,
 };

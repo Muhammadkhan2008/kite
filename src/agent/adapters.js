@@ -152,6 +152,24 @@ function sleep(ms, signal) {
 
 /** Turns provider errors into a next step the user can take. */
 export function friendlyError(status, message, provider) {
+	if (provider?.cloud) {
+		if (status === 401) {
+			return "Your Kite Cloud sign-in expired. Sign in again in Settings › AI Agent › Kite Cloud.";
+		}
+		// The server's own words: daily limit with its reset time (shown in
+		// the phone's time zone), or the model.
+		if (status === 429 || status === 400) {
+			return message.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, (iso) =>
+				new Date(iso).toLocaleTimeString([], {
+					hour: "2-digit",
+					minute: "2-digit",
+					hour12: false,
+				}),
+			);
+		}
+		if (status === 503)
+			return message || "Kite Cloud is not available right now.";
+	}
 	if (
 		/support tool use|does not support tools|tool use is not supported|tools? (are|is) not supported/i.test(
 			message,

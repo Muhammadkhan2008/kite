@@ -318,6 +318,15 @@ interface System {
 	 */
 	openInBrowser(src: string): void;
 	/**
+	 * Opens Android's installer for a downloaded APK (`file://` URL).
+	 * Fails with "needs-permission" when Kite may not install apps yet.
+	 */
+	installApk(
+		fileUrl: string,
+		onSuccess: () => void,
+		onFail: (error: string) => void,
+	): void;
+	/**
 	 * Launch an Android application activity.
 	 *
 	 * @param app Package name of the application (e.g. `com.example.app`)

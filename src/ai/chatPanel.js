@@ -11,6 +11,7 @@ import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
 import { agentEvents, failureText } from "./agentEvents";
 import chat from "./client";
+import cloud from "./cloud";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
 import ollama, { isLocal } from "./ollama";
@@ -112,12 +113,22 @@ function initPanel(container) {
 	);
 
 	setMode(mode);
-	return () => composer.dispose();
+	// The welcome screen offers Kite Cloud or a key: keep it current.
+	const offConfig = aiConfig.onChange(refreshEmpty);
+	return () => {
+		offConfig();
+		composer.dispose();
+	};
 }
 
 function onSelected() {
 	composer?.refresh();
+	refreshEmpty();
 	flushPending();
+}
+
+function refreshEmpty() {
+	if (timeline?.isEmpty && !controller) renderEmpty();
 }
 
 function flushPending() {
@@ -164,6 +175,11 @@ function renderEmpty() {
 					? "The agent creates and edits files and runs commands in the Alpine terminal."
 					: "Answers use your open file or selection as context."}
 			</p>
+			{!aiConfig.isReady() && cloud.isAvailable() && (
+				<button type="button" className="ai-setup" onclick={openCloud}>
+					Use Kite Cloud (no API key)
+				</button>
+			)}
 			{!aiConfig.isReady() && (
 				<button type="button" className="ai-setup" onclick={openAiSettings}>
 					Add your API key
@@ -192,6 +208,11 @@ async function send() {
 	const text = ui.input.value.trim();
 	if (!text || controller) return;
 	if (!aiConfig.isReady()) {
+		if (aiConfig.activeProvider().cloud) {
+			toast("Sign in to Kite Cloud first");
+			openCloud();
+			return;
+		}
 		toast("Add your API key first");
 		openAiSettings();
 		return;
@@ -256,7 +277,9 @@ function failureNotice(tl, error, agentMode) {
 			? `${error.message} Later steps are cancelled.`
 			: "Stopped. Nothing else will run.";
 	const actions = [];
-	if (agentMode && agent.canResume) {
+	// Kite Cloud's daily limit: retrying today cannot help.
+	const quota = /Kite Cloud limit is used up/.test(message);
+	if (agentMode && agent.canResume && !quota) {
 		actions.push({
 			label: aborted ? "Resume" : "Retry",
 			run: () => resume(tl),
@@ -331,6 +354,9 @@ function errorAction(message) {
 			run: () => acode.exec("open", "offline-ai"),
 		};
 	}
+	if (/Kite Cloud (limit|sign-in)/.test(message)) {
+		return { label: "Kite Cloud account", run: openCloud };
+	}
 	if (/api key|rejected|unauthori[sz]ed|401|403/i.test(message)) {
 		return { label: "Open AI settings", run: openAiSettings };
 	}
@@ -398,4 +424,9 @@ function clearChat() {
 	if (mode === "agent") agent.reset();
 	else askHistory.length = 0;
 	renderEmpty();
+}
+
+async function openCloud() {
+	const { default: cloudPage } = await import("pages/cloudPlans");
+	cloudPage();
 }

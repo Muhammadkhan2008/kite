@@ -1,0 +1,27 @@
+name = "kite-cloud"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Set these with `npx wrangler secret put NAME` (never commit them):
+#   UPSTREAM_KEY      the model provider's API key
+#   GITHUB_CLIENT_ID  the GitHub OAuth App used for "Sign in with GitHub"
+#                     (device flow enabled; not secret, but kept with the rest)
+
+[vars]
+# Any OpenAI-compatible provider, e.g. https://api.deepseek.com/v1
+UPSTREAM_URL = "https://api.deepseek.com/v1"
+MODEL = "deepseek-chat"
+PROVIDER_NAME = "DeepSeek"
+PLAN_NAME = "Free"
+DAILY_REQUESTS = "150"
+DAILY_TOKENS = "1500000"
+MAX_OUTPUT_TOKENS = "8192"
+RETENTION_DAYS = "90"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kite-cloud"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["17 3 * * *"]

@@ -52,6 +52,7 @@ import actionStack from "lib/actionStack";
 import adRewards from "lib/adRewards";
 import ajax from "lib/ajax";
 import applySettings from "lib/applySettings";
+import appUpdate from "lib/appUpdate";
 import brand from "lib/brand";
 import checkFiles from "lib/checkFiles";
 import { canSaveFile } from "lib/commands";
@@ -355,74 +356,9 @@ async function onDeviceReady() {
 
 	await promptUpdateCheckConsent();
 
-	// Check for app updates
-	if (
-		platform.apkUpdates &&
-		brand.releasesRepo &&
-		!isPlayStoreInstall() &&
-		settings.value.checkForAppUpdates &&
-		navigator.onLine
-	) {
-		Bridge.http.sendRequest(
-			`https://api.github.com/repos/${brand.releasesRepo}/releases/latest`,
-			{
-				method: "GET",
-				responseType: "json",
-			},
-			(response) => {
-				const release = response.data;
-				// assuming version is in format v1.2.3
-				const versionFormat = /^v?(\d+(?:\.\d+)*)/;
-				const latestVersion = release.tag_name
-					.match(versionFormat)?.[1]
-					.split(".")
-					.map(Number);
-				const currentVersion = BuildInfo.version
-					.match(versionFormat)?.[1]
-					.split(".")
-					.map(Number);
-				if (!(latestVersion && currentVersion)) {
-					window.log(
-						"error",
-						"Failed to parse version while checking for updates.",
-					);
-					return;
-				}
-
-				let hasUpdate = false;
-				for (let i = 0; i < latestVersion.length; i++) {
-					const latest = latestVersion[i];
-					const current = currentVersion[i] || 0;
-					if (latest > current) {
-						hasUpdate = true;
-						break;
-					} else if (latest < current) {
-						break;
-					}
-				}
-
-				if (hasUpdate) {
-					acode.pushNotification(
-						strings["update available"],
-						strings["update available info"].replace(
-							/\{version\}/,
-							release.tag_name,
-						),
-						{
-							icon: "update",
-							type: "warning",
-							action: () => {
-								system.openInBrowser(release.html_url);
-							},
-						},
-					);
-				}
-			},
-			(err) => {
-				window.log("error", "Failed to check for updates");
-				window.log("error", err);
-			},
-		);
+	// Check for app updates (at most once a day, only when turned on).
+	if (platform.apkUpdates && !isPlayStoreInstall()) {
+		void appUpdate.check();
 	}
 	const { default: checkPluginsUpdate } = await import(
 		/* webpackChunkName: "checkPluginsUpdate" */ "lib/checkPluginsUpdate"

@@ -8,6 +8,8 @@ export const DEFAULT_AI_SETTINGS = {
 	includeFileContext: true,
 	permissionMode: "edits",
 	agentInstructions: "",
+	/** Kite Cloud server for testing; empty uses the built-in one. */
+	cloudUrl: "",
 	systemPrompt:
 		"You are an expert pair programmer inside a mobile code editor. Be concise. Always return code in fenced Markdown blocks with a language tag.",
 };

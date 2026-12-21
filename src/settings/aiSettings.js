@@ -1,4 +1,5 @@
 import { testConnection } from "ai/client";
+import cloud from "ai/cloud";
 import aiConfig from "ai/config";
 import { openRouterToolModels } from "ai/models";
 import ollama, { isLocal } from "ai/ollama";
@@ -42,7 +43,9 @@ export default function aiSettings() {
 			text: "Provider",
 			value: provider.id,
 			valueText: (id) => providers.find((item) => item.id === id)?.name || id,
-			select: providers.map((item) => [item.id, item.name]),
+			select: providers
+				.filter((item) => !item.cloud || cloud.isAvailable())
+				.map((item) => [item.id, item.name]),
 			category: categories.byok,
 		},
 		{
@@ -54,6 +57,7 @@ export default function aiSettings() {
 					? "Required. Stored only on this device, never in settings.json."
 					: "Optional for this provider.",
 			chevron: true,
+			hidden: !!provider.cloud,
 			category: categories.byok,
 		},
 		{
@@ -67,8 +71,10 @@ export default function aiSettings() {
 		{
 			key: "model",
 			text: "Model",
-			info: aiConfig.activeModel(),
-			chevron: true,
+			info: provider.cloud
+				? `${aiConfig.activeModel()} (chosen by Kite Cloud)`
+				: aiConfig.activeModel(),
+			chevron: !provider.cloud,
 			category: categories.byok,
 		},
 		{
@@ -76,6 +82,7 @@ export default function aiSettings() {
 			text: "Endpoint URL",
 			info: aiConfig.activeBaseUrl(),
 			chevron: true,
+			hidden: !!provider.cloud,
 			category: categories.byok,
 		},
 		{
@@ -149,10 +156,23 @@ export default function aiSettings() {
 		},
 		{
 			key: "cloud",
-			text: "AI Cloud subscription",
-			info: "Coming soon — no key needed, synced chats, bigger models",
+			text: "Kite Cloud",
+			info: !cloud.isAvailable()
+				? "Coming soon: use the agent without your own API key"
+				: cloud.session()
+					? `Signed in as ${cloud.session().login} · usage and account`
+					: "Sign in to use the agent without your own API key",
 			icon: "cloud",
 			chevron: true,
+			category: categories.cloud,
+		},
+		{
+			key: "cloudUrl",
+			text: "Kite Cloud server (testing)",
+			value: values.cloudUrl,
+			valueText: (url) => url || "Built-in",
+			prompt: "Kite Cloud server URL (empty = built-in)",
+			promptType: "url",
 			category: categories.cloud,
 		},
 	];
@@ -173,6 +193,11 @@ export default function aiSettings() {
 			case "permissionMode":
 			case "agentInstructions":
 				await aiConfig.update({ [key]: value });
+				break;
+
+			case "cloudUrl":
+				await aiConfig.update({ cloudUrl: String(value || "").trim() });
+				reopen();
 				break;
 
 			case "temperature":
@@ -199,6 +224,7 @@ export default function aiSettings() {
 			}
 
 			case "model":
+				if (provider.cloud) return;
 				if (await pickModel()) reopen();
 				break;
 

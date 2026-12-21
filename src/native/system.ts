@@ -195,6 +195,18 @@ const api = {
 		exec(null, null, "open-in-browser", [src]);
 	},
 	/**
+	 * Opens Android's installer for a downloaded APK (`file://` URL). Fails
+	 * with "needs-permission" after opening the "install unknown apps"
+	 * setting when Kite is not allowed to install yet.
+	 */
+	installApk(
+		fileUrl: string,
+		onSuccess: NativeCallback,
+		onFail: NativeCallback,
+	) {
+		exec(onSuccess, onFail, "install-apk", [fileUrl]);
+	},
+	/**
 	 * Launch an Android application activity.
 	 *
 	 * @param {string} app - Package name of the application (e.g. `com.example.app`).

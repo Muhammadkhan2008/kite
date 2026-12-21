@@ -1,0 +1,18 @@
+/** File names that hold credentials or signing material. */
+const SECRET =
+	/(^|\/)(\.env(\..*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|ed25519|ecdsa|dsa)|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|service-account.*\.json|google-services\.json|keystore\.properties|.*\.(pem|key|p12|pfx|jks|keystore|ppk|asc|gpg))$/i;
+
+/**
+ * True for files that must not leave the phone with Kite Cloud: keys,
+ * keystores, .env files and other credentials.
+ * @param {string} path relative path
+ */
+export function isSecretPath(path) {
+	const clean = String(path || "").replace(/\\/g, "/");
+	if (/(^|\/)\.env\.(example|sample|template)$/i.test(clean)) return false;
+	return SECRET.test(clean);
+}
+
+export function secretRefusal(path) {
+	return `${path} looks like a secret (keys, keystore or credentials), so Kite does not send it to Kite Cloud. Ask the user to check it, or work around it without reading it.`;
+}

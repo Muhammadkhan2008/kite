@@ -149,6 +149,7 @@ public class System extends Service {
       case "request-permission":
       case "has-permission":
       case "open-in-browser":
+      case "install-apk":
       case "launch-app":
       case "launch-app-with-file":
       case "get-global-setting":
@@ -591,6 +592,9 @@ public class System extends Service {
               break;
             case "open-in-browser":
               openInBrowser(arg1, callbackContext);
+              break;
+            case "install-apk":
+              installApk(arg1, callbackContext);
               break;
             case "launch-app":
               launchApp(arg1, arg2, args.optJSONObject(2), callbackContext);
@@ -1658,6 +1662,45 @@ public class System extends Service {
     } catch (JSONException e) {
       callback.error(e.getMessage());
     } catch (Exception e) {
+      callback.error(e.getMessage());
+    }
+  }
+
+  /**
+   * Hands a downloaded APK to Android's package installer. Android checks
+   * that it is signed with the same key as the installed app. When Kite may
+   * not install apps yet, opens that setting and reports "needs-permission".
+   */
+  private void installApk(String fileUri, Callback callback) {
+    try {
+      if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        !context.getPackageManager().canRequestPackageInstalls()
+      ) {
+        Intent settings = new Intent(
+          android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+          Uri.parse("package:" + context.getPackageName())
+        );
+        settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        activity.startActivity(settings);
+        callback.error("needs-permission");
+        return;
+      }
+      Uri uri = this.getContentProviderUri(fileUri, "update.apk");
+      if (uri == null) {
+        callback.error("The downloaded update could not be opened.");
+        return;
+      }
+      Intent intent = new Intent(Intent.ACTION_VIEW);
+      intent.setDataAndType(uri, "application/vnd.android.package-archive");
+      intent.addFlags(
+        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK
+      );
+      grantUriPermissions(intent, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      activity.startActivity(intent);
+      callback.success();
+    } catch (Exception e) {
+      Log.e("System", "Failed to start the installer", e);
       callback.error(e.getMessage());
     }
   }

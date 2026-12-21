@@ -25,7 +25,8 @@ export default defineConfig({
 		// `src/test/` is Acode's in-app runtime test harness: it runs on-device
 		// inside the WebView (launched from the app commands) and depends on
 		// Bridge/editorManager globals, so it must never be collected here.
-		include: ["tests/**/*.test.{js,ts}"],
+		// Kite Cloud (the server in cloud/) has its own tests next to it.
+		include: ["tests/**/*.test.{js,ts}", "cloud/test/**/*.test.js"],
 		setupFiles: ["tests/setup.js"],
 		exclude: [
 			...configDefaults.exclude,

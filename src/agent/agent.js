@@ -249,6 +249,8 @@ export default class Agent {
 				signal,
 				events,
 				changes: this.changes,
+				// With Kite Cloud, secret files never leave the phone.
+				privateFiles: !!aiConfig.activeProvider?.()?.cloud,
 			});
 			result = toolResult(call, content, false);
 		} catch (error) {

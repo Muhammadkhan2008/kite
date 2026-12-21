@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import { isSecretPath } from "./secrets";
 import { readText, resolvePath } from "./workspace";
 
 const MAX_SEARCH_FILES = 2000;
@@ -21,7 +22,10 @@ export const IGNORED = new Set([
  * The agent's search_text tool. Always says how much it searched, so a
  * partial scan is never reported as "not in the project".
  */
-export default async function searchText(args, { workspace, signal }) {
+export default async function searchText(
+	args,
+	{ workspace, signal, privateFiles },
+) {
 	const { url, relative } = resolvePath(workspace, args.path);
 	const query = String(args.query || "");
 	const pattern = args.regex
@@ -29,6 +33,11 @@ export default async function searchText(args, { workspace, signal }) {
 		: new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 	const scan = { files: [], capped: false };
 	await collectFiles(url, relative === "." ? "" : `${relative}/`, scan);
+	// With Kite Cloud, secret files are not searched (their lines would leave
+	// the phone).
+	if (privateFiles) {
+		scan.files = scan.files.filter((file) => !isSecretPath(file.path));
+	}
 	const matches = [];
 	let searched = 0;
 	let skipped = 0;

@@ -1,0 +1,10 @@
+{
+  "name": "kite-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Kite Cloud: the agent without your own API key",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "deploy": "wrangler deploy"
+  }
+}

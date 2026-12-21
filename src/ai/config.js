@@ -1,4 +1,5 @@
 import settings from "lib/settings";
+import cloud from "./cloud";
 import { DEFAULT_AI_SETTINGS } from "./defaults";
 import { getProvider } from "./providers";
 
@@ -56,6 +57,8 @@ function readKeys() {
 }
 
 function getKey(providerId) {
+	// Kite Cloud has no provider key: the account's session stands in for it.
+	if (providerId === "kite-cloud") return cloud.session()?.token || "";
 	return readKeys()[providerId] || "";
 }
 
@@ -77,11 +80,13 @@ function activeProvider() {
 
 function activeModel() {
 	const provider = activeProvider();
+	if (provider.cloud) return cloud.cachedStatus().model || "kite-cloud";
 	return getAiSettings().models[provider.id] || provider.defaultModel;
 }
 
 function activeBaseUrl() {
 	const provider = activeProvider();
+	if (provider.cloud) return `${cloud.url()}/v1`;
 	return (getAiSettings().baseUrls[provider.id] || provider.baseUrl).replace(
 		/\/+$/,
 		"",
@@ -90,6 +95,9 @@ function activeBaseUrl() {
 
 function isReady() {
 	const provider = activeProvider();
+	if (provider.cloud) {
+		return getAiSettings().enabled && cloud.isAvailable() && !!cloud.session();
+	}
 	return getAiSettings().enabled && (!provider.needsKey || hasKey(provider.id));
 }
 
