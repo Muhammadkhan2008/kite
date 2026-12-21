@@ -37,7 +37,8 @@ export async function requestStop({ port, pid }) {
  * @returns {Promise<boolean|null>} null when it cannot be checked
  */
 export async function shellAlive(pid) {
-	if (typeof Executor === "undefined" || !Executor.listAllProcesses) return null;
+	if (typeof Executor === "undefined" || !Executor.listAllProcesses)
+		return null;
 	try {
 		const list = await Executor.listAllProcesses();
 		return list.some((item) => String(item.pid) === String(pid));

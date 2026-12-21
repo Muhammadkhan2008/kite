@@ -59,12 +59,17 @@ async function open() {
 	return component;
 }
 
+/**
+ * Hides the panel without moving focus to the editor, so a closed keyboard
+ * stays closed. A keyboard open for the terminal closes with it.
+ */
 function hide() {
 	if (!$panel) return;
+	const active = document.activeElement;
+	if (active instanceof HTMLElement && $panel.contains(active)) active.blur();
 	$panel.hidden = true;
 	state.focused = false;
 	$panel.parentElement?.classList.remove("kite-has-panel");
-	editorManager.editor?.focus?.();
 }
 
 /**
@@ -116,7 +121,8 @@ function createPanel($main) {
 				<button
 					type="button"
 					className="icon launchopen_in_new"
-					title="Open a full-screen terminal"
+					title="New full-screen terminal (a separate shell)"
+					aria-label="New full-screen terminal"
 					onclick={openTab}
 				></button>
 				<button
@@ -149,6 +155,7 @@ function createPanel($main) {
 	if (typeof ResizeObserver === "function") {
 		new ResizeObserver(() => {
 			state.component?.fitAndResizeTerminal?.();
+			sessions.reveal();
 		}).observe($body);
 	}
 }
@@ -178,6 +185,10 @@ function setHeight(px) {
 	$panel.style.height = `${Math.min(max, Math.max(MIN_HEIGHT, height))}px`;
 }
 
+/**
+ * Opens a new, separate shell as a full-screen editor tab. The panel's own
+ * shells keep running.
+ */
 async function openTab() {
 	const terminalManager = await loadTerminalManager();
 	hide();

@@ -1220,7 +1220,13 @@ export default class TerminalComponent {
 
 		const previousCols = this.terminal.cols;
 		const previousRows = this.terminal.rows;
+		// Keep the input line in view while the keyboard opens or closes, and
+		// repaint at once so the resized surface never shows blank.
+		const buffer = this.terminal.buffer?.active;
+		const atBottom = !buffer || buffer.viewportY >= buffer.baseY;
 		this.fit();
+		if (atBottom) this.terminal.scrollToBottom?.();
+		this.terminal.refresh?.(0, Math.max(0, this.terminal.rows - 1));
 
 		if (
 			this.serverMode &&
