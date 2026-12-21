@@ -48,6 +48,9 @@ extend-exclude = [
 # temporary thing to staisfy the linter
 strech = "strech"
 contaienr = "contaienr"
+# "O(ND)" names the Myers diff; "fo" is half of a split test chunk.
+ND = "ND"
+fo = "fo"
 formate = "formate"
 collapsable = "collapsable"
 styl = "styl"
