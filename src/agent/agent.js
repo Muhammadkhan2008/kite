@@ -1,6 +1,7 @@
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 import complete from "./adapters";
+import ChangeSet from "./changes";
 import {
 	compactHistory,
 	cutOffText,
@@ -30,6 +31,7 @@ const MAX_CONTINUES = 2;
  * @property {(step: number) => void} [onStep]
  * @property {(steps: Array<{text: string, status: string}>) => void} [onPlan]
  * @property {(attempt: number, reason: string) => void} [onRetry] a model request is retried
+ * @property {(changes: ChangeSet, workspace: object) => void} [onChanges] the task ended with file changes to review
  */
 
 /**
@@ -44,6 +46,10 @@ export default class Agent {
 	project = null;
 	/** aiConfig.modeChanges when the "Always" grants were given. */
 	#grantEpoch = null;
+	/** Files the current task changed; a resume keeps adding to it. */
+	changes = new ChangeSet();
+	/** What the user did to the agent's edits since its last turn. */
+	#notes = [];
 
 	/**
 	 * Runs the agent until it answers without calling a tool.
@@ -57,11 +63,32 @@ export default class Agent {
 		const context = this.messages.length
 			? ""
 			: await projectSnapshot(workspace, getTool);
+		const notes = this.#notes.splice(0).join("\n");
 		this.messages.push({
 			role: "user",
-			content: context ? `${prompt}\n\n${context}` : prompt,
+			content: [notes, prompt, context].filter(Boolean).join("\n\n"),
 		});
-		await this.#loop(workspace, events, signal);
+		this.changes = new ChangeSet();
+		await this.#reviewed(workspace, events, signal);
+	}
+
+	/**
+	 * Tells the model, with the next message, what the user did with its
+	 * edits (for example that a file was undone), so it does not assume them.
+	 */
+	note(text) {
+		this.#notes.push(`[Kite: ${text}]`);
+	}
+
+	/** Runs the loop, then offers the task's file changes for review. */
+	async #reviewed(workspace, events, signal) {
+		try {
+			await this.#loop(workspace, events, signal);
+		} finally {
+			// Also after an error or Stop: whatever was written can be undone.
+			if (this.changes.files.length)
+				events.onChanges?.(this.changes, workspace);
+		}
 	}
 
 	/**
@@ -82,7 +109,7 @@ export default class Agent {
 			);
 		}
 		this.project = workspace.url;
-		await this.#loop(workspace, events, signal);
+		await this.#reviewed(workspace, events, signal);
 	}
 
 	/** True when the last turn ended before the model gave its answer. */
@@ -96,6 +123,8 @@ export default class Agent {
 		this.alwaysAllowed.clear();
 		this.project = null;
 		this.#grantEpoch = null;
+		this.changes = new ChangeSet();
+		this.#notes = [];
 	}
 
 	async #workspace(events) {
@@ -219,6 +248,7 @@ export default class Agent {
 				workspace,
 				signal,
 				events,
+				changes: this.changes,
 			});
 			result = toolResult(call, content, false);
 		} catch (error) {

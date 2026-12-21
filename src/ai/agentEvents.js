@@ -1,10 +1,14 @@
+import changesCard from "./changesCard";
+
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
  * approval prompts that name the project, and notices.
  * @param {import("./timeline").default} timeline
  * @param {AbortSignal} signal
+ * @param {{note: (text: string) => void}} [agent] hears what the user did
+ * with its edits
  */
-export function agentEvents(timeline, signal) {
+export function agentEvents(timeline, signal, agent) {
 	const cards = new Map();
 	return {
 		onStep: () => timeline.showThinking(),
@@ -31,6 +35,14 @@ export function agentEvents(timeline, signal) {
 			timeline.notice(
 				`Model request failed (${reason}). Retrying automatically (${attempt + 1}/4)…`,
 				false,
+			);
+		},
+		onChanges(changes, workspace) {
+			timeline.hideThinking();
+			// A resumed task updates its card instead of adding a second one.
+			timeline.$el.querySelector(`[data-changes="${changes.id}"]`)?.remove();
+			timeline.custom(
+				changesCard(changes, workspace, (text) => agent?.note(text)),
 			);
 		},
 		onProjectChange(workspace) {

@@ -285,7 +285,7 @@ function resume(tl) {
 	if (controller) return;
 	tl.notice("Continuing from the last finished step…", false);
 	return execute(tl, true, (signal) =>
-		agent.resume(agentEvents(tl, signal), signal),
+		agent.resume(agentEvents(tl, signal, agent), signal),
 	);
 }
 
@@ -347,7 +347,7 @@ async function changeModel() {
 }
 
 function runAgent(timeline, text, signal) {
-	return agent.run(text, agentEvents(timeline, signal), signal);
+	return agent.run(text, agentEvents(timeline, signal, agent), signal);
 }
 
 async function runAsk(timeline, text, signal) {

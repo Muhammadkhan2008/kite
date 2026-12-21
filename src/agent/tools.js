@@ -229,15 +229,17 @@ async function readFileTool(args, { workspace }) {
 	return `${relative} (${all.length} lines)\n${body}`;
 }
 
-async function writeFileTool(args, { workspace }) {
+async function writeFileTool(args, { workspace, changes }) {
 	const { url, relative, parts } = resolvePath(workspace, args.path);
 	if (!parts.length) throw new Error("A file path is required");
 	const content = String(args.content ?? "");
+	changes?.record(url, relative, await currentText(url));
 	await writeText(workspace, parts, url, content);
+	changes?.wrote(url, content);
 	return `Wrote ${relative} (${content.split("\n").length} lines)`;
 }
 
-async function editFileTool(args, { workspace }) {
+async function editFileTool(args, { workspace, changes }) {
 	const { url, relative, parts } = resolvePath(workspace, args.path);
 	const text = await readText(url);
 	const oldText = String(args.old_text ?? "");
@@ -254,17 +256,30 @@ async function editFileTool(args, { workspace }) {
 		);
 	}
 	const updated = text.replace(oldText, () => String(args.new_text ?? ""));
+	changes?.record(url, relative, text);
 	await writeText(workspace, parts, url, updated);
+	changes?.wrote(url, updated);
 	const line = text.slice(0, text.indexOf(oldText)).split("\n").length;
 	return `Edited ${relative} at line ${line}`;
 }
 
-async function deletePath(args, { workspace }) {
+async function deletePath(args, { workspace, changes }) {
 	const { url, relative, parts } = resolvePath(workspace, args.path);
 	if (!parts.length) throw new Error("Refusing to delete the workspace root");
+	if (changes) {
+		const folder = !!(
+			await fsOperation(url)
+				.stat()
+				.catch(() => null)
+		)?.isDirectory;
+		changes.record(url, relative, folder ? null : await currentText(url), {
+			folder,
+		});
+	}
 	const open = editorManager.getFile(url, "uri");
 	if (open) open.remove(true);
 	await fsOperation(url).delete();
+	changes?.wrote(url, null);
 	return `Deleted ${relative}`;
 }
 
@@ -423,6 +438,33 @@ async function writeText(workspace, parts, url, content) {
 	if (await fs.exists()) await fs.writeFile(content);
 	else await fsOperation(folderUrl).createFile(name, content);
 	await openFile(Url.join(folderUrl, name), { render: true });
+}
+
+/** The file's text now (editor buffer first), or null if it does not exist. */
+async function currentText(url) {
+	if (editorManager.getFile(url, "uri")?.type === "editor")
+		return readText(url);
+	if (!(await fsOperation(url).exists())) return null;
+	return readText(url);
+}
+
+/**
+ * How Undo reads and restores files of one project.
+ * @param {{url: string}} workspace
+ */
+export function undoIo(workspace) {
+	return {
+		read: currentText,
+		write: (file, text) =>
+			writeText(workspace, file.path.split("/"), file.url, text),
+		async remove(file) {
+			const open = editorManager.getFile(file.url, "uri");
+			if (open) open.remove(true);
+			if (await fsOperation(file.url).exists()) {
+				await fsOperation(file.url).delete();
+			}
+		},
+	};
 }
 
 function clamp(value, min, max) {
