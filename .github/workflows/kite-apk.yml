@@ -3,6 +3,8 @@ name: Kite APK
 on:
   push:
     branches: [main]
+    # The Kite Cloud server (cloud/) deploys on its own; it is not in the APK.
+    paths-ignore: ["cloud/**"]
   workflow_dispatch:
 
 permissions:
