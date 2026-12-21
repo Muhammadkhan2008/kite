@@ -1,5 +1,33 @@
 # Change Log
 
+## v1.7.0
+
+Fixes from the tester's fourth review, a review card for the agent's edits, Kite Cloud, release signing and in-app updates.
+
+### Agent: review every change
+- When a task ends, a card lists every file it changed with +/- counts and a line diff.
+- **Keep** or **Undo** each file, or **Undo all** / **Keep all**. Undo puts files back as they were before the task and removes files the agent created.
+- If you edited a file after the agent, Undo asks first. The agent is told which files you undid.
+- The card also appears after an error or Stop, so half-finished work can be undone.
+
+### Kite Cloud (no API key)
+- Sign in with GitHub (a code; only your username is kept) and use the agent without your own key.
+- Shows the model, the daily limit, today's usage and the reset time. When the limit is used up the agent says so and when it resets.
+- Clear boundary: your project and commands stay on the phone; secret files (.env, keys, keystores) are never sent.
+- Delete your account and its usage list from the app.
+- Shown as Coming soon until the Kite Cloud server is live. The server is in `cloud/`.
+
+### Release signing and updates
+- Signed with Kite's release key (fingerprint in `release/signing-cert.sha256`). Moving from 1.6.0 needs a one-time reinstall: see `release/README.md`.
+- Kite checks for a new version (once a day when allowed, or Settings › App settings › Check for updates now), downloads it from GitHub, checks its SHA-256 and opens the installer.
+
+### Review 4 fixes
+- A stopped Run task started again on another port now really uses the new port (card URL, PORT, readiness check, Copy URL). Static files too.
+- Restart keeps the terminal panel open, even with one tab, and offers Retry if the new shell fails.
+- Two quick taps on + with seven tabs open stop at eight.
+- A model answer whose body drops after the first bytes is retried like a lost connection.
+- A failed web search (429, 503, captcha page) is reported as a failure, not as "No results".
+
 ## v1.6.0
 
 Fixes from the tester's third review, a smarter agent, terminal tabs and a built-in browser for the agent.
