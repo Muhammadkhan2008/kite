@@ -1,8 +1,8 @@
 {
   "name": "kite",
   "displayName": "Kite",
-  "version": "1.4.0",
-  "versionCode": 1038,
+  "version": "1.5.0",
+  "versionCode": 1039,
   "androidPackageId": "com.kite.editor",
   "appleAppId": "com.kite.editor",
   "description": "AI code editor (BYOK) with an Alpine Linux terminal and 25 built-in extensions for Android",

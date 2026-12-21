@@ -1,5 +1,34 @@
 # Change Log
 
+## v1.5.0
+
+Fixes from the tester's second review, plus the Run panel.
+
+### Run panel (new)
+- One place for every server Kite starts: project, folder, command, address (127.0.0.1), start time, status and live output.
+- Open, Copy URL, Restart and Stop per server. Stop ends only that server; other apps and terminals are left alone.
+- Running the same server again reuses the one that is already running.
+- If a port is used by something Kite did not start, Kite says so and offers a free port. It never kills it.
+- Static sites are served with UTF-8, so Hindi and other scripts show correctly.
+- Open it with Ctrl-Alt-R, or from Run project for dev servers. The agent uses it too (start_server, stop_server).
+
+### Project and Stop
+- Commands typed into the terminal by Kite (Run project, Git) run nothing if the project folder cannot be opened.
+- Closing the chosen project no longer silently picks another one. The chip shows "(closed)" until you choose.
+- Retry will not move a failed request to a different project; it offers to switch back or start a new task.
+- "Always" approvals reset when the permission mode changes, even mid-task.
+- Stop shows "Stop requested…" and tells you if Kite could not confirm the command ended.
+
+### Search, CLIs, launcher
+- Search says when matches were cut off, even inside one file, and says "No files could be searched" instead of "No matches" when nothing was readable.
+- CLI install and repair use the program's own exit code; a broken CLI is never marked installed. A failed npm uninstall keeps it listed with the error.
+- `kite .` requests split across output chunks are no longer lost, and the agent sees whether Kite opened the folder.
+
+### Other
+- Dev Tools (Ctrl-Alt-D) and Offline AI (Ctrl-Alt-O) shortcuts now open their pages.
+- Ollama install checks that the program starts and shows its package version.
+- Unit tests run on every push; the APK is published only when they pass.
+
 ## v1.4.0
 
 Fixes from the tester's review of 1.3.0.
