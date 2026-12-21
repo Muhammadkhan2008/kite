@@ -1,8 +1,14 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
+import {
+	otherProjectOfActiveFile,
+	projectFolder,
+	setProject,
+} from "agent/workspace";
 import { activeLanguage, selectedText } from "builtins/editorUtils";
 import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
+import { agentEvents, failureText } from "./agentEvents";
 import chat from "./client";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
@@ -193,22 +199,70 @@ async function send() {
 	if (tl.isEmpty) tl.clear();
 	composer.clear();
 	tl.userBubble(text);
+	if (mode === "agent") warnOtherProject(tl);
+	const agentMode = mode === "agent";
+	await execute(tl, agentMode, (signal) =>
+		agentMode ? runAgent(tl, text, signal) : runAsk(tl, text, signal),
+	);
+}
+
+/**
+ * Runs one request with a Stop button. When an agent task fails or is
+ * stopped, its finished steps stay in the conversation and Retry/Resume
+ * continues from there instead of starting over.
+ */
+async function execute(tl, agentMode, task) {
 	controller = new AbortController();
 	composer.setBusy(true);
-
 	try {
 		await startOfflineModel(tl);
-		if (mode === "agent") await runAgent(tl, text, controller.signal);
-		else await runAsk(tl, text, controller.signal);
+		await task(controller.signal);
 	} catch (error) {
 		const aborted = error?.name === "AbortError";
-		const message = aborted ? "Stopped." : error.message || String(error);
-		tl.notice(message, !aborted, aborted ? null : errorAction(message));
+		const message = aborted
+			? "Stopped. Nothing else will run."
+			: failureText(error);
+		const actions = [];
+		if (agentMode && agent.canResume) {
+			actions.push({
+				label: aborted ? "Resume" : "Retry",
+				run: () => resume(tl),
+			});
+		}
+		const fix = aborted ? null : errorAction(message);
+		if (fix) actions.push(fix);
+		tl.notice(message, !aborted, actions);
 	} finally {
 		controller = null;
 		tl.hideThinking();
 		composer.setBusy(false);
 	}
+}
+
+function resume(tl) {
+	if (controller) return;
+	tl.notice("Continuing from the last finished step…", false);
+	return execute(tl, true, (signal) =>
+		agent.resume(agentEvents(tl, signal), signal),
+	);
+}
+
+/** Points out when the open file belongs to another open project. */
+function warnOtherProject(tl) {
+	const other = otherProjectOfActiveFile();
+	if (!other) return;
+	const name = other.title || other.url.split("/").pop();
+	tl.notice(
+		`The open file is in "${name}", but the agent works in "${projectFolder()?.title || "the selected project"}".`,
+		false,
+		{
+			label: `Use ${name} next time`,
+			run: () => {
+				setProject(other.url);
+				toast(`Project: ${name}`);
+			},
+		},
+	);
 }
 
 /** Starts Ollama on this phone when it is the active provider. */
@@ -250,31 +304,8 @@ async function changeModel() {
 	if (await pickModel()) composer.refresh();
 }
 
-async function runAgent(timeline, text, signal) {
-	const cards = new Map();
-	await agent.run(
-		text,
-		{
-			onStep: () => timeline.showThinking(),
-			onText(reply) {
-				timeline.hideThinking();
-				timeline.assistant(reply);
-			},
-			onToolStart(call, tool) {
-				timeline.hideThinking();
-				cards.set(call.id, timeline.toolCard(call, tool));
-			},
-			onToolEnd(call, result) {
-				const $card = cards.get(call.id) || timeline.toolCard(call, null);
-				timeline.finishToolCard($card, result);
-			},
-			onApproval(call, tool) {
-				timeline.hideThinking();
-				return timeline.approval(call, tool, signal);
-			},
-		},
-		signal,
-	);
+function runAgent(timeline, text, signal) {
+	return agent.run(text, agentEvents(timeline, signal), signal);
 }
 
 async function runAsk(timeline, text, signal) {

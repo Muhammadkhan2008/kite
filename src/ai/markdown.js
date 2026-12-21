@@ -30,7 +30,65 @@ export function firstCodeBlock(text) {
 	return (match ? match[1] : text).replace(/\n$/, "");
 }
 
+/** Inline formatting, with Markdown tables turned into phone-sized cards. */
 function inline(text) {
+	const out = [];
+	const lines = text.split("\n");
+	let plain = [];
+	for (let i = 0; i < lines.length; i++) {
+		if (isRow(lines[i]) && isDivider(lines[i + 1])) {
+			const header = cells(lines[i]);
+			const rows = [];
+			i += 2;
+			while (i < lines.length && isRow(lines[i])) rows.push(cells(lines[i++]));
+			i--;
+			if (plain.length) out.push(format(plain.join("\n")));
+			plain = [];
+			out.push(table(header, rows));
+		} else {
+			plain.push(lines[i]);
+		}
+	}
+	if (plain.length) out.push(format(plain.join("\n")));
+	return out.join("");
+}
+
+function isRow(line) {
+	return /^\s*\|.*\|\s*$/.test(line || "");
+}
+
+function isDivider(line) {
+	return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line || "");
+}
+
+function cells(line) {
+	return line
+		.trim()
+		.replace(/^\||\|$/g, "")
+		.split("|")
+		.map((cell) => cell.trim());
+}
+
+function table(header, rows) {
+	const body = rows
+		.map(
+			(row) =>
+				`<div class='md-card'>${header
+					.map(
+						(name, index) =>
+							`<div><span class='md-key'>${span(name)}</span> ${span(row[index] || "")}</div>`,
+					)
+					.join("")}</div>`,
+		)
+		.join("");
+	return `<div class='md-table'>${body}</div>`;
+}
+
+function span(text) {
+	return format(text).replace(/<br>/g, " ");
+}
+
+function format(text) {
 	return escapeHtml(text)
 		.replace(/`([^`\n]+)`/g, "<code>$1</code>")
 		.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")

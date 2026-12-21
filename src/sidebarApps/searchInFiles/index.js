@@ -536,7 +536,16 @@ function formatSearchResultText(
 	limited,
 	continuation = false,
 ) {
-	const lines = continuation ? [] : [file.name];
+	// "app.js · src/components": the name plus its folder in the project.
+	const folder = /^[a-z]+:\/\//i.test(file.path || "")
+		? ""
+		: String(file.path || "")
+				.split("/")
+				.slice(0, -1)
+				.join("/");
+	const lines = continuation
+		? []
+		: [folder ? `${file.name} · ${folder}` : file.name];
 	for (const { result, preview } of displayRows) {
 		const row = result.position?.start?.row;
 		const lineNumber = Number.isInteger(row) ? `${row + 1}: ` : "";

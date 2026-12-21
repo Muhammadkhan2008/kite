@@ -28,7 +28,11 @@
 			displayName: "Kite",
 			debug: true,
 		}),
-		"Device.getDeviceInfo": () => ({ platform: "Android", version: "14", model: "Preview" }),
+		"Device.getDeviceInfo": () => ({
+			platform: "Android",
+			version: "14",
+			model: "Preview",
+		}),
 		"System.getFilesDir": () => "/data/user/0/com.preview/files",
 		"File.requestAllPaths": () => ({
 			applicationDirectory: "file:///android_asset/",
@@ -51,7 +55,13 @@
 				fileCall(action, args, id);
 				return true;
 			}
-			if (["System.get-intent", "System.set-intent-handler", "SDcard.watch file"].includes(`${service}.${action}`)) {
+			if (
+				[
+					"System.get-intent",
+					"System.set-intent-handler",
+					"SDcard.watch file",
+				].includes(`${service}.${action}`)
+			) {
 				return true;
 			}
 			if (service === "System" && action === "has-permission") {
@@ -85,7 +95,9 @@
 	const enc = new TextEncoder();
 	function norm(value) {
 		let path = String(value || "");
-		path = path.replace(/^.*__cdvfile_[a-z]+__/, "").replace(/^cdvfile:\/\/localhost\/[a-z]+/, "");
+		path = path
+			.replace(/^.*__cdvfile_[a-z]+__/, "")
+			.replace(/^cdvfile:\/\/localhost\/[a-z]+/, "");
 		path = path.replace(/^file:\/\//, "");
 		path = decodeURIComponent(path).replace(/\/+$/, "") || "/";
 		return path;
@@ -117,7 +129,15 @@
 		const fail = (code = 1) => reply(id, 2, code);
 		switch (action) {
 			case "requestAllFileSystems":
-				return ok([{ ...entry("/"), filesystemName: "root", name: "", fullPath: "/", nativeURL: "file:///" }]);
+				return ok([
+					{
+						...entry("/"),
+						filesystemName: "root",
+						name: "",
+						fullPath: "/",
+						nativeURL: "file:///",
+					},
+				]);
 			case "requestFileSystem":
 				return ok({ name: "root", root: entry("/") });
 			case "resolveLocalFileSystemURI": {
@@ -133,7 +153,12 @@
 				if (!fs.has(path)) {
 					if (!options.create) return fail(1);
 					ensureDir(path.split("/").slice(0, -1).join("/") || "/");
-					fs.set(path, action === "getDirectory" ? { dir: true } : { data: new Uint8Array(), mtime: Date.now() });
+					fs.set(
+						path,
+						action === "getDirectory"
+							? { dir: true }
+							: { data: new Uint8Array(), mtime: Date.now() },
+					);
 				} else if (options.create && options.exclusive) {
 					return fail(12);
 				}
@@ -143,14 +168,31 @@
 				const path = norm(args[0]);
 				const node = fs.get(path);
 				if (!node) return fail(1);
-				return ok({ name: path.split("/").pop(), size: node.data?.length || 0, lastModifiedDate: node.mtime || Date.now(), type: "text/plain", fullPath: path });
+				return ok({
+					name: path.split("/").pop(),
+					size: node.data?.length || 0,
+					lastModifiedDate: node.mtime || Date.now(),
+					type: "text/plain",
+					fullPath: path,
+				});
 			}
 			case "getParent":
-				return ok(entry(norm(args[0]).split("/").slice(0, -1).join("/") || "/"));
+				return ok(
+					entry(norm(args[0]).split("/").slice(0, -1).join("/") || "/"),
+				);
 			case "readEntries": {
 				const dir = norm(args[0]);
 				const prefix = dir === "/" ? "/" : `${dir}/`;
-				return ok([...fs.keys()].filter((key) => key !== dir && key.startsWith(prefix) && !key.slice(prefix.length).includes("/")).map(entry));
+				return ok(
+					[...fs.keys()]
+						.filter(
+							(key) =>
+								key !== dir &&
+								key.startsWith(prefix) &&
+								!key.slice(prefix.length).includes("/"),
+						)
+						.map(entry),
+				);
 			}
 			case "readAsArrayBuffer":
 			case "readAsBinaryString":
@@ -160,22 +202,34 @@
 				const node = fs.get(path);
 				if (!node || node.dir) return fail(1);
 				const bytes = node.data;
-				const start = typeof args[args.length - 2] === "number" ? args[args.length - 2] : 0;
-				const end = typeof args[args.length - 1] === "number" ? args[args.length - 1] : bytes.length;
+				const start =
+					typeof args[args.length - 2] === "number" ? args[args.length - 2] : 0;
+				const end =
+					typeof args[args.length - 1] === "number"
+						? args[args.length - 1]
+						: bytes.length;
 				const slice = bytes.slice(start, end);
 				let binary = "";
 				for (const byte of slice) binary += String.fromCharCode(byte);
 				if (action === "readAsText") return ok(new TextDecoder().decode(slice));
-				if (action === "readAsDataURL") return ok(`data:text/plain;base64,${btoa(binary)}`);
-				return ok({ kind: action === "readAsArrayBuffer" ? "arrayBuffer" : "binaryString", data: btoa(binary) });
+				if (action === "readAsDataURL")
+					return ok(`data:text/plain;base64,${btoa(binary)}`);
+				return ok({
+					kind: action === "readAsArrayBuffer" ? "arrayBuffer" : "binaryString",
+					data: btoa(binary),
+				});
 			}
 			case "write": {
 				const path = norm(args[0]);
 				const isBinary = args[3];
-				const bytes = isBinary ? Uint8Array.from(atob(args[1]), (c) => c.charCodeAt(0)) : enc.encode(String(args[1] ?? ""));
+				const bytes = isBinary
+					? Uint8Array.from(atob(args[1]), (c) => c.charCodeAt(0))
+					: enc.encode(String(args[1] ?? ""));
 				const node = fs.get(path) || { data: new Uint8Array() };
 				const position = args[2] || 0;
-				const merged = new Uint8Array(Math.max(node.data.length, position + bytes.length));
+				const merged = new Uint8Array(
+					Math.max(node.data.length, position + bytes.length),
+				);
 				merged.set(node.data.slice(0, position));
 				merged.set(bytes, position);
 				fs.set(path, { data: merged, mtime: Date.now() });
@@ -190,7 +244,8 @@
 			case "remove":
 			case "removeRecursively": {
 				const path = norm(args[0]);
-				for (const key of [...fs.keys()]) if (key === path || key.startsWith(`${path}/`)) fs.delete(key);
+				for (const key of [...fs.keys()])
+					if (key === path || key.startsWith(`${path}/`)) fs.delete(key);
 				return ok(null);
 			}
 			default:

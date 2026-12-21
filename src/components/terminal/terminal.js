@@ -22,6 +22,7 @@ import appSettings from "lib/settings";
 import { quotePosixShellArg } from "utils/shell";
 import LigaturesAddon from "./ligatures";
 import openTerminalLink from "./openTerminalLink";
+import guardedPaste from "./pasteGuard";
 import {
 	DEFAULT_TERMINAL_SETTINGS,
 	getTerminalSettings,
@@ -541,12 +542,30 @@ export default class TerminalComponent {
 	}
 
 	/**
+	 * Multi-line pastes from the keyboard ask where the text should go.
+	 * @param {HTMLElement} container
+	 */
+	guardKeyboardPaste(container) {
+		container.addEventListener(
+			"paste",
+			(event) => {
+				const text = event.clipboardData?.getData("text/plain") || "";
+				if (!/\n\s*\S/.test(text.trim())) return;
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				guardedPaste((value) => this.terminal?.paste(value), text);
+			},
+			true,
+		);
+	}
+
+	/**
 	 * Paste text from clipboard
 	 */
 	pasteFromClipboard() {
 		if (Bridge?.clipboard) {
 			Bridge.clipboard.paste((text) => {
-				this.terminal?.paste(text);
+				guardedPaste((value) => this.terminal?.paste(value), text);
 			});
 		}
 	}
@@ -589,6 +608,7 @@ export default class TerminalComponent {
 		try {
 			// Open first to ensure a stable renderer is attached
 			this.terminal.open(container);
+			this.guardKeyboardPaste(container);
 			this.updateBackgroundColor();
 			this.updateScrollbarVisibility(
 				getTerminalSettings().showScrollbar !== false,

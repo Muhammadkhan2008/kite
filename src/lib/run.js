@@ -48,6 +48,14 @@ async function run(
 			await codeRunner.default(activeFile);
 			return;
 		}
+		if (
+			!runFile &&
+			/\.js$/i.test(activeFile?.filename || "") &&
+			(await codeRunner.chooseJsTarget()) === "node"
+		) {
+			await codeRunner.default(activeFile);
+			return;
+		}
 	}
 
 	if (!isConsole && Url.extname(activeFile?.filename || "") === ".md") {

@@ -1,6 +1,7 @@
 import "./terminalTouchSelection.css";
 import select from "dialogs/select";
 import haptic from "utils/haptic";
+import guardedPaste from "./pasteGuard";
 
 const DEFAULT_MORE_OPTION_ID = "__acode_terminal_select_all__";
 const terminalMoreOptions = new Map();
@@ -1185,7 +1186,7 @@ export default class TerminalTouchSelection {
 	pasteFromClipboard() {
 		if (Bridge?.clipboard) {
 			Bridge.clipboard.paste((text) => {
-				this.terminal.paste(text);
+				guardedPaste((value) => this.terminal.paste(value), text);
 				this.forceClearSelection();
 			});
 		}

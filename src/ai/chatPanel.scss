@@ -185,9 +185,15 @@
     font-size: 12px;
     color: var(--ai-muted);
 
+    .ai-notice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .ai-notice-action {
       display: block;
-      margin-top: 8px;
       padding: 6px 12px;
       border: 0;
       border-radius: 8px;
@@ -411,6 +417,20 @@
       }
     }
 
+    .approval-where {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 4px 0;
+      font-size: 11px;
+      color: var(--ai-muted);
+      word-break: break-all;
+
+      .icon {
+        font-size: 13px;
+      }
+    }
+
     .approval-actions {
       display: flex;
       justify-content: flex-end;
@@ -489,4 +509,25 @@
 
 .ai-messages[hidden] {
   display: none !important;
+}
+
+.ai-chat {
+  .md-table {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0;
+  }
+
+  .md-card {
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+
+    .md-key {
+      color: var(--ai-muted);
+      font-weight: 600;
+    }
+  }
 }

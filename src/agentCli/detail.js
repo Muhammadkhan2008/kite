@@ -32,6 +32,11 @@ export default function cliDetail(cli, actions) {
 			<section>
 				<h2>Works with</h2>
 				<p>{keysText(cli)}</p>
+				<h2>What it does on its own</h2>
+				<p>
+					{cli.policy} Kite's "Ask first" setting covers only the Kite agent.
+					For step-by-step approval, run it in the terminal.
+				</p>
 				<h2>Two ways to use it</h2>
 				<ul>
 					<li>
@@ -63,6 +68,7 @@ export default function cliDetail(cli, actions) {
 	};
 	app.append(page);
 	render();
+	runner.verify(cli).then(render);
 	return page;
 
 	function render() {

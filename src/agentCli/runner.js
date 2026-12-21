@@ -1,7 +1,7 @@
 import vault from "devTools/vault";
 import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
-import { ensureAlpine, quote, start, stream } from "lib/alpine";
+import { capture, ensureAlpine, quote, start, stream } from "lib/alpine";
 import Url from "utils/Url";
 import { KEY_ENV } from "./clis";
 
@@ -18,6 +18,7 @@ const listeners = new Set();
 export default {
 	installed,
 	isInstalled,
+	verify,
 	install,
 	uninstall,
 	run,
@@ -25,6 +26,7 @@ export default {
 	missingKey,
 	credential,
 	terminalCommand,
+	projectPath,
 	onChange,
 };
 
@@ -41,11 +43,14 @@ function isInstalled(cli) {
 }
 
 /**
+ * Installs the CLI and only reports success once its program exists and
+ * answers --version.
  * @param {import("./clis").AgentCli} cli
  * @param {(line: string) => void} onLog
  */
 async function install(cli, onLog) {
 	await ensureAlpine();
+	const bin = quote(cli.bin);
 	const script = [
 		"set -e",
 		`echo "Installing system packages…"`,
@@ -53,15 +58,63 @@ async function install(cli, onLog) {
 		`apk add --no-cache ${SYSTEM_PACKAGES}`,
 		`echo "Installing ${cli.npm}…"`,
 		`npm install -g --no-fund --no-audit ${cli.npm}`,
-		`echo "Installed: $(${cli.bin} --version 2>/dev/null | head -n 1)"`,
+		"set +e",
+		`hash -r; path=$(command -v ${bin}) || { echo "${cli.bin} was not found after installing"; exit 4; }`,
+		`version=$(${bin} --version 2>&1 | head -n 1); status=$?`,
+		`if [ $status -ne 0 ] || [ -z "$version" ]; then echo "${cli.bin} is installed at $path but does not start: $version"; exit 5; fi`,
+		`echo "Installed: $version ($path)"`,
 	].join("\n");
-	const code = await stream(script, onLog);
-	if (code !== 0) throw new Error(`Install failed (exit code ${code})`);
+	const tail = [];
+	const code = await stream(script, (line) => {
+		tail.push(line);
+		if (tail.length > 4) tail.shift();
+		onLog(line);
+	});
+	if (code !== 0) {
+		save(installed().filter((id) => id !== cli.id));
+		throw new Error(
+			`Install failed (exit code ${code}): ${tail.slice(-2).join(" ")}`,
+		);
+	}
 	save([...new Set([...installed(), cli.id])]);
 }
 
+/** Checks the program is really there, fixing the saved state if not. */
+async function verify(cli) {
+	if (!globalThis.Executor) return isInstalled(cli);
+	try {
+		const { output } = await capture(
+			`command -v ${quote(cli.bin)} >/dev/null 2>&1 && echo present || echo missing`,
+		);
+		const present = output.includes("present");
+		if (present !== isInstalled(cli)) {
+			save(
+				present
+					? [...new Set([...installed(), cli.id])]
+					: installed().filter((id) => id !== cli.id),
+			);
+		}
+		return present;
+	} catch {
+		return isInstalled(cli);
+	}
+}
+
+/** Removes the CLI; the state changes only when the program is really gone. */
 async function uninstall(cli, onLog) {
-	await stream(`npm uninstall -g ${cli.npm}`, onLog).catch(() => {});
+	const lines = [];
+	const code = await stream(
+		`npm uninstall -g ${cli.npm}; hash -r; if command -v ${quote(cli.bin)} >/dev/null 2>&1; then echo "${cli.bin} is still installed"; exit 6; fi`,
+		(line) => {
+			lines.push(line);
+			onLog(line);
+		},
+	);
+	if (code !== 0) {
+		throw new Error(
+			`Could not remove ${cli.name} (exit code ${code}): ${lines.slice(-2).join(" ")}`,
+		);
+	}
 	save(installed().filter((id) => id !== cli.id));
 }
 
@@ -75,7 +128,7 @@ async function run(cli, prompt, { cwd, resume, onOutput }) {
 	const script = [
 		`. ${quote(envFile)} && rm -f ${quote(envFile)}`,
 		"export USE_BUILTIN_RIPGREP=0 TERM=dumb NO_COLOR=1 CI=1",
-		`cd ${quote(cwd || "/public")} 2>/dev/null || cd ~`,
+		`cd ${quote(cwd || "/public")} || { echo "Could not open the project folder ${cwd || "/public"}. Nothing was run." >&2; exit 97; }`,
 		cli.login ? `${cli.login} || true` : "",
 		`${cli.command(prompt, resume)} </dev/null`,
 	]
@@ -91,7 +144,17 @@ async function run(cli, prompt, { cwd, resume, onOutput }) {
 async function terminalCommand(cli, cwd) {
 	await ensureAlpine();
 	const envFile = await writeEnv(cli);
-	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; export USE_BUILTIN_RIPGREP=0; cd ${quote(cwd || "/public")} 2>/dev/null || cd ~; ${cli.login ? `${cli.login}; ` : ""}exec ${cli.interactive})`;
+	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; export USE_BUILTIN_RIPGREP=0; cd ${quote(cwd || "/public")} || { echo "Could not open ${cwd || "/public"}; nothing was started."; exit 97; }; ${cli.login ? `${cli.login}; ` : ""}exec ${cli.interactive})`;
+}
+
+/** The project folder inside Alpine; refuses instead of using another one. */
+function projectPath(workspace) {
+	if (!workspace.terminalPath) {
+		throw new Error(
+			`"${workspace.name}" is not reachable from the terminal (opened with the Android folder picker). Open it from phone storage to use CLIs there.`,
+		);
+	}
+	return workspace.terminalPath;
 }
 
 function stop(id) {

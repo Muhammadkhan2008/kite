@@ -4,6 +4,8 @@ const state = vi.hoisted(() => ({
 	replies: [],
 	permissionMode: "edits",
 	ran: [],
+	project: "file:///w",
+	onRun: null,
 }));
 
 vi.mock("ai/config", () => ({
@@ -18,7 +20,7 @@ vi.mock("agent/adapters", () => ({
 }));
 vi.mock("agent/workspace", () => ({
 	getWorkspace: async () => ({
-		url: "file:///w",
+		url: state.project,
 		name: "w",
 		terminalPath: "/w",
 	}),
@@ -32,6 +34,7 @@ vi.mock("agent/tools", () => {
 		title: () => name,
 		run: async () => {
 			state.ran.push(name);
+			state.onRun?.(name);
 			return `${name} done`;
 		},
 	});
@@ -70,6 +73,8 @@ describe("agent loop", () => {
 	beforeEach(() => {
 		state.ran = [];
 		state.permissionMode = "edits";
+		state.project = "file:///w";
+		state.onRun = null;
 	});
 
 	it("runs tools until the model answers, asking only for commands in edits mode", async () => {
@@ -139,5 +144,64 @@ describe("agent loop", () => {
 		const autoEvents = events("deny");
 		await fresh.run("task", autoEvents);
 		expect(autoEvents.approvals).toEqual([]);
+	});
+
+	it("scopes 'always' to one project and restarts the chat on a project change", async () => {
+		state.permissionMode = "ask";
+		const agent = new Agent();
+		const ev = events("always");
+		let changed = 0;
+		ev.onProjectChange = () => changed++;
+		state.replies = [
+			{ text: "", toolCalls: [call("1", "run_command")] },
+			{ text: "a", toolCalls: [] },
+		];
+		await agent.run("in A", ev);
+		state.project = "file:///b";
+		state.replies = [
+			{ text: "", toolCalls: [call("2", "run_command")] },
+			{ text: "b", toolCalls: [] },
+		];
+		await agent.run("in B", ev);
+		expect(ev.approvals).toEqual(["run_command", "run_command"]);
+		expect(changed).toBe(1);
+		expect(agent.messages[0].content).toBe("in B");
+	});
+
+	it("stops before the next tool once the task is stopped", async () => {
+		const controller = new AbortController();
+		state.onRun = () => controller.abort();
+		state.replies = [
+			{
+				text: "",
+				toolCalls: [call("1", "read_file"), call("2", "write_file")],
+			},
+			{ text: "never", toolCalls: [] },
+		];
+		const agent = new Agent();
+		await expect(
+			agent.run("task", events(), controller.signal),
+		).rejects.toMatchObject({ name: "AbortError" });
+		expect(state.ran).toEqual(["read_file"]);
+		const results = agent.messages.at(-1).results;
+		expect(results.map((result) => result.content)).toEqual([
+			"read_file done",
+			"Not run: the user stopped the task.",
+		]);
+		expect(agent.canResume).toBe(true);
+	});
+
+	it("resumes after a failed request without repeating finished tools", async () => {
+		state.replies = [{ text: "", toolCalls: [call("1", "write_file")] }];
+		const agent = new Agent();
+		await expect(agent.run("task", events())).rejects.toThrow();
+		expect(state.ran).toEqual(["write_file"]);
+		expect(agent.canResume).toBe(true);
+		state.replies = [{ text: "done", toolCalls: [] }];
+		const ev = events();
+		await agent.resume(ev);
+		expect(state.ran).toEqual(["write_file"]);
+		expect(ev.texts).toEqual(["done"]);
+		expect(agent.canResume).toBe(false);
 	});
 });

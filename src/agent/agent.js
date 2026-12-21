@@ -17,7 +17,8 @@ const MAX_STEPS = 40;
  * @property {(text: string) => void} onText model wrote text
  * @property {(call: object, tool: object) => void} onToolStart
  * @property {(call: object, result: {content: string, isError: boolean}) => void} onToolEnd
- * @property {(call: object, tool: object) => Promise<"allow"|"always"|"deny">} onApproval
+ * @property {(call: object, tool: object, workspace: object) => Promise<"allow"|"always"|"deny">} onApproval
+ * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
  * @property {(step: number) => void} [onStep]
  */
 
@@ -27,8 +28,10 @@ const MAX_STEPS = 40;
 export default class Agent {
 	/** @type {import("./adapters").AgentMessage[]} */
 	messages = [];
-	/** Tools the user allowed for the rest of the session. */
+	/** Grants from "Always", keyed by project, permission mode and tool. */
 	alwaysAllowed = new Set();
+	/** URL of the project this conversation belongs to. */
+	project = null;
 
 	/**
 	 * Runs the agent until it answers without calling a tool.
@@ -37,8 +40,46 @@ export default class Agent {
 	 * @param {AbortSignal} signal
 	 */
 	async run(prompt, events, signal) {
-		const workspace = await getWorkspace();
+		const workspace = await this.#workspace(events);
 		this.messages.push({ role: "user", content: prompt });
+		await this.#loop(workspace, events, signal);
+	}
+
+	/**
+	 * Continues after a failed or stopped request without repeating finished
+	 * tool calls: the conversation already holds their results.
+	 */
+	async resume(events, signal) {
+		if (!this.canResume) throw new Error("Nothing to resume");
+		const workspace = await this.#workspace(events);
+		await this.#loop(workspace, events, signal);
+	}
+
+	/** True when the last turn ended before the model gave its answer. */
+	get canResume() {
+		const last = this.messages[this.messages.length - 1];
+		return !!last && last.role !== "assistant";
+	}
+
+	reset() {
+		this.messages = [];
+		this.alwaysAllowed.clear();
+		this.project = null;
+	}
+
+	async #workspace(events) {
+		const workspace = await getWorkspace();
+		if (this.project && this.project !== workspace.url) {
+			const pending = this.messages[this.messages.length - 1];
+			this.reset();
+			if (pending?.role === "user") this.messages.push(pending);
+			events.onProjectChange?.(workspace);
+		}
+		this.project = workspace.url;
+		return workspace;
+	}
+
+	async #loop(workspace, events, signal) {
 		const system = systemPrompt(workspace);
 		const specs = tools.map(({ name, description, parameters }) => ({
 			name,
@@ -47,6 +88,7 @@ export default class Agent {
 		}));
 
 		for (let step = 1; step <= MAX_STEPS; step++) {
+			throwIfAborted(signal);
 			events.onStep?.(step);
 			const reply = await complete({
 				system,
@@ -54,6 +96,7 @@ export default class Agent {
 				tools: specs,
 				signal,
 			});
+			throwIfAborted(signal);
 			this.messages.push({
 				role: "assistant",
 				content: reply.text,
@@ -71,19 +114,25 @@ export default class Agent {
 			}
 
 			const results = [];
-			for (const call of reply.toolCalls) {
-				results.push(await this.#runTool(call, workspace, events, signal));
+			try {
+				for (const call of reply.toolCalls) {
+					throwIfAborted(signal);
+					results.push(await this.#runTool(call, workspace, events, signal));
+				}
+			} finally {
+				// Every call gets a result, so the conversation stays valid and a
+				// resume never repeats a finished action.
+				for (const call of reply.toolCalls.slice(results.length)) {
+					results.push(
+						toolResult(call, "Not run: the user stopped the task.", true),
+					);
+				}
+				this.messages.push({ role: "tool", results });
 			}
-			this.messages.push({ role: "tool", results });
 		}
 		events.onText(
 			`Stopped after ${MAX_STEPS} steps. Say "continue" to let me keep going.`,
 		);
-	}
-
-	reset() {
-		this.messages = [];
-		this.alwaysAllowed.clear();
 	}
 
 	async #runTool(call, workspace, events, signal) {
@@ -91,9 +140,12 @@ export default class Agent {
 		if (!tool) {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
 		}
-		if (this.#needsApproval(tool)) {
-			const decision = await events.onApproval(call, tool);
-			if (decision === "always") this.alwaysAllowed.add(tool.name);
+		if (this.#needsApproval(tool, workspace)) {
+			const decision = await events.onApproval(call, tool, workspace);
+			throwIfAborted(signal);
+			if (decision === "always") {
+				this.alwaysAllowed.add(grantKey(tool, workspace));
+			}
 			if (decision === "deny") {
 				const result = toolResult(call, "The user declined this action.", true);
 				events.onToolEnd(call, result);
@@ -106,20 +158,41 @@ export default class Agent {
 			const content = await tool.run(call.args || {}, { workspace, signal });
 			result = toolResult(call, content, false);
 		} catch (error) {
-			if (error?.name === "AbortError") throw error;
+			if (error?.name === "AbortError" || signal?.aborted) {
+				events.onToolEnd(call, toolResult(call, "Stopped.", true));
+				throw abortError();
+			}
 			result = toolResult(call, `Error: ${error?.message || error}`, true);
 		}
 		events.onToolEnd(call, result);
 		return result;
 	}
 
-	#needsApproval(tool) {
-		if (tool.risk === "read" || this.alwaysAllowed.has(tool.name)) return false;
-		const mode = aiConfig.value.permissionMode || "edits";
+	#needsApproval(tool, workspace) {
+		if (tool.risk === "read") return false;
+		if (this.alwaysAllowed.has(grantKey(tool, workspace))) return false;
+		const mode = permissionMode();
 		if (mode === "auto") return false;
 		if (mode === "edits") return tool.risk === "command";
 		return true;
 	}
+}
+
+/** An "Always" only covers one tool, in one project, under one mode. */
+function grantKey(tool, workspace) {
+	return `${workspace.url}\n${permissionMode()}\n${tool.name}`;
+}
+
+function permissionMode() {
+	return aiConfig.value.permissionMode || "edits";
+}
+
+function throwIfAborted(signal) {
+	if (signal?.aborted) throw abortError();
+}
+
+function abortError() {
+	return Object.assign(new Error("Stopped"), { name: "AbortError" });
 }
 
 function toolResult(call, content, isError) {
@@ -137,6 +210,7 @@ function systemPrompt(workspace) {
 				: " The terminal cannot reach it (storage-access folder), so commands run in /public."
 		}`,
 		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish, start_in_terminal for servers and watchers.",
+		"Processes: stop only what you started, by the PID you saved (e.g. `cmd & echo $! > .kite-pid`). Never use pkill, killall or `pgrep -f ... | kill`: they can stop other projects. If a port is busy, report what holds it instead of killing it.",
 		"Rules: look before you change (list_files, read_file). Prefer edit_file for small changes and write_file for new files. Write complete, working code, never placeholders. After a change, verify it by running it or its tests when possible. Keep messages short; the user reads on a phone. Finish with a brief summary of what you did.",
 		custom ? `User instructions:\n${custom}` : "",
 	]

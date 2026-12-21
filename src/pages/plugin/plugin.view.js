@@ -102,8 +102,11 @@ export default (props) => {
 			? JSON.parse(contributorsRaw)
 			: contributorsRaw;
 
+	// Only paid plugins have a purchase to restore; free ones skip the notice.
 	const showPurchaseWarning =
-		platform.pluginPurchases && !helpers.shouldAllowExternalPurchase();
+		!!props.isPaid &&
+		platform.pluginPurchases &&
+		!helpers.shouldAllowExternalPurchase();
 	const applyReviewStats = (nextStats) => {
 		reviewStats = nextStats;
 		rating = getRatingLabel(reviewStats.votesUp, reviewStats.votesDown);

@@ -15,6 +15,7 @@
  * @property {string} homepage
  * @property {(prompt: string, resume: boolean) => string} command
  * @property {string} interactive command that opens its full-screen UI
+ * @property {string} policy what the sidebar chat lets the CLI do on its own
  * @property {(provider: string, key: string, model: string) => Record<string, string>} [env]
  * @property {string} [login] runs before each message, e.g. to store the key
  */
@@ -40,6 +41,8 @@ export default [
 				? `codex exec --skip-git-repo-check --full-auto resume --last ${quote(prompt)}`
 				: `codex exec --skip-git-repo-check --full-auto ${quote(prompt)}`,
 		interactive: "codex",
+		policy:
+			"Edits files and runs commands in the project without asking (--full-auto).",
 	},
 	{
 		id: "claude",
@@ -64,6 +67,8 @@ export default [
 		command: (prompt, resume) =>
 			`claude -p ${resume ? "-c " : ""}--permission-mode acceptEdits ${quote(prompt)}`,
 		interactive: "claude",
+		policy:
+			"Edits files without asking; commands it is not allowed to run are refused (acceptEdits).",
 	},
 	{
 		id: "gemini",
@@ -77,6 +82,7 @@ export default [
 		providers: ["gemini"],
 		command: (prompt) => `gemini --yolo -p ${quote(prompt)}`,
 		interactive: "gemini",
+		policy: "Approves every edit and command by itself (--yolo).",
 	},
 	{
 		id: "qwen",
@@ -103,6 +109,7 @@ export default [
 		},
 		command: (prompt) => `qwen --yolo -p ${quote(prompt)}`,
 		interactive: "qwen",
+		policy: "Approves every edit and command by itself (--yolo).",
 	},
 	{
 		id: "opencode",
@@ -117,6 +124,8 @@ export default [
 		command: (prompt, resume) =>
 			`opencode run ${resume ? "-c " : ""}${quote(prompt)}`,
 		interactive: "opencode",
+		policy:
+			"Follows OpenCode's own permission settings, which allow edits and commands by default.",
 	},
 	{
 		id: "copilot",
@@ -133,6 +142,7 @@ export default [
 		command: (prompt, resume) =>
 			`copilot ${resume ? "--continue " : ""}--allow-all-tools -p ${quote(prompt)}`,
 		interactive: "copilot",
+		policy: "Allows every tool without asking (--allow-all-tools).",
 	},
 ];
 

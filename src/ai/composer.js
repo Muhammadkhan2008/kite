@@ -1,5 +1,5 @@
 import "./composer.scss";
-import { getWorkspace } from "agent/workspace";
+import { chooseProject, getWorkspace, onProjectChange } from "agent/workspace";
 import toast from "components/toast";
 import aiConfig from "./config";
 
@@ -75,7 +75,14 @@ export default function createComposer({
 			<div className="ai-box">
 				{$input}
 				<div className="ai-toolbar">
-					<span className="ai-chip" title="Workspace">
+					<span
+						className="ai-chip"
+						title="Project the agent works in. Tap to switch."
+						onclick={async () => {
+							await chooseProject();
+							refresh();
+						}}
+					>
 						<span className="icon folder-outline"></span>
 						{$workspace}
 					</span>
@@ -89,13 +96,17 @@ export default function createComposer({
 	);
 
 	const unsubscribe = aiConfig.onChange(refresh);
+	const unsubscribeProject = onProjectChange(refresh);
 	refresh();
 
 	return {
 		$el,
 		$input,
 		refresh,
-		dispose: unsubscribe,
+		dispose() {
+			unsubscribe();
+			unsubscribeProject();
+		},
 		setBusy(value) {
 			busy = value;
 			$sendIcon.className = `icon ${busy ? "stop" : "arrow_upward"}`;

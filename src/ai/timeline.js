@@ -50,23 +50,34 @@ export default class Timeline {
 	/**
 	 * @param {string} text
 	 * @param {boolean} [isError]
-	 * @param {{label: string, run: () => void}} [action] button under the text
+	 * @param {{label: string, run: () => void}|Array<{label: string, run: () => void}>} [actions] buttons under the text
 	 */
-	notice(text, isError, action) {
-		return this.#append(
+	notice(text, isError, actions) {
+		const list = [actions].flat().filter(Boolean);
+		const $notice = (
 			<div className={`ai-notice${isError ? " error" : ""}`}>
 				<span>{text}</span>
-				{action && (
-					<button
-						type="button"
-						className="ai-notice-action"
-						onclick={action.run}
-					>
-						{action.label}
-					</button>
-				)}
-			</div>,
+			</div>
 		);
+		if (list.length) {
+			$notice.append(
+				<div className="ai-notice-actions">
+					{list.map((action) => (
+						<button
+							type="button"
+							className="ai-notice-action"
+							onclick={() => {
+								$notice.querySelector(".ai-notice-actions")?.remove();
+								action.run();
+							}}
+						>
+							{action.label}
+						</button>
+					))}
+				</div>,
+			);
+		}
+		return this.#append($notice);
 	}
 
 	custom($el) {
@@ -131,8 +142,9 @@ export default class Timeline {
 	 * Shows an approval card and resolves with the user's decision.
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */
-	approval(call, tool, signal) {
+	approval(call, tool, signal, workspace) {
 		const approved = this.#approved;
+		const where = workspace?.terminalPath || workspace?.name || "";
 		return new Promise((resolve) => {
 			const $label = (
 				<span className="approval-label">Needs your approval</span>
@@ -145,9 +157,10 @@ export default class Timeline {
 					<button
 						type="button"
 						className="always"
+						title="Allow this kind of action without asking, only in this project"
 						onclick={() => decide("always")}
 					>
-						Always
+						{workspace?.name ? `Always in ${workspace.name}` : "Always"}
 					</button>
 					<button
 						type="button"
@@ -162,7 +175,15 @@ export default class Timeline {
 				<div className="tool-card approval">
 					{$label}
 					<div className="tool-head">{toolHead(call, tool)}</div>
-					<pre className="tool-details">{argumentPreview(call)}</pre>
+					{argumentPreview(call) && (
+						<pre className="tool-details">{argumentPreview(call)}</pre>
+					)}
+					{where && call.name !== "start_in_terminal" && (
+						<span className="approval-where">
+							<span className="icon folder-outline"></span>
+							{where}
+						</span>
+					)}
 					{$actions}
 				</div>
 			);
@@ -221,7 +242,10 @@ function reuseApprovalCard($card) {
 	const $head = $card.querySelector(".tool-head");
 	$head.append(<span className="tool-state"></span>);
 	$head.onclick = () => toggleDetails($card);
-	$card.querySelector(".tool-details").hidden = true;
+	const $details =
+		$card.querySelector(".tool-details") ||
+		$card.appendChild(<pre className="tool-details"></pre>);
+	$details.hidden = true;
 	return $card;
 }
 

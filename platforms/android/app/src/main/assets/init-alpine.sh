@@ -194,13 +194,18 @@ exit $status
 INSTALL
     chmod +x "$ALPINE_ROOT/usr/local/bin/kite-install"
 
-    # Create kite CLI tool
-    if [ ! -e "$ALPINE_ROOT/usr/local/bin/kite" ]; then
+    # Create the kite CLI tool. Kite owns it: an older Kite copy is upgraded,
+    # a launcher the user replaced (no Kite header) is left alone.
+    KITE_BIN="$ALPINE_ROOT/usr/local/bin/kite"
+    if [ ! -e "$KITE_BIN" ] || { grep -q '^# kite - Open files/folders in Kite editor' "$KITE_BIN" && ! grep -q 'kite-launcher-v2' "$KITE_BIN"; }; then
         mkdir -p "$ALPINE_ROOT/usr/local/bin"
-        cat <<'KITE_CLI' > "$ALPINE_ROOT/usr/local/bin/kite"
+        cat <<'KITE_CLI' > "$KITE_BIN"
 #!/bin/bash
 # kite - Open files/folders in Kite editor
-# Uses OSC escape sequences to communicate with the Kite terminal
+# kite-launcher-v2
+# In a Kite terminal the request goes to the terminal as OSC 7777. Background
+# runs (agent commands, CLI chats) set KITE_BACKGROUND and Kite reads the
+# request from stdout. Anywhere else nothing can receive it, so kite fails.
 
 usage() {
     echo "Usage: kite [file/folder...]"
@@ -215,46 +220,65 @@ usage() {
 }
 
 get_abs_path() {
-    local path="$1"
-    local abs_path=""
-
+    local path="$1" abs_path=""
     if command -v realpath >/dev/null 2>&1; then
         abs_path=$(realpath -- "$path" 2>/dev/null)
     fi
-
     if [[ -z "$abs_path" ]]; then
         if [[ -d "$path" ]]; then
             abs_path=$(cd -- "$path" 2>/dev/null && pwd -P)
-        elif [[ -e "$path" ]]; then
-            local dir_name file_name
-            dir_name=$(dirname -- "$path")
-            file_name=$(basename -- "$path")
-            abs_path="$(cd -- "$dir_name" 2>/dev/null && pwd -P)/$file_name"
         elif [[ "$path" == /* ]]; then
             abs_path="$path"
         else
             abs_path="$PWD/$path"
         fi
     fi
-
     echo "$abs_path"
 }
 
-open_in_kite() {
-    local path=$(get_abs_path "$1")
-    local type="file"
-    [[ -d "$path" ]] && type="folder"
+send_request() {
+    local sequence
+    sequence=$(printf '\e]7777;open;%s;%s\a' "$1" "$2")
+    if [[ -n "$KITE_BACKGROUND" ]]; then
+        printf '%s' "$sequence"
+        return 0
+    fi
+    if [[ -t 1 ]]; then
+        printf '%s' "$sequence"
+        return 0
+    fi
+    if { printf '%s' "$sequence" > /dev/tty; } 2>/dev/null; then
+        return 0
+    fi
+    return 1
+}
 
-    # Send OSC 7777 escape sequence: \e]7777;cmd;type;path\a
-    # The terminal component will intercept and handle this
-    printf '\e]7777;open;%s;%s\a' "$type" "$path"
+open_in_kite() {
+    local path type="file"
+    path=$(get_abs_path "$1")
+    [[ -d "$path" ]] && type="folder"
+    case "$path" in
+        /public*|/sdcard*|/storage*|/home*|/root*|/tmp*) ;;
+        *)
+            echo "kite: $path is outside your folders; Kite only opens /sdcard, /storage, /public, /home, /root or /tmp" >&2
+            return 1
+            ;;
+    esac
+    if send_request "$type" "$path"; then
+        echo "kite: asked Kite to open $type $path" >&2
+        return 0
+    fi
+    echo "kite: not running inside a Kite terminal, so nothing was opened." >&2
+    echo "kite: run it in a Kite terminal tab, or open $path from the Kite file explorer." >&2
+    return 2
 }
 
 if [[ $# -eq 0 ]]; then
     open_in_kite "."
-    exit 0
+    exit $?
 fi
 
+status=0
 for arg in "$@"; do
     case "$arg" in
         -h|--help)
@@ -263,25 +287,26 @@ for arg in "$@"; do
             ;;
         *)
             if [[ -e "$arg" ]]; then
-                open_in_kite "$arg"
+                open_in_kite "$arg" || status=$?
             else
-                echo "Error: '$arg' does not exist" >&2
-                exit 1
+                echo "kite: '$arg' does not exist" >&2
+                status=1
             fi
             ;;
     esac
 done
+exit $status
 KITE_CLI
-        chmod +x "$ALPINE_ROOT/usr/local/bin/kite"
+        chmod +x "$KITE_BIN"
     fi
 
     # Create initrc if it doesn't exist
     #initrc runs in bash so we can use bash features
 # initrc belongs to Kite (users customise ~/.bashrc), so a newer version
 # replaces it.
-if ! grep -q 'kite-initrc-v2' "$ALPINE_ROOT/initrc" 2>/dev/null; then
+if ! grep -q 'kite-initrc-v3' "$ALPINE_ROOT/initrc" 2>/dev/null; then
     cat <<'EOF' > "$ALPINE_ROOT/initrc"
-# kite-initrc-v2
+# kite-initrc-v3
 # Source rc files if they exist
 
 if [ -f "/etc/profile" ]; then
@@ -408,34 +433,44 @@ if [ -d /sdcard ] || [ -d /storage ]; then
     unset __kite_existing_debug_trap __kite_existing_cmd
 fi
 
-# Command-not-found handler: finds the package and offers to install it.
+# Command-not-found handler. Offers a package only for words that look like
+# commands typed at the prompt: pasted code (const, age:, Create(...)) gets
+# the plain bash message and no install advice.
 command_not_found_handle() {
     local cmd="$1" pkg="" answer=""
     local green="\e[1;32m" reset="\e[0m"
 
-    pkg=$(apk search -x "cmd:$cmd" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
-
-    if [ -z "$pkg" ]; then
-        echo "'$cmd' is not installed and no Alpine package provides it." >&2
-        echo "Try: pip install $cmd  or  npm i -g $cmd" >&2
+    case "$cmd" in
+        const|let|var|function|return|import|export|class|async|await|new|this|true|false|null|undefined|def|elif|print|from|public|private|static|void|int|package|module|require|console.*|document.*|window.*)
+            echo "bash: $cmd: command not found (this looks like code; paste it into a file instead)" >&2
+            return 127
+            ;;
+    esac
+    if ! [[ "$cmd" =~ ^[a-z0-9][a-z0-9._+-]*$ ]] || ! [ -t 0 ] || ! [ -t 1 ]; then
+        echo "bash: $cmd: command not found" >&2
         return 127
     fi
 
-    if [ -t 0 ] && [ -t 1 ]; then
-        printf "'%s' is not installed. Install ${green}%s${reset} now? [Y/n] " "$cmd" "$pkg" >&2
-        read -r answer
-        case "$answer" in
-            ""|y|Y|yes)
-                if apk add "$pkg"; then
-                    hash -r
-                    "$@"
-                    return $?
-                fi
-                ;;
-        esac
-    else
-        echo -e "'$cmd' is not installed. Install it with:\n ${green}apk add $pkg${reset}" >&2
+    pkg=$(apk search -x "cmd:$cmd" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
+    if [ -z "$pkg" ]; then
+        echo "bash: $cmd: command not found" >&2
+        return 127
     fi
+
+    printf "'%s' is not installed. It is in the Alpine package ${green}%s${reset}.\nDownload and install it now? [y/N] " "$cmd" "$pkg" >&2
+    read -r answer
+    case "$answer" in
+        y|Y|yes)
+            if apk add "$pkg"; then
+                hash -r
+                "$@"
+                return $?
+            fi
+            ;;
+        *)
+            echo "Not installed. Install later with: apk add $pkg" >&2
+            ;;
+    esac
     return 127
 }
 

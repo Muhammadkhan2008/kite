@@ -2,7 +2,9 @@
 (() => {
 	const ID = "kite.tools.stats";
 	function stats(text) {
-		const lines = text ? text.split("\n") : [];
+		// A final newline ends the last line; it does not start a new one
+		// (same count as `wc -l` plus a last line without a newline).
+		const lines = text ? text.replace(/\r?\n$/, "").split(/\r?\n/) : [];
 		const words = (text.match(/[\p{L}\p{N}_'-]+/gu) || []).length;
 		return {
 			lines: lines.length,

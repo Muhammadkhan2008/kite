@@ -19,6 +19,7 @@ export default {
 	isRunning,
 	ensureRunning,
 	stopServer,
+	freeSpace,
 	models,
 	pull,
 	remove,
@@ -59,9 +60,18 @@ async function install(onLog) {
 		`apk add --no-cache --repository=${REPO}/main --repository=${REPO}/community ollama libstdc++ libgcc; fi`,
 		'echo "Installed: $(ollama --version 2>&1 | tail -n 1)"',
 	].join("\n");
-	const code = await stream(script, onLog);
+	const tail = [];
+	const code = await stream(script, (line) => {
+		tail.push(line);
+		if (tail.length > 6) tail.shift();
+		onLog(line);
+	});
 	if (code === 3) throw new Error("Ollama needs a 64-bit (arm64) phone");
-	if (code !== 0) throw new Error(`Ollama install failed (exit code ${code})`);
+	if (code !== 0) {
+		throw new Error(
+			`Ollama install failed (exit code ${code}). Last output:\n${redact(tail.join("\n"))}`,
+		);
+	}
 }
 
 async function isRunning() {
@@ -110,10 +120,35 @@ async function startServer(onLog) {
 	throw new Error(`Ollama did not start${last ? `: ${last}` : ""}`);
 }
 
+/**
+ * Stops the server Kite started. A server started elsewhere (for example by
+ * hand in a terminal) is not Kite's to stop, so it is left running.
+ * @returns {Promise<{stopped: boolean, external: boolean}>}
+ */
 async function stopServer() {
-	if (serverId) await stop(serverId);
-	serverId = null;
-	await capture("pkill -x ollama || true").catch(() => {});
+	if (serverId) {
+		const id = serverId;
+		serverId = null;
+		await stop(id);
+		return { stopped: true, external: false };
+	}
+	return { stopped: false, external: await isRunning() };
+}
+
+/** Free space inside Alpine, e.g. "3.1G", or "" when unknown. */
+async function freeSpace() {
+	try {
+		const { output } = await capture("df -h / | awk 'NR==2 {print $4}'");
+		return output.trim();
+	} catch {
+		return "";
+	}
+}
+
+function redact(text) {
+	return text
+		.replace(/(token|key|secret|password)=\S+/gi, "$1=…")
+		.replace(/\/data\/(user\/0|data)\/[^/\s]+/g, "…");
 }
 
 /** @returns {Promise<{name: string, size: number}[]>} downloaded models */

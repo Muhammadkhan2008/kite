@@ -1,9 +1,9 @@
 import fsOperation from "fileSystem";
+import { projectFolder } from "agent/workspace";
 import runInTerminal, { projectPathInTerminal } from "builtins/terminalRunner";
 import toast from "components/toast";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
-import { addedFolder } from "lib/openFolder";
 import Url from "utils/Url";
 
 const PACKAGE_PRESETS = [
@@ -72,7 +72,7 @@ export const projectRunner = {
 			description: "Run project in terminal",
 			requiresView: false,
 			async exec() {
-				const folder = addedFolder[0];
+				const folder = projectFolder();
 				if (!folder) return toast("Open a project folder first");
 				if (!projectPathInTerminal()) {
 					return toast("This folder is not reachable from the terminal");

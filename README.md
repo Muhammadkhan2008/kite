@@ -42,7 +42,7 @@ settings files or backups. **Kite Cloud** (subscription) is coming soon.
   tools, UUID/lorem/password/date/colour generators, Alpine package presets, project
   runner and git quick actions.
 - **Extension store** with 30 extensions, backed by [`extensions/registry.json`](extensions/README.md):
-  14 Kite themes and tools bundled with the app (they install offline) and 16 community extensions.
+  all 30 are Kite-made (10 themes and 20 tools) and bundled with the app, so they install offline.
 - Install any extension from GitHub (`owner/repo`), a `.zip` link or a file on the device.
 
 ### Terminal

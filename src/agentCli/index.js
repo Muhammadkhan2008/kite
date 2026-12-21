@@ -41,7 +41,13 @@ async function openTerminal(cli) {
 		return;
 	}
 	const workspace = await getWorkspace();
-	const command = await runner.terminalCommand(cli, workspace.terminalPath);
+	let command;
+	try {
+		command = await runner.terminalCommand(cli, runner.projectPath(workspace));
+	} catch (error) {
+		toast(error?.message || String(error));
+		return;
+	}
 	await terminalPanel.run(`clear; ${command}`);
 }
 

@@ -1,0 +1,107 @@
+import fsOperation from "fileSystem";
+import { readText, resolvePath } from "./workspace";
+
+const MAX_SEARCH_FILES = 2000;
+const MAX_MATCHES = 100;
+const TEXT_LIMIT_BYTES = 300000;
+export const IGNORED = new Set([
+	".git",
+	"node_modules",
+	".gradle",
+	"build",
+	"dist",
+	".next",
+	"__pycache__",
+	".venv",
+	"venv",
+	"target",
+]);
+
+/**
+ * The agent's search_text tool. Always says how much it searched, so a
+ * partial scan is never reported as "not in the project".
+ */
+export default async function searchText(args, { workspace, signal }) {
+	const { url, relative } = resolvePath(workspace, args.path);
+	const query = String(args.query || "");
+	const pattern = args.regex
+		? new RegExp(query, "i")
+		: new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+	const scan = { files: [], capped: false };
+	await collectFiles(url, relative === "." ? "" : `${relative}/`, scan);
+	const matches = [];
+	let searched = 0;
+	let skipped = 0;
+	let stoppedAt = null;
+	for (const file of scan.files) {
+		if (signal?.aborted) break;
+		if (matches.length >= MAX_MATCHES) {
+			stoppedAt = file.path;
+			break;
+		}
+		let text;
+		try {
+			text = await readText(file.url);
+		} catch {
+			skipped++;
+			continue;
+		}
+		if (text.length > TEXT_LIMIT_BYTES || text.includes("\0")) {
+			skipped++;
+			continue;
+		}
+		searched++;
+		text.split("\n").forEach((line, index) => {
+			if (matches.length < MAX_MATCHES && pattern.test(line)) {
+				matches.push(`${file.path}:${index + 1}: ${line.trim().slice(0, 200)}`);
+			}
+		});
+	}
+	const notes = [
+		`Searched ${searched} of ${scan.files.length} files in ${relative}.`,
+	];
+	if (skipped)
+		notes.push(`${skipped} skipped (binary, too big or unreadable).`);
+	if (stoppedAt) {
+		notes.push(
+			`Stopped at ${MAX_MATCHES} matches, before ${stoppedAt}. Narrow the query or path to see the rest.`,
+		);
+	}
+	if (scan.capped) {
+		notes.push(
+			`INCOMPLETE: the project has more than ${MAX_SEARCH_FILES} files and the rest were not searched. Search a smaller folder with path before concluding something is missing.`,
+		);
+	}
+	const head = matches.length
+		? matches.join("\n")
+		: scan.capped || stoppedAt
+			? "No matches in the files searched"
+			: "No matches";
+	return `${head}\n\n${notes.join(" ")}`;
+}
+
+async function collectFiles(url, prefix, scan) {
+	const entries = await fsOperation(url).lsDir();
+	entries.sort((a, b) => naturalCompare(a.name, b.name));
+	for (const entry of entries) {
+		if (scan.files.length >= MAX_SEARCH_FILES) {
+			scan.capped = true;
+			return;
+		}
+		if (entry.isDirectory) {
+			if (!IGNORED.has(entry.name) && !entry.name.startsWith(".")) {
+				await collectFiles(entry.url, `${prefix}${entry.name}/`, scan);
+			}
+		} else if (
+			!/\.(png|jpe?g|gif|webp|ico|pdf|zip|jar|apk|so|woff2?|ttf|mp[34])$/i.test(
+				entry.name,
+			)
+		) {
+			scan.files.push({ url: entry.url, path: `${prefix}${entry.name}` });
+		}
+	}
+}
+
+function naturalCompare(a, b) {
+	return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+}

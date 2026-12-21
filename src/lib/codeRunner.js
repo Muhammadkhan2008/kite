@@ -4,7 +4,8 @@ import toast from "components/toast";
 import ensureAllFilesAccess from "lib/storageAccess";
 import Url from "utils/Url";
 
-const BUILD = "/tmp/kite-run";
+/** Each run builds into its own file, so two runs never overwrite each other. */
+const BUILD = '"$KITE_OUT"';
 
 /**
  * How each language runs in the Alpine terminal: the Alpine package that
@@ -17,7 +18,8 @@ const RUNNERS = {
 	bash: { pkg: "bash", bin: "bash", cmd: (f) => `bash ${f}` },
 	mjs: { pkg: "nodejs", bin: "node", cmd: (f) => `node ${f}` },
 	cjs: { pkg: "nodejs", bin: "node", cmd: (f) => `node ${f}` },
-	ts: { pkg: "nodejs npm", bin: "npx", cmd: (f) => `npx -y tsx ${f}` },
+	ts: { pkg: "nodejs npm", bin: "npx", cmd: (f) => `npx tsx ${f}` },
+	js: { pkg: "nodejs", bin: "node", cmd: (f) => `node ${f}` },
 	c: {
 		pkg: "build-base",
 		bin: "gcc",
@@ -51,9 +53,43 @@ const RUNNERS = {
 RUNNERS.cc = RUNNERS.cpp;
 RUNNERS.cxx = RUNNERS.cpp;
 
-/** True when the file runs in the terminal panel rather than the preview. */
+/**
+ * True when the file runs in the terminal panel rather than the preview.
+ * Plain .js can be either, so it asks (see chooseJsTarget).
+ */
 export function runsInTerminal(filename = "") {
-	return !!RUNNERS[extension(filename)];
+	const ext = extension(filename);
+	return ext !== "js" && !!RUNNERS[ext];
+}
+
+/**
+ * Asks whether a .js file is a Node program or a browser script. The last
+ * answer is offered first next time.
+ * @returns {Promise<"node"|"browser">}
+ */
+export async function chooseJsTarget() {
+	const { default: select } = await import("dialogs/select");
+	const last = localStorage.getItem("kite.run.js") || "browser";
+	const choice = await select(
+		"Run JavaScript",
+		[
+			{
+				value: "node",
+				text: "Node.js in the terminal",
+				subText: "For scripts and servers",
+				icon: "terminal",
+			},
+			{
+				value: "browser",
+				text: "Browser preview",
+				subText: "For pages that use the DOM",
+				icon: "public",
+			},
+		],
+		{ default: last },
+	);
+	localStorage.setItem("kite.run.js", choice);
+	return choice;
 }
 
 /**
@@ -81,8 +117,9 @@ export default async function runFileInTerminal(file) {
 	const slash = path.lastIndexOf("/");
 	const dir = quote(path.slice(0, slash) || "/");
 	const name = quote(path.slice(slash + 1));
-	const install = `command -v ${runner.bin} >/dev/null 2>&1 || { echo "Installing ${runner.pkg}…"; apk add ${runner.pkg} >/dev/null || exit; }`;
-	const command = `clear; ${install}; cd ${dir} && ${runner.cmd(name)}`;
+	// Downloads only after the user says yes in the terminal.
+	const install = `command -v ${runner.bin} >/dev/null 2>&1 || { printf '%s is not installed. Download the Alpine package "${runner.pkg}" now? [y/N] ' ${quote(runner.bin)}; read -r answer; case "$answer" in y|Y|yes) apk add ${runner.pkg} || exit;; *) echo "Not installed. Nothing was run."; exit 1;; esac; }`;
+	const command = `clear; (${install}; KITE_OUT=/tmp/kite-run-$(date +%s)-$$-$RANDOM; cd ${dir} && ${runner.cmd(name)}; status=$?; rm -f "$KITE_OUT" "$KITE_OUT.jar"; exit $status)`;
 	await terminalPanel.run(command);
 	return true;
 }

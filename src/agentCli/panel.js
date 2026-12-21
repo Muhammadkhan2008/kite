@@ -5,6 +5,7 @@ import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
 import terminalPanel from "components/terminalPanel";
 import toast from "components/toast";
+import confirm from "dialogs/confirm";
 import prompt from "dialogs/prompt";
 import runner from "./runner";
 
@@ -101,7 +102,12 @@ export default function createPanel(cli) {
 			found.provider === "github"
 				? "GitHub token"
 				: `${getProvider(found.provider)?.name || found.provider} key`;
-		return <p className="cli-note">Uses your {name}.</p>;
+		return (
+			<p className="cli-note">
+				Uses your {name}. In this chat: {cli.policy} Kite's "Ask first" does not
+				apply here; use full screen for step-by-step approval.
+			</p>
+		);
 	}
 
 	async function openInTerminal() {
@@ -112,7 +118,10 @@ export default function createPanel(cli) {
 		}
 		try {
 			const workspace = await getWorkspace();
-			const command = await runner.terminalCommand(cli, workspace.terminalPath);
+			const command = await runner.terminalCommand(
+				cli,
+				runner.projectPath(workspace),
+			);
 			await terminalPanel.run(`clear; ${command}`);
 		} catch (error) {
 			toast(error?.message || String(error));
@@ -121,7 +130,9 @@ export default function createPanel(cli) {
 
 	async function refreshFolder() {
 		const workspace = await getWorkspace();
-		$folder.textContent = workspace.terminalPath || "/public";
+		$folder.textContent =
+			workspace.terminalPath ||
+			`${workspace.name} (not reachable from the terminal)`;
 	}
 
 	function renderEmpty() {
@@ -168,6 +179,7 @@ export default function createPanel(cli) {
 			await askKey(missing);
 			if (runner.missingKey(cli)) return;
 		}
+		if (!(await acceptPolicy())) return;
 		if (!state.turns) $messages.replaceChildren();
 		$input.value = "";
 		autosize();
@@ -185,7 +197,7 @@ export default function createPanel(cli) {
 		try {
 			const workspace = await getWorkspace();
 			const { id, done } = await runner.run(cli, prompt, {
-				cwd: workspace.terminalPath,
+				cwd: runner.projectPath(workspace),
 				resume: state.turns > 0,
 				onOutput(text) {
 					$output.textContent += text;
@@ -194,7 +206,8 @@ export default function createPanel(cli) {
 			});
 			state.runId = id;
 			const code = await done;
-			state.turns++;
+			// Only a finished run leaves a session the CLI can continue.
+			if (code === 0) state.turns++;
 			$reply.classList.remove("running");
 			$reply.querySelector(".cli-status").textContent =
 				code === 0 ? "Done" : `Exited with code ${code}`;
@@ -209,6 +222,22 @@ export default function createPanel(cli) {
 			setBusy(false);
 			scroll();
 		}
+	}
+
+	/** The first chat with a CLI asks once what it may do on its own. */
+	async function acceptPolicy() {
+		const key = `kite.agentCli.policy.${cli.id}`;
+		if (localStorage.getItem(key) === cli.policy) return true;
+		const ok = await confirm(
+			`${cli.name} works on its own`,
+			`${cli.policy} It works in ${runnerFolder()}. Kite's approval setting does not apply to it. Continue?`,
+		);
+		if (ok) localStorage.setItem(key, cli.policy);
+		return ok;
+	}
+
+	function runnerFolder() {
+		return $folder.textContent || "the open project";
 	}
 
 	function stopRun() {

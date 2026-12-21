@@ -1,5 +1,47 @@
 # Change Log
 
+## v1.4.0
+
+Fixes from the tester's review of 1.3.0.
+
+### Agent: right project, real Stop, Retry
+- The agent works in the project you pick: tap the folder chip under the prompt to switch. With no pick it uses the folder of the open file, not just the first folder.
+- When the open file is in another project, the chat says so and offers to switch.
+- Commands never run in a different folder. If the project cannot be reached, nothing runs and the agent says why.
+- Approval cards show the folder a command runs in. "Always" now covers one action in one project only, and resets when you change project or permission mode.
+- Stop really stops: the running command is ended, and no further action starts.
+- After a network error (502, "Failed to fetch") or Stop, a **Retry/Resume** button continues from the last finished step without repeating it.
+- Search reports how many files it checked and says when it was incomplete, instead of a wrong "No matches".
+- The agent is told never to kill processes by name, only the ones it started.
+- Tables in replies show as cards that fit the phone.
+
+### Terminal
+- Pasting code no longer floods the terminal with install suggestions. Words like `const`, `age:` or `Create` get a plain "command not found".
+- Pasting several lines asks first: run in terminal, paste into a new file, or send to the agent.
+- Installing a missing package always asks first (default is No).
+- `kite .` from agent commands and CLI chats now opens the folder in Kite. Where nothing can receive it, `kite` fails with a clear message instead of pretending it worked. Existing phones get the new launcher automatically.
+
+### Run
+- Plain `.js` files ask: Node.js in the terminal or browser preview.
+- Missing languages are downloaded only after you say yes. Two runs never share the same build file.
+
+### Agent CLIs
+- Install only counts as done when the program exists and starts. Failed removals keep the CLI listed and show the error.
+- The extension page checks Alpine each time it opens.
+- Each CLI shows what it does on its own, and the first chat asks once to confirm.
+- CLIs refuse to start in the wrong folder.
+
+### Offline AI
+- Asks before downloading Ollama and shows free space.
+- A failed install shows the last lines of output.
+- Stop only stops the Ollama that Kite started.
+
+### Other
+- Search results show the folder next to each file name.
+- File Stats counts lines like `wc -l` (a final newline is not an extra line).
+- The purchase notice shows only on paid plugins.
+- Cloud "Notify me" is now "Remind me on this phone", because nothing is sent anywhere.
+
 ## v1.3.0
 
 ### Offline AI

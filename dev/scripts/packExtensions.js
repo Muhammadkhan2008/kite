@@ -10,6 +10,12 @@ const root = path.resolve(__dirname, "../..");
 const source = path.join(root, "extensions/kite");
 const out = path.join(root, "extensions/dist");
 const AUTHOR = { name: "Kite", github: "" };
+/** Versions come from the store catalog, so zip and catalog always agree. */
+const VERSIONS = Object.fromEntries(
+	JSON.parse(
+		fs.readFileSync(path.join(root, "extensions/registry.json"), "utf8"),
+	).extensions.map((entry) => [entry.id, entry.version]),
+);
 
 main().catch((error) => {
 	console.error(error);
@@ -58,7 +64,7 @@ function pluginJson(id, name, description) {
 		id,
 		name,
 		main: "main.js",
-		version: "1.0.0",
+		version: VERSIONS[id] || "1.0.0",
 		readme: "readme.md",
 		icon: "icon.png",
 		files: [],

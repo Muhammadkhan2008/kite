@@ -90,7 +90,12 @@ function CliItem(cli) {
 	async function remove(event) {
 		event?.preventDefault();
 		if (!(await confirm(cli.name, `Remove ${cli.name} from Alpine?`))) return;
-		await agentCli.runner.uninstall(cli, () => {});
+		try {
+			await agentCli.runner.uninstall(cli, () => {});
+			toast(`${cli.name} removed`);
+		} catch (error) {
+			toast(helpers.errorMessage(error));
+		}
 		render();
 	}
 }

@@ -103,11 +103,13 @@ function planCard(plan) {
 					onclick={function () {
 						localStorage.setItem(WAITLIST_STORAGE, "1");
 						this.disabled = true;
-						this.textContent = "You'll be notified in-app";
-						toast("We'll let you know in the app when Cloud launches");
+						this.textContent = "Reminder saved on this phone";
+						toast(
+							"Saved on this phone only. Kite shows a notice here when Cloud launches; nothing is sent anywhere.",
+						);
 					}}
 				>
-					{joined ? "You'll be notified in-app" : "Notify me"}
+					{joined ? "Reminder saved on this phone" : "Remind me on this phone"}
 				</button>
 			)}
 		</section>

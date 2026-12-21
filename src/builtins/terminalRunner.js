@@ -1,7 +1,6 @@
-import { toTerminalPath } from "agent/workspace";
+import { projectFolder, toTerminalPath } from "agent/workspace";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
-import { addedFolder } from "lib/openFolder";
 import platform from "lib/platform";
 
 const CONNECT_TIMEOUT = 20000;
@@ -49,11 +48,11 @@ export default async function runInTerminal(command, options = {}) {
 }
 
 /**
- * Path of the first open folder as seen from inside the Alpine environment,
+ * Path of the chosen project folder as seen from inside the Alpine environment,
  * or null when the folder is not reachable from the terminal (SAF/remote).
  */
 export function projectPathInTerminal() {
-	return toTerminalPath(addedFolder[0]?.url);
+	return toTerminalPath(projectFolder()?.url);
 }
 
 function findOpenTerminal(terminalManager, name) {

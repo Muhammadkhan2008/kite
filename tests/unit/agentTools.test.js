@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const disk = vi.hoisted(() => new Map());
+const listing = vi.hoisted(() => new Map());
 
 vi.mock("fileSystem", () => ({
 	default: (url) => ({
@@ -13,6 +14,7 @@ vi.mock("fileSystem", () => ({
 		exists: async () => disk.has(url) || url === "file:///w",
 		createFile: async (name, content) => disk.set(`${url}/${name}`, content),
 		createDirectory: async (name) => disk.set(`${url}/${name}`, null),
+		lsDir: async () => listing.get(url) || [],
 	}),
 }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
@@ -65,23 +67,100 @@ describe("agent tools", () => {
 		expect(text).toBe("b.txt (3 lines)\n2\ty\n3\tz");
 	});
 
-	it("runs commands in Alpine and reports the exit code", async () => {
-		const execute = vi.fn(async () => "hello\n__EXIT_CODE=3\n");
-		globalThis.Executor = { BackgroundExecutor: { execute } };
+	it("runs commands in the project folder and reports the exit code", async () => {
+		const scripts = [];
+		globalThis.Executor = {
+			BackgroundExecutor: {
+				start: vi.fn(async (script, onEvent, alpine) => {
+					expect(alpine).toBe(true);
+					scripts.push(script);
+					setTimeout(() => {
+						onEvent("stdout", "hello\n");
+						onEvent("exit", "3");
+					});
+					return "p1";
+				}),
+			},
+		};
 		const output = await getTool("run_command").run(
 			{ command: "echo hello" },
 			ctx,
 		);
-		expect(output).toBe("exit code: 3\nhello");
-		const [script, alpine] = execute.mock.calls[0];
-		expect(alpine).toBe(true);
+		expect(output).toBe("exit code: 3 (in /w)\nhello");
 		// The sandbox execs its arguments, so the script must be one sh -c word.
-		expect(script.startsWith("sh -c '")).toBe(true);
-		const inner = execFileSync("sh", ["-c", `printf %s ${script.slice(6)}`], {
-			encoding: "utf8",
-		});
-		expect(inner).toContain("cd '/w'");
+		expect(scripts[0].startsWith("sh -c '")).toBe(true);
+		const inner = execFileSync(
+			"sh",
+			["-c", `printf %s ${scripts[0].slice(6)}`],
+			{ encoding: "utf8" },
+		);
+		expect(inner).toContain("cd '/w' || {");
 		expect(inner).toContain("timeout 120 sh -c 'echo hello'");
+	});
+
+	it("refuses to run when the project folder cannot be entered", async () => {
+		globalThis.Executor = {
+			BackgroundExecutor: {
+				start: vi.fn(async (script, onEvent) => {
+					setTimeout(() => {
+						onEvent("stdout", "__KITE_CWD_FAILED\n");
+						onEvent("exit", "97");
+					});
+					return "p2";
+				}),
+			},
+		};
+		await expect(
+			getTool("run_command").run({ command: "pwd" }, ctx),
+		).rejects.toThrow(/Nothing was run/);
+		await expect(
+			getTool("run_command").run(
+				{ command: "pwd" },
+				{ workspace: { url: "content://x", name: "x", terminalPath: null } },
+			),
+		).rejects.toThrow(/not reachable/);
+	});
+
+	it("stops the running process when the task is stopped", async () => {
+		let exit;
+		const stop = vi.fn(async () => exit("143"));
+		globalThis.Executor = {
+			BackgroundExecutor: {
+				start: vi.fn(async (script, onEvent) => {
+					exit = (code) => onEvent("exit", code);
+					return "p3";
+				}),
+				stop,
+			},
+		};
+		const controller = new AbortController();
+		const run = getTool("run_command").run(
+			{ command: "sleep 100" },
+			{ ...ctx, signal: controller.signal },
+		);
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		controller.abort();
+		await expect(run).rejects.toMatchObject({ name: "AbortError" });
+		expect(stop).toHaveBeenCalledWith("p3");
+	});
+
+	it("says when a search did not cover every file", async () => {
+		const files = Array.from({ length: 2005 }, (_, i) => ({
+			name: `f${i + 1}.js`,
+			url: `file:///w/f${i + 1}.js`,
+			isDirectory: false,
+		}));
+		for (const file of files) disk.set(file.url, "nothing");
+		disk.set("file:///w/f2005.js", "needle");
+		listing.set("file:///w", files);
+		const result = await getTool("search_text").run({ query: "needle" }, ctx);
+		expect(result).toMatch(/No matches in the files searched/);
+		expect(result).toMatch(/INCOMPLETE/);
+		listing.set("file:///w", files.slice(0, 450));
+		disk.set("file:///w/f401.js", "needle");
+		const small = await getTool("search_text").run({ query: "needle" }, ctx);
+		expect(small).toMatch(/^f401\.js:1: needle/);
+		expect(small).toMatch(/Searched 450 of 450 files/);
 	});
 
 	it("refuses to delete the workspace root", async () => {

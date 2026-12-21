@@ -1,27 +1,15 @@
 import fsOperation from "fileSystem";
 import runInTerminal from "builtins/terminalRunner";
+import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
 import Url from "utils/Url";
-import { ensureFolders, resolvePath } from "./workspace";
+import searchText, { IGNORED } from "./search";
+import { ensureFolders, readText, resolvePath } from "./workspace";
 
-const IGNORED = new Set([
-	".git",
-	"node_modules",
-	".gradle",
-	"build",
-	"dist",
-	".next",
-	"__pycache__",
-	".venv",
-	"venv",
-	"target",
-]);
 const MAX_READ = 80000;
 const MAX_OUTPUT = 12000;
 const MAX_LIST = 400;
-const MAX_SEARCH_FILES = 400;
-const TEXT_LIMIT_BYTES = 300000;
 
 /**
  * @typedef {object} AgentTool
@@ -113,7 +101,7 @@ const tools = [
 	{
 		name: "search_text",
 		description:
-			"Search file contents in the workspace. Returns matching lines as path:line: text.",
+			"Search file contents in the workspace. Returns matching lines as path:line: text, then how many files were searched. If the result says the search was incomplete, search again in a smaller folder with path.",
 		risk: "read",
 		parameters: object(
 			{
@@ -274,81 +262,68 @@ async function deletePath(args, { workspace }) {
 	return `Deleted ${relative}`;
 }
 
-async function searchText(args, { workspace }) {
-	const { url } = resolvePath(workspace, args.path);
-	const query = String(args.query || "");
-	const pattern = args.regex
-		? new RegExp(query, "i")
-		: new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-	const files = [];
-	await collectFiles(url, "", files);
-	const matches = [];
-	for (const file of files) {
-		if (matches.length >= 100) break;
-		let text;
-		try {
-			text = await readText(file.url);
-		} catch {
-			continue;
-		}
-		if (text.length > TEXT_LIMIT_BYTES || text.includes("\0")) continue;
-		text.split("\n").forEach((line, index) => {
-			if (matches.length < 100 && pattern.test(line)) {
-				matches.push(`${file.path}:${index + 1}: ${line.trim().slice(0, 200)}`);
-			}
-		});
-	}
-	return matches.length ? matches.join("\n") : "No matches";
-}
-
-async function collectFiles(url, prefix, files) {
-	if (files.length >= MAX_SEARCH_FILES) return;
-	for (const entry of await fsOperation(url).lsDir()) {
-		if (files.length >= MAX_SEARCH_FILES) return;
-		if (entry.isDirectory) {
-			if (!IGNORED.has(entry.name) && !entry.name.startsWith(".")) {
-				await collectFiles(entry.url, `${prefix}${entry.name}/`, files);
-			}
-		} else if (
-			!/\.(png|jpe?g|gif|webp|ico|pdf|zip|jar|apk|so|woff2?|ttf|mp[34])$/i.test(
-				entry.name,
-			)
-		) {
-			files.push({ url: entry.url, path: `${prefix}${entry.name}` });
-		}
-	}
-}
-
+/**
+ * Runs a command in the project folder. Refuses to run anywhere else: a
+ * missing or unreachable folder is an error, never a silent fallback.
+ */
 async function runCommand(args, { workspace, signal }) {
 	if (!platform.localExecution || !globalThis.Executor) {
 		throw new Error("The Alpine terminal is not available on this device");
 	}
-	const timeout = clamp(args.timeout ?? 120, 5, 600);
-	const cwd = workspace.terminalPath || "/public";
-	const note = workspace.terminalPath
-		? ""
-		: `(Workspace is not reachable from the terminal, ran in ${cwd})\n`;
-	await ensureAlpine();
-	const script = `cd ${quote(cwd)} 2>/dev/null || cd ~; timeout ${timeout} sh -c ${quote(args.command)} 2>&1; echo "__EXIT_CODE=$?"`;
-	// The sandbox runs its arguments with exec inside proot, so the whole
-	// script must reach it as one `sh -c` argument.
-	const run = Executor.BackgroundExecutor.execute(
-		`sh -c ${quote(script)}`,
-		true,
-	);
-	const output = await abortable(run, signal).catch((error) => {
+	const cwd = workspace.terminalPath;
+	if (!cwd) {
 		throw new Error(
-			`Terminal could not run the command: ${error?.message || error}`,
+			`Nothing was run: the project "${workspace.name}" is not reachable from the terminal (opened with the Android folder picker or over a network). Open it from phone storage, then try again.`,
 		);
+	}
+	const timeout = clamp(args.timeout ?? 120, 5, 600);
+	await alpine.ensureAlpine();
+	if (signal?.aborted) throw stoppedError();
+	const script = `cd ${alpine.quote(cwd)} || { echo __KITE_CWD_FAILED; exit 97; }\ntimeout ${timeout} sh -c ${alpine.quote(args.command)} 2>&1`;
+	let output = "";
+	const proc = await alpine.start(script, (text) => {
+		output += text;
+		if (output.length > MAX_OUTPUT * 4) output = output.slice(-MAX_OUTPUT * 2);
 	});
-	const match = /__EXIT_CODE=(\d+)\s*$/.exec(output);
-	let text = output.replace(/\n?__EXIT_CODE=\d+\s*$/, "");
+	const code = await untilExit(proc, signal);
+	if (code === 97 && output.includes("__KITE_CWD_FAILED")) {
+		throw new Error(
+			`Nothing was run: could not enter ${cwd}. The folder may have been moved or storage access was removed. Reconnect the folder, then try again.`,
+		);
+	}
+	let text = output.trimEnd();
 	if (text.length > MAX_OUTPUT) {
 		text = `… (${text.length - MAX_OUTPUT} chars cut)\n${text.slice(-MAX_OUTPUT)}`;
 	}
-	const code = match ? Number(match[1]) : "unknown";
 	const timedOut = code === 124 ? " (timed out)" : "";
-	return `${note}exit code: ${code}${timedOut}\n${text || "(no output)"}`;
+	return `exit code: ${code}${timedOut} (in ${cwd})\n${text || "(no output)"}`;
+}
+
+/** Waits for the process; on Stop, ends it and waits until it has exited. */
+async function untilExit(proc, signal) {
+	if (!signal) return proc.done;
+	if (signal.aborted) {
+		await alpine.stop(proc.id);
+		throw stoppedError();
+	}
+	let onAbort;
+	const aborted = new Promise((resolve) => {
+		onAbort = resolve;
+		signal.addEventListener("abort", onAbort, { once: true });
+	});
+	const winner = await Promise.race([
+		proc.done.then((code) => ({ code })),
+		aborted.then(() => null),
+	]);
+	signal.removeEventListener("abort", onAbort);
+	if (winner) return winner.code;
+	await alpine.stop(proc.id);
+	await Promise.race([proc.done, new Promise((r) => setTimeout(r, 3000))]);
+	throw stoppedError();
+}
+
+function stoppedError() {
+	return Object.assign(new Error("Stopped"), { name: "AbortError" });
 }
 
 async function startInTerminal(args, { workspace }) {
@@ -388,14 +363,6 @@ async function getEditorState(_, { workspace }) {
 	].join("\n");
 }
 
-async function readText(url) {
-	const open = editorManager.getFile(url, "uri");
-	if (open?.type === "editor" && open.session) {
-		return open.session.doc.toString();
-	}
-	return fsOperation(url).readFile("utf8");
-}
-
 async function writeText(workspace, parts, url, content) {
 	const open = editorManager.getFile(url, "uri");
 	if (open?.type === "editor") {
@@ -413,35 +380,6 @@ async function writeText(workspace, parts, url, content) {
 	if (await fs.exists()) await fs.writeFile(content);
 	else await fsOperation(folderUrl).createFile(name, content);
 	await openFile(Url.join(folderUrl, name), { render: true });
-}
-
-function abortable(promise, signal) {
-	if (!signal) return promise;
-	return new Promise((resolve, reject) => {
-		const onAbort = () =>
-			reject(Object.assign(new Error("Stopped"), { name: "AbortError" }));
-		if (signal.aborted) return onAbort();
-		signal.addEventListener("abort", onAbort, { once: true });
-		promise
-			.then(resolve, reject)
-			.finally(() => signal.removeEventListener("abort", onAbort));
-	});
-}
-
-async function ensureAlpine() {
-	if (!globalThis.Terminal?.isInstalled || (await Terminal.isInstalled()))
-		return;
-	const { default: terminalManager } = await import(
-		"components/terminal/terminalManager"
-	);
-	const result = await terminalManager.checkAndInstallTerminal();
-	if (!result.success) {
-		throw new Error(result.error || "Alpine terminal is not installed");
-	}
-}
-
-function quote(value) {
-	return `'${String(value).replaceAll("'", `'"'"'`)}'`;
 }
 
 function clamp(value, min, max) {

@@ -154,6 +154,12 @@ export default function offlineAi() {
 	}
 
 	async function install() {
+		const free = await ollama.freeSpace();
+		const ok = await confirm(
+			"Download Ollama?",
+			`Ollama is about 40 MB from Alpine Linux, then each model is 0.8–2 GB.${free ? ` Free space: ${free}.` : ""} Nothing else is downloaded until you pick a model.`,
+		);
+		if (!ok) return;
 		installing = true;
 		installLog = "Preparing Alpine…";
 		render();
@@ -187,7 +193,12 @@ export default function offlineAi() {
 	}
 
 	async function stopServer() {
-		await ollama.stopServer();
+		const { external } = await ollama.stopServer();
+		if (external) {
+			toast(
+				"This Ollama was started outside Kite. Stop it where you started it.",
+			);
+		}
 		await refresh();
 	}
 

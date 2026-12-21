@@ -1,6 +1,10 @@
+import { handleOpenRequests } from "lib/kiteOpen";
+
 /**
  * Runs shell scripts inside Alpine (proot) in the background and streams
  * their output. Shared by agent CLIs, offline AI and other installers.
+ * KITE_BACKGROUND tells the `kite` launcher there is no terminal: it then
+ * sends its open request on stdout, and Kite opens the path from here.
  */
 
 export function quote(value) {
@@ -19,10 +23,10 @@ export async function start(script, onOutput) {
 		finish = resolve;
 	});
 	const id = await Executor.BackgroundExecutor.start(
-		`sh -c ${quote(`${script}\n`)}`,
+		`sh -c ${quote(`export KITE_BACKGROUND=1\n${script}\n`)}`,
 		(type, data) => {
 			if (type === "exit") finish(Number(data));
-			else onOutput(stripAnsi(data));
+			else onOutput(stripAnsi(handleOpenRequests(data)));
 		},
 		true,
 	);

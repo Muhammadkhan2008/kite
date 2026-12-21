@@ -353,7 +353,7 @@
 			"id": "kite.tools.stats",
 			"name": "File Stats",
 			"description": "Lines, code lines, words, characters and reading time for the file or selection.",
-			"version": "1.0.0",
+			"version": "1.0.1",
 			"author": "Kite",
 			"category": "Tools",
 			"repository": "kite",
