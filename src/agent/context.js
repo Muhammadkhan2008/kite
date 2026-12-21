@@ -1,0 +1,97 @@
+/**
+ * Keeps long agent tasks moving: trims old tool output so requests stay
+ * small, gives the model a first look at the project, and notices when the
+ * same action keeps failing.
+ */
+
+const KEEP_RECENT = 6;
+const OLD_RESULT_LIMIT = 1200;
+
+/**
+ * A copy of the conversation where tool results older than the last few
+ * turns are shortened. The stored conversation is not changed.
+ * @param {import("./adapters").AgentMessage[]} messages
+ */
+export function compactHistory(messages, keepRecent = KEEP_RECENT) {
+	let toolTurns = 0;
+	const out = [];
+	for (let i = messages.length - 1; i >= 0; i--) {
+		const message = messages[i];
+		if (message.role !== "tool") {
+			out.push(message);
+			continue;
+		}
+		toolTurns++;
+		out.push(
+			toolTurns <= keepRecent
+				? message
+				: {
+						...message,
+						results: message.results.map((result) => ({
+							...result,
+							content: shorten(result.content),
+						})),
+					},
+		);
+	}
+	return out.reverse();
+}
+
+function shorten(content) {
+	const text = String(content);
+	if (text.length <= OLD_RESULT_LIMIT) return text;
+	const cut = text.length - 900;
+	return `${text.slice(0, 600)}\n… [${cut} characters trimmed from an earlier step; run the tool again if you need them] …\n${text.slice(-300)}`;
+}
+
+/**
+ * What the model sees with the first message of a task: the top of the
+ * project tree and what the user has open, so it does not spend steps
+ * looking around.
+ * @param {(name: string) => any} getTool
+ */
+export async function projectSnapshot(workspace, getTool) {
+	const parts = [];
+	try {
+		const tree = await getTool("list_files").run({ depth: 2 }, { workspace });
+		const lines = String(tree).split("\n");
+		parts.push(
+			`Project files (2 levels${lines.length > 80 ? ", first 80" : ""}):\n${lines.slice(0, 80).join("\n")}`,
+		);
+	} catch {
+		// an unreadable folder is reported by the tools later
+	}
+	try {
+		const editor = await getTool("get_editor_state").run({}, { workspace });
+		if (editor && !/no file/i.test(editor))
+			parts.push(`Editor: ${String(editor).slice(0, 1500)}`);
+	} catch {
+		// no editor in this context
+	}
+	return parts.length ? `[Context from Kite]\n${parts.join("\n\n")}` : "";
+}
+
+/** Notices the same call failing again and tells the model to change course. */
+export class RepeatGuard {
+	#failures = new Map();
+
+	/**
+	 * @returns {string} a note to add to the result, or ""
+	 */
+	check(call, result) {
+		const key = `${call.name}:${JSON.stringify(call.args || {})}`;
+		if (!result.isError) {
+			this.#failures.delete(key);
+			return "";
+		}
+		const count = (this.#failures.get(key) || 0) + 1;
+		this.#failures.set(key, count);
+		if (count < 2) return "";
+		return `\n\n[Kite: this exact call has now failed ${count} times. Do not repeat it. Read the error, check the file or folder, search the error with web_search, or try a different approach.]`;
+	}
+}
+
+/** Result for a tool call whose arguments were cut off at the token limit. */
+export function cutOffText() {
+	return "Not run: your answer hit the output token limit and this call's arguments were cut off. Make smaller steps: write a big file in several parts (write_file for the first part, then edit_file to append), or ask the user to raise Max tokens.";
+}

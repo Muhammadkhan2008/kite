@@ -1,6 +1,10 @@
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 
+const MAX_ATTEMPTS = 4;
+/** Provider and gateway errors that usually pass on a second try. */
+const RETRY_STATUS = new Set([408, 500, 502, 503, 504, 520, 522, 524, 529]);
+
 /**
  * Provider-neutral conversation used by the agent:
  * - {role: "user", content}
@@ -16,9 +20,16 @@ import brand from "lib/brand";
  * @param {AgentMessage[]} options.messages
  * @param {Array<{name: string, description: string, parameters: object}>} options.tools
  * @param {AbortSignal} [options.signal]
- * @returns {Promise<{text: string, toolCalls: Array<{id: string, name: string, args: object}>}>}
+ * @param {(attempt: number, reason: string) => void} [options.onRetry]
+ * @returns {Promise<{text: string, toolCalls: Array<{id: string, name: string, args: object}>, truncated?: boolean}>}
  */
-export default async function complete({ system, messages, tools, signal }) {
+export default async function complete({
+	system,
+	messages,
+	tools,
+	signal,
+	onRetry,
+}) {
 	const provider = aiConfig.activeProvider();
 	if (!aiConfig.isReady()) {
 		throw new Error(
@@ -27,7 +38,9 @@ export default async function complete({ system, messages, tools, signal }) {
 	}
 	const adapter = ADAPTERS[provider.format];
 	let maxTokens = aiConfig.value.maxTokens;
-	for (let attempt = 0; attempt < 2; attempt++) {
+	let fixedTokens = false;
+	let waitedForLimit = false;
+	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 		const request = adapter.request({
 			system,
 			messages,
@@ -38,12 +51,24 @@ export default async function complete({ system, messages, tools, signal }) {
 			settings: { ...aiConfig.value, maxTokens },
 			providerId: provider.id,
 		});
-		const response = await fetch(request.url, {
-			method: "POST",
-			headers: request.headers,
-			body: JSON.stringify(request.body),
-			signal,
-		});
+		let response;
+		try {
+			response = await fetch(request.url, {
+				method: "POST",
+				headers: request.headers,
+				body: JSON.stringify(request.body),
+				signal,
+			});
+		} catch (error) {
+			if (signal?.aborted || error?.name === "AbortError") throw error;
+			// Phone networks drop often: wait and try again before giving up.
+			if (attempt < MAX_ATTEMPTS) {
+				onRetry?.(attempt, "connection lost");
+				await sleep(backoff(attempt), signal);
+				continue;
+			}
+			throw error;
+		}
 		const text = await response.text();
 		let data = null;
 		try {
@@ -58,13 +83,20 @@ export default async function complete({ system, messages, tools, signal }) {
 		const message =
 			data?.error?.message || data?.message || text.slice(0, 300) || "";
 		const affordable = affordableTokens(response.status, message);
-		if (attempt === 0 && affordable) {
+		if (!fixedTokens && affordable) {
+			fixedTokens = true;
 			maxTokens = affordable;
 			continue;
 		}
 		const wait = retryAfterSeconds(response, message);
-		if (attempt === 0 && wait) {
+		if (!waitedForLimit && wait) {
+			waitedForLimit = true;
 			await sleep(wait * 1000, signal);
+			continue;
+		}
+		if (RETRY_STATUS.has(response.status) && attempt < MAX_ATTEMPTS) {
+			onRetry?.(attempt, `${response.status} from the provider`);
+			await sleep(backoff(attempt), signal);
 			continue;
 		}
 		throw new Error(friendlyError(response.status, message, provider));
@@ -93,6 +125,11 @@ export function retryAfterSeconds(response, message) {
 	const match = /retry (?:in|after) (\d+(?:\.\d+)?) ?s/i.exec(message);
 	const seconds = header || (match ? Number(match[1]) : 0);
 	return seconds > 0 && seconds <= 20 ? Math.ceil(seconds) : 0;
+}
+
+/** 1.5 s, 4 s, 8 s: long enough for a gateway to recover. */
+export function backoff(attempt) {
+	return [1500, 4000, 8000][attempt - 1] || 8000;
 }
 
 function sleep(ms, signal) {
@@ -164,8 +201,10 @@ export const ADAPTERS = {
 			};
 		},
 		parse(data) {
-			const message = data.choices?.[0]?.message || {};
+			const choice = data.choices?.[0] || {};
+			const message = choice.message || {};
 			return {
+				truncated: choice.finish_reason === "length",
 				text: message.content || "",
 				toolCalls: (message.tool_calls || []).map((call) => ({
 					id: call.id,
@@ -202,6 +241,7 @@ export const ADAPTERS = {
 		parse(data) {
 			const blocks = data.content || [];
 			return {
+				truncated: data.stop_reason === "max_tokens",
 				text: blocks
 					.filter((block) => block.type === "text")
 					.map((block) => block.text)
@@ -241,8 +281,10 @@ export const ADAPTERS = {
 			};
 		},
 		parse(data) {
-			const parts = data.candidates?.[0]?.content?.parts || [];
+			const candidate = data.candidates?.[0] || {};
+			const parts = candidate.content?.parts || [];
 			return {
+				truncated: candidate.finishReason === "MAX_TOKENS",
 				text: parts.map((part) => part.text || "").join(""),
 				toolCalls: parts
 					.filter((part) => part.functionCall)

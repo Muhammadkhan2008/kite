@@ -24,6 +24,15 @@ export function agentEvents(timeline, signal) {
 			timeline.hideThinking();
 			return timeline.approval(call, tool, signal, workspace);
 		},
+		onPlan(steps) {
+			timeline.plan(steps);
+		},
+		onRetry(attempt, reason) {
+			timeline.notice(
+				`Model request failed (${reason}). Retrying automatically (${attempt + 1}/4)…`,
+				false,
+			);
+		},
 		onProjectChange(workspace) {
 			timeline.notice(
 				`Project is now "${workspace.name}". Started a new conversation and cleared "Always" approvals.`,

@@ -19,6 +19,7 @@ const TOOL_LABELS = {
 	web_search: ["search", "Web search"],
 	read_url: ["public", "Read page"],
 	preview_page: ["remove_red_eyevisibility", "Preview"],
+	update_plan: ["check_circle_outline", "Plan"],
 };
 
 /**
@@ -88,6 +89,29 @@ export default class Timeline {
 
 	custom($el) {
 		return this.#append($el);
+	}
+
+	/**
+	 * The agent's checklist. One card per task, updated in place and moved
+	 * to the bottom when it changes.
+	 * @param {Array<{text: string, status: "todo"|"doing"|"done"}>} steps
+	 */
+	plan(steps) {
+		this.$el.querySelector(".ai-plan")?.remove();
+		const done = steps.filter((step) => step.status === "done").length;
+		return this.#append(
+			<div className="ai-plan">
+				<div className="ai-plan-head">
+					Plan · {done}/{steps.length}
+				</div>
+				{steps.map((step) => (
+					<div className={`ai-plan-step ${step.status}`}>
+						<span className="ai-plan-box" />
+						<span>{step.text}</span>
+					</div>
+				))}
+			</div>,
+		);
 	}
 
 	render($message, text) {

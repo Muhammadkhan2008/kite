@@ -4,6 +4,7 @@ import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
 import Url from "utils/Url";
+import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
 import serverTools from "./serverTools";
 import webTools from "./webTools";
@@ -171,6 +172,7 @@ const tools = [
 	},
 	...serverTools,
 	...webTools,
+	planTool,
 ];
 
 export default tools;

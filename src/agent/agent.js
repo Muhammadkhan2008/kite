@@ -1,10 +1,18 @@
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 import complete from "./adapters";
+import {
+	compactHistory,
+	cutOffText,
+	projectSnapshot,
+	RepeatGuard,
+} from "./context";
 import tools, { getTool } from "./tools";
 import { getWorkspace } from "./workspace";
 
-const MAX_STEPS = 40;
+const MAX_STEPS = 60;
+/** Times an answer cut off at the token limit is continued for the user. */
+const MAX_CONTINUES = 2;
 
 /**
  * @typedef {"ask"|"edits"|"auto"} PermissionMode
@@ -20,6 +28,8 @@ const MAX_STEPS = 40;
  * @property {(call: object, tool: object, workspace: object) => Promise<"allow"|"always"|"deny">} onApproval
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
  * @property {(step: number) => void} [onStep]
+ * @property {(steps: Array<{text: string, status: string}>) => void} [onPlan]
+ * @property {(attempt: number, reason: string) => void} [onRetry] a model request is retried
  */
 
 /**
@@ -43,7 +53,14 @@ export default class Agent {
 	 */
 	async run(prompt, events, signal) {
 		const workspace = await this.#workspace(events);
-		this.messages.push({ role: "user", content: prompt });
+		// The first message of a conversation carries a look at the project.
+		const context = this.messages.length
+			? ""
+			: await projectSnapshot(workspace, getTool);
+		this.messages.push({
+			role: "user",
+			content: context ? `${prompt}\n\n${context}` : prompt,
+		});
 		await this.#loop(workspace, events, signal);
 	}
 
@@ -101,14 +118,17 @@ export default class Agent {
 			parameters,
 		}));
 
+		const guard = new RepeatGuard();
+		let continues = 0;
 		for (let step = 1; step <= MAX_STEPS; step++) {
 			throwIfAborted(signal);
 			events.onStep?.(step);
 			const reply = await complete({
 				system,
-				messages: this.messages,
+				messages: compactHistory(this.messages),
 				tools: specs,
 				signal,
+				onRetry: events.onRetry,
 			});
 			throwIfAborted(signal);
 			this.messages.push({
@@ -118,6 +138,16 @@ export default class Agent {
 			});
 			if (reply.text) events.onText(reply.text);
 			if (!reply.toolCalls.length) {
+				// A text answer cut off at the token limit: ask for the rest.
+				if (reply.truncated && reply.text.trim() && continues < MAX_CONTINUES) {
+					continues++;
+					this.messages.push({
+						role: "user",
+						content:
+							"[Kite: your answer was cut off at the token limit. Continue exactly where you stopped.]",
+					});
+					continue;
+				}
 				if (!reply.text.trim()) {
 					this.messages.pop();
 					throw new Error(
@@ -131,7 +161,15 @@ export default class Agent {
 			try {
 				for (const call of reply.toolCalls) {
 					throwIfAborted(signal);
-					results.push(await this.#runTool(call, workspace, events, signal));
+					if (reply.truncated && call.args?.unparsedArguments !== undefined) {
+						const result = toolResult(call, cutOffText(), true);
+						events.onToolEnd(call, result);
+						results.push(result);
+						continue;
+					}
+					const result = await this.#runTool(call, workspace, events, signal);
+					result.content += guard.check(call, result);
+					results.push(result);
 				}
 			} finally {
 				// Every call gets a result, so the conversation stays valid and a
@@ -177,7 +215,11 @@ export default class Agent {
 		events.onToolStart(call, tool);
 		let result;
 		try {
-			const content = await tool.run(call.args || {}, { workspace, signal });
+			const content = await tool.run(call.args || {}, {
+				workspace,
+				signal,
+				events,
+			});
 			result = toolResult(call, content, false);
 		} catch (error) {
 			if (error?.name === "AbortError" || signal?.aborted) {
@@ -250,7 +292,10 @@ function systemPrompt(workspace) {
 		}`,
 		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish. For dev and static servers use start_server (it shows in the Run panel, reuses a running one and reports a busy port) and stop_server; use start_in_terminal only for interactive programs and watchers.",
 		"Processes: stop only what you started, by the PID you saved (e.g. `cmd & echo $! > .kite-pid`). Never use pkill, killall or `pgrep -f ... | kill`: they can stop other projects. If a port is busy, report what holds it instead of killing it.",
-		"Rules: look before you change (list_files, read_file). Prefer edit_file for small changes and write_file for new files. Write complete, working code, never placeholders. After a change, verify it by running it or its tests when possible. Keep messages short; the user reads on a phone. Finish with a brief summary of what you did.",
+		"How to work: for a task with 3 or more steps, first call update_plan with a short checklist, then keep it updated. Look before you change (the first message includes the project tree; use read_file and search_text for details). Prefer edit_file for small changes and write_file for new files; write big files in parts. Write complete, working code, never placeholders.",
+		"Verify, don't guess: after a change, run it or its tests. For a web app, start it with start_server and check it with preview_page, then fix the errors it reports. When unsure about a library, an API or an error message, use web_search and read_url instead of guessing.",
+		"When something fails: read the error, then fix the cause. If the same approach failed twice, change approach. Do not stop to ask the user unless a decision is really theirs (credentials, paid services, deleting their work).",
+		"Keep messages short; the user reads on a phone. Finish with a brief summary of what you did and how to see it.",
 		custom ? `User instructions:\n${custom}` : "",
 	]
 		.filter(Boolean)

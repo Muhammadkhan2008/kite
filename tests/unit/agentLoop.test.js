@@ -261,4 +261,34 @@ describe("agent loop", () => {
 		await ask();
 		expect(ev.approvals).toEqual(["run_command", "run_command"]);
 	});
+
+	it("continues an answer cut off at the token limit", async () => {
+		state.replies = [
+			{ text: "Part one", toolCalls: [], truncated: true },
+			{ text: " and part two.", toolCalls: [] },
+		];
+		const agent = new Agent();
+		const ev = events();
+		await agent.run("explain", ev);
+		expect(ev.texts).toEqual(["Part one", " and part two."]);
+	});
+
+	it("does not run a tool call whose arguments were cut off", async () => {
+		state.replies = [
+			{
+				text: "",
+				truncated: true,
+				toolCalls: [
+					{ id: "1", name: "write_file", args: { unparsedArguments: '{"pa' } },
+				],
+			},
+			{ text: "ok", toolCalls: [] },
+		];
+		const agent = new Agent();
+		await agent.run("big file", events());
+		expect(state.ran).toEqual([]);
+		expect(
+			agent.messages[agent.messages.length - 2].results[0].content,
+		).toMatch(/cut off/);
+	});
 });

@@ -81,6 +81,7 @@ describe("agent adapters", () => {
 			],
 		});
 		expect(parsed).toEqual({
+			truncated: false,
 			text: "",
 			toolCalls: [{ id: "c", name: "read_file", args: { path: "x" } }],
 		});
