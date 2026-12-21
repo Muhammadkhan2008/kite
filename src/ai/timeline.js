@@ -13,6 +13,9 @@ const TOOL_LABELS = {
 	start_in_terminal: ["square-terminal", "Terminal"],
 	open_file: ["launchopen_in_new", "Open"],
 	get_editor_state: ["code", "Check editor"],
+	start_server: ["play_arrow", "Server"],
+	stop_server: ["power_settings_new", "Stop server"],
+	list_servers: ["public", "Servers"],
 };
 
 /**
@@ -295,6 +298,11 @@ function argumentPreview(call) {
 	}
 	if (call.name === "run_command" || call.name === "start_in_terminal") {
 		return `$ ${args.command}`;
+	}
+	if (call.name === "start_server") {
+		return args.kind === "static"
+			? `Serve the project's files on 127.0.0.1:${args.port}`
+			: `$ ${args.command}\nPort ${args.port} (127.0.0.1)`;
 	}
 	return "";
 }

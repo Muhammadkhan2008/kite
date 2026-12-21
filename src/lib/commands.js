@@ -959,6 +959,19 @@ Additional Info:
 		const { openAgent } = await import("ai/chatPanel");
 		openAgent(task);
 	},
+	// Shortcut actions run commands[action]; these pages open through open().
+	"dev-tools"() {
+		return commands.open("dev-tools");
+	},
+	"offline-ai"() {
+		return commands.open("offline-ai");
+	},
+	async "run-panel"() {
+		const { default: runPanel } = await import(
+			/* webpackChunkName: "runPanel" */ "pages/runPanel"
+		);
+		runPanel();
+	},
 	async "running-processes"() {
 		const { default: RunningProcesses } = await import(
 			"pages/runningProcesses"
@@ -989,6 +1002,7 @@ if (!platform.localExecution) {
 	delete commands["new-terminal"];
 	delete commands["toggle-terminal-panel"];
 	delete commands["running-processes"];
+	delete commands["run-panel"];
 }
 if (!platform.appExit) delete commands.exit;
 if (!platform.androidIntents) {

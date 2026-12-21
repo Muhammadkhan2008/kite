@@ -746,6 +746,12 @@ const APP_BINDING_CONFIG = [
 		action: "offline-ai",
 	},
 	{
+		name: "openRunPanel",
+		description: "Run panel: servers Kite started",
+		key: "Ctrl-Alt-R",
+		action: "run-panel",
+	},
+	{
 		name: "openRunningProcesses",
 		description: "Running processes",
 		key: null,

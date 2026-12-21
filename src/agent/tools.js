@@ -5,6 +5,7 @@ import openFile from "lib/openFile";
 import platform from "lib/platform";
 import Url from "utils/Url";
 import searchText, { IGNORED } from "./search";
+import serverTools from "./serverTools";
 import { ensureFolders, readText, resolvePath } from "./workspace";
 
 const MAX_READ = 80000;
@@ -167,6 +168,7 @@ const tools = [
 		title: () => "Check editor",
 		run: getEditorState,
 	},
+	...serverTools,
 ];
 
 export default tools;

@@ -1,10 +1,9 @@
-import fsOperation from "fileSystem";
+import detectTasks from "runPanel/tasks";
 import { projectFolder } from "agent/workspace";
 import runInTerminal, { projectPathInTerminal } from "builtins/terminalRunner";
 import toast from "components/toast";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
-import Url from "utils/Url";
 
 const PACKAGE_PRESETS = [
 	["git openssh", "Git + SSH"],
@@ -79,9 +78,22 @@ export const projectRunner = {
 				}
 				const tasks = await detectTasks(folder.url);
 				if (!tasks.length) return toast("No runnable project detected");
-				const command =
-					tasks.length === 1 ? tasks[0][0] : await select("Run", tasks);
-				if (command) runInTerminal(command, { name: "run", inProject: true });
+				const task =
+					tasks.length === 1
+						? tasks[0]
+						: tasks[
+								await select(
+									"Run",
+									tasks.map((item, index) => [index, item.label]),
+								)
+							];
+				if (!task) return;
+				// Servers go to the Run panel, which owns and can stop them.
+				if (task.port) {
+					const { default: runPanel } = await import("pages/runPanel");
+					return runPanel({ task });
+				}
+				runInTerminal(task.command, { name: "run", inProject: true });
 			},
 		});
 	},
@@ -140,39 +152,3 @@ export const gitQuick = {
 		]);
 	},
 };
-
-async function detectTasks(folderUrl) {
-	const tasks = [];
-	const has = (name) =>
-		fsOperation(Url.join(folderUrl, name))
-			.exists()
-			.catch(() => false);
-	if (await has("package.json")) {
-		try {
-			const pkg = await fsOperation(
-				Url.join(folderUrl, "package.json"),
-			).readFile("json");
-			for (const script of Object.keys(pkg.scripts || {})) {
-				tasks.push([`npm run ${script}`, `npm run ${script}`]);
-			}
-		} catch (error) {
-			console.error(error);
-		}
-		tasks.push(["npm install", "npm install"]);
-	}
-	if (await has("main.py")) tasks.push(["python3 main.py", "python3 main.py"]);
-	if (await has("app.py")) tasks.push(["python3 app.py", "python3 app.py"]);
-	if (await has("requirements.txt")) {
-		tasks.push([
-			"pip install -r requirements.txt",
-			"pip install -r requirements.txt",
-		]);
-	}
-	if (await has("index.html")) {
-		tasks.push(["python3 -m http.server 8080", "Static server on :8080"]);
-	}
-	if (await has("go.mod")) tasks.push(["go run .", "go run ."]);
-	if (await has("Cargo.toml")) tasks.push(["cargo run", "cargo run"]);
-	if (await has("Makefile")) tasks.push(["make", "make"]);
-	return tasks;
-}

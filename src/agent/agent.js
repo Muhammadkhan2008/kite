@@ -240,7 +240,7 @@ function systemPrompt(workspace) {
 				? ` In the terminal it is ${workspace.terminalPath}.`
 				: " The terminal cannot reach it (storage-access folder), so shell commands cannot run here; use the file tools and tell the user to open the folder from phone storage if commands are needed."
 		}`,
-		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish, start_in_terminal for servers and watchers.",
+		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish. For dev and static servers use start_server (it shows in the Run panel, reuses a running one and reports a busy port) and stop_server; use start_in_terminal only for interactive programs and watchers.",
 		"Processes: stop only what you started, by the PID you saved (e.g. `cmd & echo $! > .kite-pid`). Never use pkill, killall or `pgrep -f ... | kill`: they can stop other projects. If a port is busy, report what holds it instead of killing it.",
 		"Rules: look before you change (list_files, read_file). Prefer edit_file for small changes and write_file for new files. Write complete, working code, never placeholders. After a change, verify it by running it or its tests when possible. Keep messages short; the user reads on a phone. Finish with a brief summary of what you did.",
 		custom ? `User instructions:\n${custom}` : "",

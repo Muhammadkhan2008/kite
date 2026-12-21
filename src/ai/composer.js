@@ -1,5 +1,10 @@
 import "./composer.scss";
-import { chooseProject, getWorkspace, onProjectChange } from "agent/workspace";
+import {
+	chooseProject,
+	getWorkspace,
+	missingProject,
+	onProjectChange,
+} from "agent/workspace";
 import toast from "components/toast";
 import aiConfig from "./config";
 
