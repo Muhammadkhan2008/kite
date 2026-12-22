@@ -744,17 +744,8 @@
     }
 
     .ai-shimmer {
-      color: transparent;
-      background: linear-gradient(
-          90deg,
-          var(--ai-muted) 0%,
-          var(--primary-text-color) 50%,
-          var(--ai-muted) 100%
-        )
-        0 0 / 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation: kite-shimmer 1.6s linear infinite;
+      color: var(--primary-text-color);
+      animation: kite-pulse 1.6s ease-in-out infinite;
     }
   }
 }
@@ -765,9 +756,11 @@
   }
 }
 
-@keyframes kite-shimmer {
-  to {
-    background-position: -200% 0;
+/* Opacity only: a colour that moves means drawing the text 60 times a second
+   for as long as the model thinks. */
+@keyframes kite-pulse {
+  50% {
+    opacity: 0.45;
   }
 }
 

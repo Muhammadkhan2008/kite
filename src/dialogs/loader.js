@@ -10,7 +10,10 @@ let cancelButtonTimeout = null;
 let destroyTimeout = null;
 let $currentDialog = null;
 let $currentMask = null;
+let titleLoaderTimeout = null;
 const titleLoaderId = "__title-loader";
+/** The time its closing animation takes, and a little more. */
+const TITLE_LOADER_CLOSES = 150;
 
 /**
  * @typedef {object} LoaderOptions
@@ -178,6 +181,7 @@ function showTitleLoader(immortal = false) {
 	}
 
 	setTimeout(() => {
+		clearTimeout(titleLoaderTimeout);
 		createTitleLoader();
 		app.classList.remove("title-loading-hide");
 		app.classList.add("title-loading");
@@ -197,6 +201,11 @@ function removeTitleLoader(immortal = undefined) {
 	if (loaderIsImmortal) return;
 	setTimeout(() => {
 		app.classList.add("title-loading-hide");
+		clearTimeout(titleLoaderTimeout);
+		// Only see-through, it would go on spinning for as long as Kite runs.
+		titleLoaderTimeout = setTimeout(() => {
+			app.classList.remove("title-loading", "title-loading-hide");
+		}, TITLE_LOADER_CLOSES);
 	}, 0);
 }
 

@@ -4,6 +4,13 @@
   }
 }
 
+/* Moved by the compositor in few steps: a phone copying files has no time to
+   draw the page again for every frame of its spinner. */
+.tail-spin {
+  animation: circular-loader-animation 0.9s steps(20) infinite;
+  will-change: transform;
+}
+
 @keyframes bar-loader-animation {
   0% {
     transform: scaleX(0);
