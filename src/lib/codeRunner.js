@@ -65,7 +65,7 @@ export function runsInTerminal(filename = "") {
 /**
  * Asks whether a .js file is a Node program or a browser script. The last
  * answer is offered first next time.
- * @returns {Promise<"node"|"browser">}
+ * @returns {Promise<"node"|"browser"|undefined>} undefined when it was closed
  */
 export async function chooseJsTarget() {
 	const { default: select } = await import("dialogs/select");
@@ -88,7 +88,7 @@ export async function chooseJsTarget() {
 		],
 		{ default: last },
 	);
-	localStorage.setItem("kite.run.js", choice);
+	if (choice) localStorage.setItem("kite.run.js", choice);
 	return choice;
 }
 

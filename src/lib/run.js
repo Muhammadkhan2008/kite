@@ -51,13 +51,10 @@ async function run(
 			await codeRunner.default(activeFile);
 			return;
 		}
-		if (
-			!runFile &&
-			/\.js$/i.test(activeFile?.filename || "") &&
-			(await codeRunner.chooseJsTarget()) === "node"
-		) {
-			await codeRunner.default(activeFile);
-			return;
+		if (!runFile && /\.js$/i.test(activeFile?.filename || "")) {
+			const target = await codeRunner.chooseJsTarget();
+			if (target === "node") await codeRunner.default(activeFile);
+			if (target !== "browser") return;
 		}
 	}
 
