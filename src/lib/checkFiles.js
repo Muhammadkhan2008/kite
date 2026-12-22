@@ -90,7 +90,8 @@ export default async function checkFiles({ only, quiet } = {}) {
 			let mtime = null;
 			if (file.hasVersionMetadata && file.savedMtime != null) {
 				const stat = await fs.stat?.().catch(() => null);
-				if (!file.tab) return;
+				// Kite's own save of the text is no change by somebody else.
+				if (!file.tab || (file.isSaving && file.isUnsaved)) return;
 				mtime = helpers.getStatMtime(stat);
 				if (mtime != null) {
 					if (mtime === file.savedMtime && !young.has(file)) return;

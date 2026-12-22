@@ -169,8 +169,10 @@ module.exports = [
 				await tile("blog.zip");
 				const pick = sdcard.openDocumentFile;
 				sdcard.openDocumentFile = (done) => done({ uri: data + "/blog.zip", filename: "blog.zip" });
-				await menu("add", "import-project-zip");
-				await tile("blog 2");
+				for (const name of ["blog 2", "blog 3", "blog 4", "blog 5"]) {
+					await menu("add", "import-project-zip");
+					await tile(name);
+				}
 				sdcard.openDocumentFile = pick;
 				return 1;`,
 				uri,
@@ -178,7 +180,7 @@ module.exports = [
 			await kite.sleep(1500);
 			const shot = kite.shot("zipped");
 			const same = sh(
-				`diff -r ${dir}/blog "${dir}/blog 2" && echo same; ls -l ${dir}/blog.zip`,
+				`for n in 2 3 4 5; do diff -r ${dir}/blog "${dir}/blog $n" || exit; done; echo same; ls -l ${dir}/blog.zip`,
 			);
 			await js("localStorage.fileBrowserState = '[]'; return 1");
 			await closeAll(js);

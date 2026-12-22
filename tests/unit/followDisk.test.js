@@ -27,6 +27,7 @@ vi.mock("utils/helpers", () => ({
 vi.stubGlobal("tag", (await import("html-tag-js")).default);
 
 const { default: FileTree } = await import("components/fileTree");
+const { default: alert } = await import("dialogs/alert");
 const { default: confirm } = await import("dialogs/confirm");
 const { default: followDisk } = await import("lib/followDisk");
 const { default: watchFolder } = await import("lib/watchFolder");
@@ -260,6 +261,26 @@ describe("open files follow the disk", () => {
 		await settle();
 		expect(file.session.setValue).not.toHaveBeenCalled();
 		expect(file.hasDiskConflict).toBe(true);
+	});
+
+	it("does not take its own save for a change by somebody else", async () => {
+		const file = openEditorFile("a.js", "mine");
+		file.isUnsaved = true;
+		start([file]);
+		// Android reports the write while the save still goes on.
+		file.isSaving = true;
+		disk.set(file.uri, { text: "mine", time: 2 });
+		changed("file:///p", ["a.js"]);
+		await settle();
+		expect(alert).not.toHaveBeenCalled();
+		expect(file.hasDiskConflict).toBeFalsy();
+
+		file.isUnsaved = false;
+		file.savedMtime = 2;
+		disk.set(file.uri, { text: "theirs", time: 3 });
+		changed("file:///p", ["a.js"]);
+		await settle();
+		expect(file.session.doc.toString()).toBe("theirs");
 	});
 
 	it("waits when a program replaces the file by removing it first", async () => {

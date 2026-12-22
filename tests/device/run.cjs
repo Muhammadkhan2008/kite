@@ -33,6 +33,7 @@ main().catch((error) => {
 
 async function main() {
 	fs.mkdirSync(out, { recursive: true });
+	device.adb(["logcat", "-G", "16M"]);
 	const provider = fakeProvider(8791);
 	await provider.start();
 	const results = [];
@@ -80,6 +81,9 @@ async function runCheck({ id, title, seconds = 90, run }, context, out) {
 		try {
 			device.screenshot(path.join(out, `fail-${id}.png`));
 			result.scene = await scene(context.js);
+			result.unanswered = await context.js(
+				"Bridge.pendingCalls().map((it) => `${it.name} ${Date.now() - it.since} ms`)",
+			);
 			// What it left open must not make the next checks fail too.
 			await closeAll(context.js);
 		} catch {}
@@ -110,7 +114,7 @@ function finish(results, { facts }, out) {
 		.filter((line) =>
 			/FATAL|Fatal signal|ANR in|AndroidRuntime|Kite|kite|chromium/.test(line),
 		);
-	fs.writeFileSync(path.join(out, "logcat.txt"), lines.slice(-1500).join("\n"));
+	fs.writeFileSync(path.join(out, "logcat.txt"), lines.slice(-6000).join("\n"));
 	// Kite's own only: with a full disk, other apps on the emulator crash too.
 	facts.crashes = lines.filter((line) =>
 		/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),

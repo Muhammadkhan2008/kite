@@ -52,6 +52,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Internal storage is in the file browser on Android 11 and newer** and opens with one tap, without Android's folder picker. SD cards too. Without "All files access", a tap asks for it.
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 - A swipe right after opening a file is kept. The text jumped back to where you were last time.
+- Saving a large file no longer warns that somebody else changed it: Kite took its own save for a change.
 
 ### Renaming, copying and moving
 - **Renaming never replaces another file.** Giving a file the name of one that is there already deleted that one without a word. Kite now refuses.
