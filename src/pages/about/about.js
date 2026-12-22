@@ -35,7 +35,8 @@ export default function AboutInclude() {
 							></span>
 						</div>,
 						<div className="info-item-text">
-							{platform.isIOS ? "WebKit" : "Webview"} {webviewVersionName}
+							{platform.isIOS ? "WebKit " : "WebView "}
+							{webviewVersionName}
 							<div className="info-item-subtext">{webviewPackageName}</div>
 						</div>,
 					],
@@ -53,7 +54,7 @@ export default function AboutInclude() {
 				)}
 				{legalLink(
 					"Privacy",
-					"security",
+					"document-locked",
 					"What stays here and what leaves the phone",
 				)}
 				{legalLink(

@@ -11,6 +11,12 @@
     color: var(--link-text-color);
   }
 
+  .legal-body code {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
   .legal-body table {
     display: block;
     border-collapse: collapse;

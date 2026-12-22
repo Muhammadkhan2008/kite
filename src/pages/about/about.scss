@@ -45,6 +45,14 @@
       border-bottom: 1px solid var(--border-color);
       transition: background 0.2s ease;
 
+      &:is(button) {
+        width: 100%;
+        border-width: 0 0 1px;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+      }
+
       &:last-child {
         border-bottom: none;
       }
