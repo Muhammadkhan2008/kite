@@ -128,7 +128,7 @@ public class Server extends Service {
       );
       return;
     }
-    server.responses.put(args.getString(1), args.get(2));
+    server.answer(args.getString(1), args.getJSONObject(2));
     callbackContext.sendPayload(new Payload(Payload.Status.OK));
   }
 }

@@ -1,0 +1,138 @@
+package com.foxdebug.acode.server;
+
+import static org.junit.Assert.*;
+
+import com.foxdebug.acode.MainActivity;
+import com.foxdebug.acode.runtime.BaseWebActivity;
+import com.foxdebug.acode.runtime.Callback;
+import com.foxdebug.acode.runtime.Payload;
+import com.foxdebug.acode.runtime.webview.AppWebView;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 29)
+public class NanoHTTPDWebserverTest {
+
+    private NanoHTTPDWebserver server;
+    private ActivityController<BaseWebActivity> controller;
+    private AppWebView view;
+
+    @Before
+    @SuppressWarnings("unchecked")
+    public void start() throws Exception {
+        Class<BaseWebActivity> activity = (Class<BaseWebActivity>) (Class<?>) MainActivity.class;
+        controller = Robolectric.buildActivity(activity).setup();
+        view = (AppWebView) controller.get().getContentView().getChildAt(0);
+        server = new NanoHTTPDWebserver(0, RuntimeEnvironment.getApplication());
+        server.start();
+    }
+
+    @After
+    public void stop() {
+        server.stop();
+        controller.close();
+    }
+
+    @Test
+    public void keepsUtf8InTheRequestAndTheAnswer() throws Exception {
+        String text = "{\"name\":\"اردو फ़ाइल.js\"}";
+        answerWith(request -> new JSONObject()
+            .put("status", 202)
+            .put("body", request.getString("body"))
+            .put("headers", new JSONObject().put("Content-Type", "application/json; charset=utf-8")));
+        HttpURLConnection connection = post(text);
+        assertEquals(202, connection.getResponseCode());
+        assertEquals(text, read(connection.getInputStream()));
+    }
+
+    @Test
+    public void saysSoWhenTheAppIsNotReady() throws Exception {
+        assertEquals(503, post("{}").getResponseCode());
+    }
+
+    @Test
+    public void refusesAHugeBodyWithoutReadingIt() throws Exception {
+        answerWith(request -> new JSONObject().put("status", 200));
+        HttpURLConnection connection = open();
+        connection.setFixedLengthStreamingMode(9L * 1024 * 1024);
+        connection.getOutputStream().flush();
+        assertEquals(413, connection.getResponseCode());
+    }
+
+    @Test
+    public void letsAWaitingRequestGoWhenItStops() throws Exception {
+        CompletableFuture<String> arrived = new CompletableFuture<>();
+        server.onRequestCallbackContext = callback(request -> arrived.complete("yes"));
+        CompletableFuture<Object> result = CompletableFuture.supplyAsync(() -> {
+            try {
+                return post("{}").getResponseCode();
+            } catch (Exception closed) {
+                return closed;
+            }
+        });
+        arrived.get(5, TimeUnit.SECONDS);
+        server.stop();
+        assertNotNull(result.get(5, TimeUnit.SECONDS));
+    }
+
+    private interface Handler<T> {
+        T handle(JSONObject request) throws Exception;
+    }
+
+    private void answerWith(Handler<JSONObject> handler) {
+        server.onRequestCallbackContext = callback(request -> {
+            server.answer(request.getString("requestId"), handler.handle(request));
+            return null;
+        });
+    }
+
+    private Callback callback(Handler<?> handler) {
+        return new Callback(1, view) {
+            @Override
+            public synchronized void sendPayload(Payload payload) {
+                try {
+                    handler.handle(payload.toJSON(1, 0).getJSONObject("data"));
+                } catch (Exception error) {
+                    throw new AssertionError(error);
+                }
+            }
+        };
+    }
+
+    private HttpURLConnection open() throws Exception {
+        URL url = new URL("http://127.0.0.1:" + server.getListeningPort() + "/mcp");
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setDoOutput(true);
+        connection.setReadTimeout(5000);
+        return connection;
+    }
+
+    private HttpURLConnection post(String text) throws Exception {
+        HttpURLConnection connection = open();
+        connection.getOutputStream().write(text.getBytes(StandardCharsets.UTF_8));
+        return connection;
+    }
+
+    private static String read(InputStream stream) throws Exception {
+        byte[] bytes = new byte[4096];
+        int size = stream.read(bytes);
+        return new String(bytes, 0, size, StandardCharsets.UTF_8);
+    }
+}

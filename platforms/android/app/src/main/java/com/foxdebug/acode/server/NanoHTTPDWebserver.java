@@ -16,6 +16,9 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import org.json.JSONException;
@@ -23,20 +26,28 @@ import org.json.JSONObject;
 
 public class NanoHTTPDWebserver extends NanoHTTPD {
 
-  public HashMap<String, Object> responses;
-  public Callback onRequestCallbackContext;
+  /** Long enough for a tool that waits for a server to start. */
+  private static final long ANSWER_MS = 5 * 60 * 1000;
+  private static final long MAX_BODY = 8 * 1024 * 1024;
+
+  private final Map<String, CompletableFuture<JSONObject>> waiting = new ConcurrentHashMap<>();
+  public volatile Callback onRequestCallbackContext;
   Context context;
 
   public NanoHTTPDWebserver(int port, Context context) {
     super("127.0.0.1", port);
     this.context = context;
-    this.responses = new HashMap<String, Object>();
   }
 
   private String getBodyText(IHTTPSession session) {
     Map<String, String> files = new HashMap<String, String>();
     Method method = session.getMethod();
     if (Method.PUT.equals(method) || Method.POST.equals(method)) {
+      // Without a charset NanoHTTPD reads the text as ASCII.
+      String type = session.getHeaders().get("content-type");
+      if (type != null && !type.contains("charset") && !type.startsWith("multipart/")) {
+        session.getHeaders().put("content-type", type + "; charset=UTF-8");
+      }
       try {
         session.parseBody(files);
       } catch (IOException ioe) {
@@ -240,78 +251,88 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
     return res;
   }
 
+  /** The app's answer to a request it got through onRequestCallbackContext. */
+  public void answer(String requestId, JSONObject data) {
+    CompletableFuture<JSONObject> request = waiting.get(requestId);
+    if (request != null) request.complete(data);
+  }
+
+  @Override
+  public void stop() {
+    super.stop();
+    for (CompletableFuture<JSONObject> request : waiting.values()) {
+      request.cancel(true);
+    }
+  }
+
   @Override
   public Response serve(IHTTPSession session) {
-    String requestUUID = UUID.randomUUID().toString();
+    Callback listener = this.onRequestCallbackContext;
+    if (listener == null) return plain(Response.Status.SERVICE_UNAVAILABLE, "Starting");
+    if (bodySize(session) > MAX_BODY) {
+      return plain(Response.Status.PAYLOAD_TOO_LARGE, "Too large");
+    }
 
-    Payload pluginResult = null;
+    String requestId = UUID.randomUUID().toString();
+    CompletableFuture<JSONObject> answer = new CompletableFuture<>();
+    waiting.put(requestId, answer);
     try {
-      pluginResult =
-        new Payload(
-          Payload.Status.OK,
-          this.createJSONRequest(requestUUID, session)
-        );
-    } catch (JSONException e) {
-      e.printStackTrace();
+      Payload request = new Payload(
+        Payload.Status.OK,
+        this.createJSONRequest(requestId, session)
+      );
+      request.setKeepCallback(true);
+      listener.sendPayload(request);
+      return respond(session, answer.get(ANSWER_MS, TimeUnit.MILLISECONDS));
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return plain(Response.Status.SERVICE_UNAVAILABLE, "Stopped");
+    } catch (Exception e) {
+      Log.w("NanoHTTPDWebserver", "No answer for " + session.getUri(), e);
+      return plain(Response.Status.SERVICE_UNAVAILABLE, "Kite did not answer");
+    } finally {
+      waiting.remove(requestId);
     }
-    pluginResult.setKeepCallback(true);
-    this.onRequestCallbackContext.sendPayload(pluginResult);
+  }
 
-    while (!this.responses.containsKey(requestUUID)) {
-      try {
-        Thread.sleep(1);
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-      }
-    }
-
-    JSONObject responseObject = (JSONObject) this.responses.get(requestUUID);
-    Response response = null;
-
-    if (responseObject.has("path")) {
-      try {
-        String path = responseObject.getString("path");
-        DocumentFile file = getFile(path);
-        String mimeType = URLConnection.guessContentTypeFromName(path);
-        Response res = serveFile(session.getHeaders(), file, mimeType);
-        JSONObject headers = getJSONObject(responseObject, "headers");
-        // JSONObject headers = responseObject.getJSONObject("headers");
-        if (headers != null) {
-          Iterator<String> keys = headers.keys();
-          while (keys.hasNext()) {
-            String key = (String) keys.next();
-            res.addHeader(
-              key,
-              responseObject.getJSONObject("headers").getString(key)
-            );
-          }
-        }
-        return res;
-      } catch (JSONException e) {
-        e.printStackTrace();
-      }
-      return response;
+  private Response respond(IHTTPSession session, JSONObject data)
+    throws JSONException {
+    Response response;
+    if (data.has("path")) {
+      String path = data.getString("path");
+      response = serveFile(
+        session.getHeaders(),
+        getFile(path),
+        URLConnection.guessContentTypeFromName(path)
+      );
     } else {
-      try {
-        response =
-          newFixedLengthResponse(
-            Response.Status.lookup(responseObject.getInt("status")),
-            getContentType(responseObject),
-            responseObject.getString("body")
-          );
-
-        Iterator<?> keys = responseObject.getJSONObject("headers").keys();
-        while (keys.hasNext()) {
-          String key = (String) keys.next();
-          response.addHeader(
-            key,
-            responseObject.getJSONObject("headers").getString(key)
-          );
-        }
-      } catch (JSONException e) {
-        e.printStackTrace();
+      Response.Status status = Response.Status.lookup(data.optInt("status", 200));
+      response = newFixedLengthResponse(
+        status == null ? Response.Status.INTERNAL_ERROR : status,
+        getContentType(data),
+        data.optString("body")
+      );
+    }
+    JSONObject headers = data.optJSONObject("headers");
+    if (headers != null) {
+      Iterator<String> keys = headers.keys();
+      while (keys.hasNext()) {
+        String key = keys.next();
+        response.addHeader(key, headers.getString(key));
       }
-      return response;
+    }
+    return response;
+  }
+
+  private static Response plain(Response.Status status, String text) {
+    return newFixedLengthResponse(status, NanoHTTPD.MIME_PLAINTEXT, text);
+  }
+
+  private static long bodySize(IHTTPSession session) {
+    try {
+      return Long.parseLong(session.getHeaders().getOrDefault("content-length", "0"));
+    } catch (NumberFormatException e) {
+      return Long.MAX_VALUE;
     }
   }
 
@@ -334,15 +355,5 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
     Uri uri = file.getUri();
     ContentResolver contentResolver = context.getContentResolver();
     return contentResolver.openInputStream(uri);
-  }
-
-  private JSONObject getJSONObject(JSONObject ob, String key) {
-    JSONObject jsonObject = null;
-    try {
-      jsonObject = ob.getJSONObject(key);
-    } catch (JSONException e) {
-      Log.w("NanoHTTPDWebserver", "Missing or invalid JSON object for key: " + key, e);
-    }
-    return jsonObject;
   }
 }
