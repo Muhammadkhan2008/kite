@@ -47,7 +47,8 @@ module.exports = [
 		title: "The API key still works after the restart",
 		async run(kite) {
 			const { js, provider } = kite;
-			if (!provider.requests.length) return "skipped: no provider was set up";
+			if (!provider.requests.length)
+				return { skipped: "no provider was set up" };
 			provider.play([{ text: "Still here." }]);
 			await js(
 				`acode.exec("ai-chat");

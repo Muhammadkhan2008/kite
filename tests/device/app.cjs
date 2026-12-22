@@ -8,11 +8,12 @@ async function closeAll(js) {
 	);
 }
 
-/** Makes this test project the only open folder. */
+/** Makes this test project the only open folder, and the one Kite works in. */
 async function openFolder({ js, uri }, name) {
 	await js(
 		`for (const it of [...addedFolder]) it.remove?.();
 		await acode.require("openfolder")(data.uri, { name: data.name });
+		localStorage.removeItem("kite.project");
 		await sleep(1200);
 		return 1;`,
 		{ uri: `${uri}/${name}`, name },

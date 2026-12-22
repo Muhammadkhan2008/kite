@@ -70,7 +70,7 @@ async function runCheck({ id, title, seconds = 90, run }, context, out) {
 			throw new Error(`took longer than ${seconds} s`);
 		});
 		result.evidence = await Promise.race([run(context), late]);
-		result.status = "PASS";
+		result.status = result.evidence?.skipped ? "SKIPPED" : "PASS";
 	} catch (error) {
 		result.status = "FAIL";
 		result.evidence = String(error.stack || error).slice(0, 1200);
@@ -109,9 +109,10 @@ function finish(results, { facts }, out) {
 		/FATAL EXCEPTION|ANR in com\.kite/.test(line),
 	);
 	save(results, { facts }, out);
-	const failed = results.filter((it) => it.status !== "PASS");
+	const having = (status) => results.filter((it) => it.status === status);
+	const failed = having("FAIL");
 	console.log(
-		`\n${results.length - failed.length} of ${results.length} passed`,
+		`\n${having("PASS").length} of ${results.length} passed, ${having("SKIPPED").length} skipped`,
 		facts,
 	);
 	for (const it of failed) console.log(`FAIL ${it.id} ${it.title}`);

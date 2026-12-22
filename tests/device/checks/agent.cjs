@@ -132,6 +132,39 @@ module.exports = [
 		},
 	},
 	{
+		id: "AI-6",
+		title: "The agent opens its web app, uses it and reads the result",
+		seconds: 120,
+		async run(kite) {
+			const { js, provider } = kite;
+			await settings(kite, `${HOST}/v1`);
+			const steps = ["7", "*", "8", "="].map((target) => ({
+				action: "click",
+				target,
+			}));
+			steps.push({ action: "read", target: "#result" });
+			provider.play([
+				{ tool: "preview_page", args: { url: `${HOST}/app/`, steps } },
+				{ text: "The calculator works." },
+			]);
+			await ask(js, "Check the calculator");
+			await js(
+				"return await until(() => $('.ai-messages').innerText.includes('The calculator works.'), 55000)",
+			);
+			const saw = JSON.stringify(provider.requests.at(-1).body.messages);
+			for (const part of [
+				"It shows: 56",
+				"Errors: none",
+				"Storage works",
+				"It draws",
+				"/app/missing.png (HTTP 404)",
+			])
+				if (!saw.includes(part))
+					throw new Error(`no "${part}" in: ${saw.slice(-1000)}`);
+			return { saw: saw.slice(-900), shot: kite.shot("agent-preview") };
+		},
+	},
+	{
 		id: "P2-02",
 		title: "Wide tables and code in an answer scroll inside the chat",
 		async run(kite) {

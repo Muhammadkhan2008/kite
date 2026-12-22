@@ -1,7 +1,7 @@
 // Extensions from the store that ships with the app (Review 6: P2-03, G4).
 const { closeAll, dismiss } = require("../app.cjs");
 const MATCHA = "rgb(26, 32, 27)";
-const STATS = "acode.exec('kite-file-stats', editorManager.editor)";
+const STATS = "acode.execCommand('kite-file-stats')";
 
 module.exports = [
 	{
@@ -13,17 +13,26 @@ module.exports = [
 			await openStore(js);
 			const found = await install(js, "Matcha");
 			const shot = kite.shot("store-matcha");
+			await closeAll(js);
 			await js(
-				`const settings = acode.require("settings");
-				await settings.update({ editorTheme: "kite-matcha" });
-				acode.require("sidebarApps").hide?.();
-				await sleep(1500);
+				`acode.exec("open", "settings");
+				const press = async (selector, name) => {
+					const item = await until(() => $$(selector).find((it) => it.offsetParent && it.innerText.trim().startsWith(name)), 10000);
+					item.scrollIntoView({ block: "center" });
+					item.click();
+					await sleep(1000);
+				};
+				await press(".list-item", "Theme");
+				await press("#theme-setting .options span", "Editor");
+				await press("#theme-list .list-item", "Matcha");
 				return 1;`,
 			);
+			const chosen = kite.shot("theme-page");
 			await closeAll(js);
 			const background = await editorColor(js);
 			if (background !== MATCHA) throw new Error(`background ${background}`);
-			return { found, background, shots: [shot, kite.shot("matcha")] };
+			const shots = [shot, chosen, kite.shot("matcha")];
+			return { found, background, shots };
 		},
 	},
 	{

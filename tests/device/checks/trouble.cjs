@@ -48,7 +48,8 @@ module.exports = [
 		seconds: 150,
 		async run(kite) {
 			const { js, sh, uri, APP, facts } = kite;
-			if (Number(facts.api) < 33) return "skipped: Android 13 and newer only";
+			if (Number(facts.api) < 33)
+				return { skipped: "Android 13 and newer only" };
 			const restart = async (mode) => {
 				sh(`appops set ${APP} MANAGE_EXTERNAL_STORAGE ${mode}`);
 				await kite.sleep(1000);

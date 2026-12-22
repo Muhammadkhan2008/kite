@@ -1,9 +1,36 @@
 // An OpenAI-compatible provider that answers from a script, so the agent can
 // be tested without a real key. /v1 behaves normally. /strict/v1 behaves like
 // picky relays: it refuses tools, max_tokens and temperature, so Kite has to
-// find another way. Neither sends CORS headers.
+// find another way. Neither sends CORS headers. /app/ is a small web app.
 const http = require("node:http");
 
+const APP = {
+	"/app/": [
+		"text/html",
+		`<!DOCTYPE html><title>Calculator</title><output id="result">0</output>
+<div><button>7</button><button>8</button><button>*</button><button>=</button></div>
+<p id="notes"></p><img src="missing.png"><script type="module" src="main.js"></script>`,
+	],
+	"/app/main.js": [
+		"text/javascript",
+		`const result = document.getElementById("result");
+const note = (text) => document.getElementById("notes").append(text + ". ");
+let sum = "";
+for (const button of document.querySelectorAll("button")) {
+	button.onclick = () => {
+		sum = button.textContent === "=" ? String(eval(sum)) : sum + button.textContent;
+		result.textContent = sum;
+	};
+}
+localStorage.setItem("check", "Storage works");
+note(localStorage.getItem("check"));
+let frames = 0;
+requestAnimationFrame(function draw() {
+	if (++frames === 20) note("It draws at " + innerWidth + "x" + innerHeight);
+	else requestAnimationFrame(draw);
+});`,
+	],
+};
 const REFUSED = ["tools", "max_tokens", "temperature"];
 
 module.exports = function fakeProvider(port) {
@@ -11,6 +38,7 @@ module.exports = function fakeProvider(port) {
 	let failures = 0;
 	let script = [];
 	const server = http.createServer(async (request, response) => {
+		if (request.url.startsWith("/app/")) return page(response, request.url);
 		if (request.url.endsWith("/models"))
 			return reply(response, 200, { data: [{ id: "test-model" }] });
 		let raw = "";
@@ -56,6 +84,14 @@ module.exports = function fakeProvider(port) {
 		stop: () => server.close(),
 	};
 };
+
+function page(response, url) {
+	const [type, text] = APP[url] || [];
+	response.writeHead(text ? 200 : 404, {
+		"content-type": type || "text/plain",
+	});
+	response.end(text);
+}
 
 function reply(response, status, body) {
 	response.writeHead(status, { "content-type": "application/json" });

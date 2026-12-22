@@ -134,6 +134,34 @@ module.exports = [
 		},
 	},
 	{
+		id: "PROJ-1",
+		title: "A closed project is asked about, and never swapped silently",
+		async run(kite) {
+			const { js } = kite;
+			await openFolder(kite, "blog");
+			await js(
+				`localStorage.setItem("kite.project", data);
+				acode.exec("toggle-sidebar"); await sleep(700);
+				$('.app-icons-container [title="Source control"]').click(); return 1`,
+				`${kite.uri}/closed-one`,
+			);
+			const said = await js(
+				"return await until(() => $('.sc-notice')?.innerText.replace(/\\n+/g, ' | '), 20000)",
+			);
+			const shot = kite.shot("project-closed");
+			await kite.tap(".sc-notice .sc-primary", "Choose project");
+			await js(
+				`const item = await until(() => $$(".prompt li, .prompt .tile").find((it) => it.innerText.trim().startsWith("blog")), 8000);
+				item.click(); await sleep(1500); return 1`,
+			);
+			const project = await js("localStorage.getItem('kite.project')");
+			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
+			if (!/"closed-one" is closed/.test(said) || !project.endsWith("/blog"))
+				throw new Error(JSON.stringify({ said, project }));
+			return { said, project, shot };
+		},
+	},
+	{
 		id: "GIT-1",
 		title: "Source control shows, stages and commits a change",
 		seconds: 240,
