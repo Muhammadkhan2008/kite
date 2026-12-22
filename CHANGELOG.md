@@ -167,6 +167,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - When the server is still starting, the app says so and waits up to 90 seconds instead of failing. A dropped connection no longer ends the sign-in.
 
 ### Safer
+- **Dev Tools: a token no longer stays in the terminal** when signing in to GitHub or Docker fails. Every program started there afterwards could read it.
+- "Leave empty to remove" works for saved API keys and tokens. OK stayed grey until you typed something.
 - **Previews keep your secrets.** The preview servers gave `.env` files, private keys and Git's own folder to every app that asked, and answered a website that led its own name to your phone. Now they refuse both, and the Run page says so in the output.
 - API keys, access tokens and the Kite Cloud sign-in are now **encrypted with the Android Keystore**. Keys from older versions move over by themselves.
 - A phone whose secure storage opens slowly no longer looks as if its keys are gone.

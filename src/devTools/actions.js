@@ -87,7 +87,7 @@ export default function createActions(run) {
 		const folder = projectPathInTerminal() || "/sdcard";
 		const dir = repo.split("/")[1];
 		await run(
-			`cd ${quote(folder)} && ${github.clone(repo)} && echo ${quote(`Open it with: kite ${folder}/${dir}`)}`,
+			`cd ${quote(folder)} && ${github.clone(repo)} && echo ${quote(`Open it with: kite ${quote(`${folder}/${dir}`)}`)}`,
 		);
 	}
 
@@ -182,7 +182,7 @@ export default function createActions(run) {
 			`${info.name} token (leave empty to remove)`,
 			"",
 			"text",
-			{ placeholder: info.hint },
+			{ placeholder: info.hint, allowEmpty: vault.hasToken(kind) },
 		);
 		if (token === null || token === undefined) return false;
 		let user = vault.tokenUser(kind);

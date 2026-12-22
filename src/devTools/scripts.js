@@ -51,10 +51,10 @@ export const github = {
 	},
 	login(envFile) {
 		return [
-			github.install(),
-			`. ${quote(envFile)}; rm -f ${quote(envFile)}`,
-			'printf %s "$KITE_TOKEN" | gh auth login --with-token',
-			"unset KITE_TOKEN",
+			withToken(
+				envFile,
+				`${github.install()} && printf %s "$KITE_TOKEN" | gh auth login --with-token`,
+			),
 			"gh auth setup-git",
 			"gh auth status",
 		].join(" && ");
@@ -85,20 +85,19 @@ export const docker = {
 		])} && docker --version`;
 	},
 	login(envFile, user) {
-		return [
-			docker.install(),
-			`. ${quote(envFile)}; rm -f ${quote(envFile)}`,
-			`printf %s "$KITE_TOKEN" | docker login -u ${quote(user)} --password-stdin`,
-			"unset KITE_TOKEN",
-		].join(" && ");
+		return withToken(
+			envFile,
+			`${docker.install()} && printf %s "$KITE_TOKEN" | docker login -u ${quote(user)} --password-stdin`,
+		);
 	},
 	/** The Docker daemon cannot run inside proot, so it talks to a server. */
 	useServer(server) {
 		const port = server.port || 22;
 		const host = `ssh://${server.user}@${server.host}${port !== 22 ? `:${port}` : ""}`;
+		const known = port === 22 ? server.host : `[${server.host}]:${port}`;
 		return [
 			docker.install(),
-			`mkdir -p ~/.ssh && (ssh-keygen -F ${quote(server.host)} >/dev/null || ssh-keyscan -p ${port} ${quote(server.host)} >> ~/.ssh/known_hosts)`,
+			`mkdir -p ~/.ssh && (ssh-keygen -F ${quote(known)} >/dev/null || ssh-keyscan -p ${port} ${quote(server.host)} >> ~/.ssh/known_hosts)`,
 			`(sed -i '/^export DOCKER_HOST=/d' ~/.profile 2>/dev/null; echo ${quote(`export DOCKER_HOST=${host}`)} >> ~/.profile)`,
 			`export DOCKER_HOST=${quote(host)}`,
 			"docker ps",
@@ -128,7 +127,12 @@ export const ssh = {
 
 /** Content of the private env file that carries one token. */
 export function envFileContent(token) {
-	return `export KITE_TOKEN=${quote(token)}\n`;
+	return `KITE_TOKEN=${quote(token)}\n`;
+}
+
+/** Only the command knows the token, not the terminal it runs in. */
+function withToken(envFile, command) {
+	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; ${command})`;
 }
 
 /** Accepts "owner/repo", a github.com URL or a .git URL. */

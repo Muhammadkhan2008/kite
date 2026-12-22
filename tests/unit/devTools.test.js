@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
 	docker,
@@ -39,8 +43,38 @@ describe("dev tools scripts", () => {
 		expect(script).toContain("gh auth login --with-token");
 		expect(script).toContain("rm -f '/data/kite-token-1.env'");
 		expect(script).not.toMatch(/ghp_/);
-		expect(envFileContent("ghp_a'b")).toBe(
-			"export KITE_TOKEN='ghp_a'\"'\"'b'\n",
+		expect(envFileContent("ghp_a'b")).toBe("KITE_TOKEN='ghp_a'\"'\"'b'\n");
+	});
+
+	it("never leaves the token in the terminal, also after a failed login", () => {
+		const folder = mkdtempSync(join(tmpdir(), "kite-tokens-"));
+		const program = (name, script) => {
+			writeFileSync(join(folder, name), `#!/bin/sh\n${script}\n`);
+			chmodSync(join(folder, name), 0o755);
+		};
+		program("git", "exit 0");
+		program("ssh", "exit 0");
+		const refuse = `[ "$1" = --version ] && exit 0; echo "got $(cat)"; exit 1`;
+		program("gh", refuse);
+		program("docker", refuse);
+		for (const login of [github.login, docker.login]) {
+			const envFile = join(folder, "token.env");
+			writeFileSync(envFile, envFileContent("ghp_it's"));
+			const output = execFileSync(
+				"sh",
+				["-c", `${login(envFile, "me")}; echo "left: [$KITE_TOKEN]"`],
+				{ env: { PATH: `${folder}:${process.env.PATH}` }, encoding: "utf8" },
+			);
+			expect(output).toBe("got ghp_it's\nleft: []\n");
+			expect(existsSync(envFile)).toBe(false);
+		}
+	});
+
+	it("looks a server with its own port up as ssh saves it", () => {
+		const server = { user: "u", host: "h", port: 2222 };
+		expect(docker.useServer(server)).toContain("ssh-keygen -F '[h]:2222'");
+		expect(docker.useServer({ ...server, port: 22 })).toContain(
+			"ssh-keygen -F 'h'",
 		);
 	});
 

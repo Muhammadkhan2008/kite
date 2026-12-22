@@ -105,6 +105,7 @@ async function promptInstaller(binaryCommand) {
 				strings["lsp-binary-path-optional"],
 				String(binaryCommand || "").includes("/") ? String(binaryCommand) : "",
 				"text",
+				{ allowEmpty: true },
 			);
 			if (binaryPath === null) return null;
 			return {
@@ -149,6 +150,7 @@ async function promptInstaller(binaryCommand) {
 				strings["lsp-update-command-optional"],
 				String(installCommand || ""),
 				"textarea",
+				{ allowEmpty: true },
 			);
 			if (updateCommand === null) return null;
 			return {
@@ -399,6 +401,7 @@ export default function lspSettings() {
 						"text",
 						{
 							placeholder: defaultCheckCommand || "which my-language-server",
+							allowEmpty: true,
 						},
 					);
 					if (checkCommand === null) return;

@@ -10,6 +10,7 @@ let nextPromptId = 0;
  * @typedef {Object} PromptOptions
  * @property {RegExp} [match]
  * @property {boolean} [required]
+ * @property {boolean} [allowEmpty] - An empty answer means something: OK works from the start
  * @property {string} [placeholder]
  * @property {boolean} [capitalize] - If true, the first letter of the input will be capitalized
  * @property {(any)=>boolean} [test]
@@ -60,7 +61,7 @@ export default function prompt(
 		const okBtn = tag("button", {
 			type: "submit",
 			textContent: strings.ok,
-			disabled: !defaultValue,
+			disabled: !defaultValue && !options.allowEmpty,
 		});
 		const cancelBtn = tag("button", {
 			textContent: strings.cancel,

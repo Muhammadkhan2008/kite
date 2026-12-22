@@ -266,6 +266,7 @@ export default function aiSettings() {
 					`${provider.name} API key (leave empty to remove)`,
 					"",
 					"text",
+					{ allowEmpty: aiConfig.hasKey(provider.id) },
 				);
 				if (key === null || key === undefined) return;
 				aiConfig.setKey(provider.id, key);
