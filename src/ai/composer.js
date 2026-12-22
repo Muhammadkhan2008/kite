@@ -6,6 +6,7 @@ import {
 	onProjectChange,
 } from "agent/workspace";
 import toast from "components/toast";
+import cloud from "./cloud";
 import aiConfig from "./config";
 
 export const PERMISSIONS = {
@@ -69,7 +70,7 @@ export default function createComposer({
 			className="ai-model"
 			title="Change model"
 			onclick={async () => {
-				if (aiConfig.activeProvider().cloud) {
+				if (aiConfig.activeProvider().cloud && !aiConfig.isReady()) {
 					const { default: cloudPage } = await import("pages/cloudPlans");
 					return cloudPage();
 				}
@@ -105,6 +106,7 @@ export default function createComposer({
 	);
 
 	const unsubscribe = aiConfig.onChange(refresh);
+	const unsubscribeCloud = cloud.onChange(refresh);
 	const unsubscribeProject = onProjectChange(refresh);
 	refresh();
 
@@ -114,6 +116,7 @@ export default function createComposer({
 		refresh,
 		dispose() {
 			unsubscribe();
+			unsubscribeCloud();
 			unsubscribeProject();
 		},
 		setBusy(value) {
@@ -141,7 +144,7 @@ export default function createComposer({
 		const ready = aiConfig.isReady();
 		const cloudProvider = aiConfig.activeProvider().cloud;
 		$status.textContent = ready
-			? `${aiConfig.activeProvider().name} · ${shortModel(aiConfig.activeModel())} ▾`
+			? `${aiConfig.activeProvider().name} · ${shortModel(aiConfig.activeModel())}${leftToday(cloudProvider)} ▾`
 			: cloudProvider
 				? "Kite Cloud · tap to sign in"
 				: "No API key · tap to add one";
@@ -159,6 +162,12 @@ export default function createComposer({
 			$workspace.textContent = "";
 		}
 	}
+}
+
+/** Kite Cloud requests left today, so the limit never comes as a surprise. */
+function leftToday(cloudProvider) {
+	const left = cloudProvider ? cloud.requestsLeft() : null;
+	return left === null ? "" : ` · ${left} left today`;
 }
 
 export async function openAiSettings() {

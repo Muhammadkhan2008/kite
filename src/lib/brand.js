@@ -12,9 +12,9 @@ export default {
 	extensionsRegistry: `https://raw.githubusercontent.com/${repo}/main/extensions/registry.json`,
 	/**
 	 * The Kite Cloud server (see cloud/README.md). Empty = "Coming soon".
-	 * Testers can point the app at a server in Settings › AI Agent.
+	 * People who run their own can enter it in Settings › AI Agent.
 	 */
-	cloudUrl: "",
+	cloudUrl: "https://kite-cloud-tnwl.onrender.com",
 	/** Show the account (sign-in) button in the sidebar. */
 	accounts: false,
 };

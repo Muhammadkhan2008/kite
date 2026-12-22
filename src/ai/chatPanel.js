@@ -12,6 +12,7 @@ import toast from "components/toast";
 import { agentEvents, failureText } from "./agentEvents";
 import chat from "./client";
 import cloud from "./cloud";
+import cloudNotice from "./cloudNotice";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
 import ollama, { isLocal } from "./ollama";
@@ -38,6 +39,15 @@ const SUGGESTIONS = [
 		"Check the file open in the editor for bugs and fix them.",
 	],
 ];
+
+/** Kite Cloud answers that stay the same until something is changed. */
+const NO_RETRY = new Set([
+	"kite_quota",
+	"kite_plan",
+	"kite_model",
+	"kite_blocked",
+	"kite_signed_out",
+]);
 
 const agent = new Agent();
 /** Agent and Ask keep separate conversations. */
@@ -96,6 +106,8 @@ function initPanel(container) {
 			))}
 		</div>
 	);
+	const notice = cloudNotice();
+	ui.refreshNotice = notice.refresh;
 	container.append(
 		<div className="ai-header">
 			{ui.modes}
@@ -107,6 +119,7 @@ function initPanel(container) {
 				onclick={openAiSettings}
 			></span>
 		</div>,
+		notice.$el,
 		timelines.agent.$el,
 		timelines.ask.$el,
 		composer.$el,
@@ -115,14 +128,19 @@ function initPanel(container) {
 	setMode(mode);
 	// The welcome screen offers Kite Cloud or a key: keep it current.
 	const offConfig = aiConfig.onChange(refreshEmpty);
+	const offCloud = cloud.onChange(refreshEmpty);
+	void notice.refresh();
 	return () => {
 		offConfig();
+		offCloud();
+		notice.dispose();
 		composer.dispose();
 	};
 }
 
 function onSelected() {
 	composer?.refresh();
+	void ui.refreshNotice?.();
 	refreshEmpty();
 	flushPending();
 }
@@ -277,16 +295,15 @@ function failureNotice(tl, error, agentMode) {
 			? `${error.message} Later steps are cancelled.`
 			: "Stopped. Nothing else will run.";
 	const actions = [];
-	// Kite Cloud's daily limit: retrying today cannot help.
-	const quota = /Kite Cloud limit is used up/.test(message);
-	if (agentMode && agent.canResume && !quota) {
+	// Kite Cloud's daily limit, plan or a block: retrying cannot help.
+	const pointless = NO_RETRY.has(error?.code);
+	if (agentMode && agent.canResume && !pointless) {
 		actions.push({
 			label: aborted ? "Resume" : "Retry",
 			run: () => resume(tl),
 		});
 	}
-	const fix = aborted ? null : errorAction(message);
-	if (fix) actions.push(fix);
+	if (!aborted) actions.push(...errorActions(error, message));
 	return [message, !aborted || !!error.unconfirmed, actions];
 }
 
@@ -339,6 +356,26 @@ async function startOfflineModel(tl) {
 	await ollama.ensureRunning();
 }
 
+/** What the user can do about a failure: Kite Cloud says why by code. */
+function errorActions(error, message) {
+	const account = { label: "Kite Cloud account", run: openCloud };
+	const ownKey = { label: "Use my own key", run: openAiSettings };
+	switch (error?.code) {
+		case "kite_quota":
+		case "kite_blocked":
+		case "kite_maintenance":
+		case "kite_setup":
+			return [account, ownKey];
+		case "kite_plan":
+		case "kite_model":
+			return [{ label: "Choose another model", run: changeModel }, account];
+		case "kite_signed_out":
+			return [{ label: "Sign in", run: openCloud }];
+	}
+	const fix = errorAction(message);
+	return fix ? [fix] : [];
+}
+
 /** A one-tap fix for errors the user can solve in settings. */
 function errorAction(message) {
 	if (
@@ -353,9 +390,6 @@ function errorAction(message) {
 			label: "Open Offline AI",
 			run: () => acode.exec("open", "offline-ai"),
 		};
-	}
-	if (/Kite Cloud (limit|sign-in)/.test(message)) {
-		return { label: "Kite Cloud account", run: openCloud };
 	}
 	if (/api key|rejected|unauthori[sz]ed|401|403/i.test(message)) {
 		return { label: "Open AI settings", run: openAiSettings };

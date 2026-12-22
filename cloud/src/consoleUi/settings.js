@@ -51,7 +51,7 @@ export default function settingsTab(ui) {
 			el("h2", { textContent: "Access" }),
 			el("label", {}, $signups, " New users can sign up"),
 			field("Maintenance message", $maintenance, "While set, nobody can chat and the app shows this message."),
-			field("Announcement", $announcement, "Shown in the Kite app (from the next app version)."),
+			field("Announcement", $announcement, "Shown to people who use Kite Cloud: above the AI chat until they dismiss it, and on the Kite Cloud page. Needs Kite 1.0.0 (build 1042) or later."),
 			edit ? el("div", { className: "row" }, el("button", { type: "submit", textContent: "Save settings" })) : el("p", { className: "mut", textContent: "Only the founder and admins can change settings." }),
 		);
 		$root.replaceChildren(form);

@@ -1,8 +1,9 @@
 import {
 	affordableTokens,
-	friendlyError,
+	requestError,
 	retryAfterSeconds,
 } from "agent/adapters";
+import cloudRequest, { isFinal } from "./cloudRequest";
 import aiConfig from "./config";
 
 /**
@@ -25,18 +26,38 @@ export default async function chat({ messages, onToken, signal }) {
 		);
 	}
 
+	const extra = cloudRequest(provider, signal);
+	try {
+		const response = await request({ messages, signal, provider, extra });
+		return await read({ response, provider, onToken });
+	} finally {
+		extra.end();
+	}
+}
+
+/** Sends it, once more after a short rate limit or with fewer tokens. */
+async function request({ messages, signal, provider, extra }) {
 	let maxTokens = aiConfig.value.maxTokens;
-	let response;
 	for (let attempt = 0; attempt < 2; attempt++) {
-		const request = buildRequest(provider.format, messages, maxTokens);
-		response = await fetch(request.url, {
+		const { url, headers, body } = buildRequest(
+			provider.format,
+			messages,
+			maxTokens,
+		);
+		const response = await fetch(url, {
 			method: "POST",
-			headers: request.headers,
-			body: JSON.stringify(request.body),
+			headers: { ...headers, ...extra.headers },
+			body: JSON.stringify(body),
 			signal,
 		});
-		if (response.ok) break;
-		const { status, message } = await readError(response);
+		if (response.ok) {
+			extra.answered(response);
+			return response;
+		}
+		const { status, message, code } = await readError(response);
+		if (provider.cloud && isFinal(code)) {
+			throw requestError(status, message, provider, code);
+		}
 		const affordable = affordableTokens(status, message);
 		if (attempt === 0 && affordable) {
 			maxTokens = affordable;
@@ -48,12 +69,30 @@ export default async function chat({ messages, onToken, signal }) {
 			if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 			continue;
 		}
-		throw new Error(friendlyError(status, message, provider));
+		throw requestError(status, message, provider, provider.cloud ? code : "");
 	}
+	throw new Error("The model did not answer");
+}
 
+/** The reply, streamed when the server streams it. */
+async function read({ response, provider, onToken }) {
 	const extract = DELTA_EXTRACTORS[provider.format];
-	if (!response.body?.getReader) {
-		const text = extract(await response.json(), true);
+	// Kite Cloud and some self-hosted servers answer with one JSON object
+	// although a stream was asked for.
+	const whole = /application\/json/i.test(
+		response.headers?.get?.("content-type") || "",
+	);
+	if (whole || !response.body?.getReader) {
+		const body = await response.text();
+		let text = "";
+		try {
+			text = extract(JSON.parse(body), true);
+		} catch {
+			// A stream sent under the wrong content type.
+			for (const line of body.split(/\r?\n/)) {
+				parseLine(line, (data) => (text += extract(data, false)));
+			}
+		}
 		onToken?.(text, text);
 		return text;
 	}
@@ -196,15 +235,18 @@ function parseLine(line, onData) {
 async function readError(response) {
 	const text = await response.text().catch(() => "");
 	let message = "";
+	let code = "";
 	try {
 		const data = JSON.parse(text);
 		message =
 			data?.error?.message || data?.message || data?.[0]?.error?.message || "";
+		code = data?.error?.code || "";
 	} catch {
 		// not JSON
 	}
 	return {
 		status: response.status,
+		code,
 		message: message || text.slice(0, 200) || response.statusText,
 	};
 }

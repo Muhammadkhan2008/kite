@@ -3,11 +3,21 @@ import aiConfig from "ai/config";
 import { copyText } from "builtins/editorUtils";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
+import {
+	boundary,
+	meter,
+	noticeCards,
+	planCard,
+	recentRequests,
+} from "./cards";
+import { formatTokens, localTime } from "./format";
+import signInWords from "./signInWords";
 
 /**
- * The live Kite Cloud section: what leaves the phone, sign-in with a code
- * the user approves in the browser, today's usage with the reset time, and
- * account controls.
+ * The live Kite Cloud section: maintenance and news, the plan, what leaves
+ * the phone, sign-in with a code the user approves in the browser, today's
+ * usage with the reset time, and account controls. The account stays
+ * reachable while Kite Cloud is paused or the account is blocked.
  * @returns {HTMLElement}
  */
 export default function cloudAccount() {
@@ -30,78 +40,30 @@ export default function cloudAccount() {
 			);
 			return;
 		}
-		if (!status.ok) {
-			$body.replaceChildren(
-				<p className="cloud-error">
-					Kite Cloud is being set up and cannot take requests yet.
-				</p>,
-			);
-			return;
+		let account = null;
+		let problem = null;
+		if (cloud.session()) {
+			try {
+				account = await cloud.me();
+			} catch (error) {
+				problem = error;
+			}
 		}
-		const parts = [planCard(status), boundary(status)];
-		if (cloud.session()) parts.push(await accountCard(status));
-		else parts.push(signInCard());
+		const parts = [
+			...noticeCards(status),
+			planCard({ ...status, ...(account || {}), ok: status.ok }),
+		];
+		if (account) parts.push(accountCard(account));
+		else if (cloud.session()) parts.push(problemCard(problem));
+		else if (status.ok || status.maintenance) parts.push(signInCard());
+		parts.push(boundary(status));
 		$body.replaceChildren(...parts);
-	}
-
-	function planCard(status) {
-		const plan = status.plan;
-		return (
-			<section className="plan-card highlight">
-				<div className="plan-top">
-					<h2>Kite Cloud · {plan.name}</h2>
-					<span className="plan-badge ok">Available</span>
-				</div>
-				<ul>
-					<li>
-						<span className="icon check"></span>No API key needed
-					</li>
-					<li>
-						<span className="icon check"></span>
-						{(status.models?.length || 0) > 1
-							? `Models: ${status.models.map((model) => model.id).join(", ")}`
-							: `Model: ${status.model}`}
-					</li>
-					<li>
-						<span className="icon check"></span>
-						{plan.dailyRequests} requests and {formatTokens(plan.dailyTokens)}{" "}
-						tokens a day, reset at {localTime(nextMidnightUtc())}
-					</li>
-					<li>
-						<span className="icon check"></span>Free. No payment is collected.
-					</li>
-				</ul>
-			</section>
-		);
-	}
-
-	function boundary(status) {
-		return (
-			<section className="cloud-boundary">
-				<h3>
-					<span className="icon phone_android"></span> On phone ·{" "}
-					<span className="icon cloud"></span> In cloud
-				</h3>
-				<p>
-					Your project, its files and every command stay on this phone. Your
-					messages, and the parts of files the agent reads or writes, go to Kite
-					Cloud and then to {status.provider || "its model provider"} to write
-					the answer.
-				</p>
-				<p>
-					Secret files (.env, keys, keystores, credentials) are never sent with
-					Kite Cloud. Kite Cloud keeps your account name and a usage list (time,
-					model, token counts) for {status.retentionDays} days, never your
-					prompts or code. You can delete it below at any time.
-				</p>
-			</section>
-		);
 	}
 
 	function signInCard() {
 		const words = signInWords(cloud.cachedStatus().signIn?.[0]);
 		return (
-			<section className="plan-card">
+			<section className="plan-card" data-card="sign-in">
 				<h2>Sign in</h2>
 				<p className="cloud-muted">{words.about}</p>
 				<button type="button" onclick={startSignIn}>
@@ -121,11 +83,10 @@ export default function cloudAccount() {
 		}
 		signIn = new AbortController();
 		const words = signInWords(start.method);
-		const $code = <div className="cloud-code">{start.userCode}</div>;
-		$body.lastElementChild.replaceWith(
-			<section className="plan-card">
+		$body.querySelector("[data-card=sign-in]")?.replaceWith(
+			<section className="plan-card" data-card="sign-in">
 				<h2>{words.title}</h2>
-				{$code}
+				<div className="cloud-code">{start.userCode}</div>
 				<button
 					type="button"
 					onclick={() => {
@@ -139,10 +100,7 @@ export default function cloudAccount() {
 				<button
 					type="button"
 					className="secondary"
-					onclick={() => {
-						signIn?.abort();
-						void render();
-					}}
+					onclick={() => signIn?.abort()}
 				>
 					Cancel
 				</button>
@@ -160,14 +118,25 @@ export default function cloudAccount() {
 		void render();
 	}
 
-	async function accountCard(status) {
-		let account;
-		try {
-			account = await cloud.me();
-		} catch (error) {
-			if (!cloud.session()) return signInCard();
-			return <p className="cloud-error">{error.message}</p>;
-		}
+	/** Signed in, but the server refuses (blocked) or did not answer. */
+	function problemCard(error) {
+		return (
+			<section className="plan-card">
+				<h2>{cloud.session().login}</h2>
+				<p className="cloud-error">{error.message}</p>
+				<div className="cloud-actions">
+					{error.code === "kite_blocked" ? null : (
+						<button type="button" className="secondary" onclick={render}>
+							Try again
+						</button>
+					)}
+					{accountButtons()}
+				</div>
+			</section>
+		);
+	}
+
+	function accountCard(account) {
 		const usage = account.usage;
 		const using = aiConfig.activeProvider().cloud;
 		return (
@@ -190,21 +159,12 @@ export default function cloudAccount() {
 						Use Kite Cloud for the agent
 					</button>
 				)}
-				{account.recent.length ? (
-					<details className="cloud-recent">
-						<summary>Recent requests</summary>
-						{account.recent.slice(0, 10).map((item) => (
-							<div className="cloud-recent-row">
-								<span>{localTime(new Date(item.at))}</span>
-								<span>
-									{item.status === 200
-										? `${item.input + item.output} tokens`
-										: `failed (${item.status}), not counted`}
-								</span>
-							</div>
-						))}
-					</details>
+				{using && account.models.length > 1 ? (
+					<button type="button" className="secondary" onclick={changeModel}>
+						Model: {aiConfig.activeModel()} · change
+					</button>
 				) : null}
+				{recentRequests(account.recent)}
 				<div className="cloud-actions">
 					{using && (
 						<button
@@ -215,15 +175,26 @@ export default function cloudAccount() {
 							Use my own key instead
 						</button>
 					)}
-					<button type="button" className="secondary" onclick={signOut}>
-						Sign out
-					</button>
-					<button type="button" className="danger" onclick={remove}>
-						Delete account and data
-					</button>
+					{accountButtons()}
 				</div>
 			</section>
 		);
+	}
+
+	function accountButtons() {
+		return [
+			<button type="button" className="secondary" onclick={signOut}>
+				Sign out
+			</button>,
+			<button type="button" className="danger" onclick={remove}>
+				Delete account and data
+			</button>,
+		];
+	}
+
+	async function changeModel() {
+		const { pickModel } = await import("settings/aiSettings");
+		if (await pickModel()) void render();
 	}
 
 	async function useCloud(on) {
@@ -258,71 +229,4 @@ export default function cloudAccount() {
 		}
 		void render();
 	}
-}
-
-function meter(label, used, limit, format = String) {
-	const share = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
-	return (
-		<div className="cloud-meter">
-			<div className="cloud-meter-label">
-				<span>{label}</span>
-				<span>
-					{format(used)} / {format(limit)}
-				</span>
-			</div>
-			<div className="cloud-meter-bar">
-				<div
-					className={share >= 90 ? "full" : ""}
-					style={{ width: `${share}%` }}
-				></div>
-			</div>
-		</div>
-	);
-}
-
-function formatTokens(value) {
-	if (value >= 1000000)
-		return `${(value / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
-	if (value >= 1000) return `${Math.round(value / 1000)}k`;
-	return String(value);
-}
-
-function nextMidnightUtc() {
-	const now = new Date();
-	return new Date(
-		Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-	);
-}
-
-function localTime(date) {
-	return date.toLocaleString([], {
-		weekday: "short",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-}
-
-/** What the sign-in steps say, for Clerk (a Kite page) or GitHub (a code). */
-function signInWords(method) {
-	if (method === "clerk") {
-		return {
-			about:
-				"Sign in with Google or email on Kite's sign-in page. Kite Cloud keeps only your account name.",
-			button: "Sign in",
-			title: "Finish sign-in in your browser",
-			open: "Open sign-in page",
-			waiting:
-				"Check that the page shows this code, then tap Link. Kite signs in by itself…",
-			copy: false,
-		};
-	}
-	return {
-		about:
-			"Kite asks GitHub only for your username. No GitHub access to your code is requested.",
-		button: "Sign in with GitHub",
-		title: "Enter this code on GitHub",
-		open: "Copy code and open GitHub",
-		waiting: "Waiting for you to approve on GitHub…",
-		copy: true,
-	};
 }

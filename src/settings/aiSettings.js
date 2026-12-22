@@ -168,10 +168,10 @@ export default function aiSettings() {
 		},
 		{
 			key: "cloudUrl",
-			text: "Kite Cloud server (testing)",
+			text: "Your own Kite Cloud server",
 			value: values.cloudUrl,
-			valueText: (url) => url || "Built-in",
-			prompt: "Kite Cloud server URL (empty = built-in)",
+			valueText: (url) => url || "Kite's server",
+			prompt: "Address of a Kite Cloud server you run (empty = Kite's)",
 			promptType: "url",
 			category: categories.cloud,
 		},
@@ -368,13 +368,13 @@ async function providerModels(provider) {
 async function cloudModels() {
 	loader.create("Models", "Loading Kite Cloud models…");
 	try {
-		await cloud.status();
+		await cloud.refresh();
 	} catch {
 		// offline: use the list saved last time
 	} finally {
 		loader.destroy();
 	}
-	return (cloud.cachedStatus().models || []).map((model) => ({
+	return cloud.models().map((model) => ({
 		id: model.id,
 		label: model.label || model.id,
 	}));

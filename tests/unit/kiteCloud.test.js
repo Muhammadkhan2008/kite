@@ -20,6 +20,7 @@ vi.mock("lib/settings", () => ({
 	},
 }));
 
+const { default: brand } = await import("lib/brand");
 const { default: cloud } = await import("ai/cloud");
 const { default: aiConfig } = await import("ai/config");
 const { friendlyError } = await import("agent/adapters");
@@ -57,10 +58,15 @@ async function signIn() {
 }
 
 describe("Kite Cloud in the app", () => {
-	it("stays Coming soon until a server is set", () => {
+	it("uses Kite's own server, and is Coming soon in a build without one", () => {
 		values.ai = { provider: "kite-cloud" };
-		expect(cloud.isAvailable()).toBe(false);
+		expect(cloud.url()).toMatch(/^https:\/\//);
+		expect(cloud.isAvailable()).toBe(true);
 		expect(aiConfig.isReady()).toBe(false);
+		const { cloudUrl } = brand;
+		brand.cloudUrl = "";
+		expect(cloud.isAvailable()).toBe(false);
+		brand.cloudUrl = cloudUrl;
 	});
 
 	it("signs in with a GitHub code and becomes the agent's provider", async () => {
@@ -87,6 +93,18 @@ describe("Kite Cloud in the app", () => {
 		expect(reply.text).toMatch(/fake model/);
 		const me = await cloud.me();
 		expect(me.usage).toMatchObject({ requests: 1, limitRequests: 2 });
+	});
+
+	it("shows the answer in Ask mode, though the server does not stream", async () => {
+		await signIn();
+		const { default: chat } = await import("ai/client");
+		const shown = [];
+		const reply = await chat({
+			messages: [{ role: "user", content: "hello" }],
+			onToken: (_, full) => shown.push(full),
+		});
+		expect(reply).toMatch(/fake model/);
+		expect(shown.at(-1)).toBe(reply);
 	});
 
 	it("explains an exhausted daily limit with its reset time", async () => {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { transformAsync } from "@babel/core";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const srcDir = fileURLToPath(new URL("./src", import.meta.url));
@@ -17,6 +18,7 @@ const srcAliases = fs
 	}));
 
 export default defineConfig({
+	plugins: [appJsx()],
 	resolve: {
 		alias: srcAliases,
 	},
@@ -35,3 +37,27 @@ export default defineConfig({
 		],
 	},
 });
+
+/**
+ * Compiles the app's JSX (html-tag-js, see .babelrc) so tests can render the
+ * real UI. Files without JSX are left alone.
+ */
+function appJsx() {
+	return {
+		name: "app-jsx",
+		enforce: "pre",
+		async transform(code, id) {
+			const file = id.split("?")[0];
+			if (!file.startsWith(srcDir) || !file.endsWith(".js")) return null;
+			if (!/<\/[a-zA-Z]|<[a-zA-Z][^<>]*\/>/.test(code)) return null;
+			return transformAsync(code, {
+				babelrc: false,
+				configFile: false,
+				plugins: ["html-tag-js/jsx/jsx-to-tag.js"],
+				parserOpts: { plugins: ["jsx"] },
+				filename: file,
+				sourceMaps: true,
+			});
+		},
+	};
+}

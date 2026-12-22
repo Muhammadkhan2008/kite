@@ -11,10 +11,10 @@ import memoryStore from "./src/memoryStore.js";
 import serve from "./src/node.js";
 
 /**
- * @param {{port?: number, env?: Record<string, string>, fetch?: typeof fetch}} [options]
+ * @param {{port?: number, env?: Record<string, string>, fetch?: typeof fetch, store?: any, now?: () => number}} [options]
  */
-export function startDevServer({ port = 8787, env = process.env, fetch: send = fetch } = {}) {
-	return serve(createApp({ store: memoryStore(), env, fetch: send }), { port });
+export function startDevServer({ port = 8787, env = process.env, fetch: send = fetch, store = memoryStore(), now } = {}) {
+	return serve(createApp({ store, env, fetch: send, now }), { port });
 }
 
 /** GitHub and a model, both pretend, for trying Kite Cloud offline. */
@@ -42,7 +42,7 @@ export function fakeNetwork(model = defaultFakeModel) {
 				: reply({ access_token: "gho_fake" });
 		}
 		if (url.endsWith("/user")) return reply({ id: 1, login: "kite-tester" });
-		if (url.endsWith("/chat/completions")) return model(JSON.parse(init.body));
+		if (url.endsWith("/chat/completions")) return model(JSON.parse(init.body), init);
 		return reply({ message: "not found" }, 404);
 	};
 }

@@ -1,3 +1,4 @@
+import cloudRequest, { isFinal } from "ai/cloudRequest";
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 
@@ -36,6 +37,31 @@ export default async function complete({
 			`Add your ${provider.name} API key in Settings › AI Assistant first.`,
 		);
 	}
+	const extra = cloudRequest(provider, signal);
+	try {
+		return await attempts({
+			system,
+			messages,
+			tools,
+			signal,
+			onRetry,
+			provider,
+			extra,
+		});
+	} finally {
+		extra.end();
+	}
+}
+
+async function attempts({
+	system,
+	messages,
+	tools,
+	signal,
+	onRetry,
+	provider,
+	extra,
+}) {
 	const adapter = ADAPTERS[provider.format];
 	let maxTokens = aiConfig.value.maxTokens;
 	let fixedTokens = false;
@@ -56,7 +82,7 @@ export default async function complete({
 		try {
 			response = await fetch(request.url, {
 				method: "POST",
-				headers: request.headers,
+				headers: { ...request.headers, ...extra.headers },
 				body: JSON.stringify(request.body),
 				signal,
 			});
@@ -86,10 +112,15 @@ export default async function complete({
 				continue;
 			}
 			if (!data) throw new Error("The model returned an invalid response");
+			extra.answered(response);
 			return adapter.parse(data);
 		}
 		const message =
 			data?.error?.message || data?.message || text.slice(0, 300) || "";
+		const code = provider.cloud ? data?.error?.code : "";
+		if (isFinal(code)) {
+			throw requestError(response.status, message, provider, code);
+		}
 		const affordable = affordableTokens(response.status, message);
 		if (!fixedTokens && affordable) {
 			fixedTokens = true;
@@ -107,9 +138,17 @@ export default async function complete({
 			await sleep(backoff(attempt), signal);
 			continue;
 		}
-		throw new Error(friendlyError(response.status, message, provider));
+		throw requestError(response.status, message, provider, code);
 	}
 	throw new Error("The model did not answer");
+}
+
+/** The failure in the user's words, with Kite Cloud's code for the buttons. */
+export function requestError(status, message, provider, code) {
+	return Object.assign(new Error(friendlyError(status, message, provider)), {
+		status,
+		code,
+	});
 }
 
 /**
@@ -156,19 +195,16 @@ export function friendlyError(status, message, provider) {
 		if (status === 401) {
 			return "Your Kite Cloud sign-in expired. Sign in again in Settings › AI Agent › Kite Cloud.";
 		}
-		// The server's own words: daily limit with its reset time (shown in
-		// the phone's time zone), or the model.
-		if (status === 429 || status === 400) {
-			return message.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, (iso) =>
-				new Date(iso).toLocaleTimeString([], {
-					hour: "2-digit",
-					minute: "2-digit",
-					hour12: false,
-				}),
-			);
-		}
-		if (status === 503)
-			return message || "Kite Cloud is not available right now.";
+		// The server's own words: maintenance, plan, model, blocked, or the
+		// daily limit with its reset time (shown in the phone's time zone).
+		if (!message) return `Kite Cloud is not available right now (${status}).`;
+		return message.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, (iso) =>
+			new Date(iso).toLocaleTimeString([], {
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: false,
+			}),
+		);
 	}
 	if (
 		/support tool use|does not support tools|tool use is not supported|tools? (are|is) not supported/i.test(

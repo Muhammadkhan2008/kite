@@ -57,6 +57,8 @@ export function agentEvents(timeline, signal, agent) {
 /** Says which step failed, without echoing anything secret. */
 export function failureText(error) {
 	const message = error?.message || String(error);
+	// Kite Cloud's own words already say what happened and what to do.
+	if (error?.code?.startsWith?.("kite_")) return message;
 	if (
 		/failed to fetch|network|upstream|50[234]|timed? ?out|overloaded/i.test(
 			message,

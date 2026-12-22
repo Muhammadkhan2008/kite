@@ -1,8 +1,6 @@
 import brand from "lib/brand";
 import settings from "lib/settings";
-
-const SESSION = "kite.cloud.session";
-const STATUS = "kite.cloud.status";
+import store from "./cloudStore";
 
 /**
  * The Kite Cloud client: sign-in (a code the user approves in the browser),
@@ -15,7 +13,14 @@ export default {
 	session,
 	status,
 	cachedStatus,
+	account,
+	refresh,
+	models,
 	chosenModel,
+	requestsLeft,
+	noteUsage,
+	stopRequest,
+	onChange: store.onChange,
 	startSignIn,
 	finishSignIn,
 	me,
@@ -35,28 +40,36 @@ export function isAvailable() {
 
 /** @returns {{token: string, login: string}|null} */
 export function session() {
-	try {
-		const value = JSON.parse(localStorage.getItem(SESSION) || "null");
-		return value?.token ? value : null;
-	} catch {
-		return null;
-	}
+	return store.session(url());
 }
 
 /** Plan, model and provider of the server, saved for offline display. */
 export async function status() {
 	const data = await call("GET", "/v1/status");
-	localStorage.setItem(STATUS, JSON.stringify(data));
+	store.status = data;
 	return data;
 }
 
 /** @returns {{model?: string, models?: Array<{id: string, label: string}>, provider?: string, plan?: object}} */
 export function cachedStatus() {
-	try {
-		return JSON.parse(localStorage.getItem(STATUS) || "{}");
-	} catch {
-		return {};
-	}
+	return store.status;
+}
+
+/** The signed-in account's plan, models and use, as last heard. */
+export function account() {
+	return session() ? store.account : {};
+}
+
+/** Asks the server again; the account too when signed in. */
+export async function refresh() {
+	const data = await status();
+	if (session()) await me();
+	return data;
+}
+
+/** The models this user can pick: their plan's, else the server's. */
+export function models() {
+	return account().models || cachedStatus().models || [];
 }
 
 /**
@@ -65,10 +78,42 @@ export function cachedStatus() {
  * @param {string} [picked]
  */
 export function chosenModel(picked) {
-	const status = cachedStatus();
-	const offered = (status.models || []).map((model) => model.id);
+	const offered = models().map((model) => model.id);
 	if (picked && offered.includes(picked)) return picked;
-	return status.model || offered[0] || "kite-cloud";
+	return offered[0] || cachedStatus().model || "kite-cloud";
+}
+
+/** @returns {number|null} requests left today, null when not known */
+export function requestsLeft() {
+	const usage = account().usage;
+	if (!usage) return null;
+	const used = Date.parse(usage.resetAt) > Date.now() ? usage.requests : 0;
+	return Math.max(0, usage.limitRequests - used);
+}
+
+/** Takes the "used/limit" a chat answer carries. */
+export function noteUsage(header) {
+	const match = /^(\d+)\/(\d+)$/.exec(header || "");
+	const known = account();
+	if (!match || !known.usage) return;
+	const now = new Date();
+	const resetAt = new Date(
+		Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+	).toISOString();
+	store.account = {
+		...known,
+		usage: {
+			...known.usage,
+			requests: Number(match[1]),
+			limitRequests: Number(match[2]),
+			resetAt,
+		},
+	};
+}
+
+/** Ends a running request on the server, so it is not finished for nothing. */
+export async function stopRequest(key) {
+	await call("POST", "/v1/chat/stop", { key }, true).catch(() => {});
 }
 
 /** @returns {Promise<{deviceCode: string, userCode: string, verificationUri: string, interval: number, expiresIn: number, method?: string}>} */
@@ -93,30 +138,34 @@ export async function finishSignIn(start, signal) {
 			if (data.interval) wait = data.interval * 1000;
 			continue;
 		}
-		localStorage.setItem(
-			SESSION,
-			JSON.stringify({ token: data.token, login: data.user.login }),
-		);
-		await status().catch(() => {});
+		store.saveSession({
+			token: data.token,
+			login: data.user.login,
+			server: url(),
+		});
+		await refresh().catch(() => {});
 		return data.user;
 	}
 	throw new Error("The sign-in code expired. Start again.");
 }
 
 /** Account, plan and today's usage. */
-export function me() {
-	return call("GET", "/v1/me", null, true);
+export async function me() {
+	const data = await call("GET", "/v1/me", null, true);
+	const { plan, models, usage } = data;
+	store.account = { plan, models, usage };
+	return data;
 }
 
 export async function signOut() {
 	await call("POST", "/v1/signout", null, true).catch(() => {});
-	localStorage.removeItem(SESSION);
+	store.forgetSession();
 }
 
 /** Deletes the account and its usage ledger on the server. */
 export async function deleteAccount() {
 	await call("DELETE", "/v1/me", null, true);
-	localStorage.removeItem(SESSION);
+	store.forgetSession();
 }
 
 async function call(method, path, body, auth = false) {
@@ -138,7 +187,7 @@ async function call(method, path, body, auth = false) {
 		throw new Error("Kite Cloud could not be reached. Check your connection.");
 	}
 	const data = await response.json().catch(() => ({}));
-	if (response.status === 401 && auth) localStorage.removeItem(SESSION);
+	if (response.status === 401 && auth) store.forgetSession();
 	if (!response.ok) {
 		throw Object.assign(
 			new Error(
