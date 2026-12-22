@@ -27,12 +27,20 @@ Tap a tool card to see the full diff or command output. Press **Stop** to end a 
 Keys are saved only on this device. They are not stored in settings backups and are sent only to the provider you chose. Kite does not charge for anything; your provider bills you directly. **Kite Cloud** lets you use the agent without a key: sign in under Settings › AI Agent › Kite Cloud.`,
 	},
 	{
+		q: "Claude Code, Codex and other agents",
+		a: `Install one from **Extensions** in the sidebar, or yourself in the terminal. Agents from Extensions are connected to Kite by themselves; for others open **Settings › AI Agent › Connect agents in the terminal** or type \`kite connect\`.
+
+A connected agent can open files and projects in Kite, read the problems, run commands in a terminal you see, start servers and show the preview. Just ask: *"make a todo app and open it in Kite"*.
+
+**From Termux:** turn on **Allow Termux and other apps** in the same settings, tap **Command for Termux** and paste it into Termux once. Keep projects in shared storage (\`~/storage/shared\`): Android does not let Kite open Termux's private folder. Kite asks before each command that comes from another app.`,
+	},
+	{
 		q: "Alpine Linux terminal",
 		a: `The first start downloads a small Alpine system (about 10 MB). After that it works offline.
 
 - \`apk add python3 nodejs npm git\` installs tools
 - \`apk search <name>\` finds packages
-- \`kite <file|folder>\` opens it in the editor
+- \`kite <file|folder>\` opens it in the editor, \`kite help\` lists the rest
 - Your device storage is at \`/sdcard\`; the app's home folder is \`/public\`
 
 Terminals keep running in the background. Use the notification to stop them or keep the device awake for long builds.`,

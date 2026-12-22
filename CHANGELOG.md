@@ -11,6 +11,17 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The last discard can be undone. Creating a repository, branches and history are there too.
 - Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
 
+### Agents in the terminal work with Kite (new)
+- Claude Code, Codex, OpenCode, Gemini, Qwen and Copilot can now **control the editor**: open a project they made in the explorer, open a file at a line, read the errors, run a command in a terminal you can see, start and stop servers, and show the preview.
+- Agents installed from Extensions are connected by themselves. For others: **Settings › AI Agent › Connect agents in the terminal**, or type `kite connect`.
+- **Termux works too**: allow it in the same settings, copy the command and paste it into Termux once.
+- `kite` in any terminal opens files and folders (`kite .`, `kite src/app.js:12`) and has `run`, `preview`, `problems`, `status` and `help`. It also works inside scripts and agents.
+- Only programs with Kite's key get in; web pages are refused. Kite asks before every command from another app, and before dangerous ones from its own terminal.
+
+### The explorer and the editor follow the disk (new)
+- Files and folders that a terminal, an agent or Git adds, renames or removes show up by themselves.
+- An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.
+
 ### Works with nearly any AI provider
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
 - When a provider refuses a request, Kite reads why and asks again the way it wants: other token names and limits, no temperature, streams only, no system message, the Responses API (Codex) or the Messages API (Claude). It remembers this for each model.
@@ -38,7 +49,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - API keys, access tokens and the Kite Cloud sign-in are now **encrypted with the Android Keystore**. Keys from older versions move over by themselves.
 - A phone whose secure storage opens slowly no longer looks as if its keys are gone.
 - Kite's data is left out of Android's cloud backup.
-- Key files that a killed command left behind are removed at the next start.
+- Key files that a killed command left behind are removed at the next start. They are no longer written to shared storage, which other apps could read on Android 10 and older.
+- New installs on Android 10 and older keep plugins, settings and unsaved text in private storage.
+- The app's local web server lets go of requests that are never answered, limits their size and no longer keeps a core busy while it waits.
 - The agent asks every time, also in Full auto, before commands that stop programs by name, delete outside the project, force-push, reset or run a script from the internet.
 - About has a **Privacy** page and the **open-source licences**.
 
@@ -50,6 +63,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Restart keeps the tab's name and place. Panel tabs and full-screen terminals have different names.
 - The paste dialog names the target, shows the text and never presses Enter.
 - Hiding the panel does not open the keyboard.
+- `/root` and `/home` open the right folder. They are the same place as `/public`.
 
 ### Easier to read
 - Status colours, faded texts and buttons on the Settings, About, Kite Cloud and Source control pages have enough contrast in light and dark themes.

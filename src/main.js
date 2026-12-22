@@ -61,6 +61,7 @@ import EditorFile from "lib/editorFile";
 import EditorManager from "lib/editorManager";
 import fileIcons from "lib/fileIcons";
 import { initFileList } from "lib/fileList";
+import followDisk from "lib/followDisk";
 import fonts from "lib/fonts";
 import lang from "lib/lang";
 import loadPlugins from "lib/loadPlugins";
@@ -182,13 +183,23 @@ async function onDeviceReady() {
 	// Paid builds are always Pro, so only a free build's check can change it.
 	proStatusReady = isFreePackage ? proPurchaseCheck : Promise.resolve();
 
+	const sdkInt = getAndroidSdkInt();
+	const keepsPrivate = sdkInt.then(usesPrivateStorage);
 	// These native calls are independent, so run them together.
 	const [dataStorage, cacheStorage, installSource, androidSdkInt] =
 		await Promise.all([
-			resolveStorageDir(externalDataDirectory, dataDirectory),
-			resolveStorageDir(externalCacheDirectory, cacheDirectory),
+			keepsPrivate.then((yes) =>
+				yes
+					? dataDirectory
+					: resolveStorageDir(externalDataDirectory, dataDirectory),
+			),
+			keepsPrivate.then((yes) =>
+				yes
+					? cacheDirectory
+					: resolveStorageDir(externalCacheDirectory, cacheDirectory),
+			),
 			getInstallSource(),
-			getAndroidSdkInt(),
+			sdkInt,
 			initEncodings(), // important to load encodings before anything else
 		]);
 
@@ -403,6 +414,17 @@ async function getAndroidSdkInt() {
 }
 
 /**
+ * Android 10 and older let other apps read and change what is on shared
+ * storage: settings, plugins, unsaved text. A new install there keeps it all
+ * in Kite's private folder; an existing one stays where its files are.
+ */
+function usesPrivateStorage(sdkInt) {
+	const KEY = "kite.privateStorage";
+	if (!localStorage.versionCode && sdkInt < 30) localStorage.setItem(KEY, "1");
+	return localStorage.getItem(KEY) === "1";
+}
+
+/**
  * Hides the splash and loads everything that is not needed for the first
  * frame: plugins, login state and ads.
  * @param {Promise<void>} proPurchaseCheck
@@ -451,6 +473,9 @@ async function onAppRendered(proPurchaseCheck) {
 	}
 	applySettings.afterRender();
 	void removeSecretFiles().catch(console.error);
+	followDisk();
+	const { default: bridge } = await import("bridge");
+	void bridge.start().catch(console.error);
 
 	// The purchase result must be applied before login can upgrade to Pro.
 	await proPurchaseCheck;

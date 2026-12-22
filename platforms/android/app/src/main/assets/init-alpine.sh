@@ -194,110 +194,14 @@ exit $status
 INSTALL
     chmod +x "$ALPINE_ROOT/usr/local/bin/kite-install"
 
-    # Create the kite CLI tool. Kite owns it: an older Kite copy is upgraded,
-    # a launcher the user replaced (no Kite header) is left alone.
+    # The kite command. Kite owns it: a copy of another version is replaced, a
+    # launcher the user wrote (no Kite header) is left alone.
     KITE_BIN="$ALPINE_ROOT/usr/local/bin/kite"
-    if [ ! -e "$KITE_BIN" ] || { grep -q '^# kite - Open files/folders in Kite editor' "$KITE_BIN" && ! grep -q 'kite-launcher-v2' "$KITE_BIN"; }; then
-        mkdir -p "$ALPINE_ROOT/usr/local/bin"
-        cat <<'KITE_CLI' > "$KITE_BIN"
-#!/bin/bash
-# kite - Open files/folders in Kite editor
-# kite-launcher-v2
-# In a Kite terminal the request goes to the terminal as OSC 7777. Background
-# runs (agent commands, CLI chats) set KITE_BACKGROUND and Kite reads the
-# request from stdout. Anywhere else nothing can receive it, so kite fails.
-
-usage() {
-    echo "Usage: kite [file/folder...]"
-    echo ""
-    echo "Open files or folders in Kite editor."
-    echo ""
-    echo "Examples:"
-    echo "  kite file.txt      # Open a file"
-    echo "  kite .             # Open current folder"
-    echo "  kite ~/project     # Open a folder"
-    echo "  kite -h, --help    # Show this help"
-}
-
-get_abs_path() {
-    local path="$1" abs_path=""
-    if command -v realpath >/dev/null 2>&1; then
-        abs_path=$(realpath -- "$path" 2>/dev/null)
-    fi
-    if [[ -z "$abs_path" ]]; then
-        if [[ -d "$path" ]]; then
-            abs_path=$(cd -- "$path" 2>/dev/null && pwd -P)
-        elif [[ "$path" == /* ]]; then
-            abs_path="$path"
-        else
-            abs_path="$PWD/$path"
+    if [ -f "$PREFIX/kite.sh" ] && ! cmp -s "$PREFIX/kite.sh" "$KITE_BIN"; then
+        if [ ! -e "$KITE_BIN" ] || grep -q '^# kite - Open files/folders in Kite editor' "$KITE_BIN"; then
+            mkdir -p "$ALPINE_ROOT/usr/local/bin"
+            cp "$PREFIX/kite.sh" "$KITE_BIN" && chmod +x "$KITE_BIN"
         fi
-    fi
-    echo "$abs_path"
-}
-
-send_request() {
-    local sequence
-    sequence=$(printf '\e]7777;open;%s;%s\a' "$1" "$2")
-    if [[ -n "$KITE_BACKGROUND" ]]; then
-        printf '%s' "$sequence"
-        return 0
-    fi
-    if [[ -t 1 ]]; then
-        printf '%s' "$sequence"
-        return 0
-    fi
-    if { printf '%s' "$sequence" > /dev/tty; } 2>/dev/null; then
-        return 0
-    fi
-    return 1
-}
-
-open_in_kite() {
-    local path type="file"
-    path=$(get_abs_path "$1")
-    [[ -d "$path" ]] && type="folder"
-    case "$path" in
-        /public*|/sdcard*|/storage*|/home*|/root*|/tmp*) ;;
-        *)
-            echo "kite: $path is outside your folders; Kite only opens /sdcard, /storage, /public, /home, /root or /tmp" >&2
-            return 1
-            ;;
-    esac
-    if send_request "$type" "$path"; then
-        echo "kite: asked Kite to open $type $path" >&2
-        return 0
-    fi
-    echo "kite: not running inside a Kite terminal, so nothing was opened." >&2
-    echo "kite: run it in a Kite terminal tab, or open $path from the Kite file explorer." >&2
-    return 2
-}
-
-if [[ $# -eq 0 ]]; then
-    open_in_kite "."
-    exit $?
-fi
-
-status=0
-for arg in "$@"; do
-    case "$arg" in
-        -h|--help)
-            usage
-            exit 0
-            ;;
-        *)
-            if [[ -e "$arg" ]]; then
-                open_in_kite "$arg" || status=$?
-            else
-                echo "kite: '$arg' does not exist" >&2
-                status=1
-            fi
-            ;;
-    esac
-done
-exit $status
-KITE_CLI
-        chmod +x "$KITE_BIN"
     fi
 
     # Create initrc if it doesn't exist

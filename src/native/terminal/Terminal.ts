@@ -27,10 +27,11 @@ const Terminal = {
 			system.getFilesDir(resolve, reject);
 		});
 		const failsafeArg = failsafe ? "--failsafe" : "";
-		const [initAlpine, rmWrapper, initSandbox] = await Promise.all([
+		const [initAlpine, rmWrapper, initSandbox, kite] = await Promise.all([
 			readAsset("init-alpine.sh"),
 			readAsset("rm-wrapper.sh"),
 			readAsset("init-sandbox.sh"),
+			readAsset("kite.sh"),
 		]);
 		await this.migrateLegacyHome();
 		const isFdroid = await Executor.execute("echo $FDROID");
@@ -42,6 +43,7 @@ const Terminal = {
 		}
 		await writeText(`${filesDir}/init-alpine.sh`, initAlpine);
 		await writeText(`${filesDir}/init-sandbox.sh`, initSandbox);
+		await writeText(`${filesDir}/kite.sh`, kite);
 		await deleteFile(`${filesDir}/alpine/bin/rm`).catch(() => {});
 		await writeText(`${filesDir}/alpine/bin/rm`, rmWrapper);
 		await setExec(`${filesDir}/alpine/bin/rm`, true);

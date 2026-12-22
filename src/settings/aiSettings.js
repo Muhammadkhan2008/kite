@@ -5,6 +5,7 @@ import ollama, { isLocal } from "ai/ollama";
 import providers from "ai/providers";
 import { forgetQuirks } from "ai/quirks";
 import testProvider, { describeTest } from "ai/testProvider";
+import { bridgeItems, onBridgeItem } from "bridge/settings";
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
 import alert from "dialogs/alert";
@@ -120,6 +121,7 @@ export default function aiSettings() {
 			promptType: "textarea",
 			category: categories.agent,
 		},
+		...bridgeItems(categories.agent),
 		{
 			key: "includeFileContext",
 			text: "Send open file / selection as context",
@@ -188,6 +190,7 @@ export default function aiSettings() {
 	return page;
 
 	async function callback(key, value) {
+		if (await onBridgeItem(key, value, reopen)) return;
 		switch (key) {
 			case "enabled":
 			case "includeFileContext":

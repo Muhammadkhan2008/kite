@@ -71,12 +71,14 @@ describe("agent CLIs", () => {
 	it("builds one-shot commands and resumes later turns", () => {
 		const byId = Object.fromEntries(clis.map((cli) => [cli.id, cli]));
 		expect(byId.claude.command("fix it", false)).toBe(
-			"claude -p --permission-mode acceptEdits 'fix it'",
+			"claude -p --allowedTools mcp__kite__open_file,mcp__kite__open_folder,mcp__kite__get_editor_state,mcp__kite__get_problems --permission-mode acceptEdits 'fix it'",
 		);
 		expect(byId.claude.command("more", true)).toContain("claude -p -c ");
 		expect(byId.codex.command("go", true)).toContain("resume --last 'go'");
 		expect(byId.opencode.command("go", false)).toBe("opencode run 'go'");
-		expect(byId.gemini.command("go", true)).toBe("gemini --yolo -p 'go'");
+		expect(byId.gemini.command("go", true)).toBe(
+			"gemini --skip-trust --yolo -p 'go'",
+		);
 	});
 
 	it("asks for a key only when no supported provider has one", async () => {

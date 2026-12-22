@@ -1,9 +1,8 @@
 import vault from "devTools/vault";
-import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
 import { capture, ensureAlpine, quote, start, stream } from "lib/alpine";
-import Url from "utils/Url";
+import { writePrivate } from "lib/privateFile";
 import { KEY_ENV } from "./clis";
 
 const STATE_KEY = "kite.agentCli.installed";
@@ -63,6 +62,7 @@ async function install(cli, onLog) {
 		`hash -r; path=$(command -v ${bin}) || { echo "${cli.bin} was not found after installing"; exit 4; }`,
 		versionCheck(cli),
 		`echo "Installed: $version ($path)"`,
+		"kite connect || true",
 	].join("\n");
 	const tail = [];
 	const code = await stream(script, (line) => {
@@ -154,6 +154,7 @@ async function run(cli, prompt, { cwd, resume, onOutput }) {
 		`. ${quote(envFile)} && rm -f ${quote(envFile)}`,
 		"export USE_BUILTIN_RIPGREP=0 TERM=dumb NO_COLOR=1 CI=1",
 		`cd ${quote(cwd || "/public")} || { echo "Could not open the project folder ${cwd || "/public"}. Nothing was run." >&2; exit 97; }`,
+		connectOnce(cli),
 		cli.login ? `${cli.login} || true` : "",
 		`${cli.command(prompt, resume)} </dev/null`,
 	]
@@ -169,7 +170,13 @@ async function run(cli, prompt, { cwd, resume, onOutput }) {
 async function terminalCommand(cli, cwd) {
 	await ensureAlpine();
 	const envFile = await writeEnv(cli);
-	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; export USE_BUILTIN_RIPGREP=0; cd ${quote(cwd || "/public")} || { echo "Could not open ${cwd || "/public"}; nothing was started."; exit 97; }; ${cli.login ? `${cli.login}; ` : ""}exec ${cli.interactive})`;
+	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; export USE_BUILTIN_RIPGREP=0; cd ${quote(cwd || "/public")} || { echo "Could not open ${cwd || "/public"}; nothing was started."; exit 97; }; ${connectOnce(cli)}; ${cli.login ? `${cli.login}; ` : ""}exec ${cli.interactive})`;
+}
+
+/** Gives Kite's tools to an agent that was installed before they existed. */
+function connectOnce(cli) {
+	const done = `"$HOME/.kite/connected-${cli.id}"`;
+	return `[ -e ${done} ] || { kite connect >/dev/null 2>&1 && mkdir -p "$HOME/.kite" && : > ${done}; } || true`;
 }
 
 /** The project folder inside Alpine; refuses instead of using another one. */
@@ -233,9 +240,7 @@ function save(ids) {
  * never show up in the process list.
  */
 async function writeEnv(cli) {
-	const name = `kite-cli-${Date.now()}.env`;
-	await fsOperation(DATA_STORAGE).createFile(name, envLines(cli));
-	return Url.join(DATA_STORAGE, name).replace(/^file:\/\//, "");
+	return writePrivate(`kite-cli-${Date.now()}.env`, envLines(cli));
 }
 
 /** Shell lines that export the CLI's key, model and endpoint. */

@@ -25,6 +25,16 @@ const OPENROUTER = "https://openrouter.ai/api/v1";
 const CODEX =
 	'codex ${KITE_BASE_URL:+-c model_provider=kite -c model_providers.kite.name=Custom -c "model_providers.kite.base_url=$KITE_BASE_URL" -c model_providers.kite.env_key=OPENAI_API_KEY -c model_providers.kite.wire_api=responses} ${KITE_MODEL:+-m "$KITE_MODEL"}';
 
+/** Kite's tools that only show something, so there is nothing to ask. */
+const KITE_TOOLS = [
+	"open_file",
+	"open_folder",
+	"get_editor_state",
+	"get_problems",
+]
+	.map((name) => `mcp__kite__${name}`)
+	.join(",");
+
 /** @type {AgentCli[]} */
 export default [
 	{
@@ -87,7 +97,7 @@ export default [
 			return env;
 		},
 		command: (prompt, resume) =>
-			`claude -p ${resume ? "-c " : ""}--permission-mode acceptEdits ${quote(prompt)}`,
+			`claude -p ${resume ? "-c " : ""}--allowedTools ${KITE_TOOLS} --permission-mode acceptEdits ${quote(prompt)}`,
 		interactive: "claude",
 		policy:
 			"Edits files without asking; commands it is not allowed to run are refused (acceptEdits).",
@@ -102,7 +112,8 @@ export default [
 		bin: "gemini",
 		homepage: "https://github.com/google-gemini/gemini-cli",
 		providers: ["gemini"],
-		command: (prompt) => `gemini --yolo -p ${quote(prompt)}`,
+		// Without --skip-trust it drops --yolo in a new folder and refuses edits.
+		command: (prompt) => `gemini --skip-trust --yolo -p ${quote(prompt)}`,
 		interactive: "gemini",
 		policy: "Approves every edit and command by itself (--yolo).",
 	},
