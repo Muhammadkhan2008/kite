@@ -12,9 +12,9 @@ import browser from "native/browser";
 import openMarkdownPreview from "pages/markdownPreview";
 import intoHead from "preview/intoHead";
 import previewProblems from "preview/problems";
+import refusal from "preview/refusal";
 import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
 import servedFile from "preview/servedFile";
-import hasTraversalSegment from "utils/hasTraversalSegment";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
 import $_console from "views/console.hbs";
@@ -211,7 +211,7 @@ async function run(
 		const reqId = req.requestId;
 		let reqPath = req.path.substring(1);
 
-		if (hasTraversalSegment(reqPath)) {
+		if (refusal(req, appSettings.value.host)) {
 			error(reqId);
 			return;
 		}

@@ -2,9 +2,9 @@ import fsOperation from "fileSystem";
 import mimeType from "mime-types";
 import intoHead from "preview/intoHead";
 import problems from "preview/problems";
+import refusal from "preview/refusal";
 import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
 import servedFile from "preview/servedFile";
-import hasTraversalSegment from "utils/hasTraversalSegment";
 import Url from "utils/Url";
 
 const TEXT =
@@ -67,7 +67,8 @@ export default function startStaticServer(rootUrl, port, onLog) {
 		}
 	});
 
-	async function respond(server, { requestId, path, query }) {
+	async function respond(server, request) {
+		const { requestId, path, query } = request;
 		const send = (data) =>
 			server.send(
 				requestId,
@@ -77,13 +78,15 @@ export default function startStaticServer(rootUrl, port, onLog) {
 			);
 		// The phone's server has decoded the path already.
 		const relative = String(path || "/").replace(/^\/+/, "");
+		const refused = refusal(request);
+		if (refused) {
+			onLog(`403 /${relative}: ${refused}`);
+			send({ status: 403, body: refused });
+			return;
+		}
 		if (relative === PROBLEM_ROUTE) {
 			problems.report(rootUrl, query);
 			send({ status: 200, body: "" });
-			return;
-		}
-		if (hasTraversalSegment(relative)) {
-			send({ status: 403, body: "Forbidden" });
 			return;
 		}
 		try {

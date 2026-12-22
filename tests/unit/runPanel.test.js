@@ -190,6 +190,14 @@ describe("Run panel servers", () => {
 			headers: { "Content-Type": "text/css; charset=utf-8" },
 		});
 		expect(sent[1].status).toBe(403);
+		for (const path of ["/.env", "/a/.git/config", "/release.keystore"]) {
+			await handler({ requestId: "s", path });
+			expect(sent.pop(), path).toMatchObject({ status: 403 });
+		}
+		const headers = { host: "evil.example:8090" };
+		await handler({ requestId: "h", path: "/style.css", headers });
+		expect(sent.pop().status).toBe(403);
+		expect(server.log.at(-1)).toContain("evil.example");
 		await handler({ requestId: "3", path: "/" });
 		expect(sent[2]).toMatchObject({
 			status: 200,
