@@ -1,4 +1,5 @@
-const SESSION = "kite.cloud.session";
+import secrets, { SECRETS } from "lib/secrets";
+
 const STATUS = "kite.cloud.status";
 const ACCOUNT = "kite.cloud.account";
 const SEEN = "kite.cloud.announcement.seen";
@@ -6,8 +7,9 @@ const SEEN = "kite.cloud.announcement.seen";
 const listeners = new Set();
 
 /**
- * What the app remembers about Kite Cloud on this device: the session, the
- * server's last status and the account's plan, models and use.
+ * What the app remembers about Kite Cloud on this device: the session
+ * (encrypted by the phone, like provider keys), the server's last status and
+ * the account's plan, models and use.
  */
 export default {
 	/**
@@ -17,15 +19,16 @@ export default {
 	 * @returns {{token: string, login: string}|null}
 	 */
 	session(server) {
-		const value = read(SESSION);
+		const value = parse(secrets.get(SECRETS.cloudSession));
 		if (!value?.token) return null;
 		return value.server && value.server !== server ? null : value;
 	},
 	saveSession(session) {
-		write(SESSION, session);
+		void secrets.set(SECRETS.cloudSession, JSON.stringify(session));
+		notify();
 	},
 	forgetSession() {
-		localStorage.removeItem(SESSION);
+		void secrets.set(SECRETS.cloudSession, null);
 		localStorage.removeItem(ACCOUNT);
 		notify();
 	},
@@ -57,8 +60,12 @@ export default {
 };
 
 function read(key) {
+	return parse(localStorage.getItem(key));
+}
+
+function parse(text) {
 	try {
-		return JSON.parse(localStorage.getItem(key) || "null");
+		return JSON.parse(text || "null");
 	} catch {
 		return null;
 	}

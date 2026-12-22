@@ -72,6 +72,8 @@ import { registerPrettierFormatter } from "lib/registerPrettierFormatter";
 import requestStoragePermissions from "lib/requestStoragePermissions";
 import restoreFiles from "lib/restoreFiles";
 import reviewPrompt from "lib/reviewPrompt";
+import removeSecretFiles from "lib/secretFiles";
+import secrets from "lib/secrets";
 import settings from "lib/settings";
 import { migrateLegacySftpProfiles } from "lib/sftpProfiles";
 import startAd, {
@@ -305,7 +307,7 @@ async function onDeviceReady() {
 		oldResolveURL.call(this, Url.safe(url), ...args);
 	};
 
-	await settings.init();
+	await Promise.all([secrets.init(), settings.init()]);
 	fileIcons.bindSettings(settings);
 	fileIcons.syncFromSettings();
 	themes.init();
@@ -448,6 +450,7 @@ async function onAppRendered(proPurchaseCheck) {
 		void processPendingIntents().catch(intentHandler.onError);
 	}
 	applySettings.afterRender();
+	void removeSecretFiles().catch(console.error);
 
 	// The purchase result must be applied before login can upgrade to Pro.
 	await proPurchaseCheck;

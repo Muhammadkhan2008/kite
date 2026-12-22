@@ -11,6 +11,7 @@ import com.foxdebug.acode.file.FileUtils
 import com.foxdebug.acode.ftp.Ftp
 import com.foxdebug.acode.http.NativeHttpPlugin
 import com.foxdebug.acode.sdcard.SDcard
+import com.foxdebug.acode.security.SecretStore
 import com.foxdebug.acode.security.Tee
 import com.foxdebug.acode.server.Server
 import com.foxdebug.acode.sftp.Sftp
@@ -35,6 +36,7 @@ object ServiceRegistry {
         ServiceDefinition(ServiceName.FILE, loadOnStart = true) { FileUtils() },
         ServiceDefinition(ServiceName.FTP) { Ftp() },
         ServiceDefinition(ServiceName.TEE) { Tee() },
+        ServiceDefinition(ServiceName.SECRET_STORE) { SecretStore() },
         ServiceDefinition(ServiceName.SD_CARD) { SDcard() },
         ServiceDefinition(ServiceName.SERVER) { Server() },
         ServiceDefinition(ServiceName.SFTP) { Sftp() },

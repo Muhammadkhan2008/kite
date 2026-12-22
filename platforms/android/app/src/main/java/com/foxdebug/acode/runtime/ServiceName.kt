@@ -17,6 +17,7 @@ enum class ServiceName(val key: String) {
     IAP("Iap"),
     REVIEW("Review"),
     TEE("Tee"),
+    SECRET_STORE("SecretStore"),
     SD_CARD("SDcard"),
     SERVER("Server"),
     SFTP("Sftp"),

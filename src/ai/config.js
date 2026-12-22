@@ -1,9 +1,8 @@
+import secrets, { SECRETS } from "lib/secrets";
 import settings from "lib/settings";
 import cloud from "./cloud";
 import { DEFAULT_AI_SETTINGS } from "./defaults";
 import { getProvider } from "./providers";
-
-const KEYS_STORAGE = "ai.byok.keys";
 
 const listeners = new Set();
 /** Goes up on every permission-mode change, even A → B → A. */
@@ -45,12 +44,12 @@ async function update(partial) {
 }
 
 /**
- * API keys never go to settings.json, so they are not part of backups,
+ * API keys are encrypted by the phone and never go to settings.json, so they are not part of backups,
  * exported settings or the settings editor.
  */
 function readKeys() {
 	try {
-		return JSON.parse(localStorage.getItem(KEYS_STORAGE) || "{}");
+		return JSON.parse(secrets.get(SECRETS.providerKeys) || "{}");
 	} catch {
 		return {};
 	}
@@ -66,7 +65,7 @@ function setKey(providerId, key) {
 	const keys = readKeys();
 	if (key) keys[providerId] = key.trim();
 	else delete keys[providerId];
-	localStorage.setItem(KEYS_STORAGE, JSON.stringify(keys));
+	void secrets.set(SECRETS.providerKeys, JSON.stringify(keys));
 	notify();
 }
 

@@ -1,8 +1,8 @@
 import fsOperation from "fileSystem";
+import secrets, { SECRETS } from "lib/secrets";
 import Url from "utils/Url";
 import { envFileContent } from "./scripts";
 
-const TOKENS_KEY = "kite.devTools.tokens";
 const SERVERS_KEY = "kite.devTools.servers";
 
 export const TOKEN_KINDS = [
@@ -36,8 +36,8 @@ export const TOKEN_KINDS = [
 const listeners = new Set();
 
 /**
- * Tokens and servers for the Dev Tools page. Like the AI keys, tokens stay in
- * this device's local storage and never go to settings.json or backups.
+ * Tokens and servers for the Dev Tools page. Like the AI keys, tokens are
+ * encrypted by the phone and never go to settings.json or backups.
  */
 export default {
 	getToken,
@@ -52,20 +52,24 @@ export default {
 	mask,
 };
 
-function readJson(key, fallback) {
+function parse(text, fallback) {
 	try {
-		return JSON.parse(localStorage.getItem(key) || "") ?? fallback;
+		return JSON.parse(text || "") ?? fallback;
 	} catch {
 		return fallback;
 	}
 }
 
+function readTokens() {
+	return parse(secrets.get(SECRETS.devTokens), {});
+}
+
 function getToken(kind) {
-	return readJson(TOKENS_KEY, {})[kind]?.token || "";
+	return readTokens()[kind]?.token || "";
 }
 
 function tokenUser(kind) {
-	return readJson(TOKENS_KEY, {})[kind]?.user || "";
+	return readTokens()[kind]?.user || "";
 }
 
 function hasToken(kind) {
@@ -73,16 +77,16 @@ function hasToken(kind) {
 }
 
 function setToken(kind, token, user = "") {
-	const tokens = readJson(TOKENS_KEY, {});
+	const tokens = readTokens();
 	const value = String(token || "").trim();
 	if (value) tokens[kind] = { token: value, user: String(user || "").trim() };
 	else delete tokens[kind];
-	localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens));
+	void secrets.set(SECRETS.devTokens, JSON.stringify(tokens));
 	notify();
 }
 
 function servers() {
-	const list = readJson(SERVERS_KEY, []);
+	const list = parse(localStorage.getItem(SERVERS_KEY), []);
 	return Array.isArray(list) ? list : [];
 }
 
