@@ -1,0 +1,1148 @@
+{
+	"facts": {
+		"startMs": 24869,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39322323,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 24869,
+				"android": "14",
+				"api": "34",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "113.0.5672.136",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39322323,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 34.9
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.3
+		},
+		{
+			"id": "FILES-1",
+			"title": "Opens a folder and a file in it",
+			"evidence": {
+				"firstStartAsked": "Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK",
+				"file": "file:///storage/emulated/0/Kite-check/shop/src/app.js",
+				"text": "const price = 5;",
+				"folders": [
+					"shop"
+				],
+				"shown": [
+					"shop",
+					"src",
+					"index.html"
+				],
+				"shot": "02-explorer.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.3
+		},
+		{
+			"id": "FILES-2",
+			"title": "The explorer shows files another program adds and removes",
+			"evidence": {
+				"appearedAfterMs": 407,
+				"removed": true,
+				"shot": "03-explorer-new-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.9
+		},
+		{
+			"id": "FILES-3",
+			"title": "An open file follows the disk, unsaved work is kept",
+			"evidence": {
+				"shownAfterMs": 45,
+				"unsavedKept": true,
+				"warning": "",
+				"shot": "04-changed-on-disk.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.3
+		},
+		{
+			"id": "FILES-4",
+			"title": "Asks before overwriting a newer file, then saves the exact bytes",
+			"evidence": {
+				"question": "Warning\napp.js: the source has changed or its saved version could not be verified. Overwrite it with this document?\nCancel\nOK",
+				"bytes": 43,
+				"exact": true,
+				"shot": "05-overwrite-question.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.6
+		},
+		{
+			"id": "FILES-5",
+			"title": "The file browser opens the phone's storage with one tap",
+			"evidence": {
+				"storages": [
+					null,
+					null,
+					"Internal storage",
+					"Select document",
+					"Terminal Public"
+				],
+				"inside": 16,
+				"shots": [
+					"06-storages.png",
+					"07-phone-storage.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 6.4
+		},
+		{
+			"id": "FILES-6",
+			"title": "A folder is packed as a zip, and a zip is imported as a project",
+			"evidence": {
+				"same": "same\n-rw-rw---- 1 u0_a182 media_rw 253 2026-12-22 14:01 /sdcard/Kite-check/blog.zip",
+				"shot": "08-zipped.png"
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 25.4
+		},
+		{
+			"id": "P2-04",
+			"title": "Two files of the same name are told apart, and the right one opens",
+			"evidence": {
+				"rows": [
+					"file-24.js\nshop/one/file-24.js",
+					"file-24.js\nshop/two/file-24.js"
+				],
+				"opened": "file:///storage/emulated/0/Kite-check/shop/two/file-24.js",
+				"shot": "09-same-names.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 14.3
+		},
+		{
+			"id": "FILES-7",
+			"title": "Renaming and pasting never touch another file",
+			"evidence": {
+				"files": [
+					"store/src/app.js",
+					"shop-old/app.js"
+				],
+				"said": "Error | \"b.txt\" already exists in this folder. Nothing was renamed. | OK",
+				"afterRename": [
+					"a",
+					"b"
+				],
+				"twin": "// old",
+				"shots": [
+					"10-name-taken.png",
+					"11-pasted-again.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 19
+		},
+		{
+			"id": "FILES-8",
+			"title": "A folder tapped twice opens once; two projects of the same kind",
+			"evidence": {
+				"way": [
+					"Kite-check",
+					"names"
+				],
+				"shot": "12-second-project.png"
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 13.9
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"evidence": {
+				"said": [
+					"/storage/emulated/0/Kite-check/shop",
+					"x86_64",
+					"PRETTY_NAME=\"Alpine Linux v3.21\"",
+					"/dev/pts/1"
+				],
+				"drawnBy": "DOM",
+				"shots": [
+					"13-terminal-setup.png",
+					"14-terminal-ready.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.9
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"evidence": {
+				"withoutKey": 401,
+				"wrongKey": 401,
+				"withKitesKey": 200,
+				"otherAppReadsTheKeyFile": "cat: /data/data/com.kite.editor/files/axs-key: Permission denied"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"evidence": {
+				"file": "file:///sdcard/Kite-check/made-by-agent/src/main.py",
+				"line": 3,
+				"folders": [
+					"shop",
+					"made-by-agent"
+				],
+				"status": [
+					"Folders in the explorer:",
+					"- /storage/emulated/0/Kite-check/shop",
+					"- /sdcard/Kite-check/made-by-agent",
+					"Open files:",
+					"- /storage/emulated/0/Kite-check/shop/src/app.js",
+					"- /storage/emulated/0/Kite-check/shop/two/file-24.js",
+					"- /storage/emulated/0/Kite-check/names/store/src/app.js",
+					"- /storage/emulated/0/Kite-check/names/shop-old/app.js",
+					"- /sdcard/Kite-check/made-by-agent/src/main.py (on screen)",
+					"Cursor: line 3"
+				],
+				"shot": "15-kite-command.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.2
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"evidence": {
+				"said": [
+					"/dev/pts/0"
+				],
+				"shot": "16-kite-run.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.7
+		},
+		{
+			"id": "EDIT-1",
+			"title": "Edit, undo, redo, replace everywhere and save",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => window.__tap\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:12\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async screenOffset (/home/runner/work/kite/kite/tests/device/device.cjs:112:19)\n    at async Object.tap (/home/runner/work/kite/kite/tests/device/device.cjs:81:31)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:39:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 134811 ms",
+				"SDcard.watch file 134808 ms",
+				"SDcard.watch folder 57541 ms",
+				"SDcard.watch folder 57540 ms",
+				"SDcard.unwatch folder 15290 ms",
+				"SDcard.watch folder 15267 ms"
+			],
+			"pageErrors": [],
+			"seconds": 11.2
+		},
+		{
+			"id": "BIG-1",
+			"title": "A file of 50,000 lines opens, scrolls, changes and saves",
+			"evidence": {
+				"lines": 50002,
+				"openedMs": 229,
+				"editMs": 139,
+				"shown": true,
+				"last": [
+					"const item49999 = { id: 49999, name: \"item 49999\" };",
+					"const item50000 = { id: 50000, name: \"item 50000\" };",
+					"// the end"
+				],
+				"savedMs": 998,
+				"before": 2616682,
+				"after": 2616693,
+				"shot": "17-big-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.9
+		},
+		{
+			"id": "SCROLL-1",
+			"title": "A swipe right after opening a file is not undone",
+			"status": "FAIL",
+			"evidence": "Error: [{\"wait\":0,\"put\":5000,\"stays\":0},{\"wait\":60,\"put\":5000,\"stays\":0},{\"wait\":100,\"put\":5000,\"stays\":0}]\n    at run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:127:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "big.js"
+			},
+			"unanswered": [
+				"System.set-intent-handler 148169 ms",
+				"SDcard.watch file 148166 ms",
+				"SDcard.watch folder 70898 ms",
+				"SDcard.unwatch folder 28648 ms",
+				"SDcard.watch folder 28625 ms"
+			],
+			"pageErrors": [],
+			"seconds": 9.1
+		},
+		{
+			"id": "ROT-1",
+			"title": "Turning the phone keeps the text and nothing leaves the screen",
+			"evidence": {
+				"landscape": {
+					"width": 802,
+					"height": 345,
+					"page": 802,
+					"header": 802.1818237304688,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"portrait": {
+					"width": 393,
+					"height": 778,
+					"page": 393,
+					"header": 393.0909118652344,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"shots": [
+					"18-landscape.png",
+					"19-portrait.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 7.9
+		},
+		{
+			"id": "PROJ-1",
+			"title": "A closed project is asked about, and never swapped silently",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.sc-notice')?.innerText.replace(/\\n+/g, ' | ')\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:185:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 178271 ms",
+				"SDcard.watch file 178268 ms",
+				"SDcard.watch folder 101000 ms",
+				"SDcard.unwatch folder 58750 ms",
+				"SDcard.watch folder 58728 ms",
+				"SDcard.watch folder 22206 ms"
+			],
+			"pageErrors": [],
+			"seconds": 22.6
+		},
+		{
+			"id": "GIT-1",
+			"title": "Source control shows, stages and commits a change",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $(\".sc-file .sc-open\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:17:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:217:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 225025 ms",
+				"SDcard.watch file 225022 ms",
+				"SDcard.watch folder 147754 ms",
+				"SDcard.unwatch folder 105504 ms",
+				"SDcard.watch folder 105481 ms",
+				"SDcard.watch folder 68959 ms"
+			],
+			"pageErrors": [],
+			"seconds": 46.8
+		},
+		{
+			"id": "C04",
+			"title": "Restart keeps the panel and gives a new shell",
+			"status": "FAIL",
+			"evidence": "Error: {\"before\":\"6302\",\"after\":\"6302\",\"mark\":\"[old]\",\"shown\":true}\n    at run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:24:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 233408 ms",
+				"SDcard.watch file 233405 ms",
+				"SDcard.watch folder 156137 ms",
+				"SDcard.unwatch folder 113887 ms",
+				"SDcard.watch folder 113864 ms",
+				"SDcard.watch folder 77342 ms"
+			],
+			"pageErrors": [],
+			"seconds": 8
+		},
+		{
+			"id": "C05",
+			"title": "Stops at eight tabs, also with fast taps",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".kite-panel-tab\").map((it) => it.textContent).length > data\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:38:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 253775 ms",
+				"SDcard.watch file 253772 ms",
+				"SDcard.watch folder 176504 ms",
+				"SDcard.unwatch folder 134254 ms",
+				"SDcard.watch folder 134231 ms",
+				"SDcard.watch folder 97709 ms"
+			],
+			"pageErrors": [],
+			"seconds": 20.4
+		},
+		{
+			"id": "C06",
+			"title": "The selected tab scrolls fully into view",
+			"status": "FAIL",
+			"evidence": "Error: TypeError: Cannot read properties of undefined (reading 'click')\n    at <anonymous>:14:28\n    at <anonymous>:15:3\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:57:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 255059 ms",
+				"SDcard.watch file 255056 ms",
+				"SDcard.watch folder 177788 ms",
+				"SDcard.unwatch folder 135538 ms",
+				"SDcard.watch folder 135515 ms",
+				"SDcard.watch folder 98993 ms"
+			],
+			"pageErrors": [],
+			"seconds": 1.3
+		},
+		{
+			"id": "C11",
+			"title": "Hide leaves a closed keyboard closed, and closes the terminal's",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text)))\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:12\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async Object.tap (/home/runner/work/kite/kite/tests/device/device.cjs:65:13)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:83:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 275573 ms",
+				"SDcard.watch file 275570 ms",
+				"SDcard.watch folder 198302 ms",
+				"SDcard.unwatch folder 156052 ms",
+				"SDcard.watch folder 156029 ms",
+				"SDcard.watch folder 119507 ms"
+			],
+			"pageErrors": [],
+			"seconds": 20.5
+		},
+		{
+			"id": "C15",
+			"title": "What is typed stays visible when the keyboard opens and closes",
+			"status": "FAIL",
+			"evidence": "Error: received \n    at run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:126:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 293705 ms",
+				"SDcard.watch file 293702 ms",
+				"SDcard.watch folder 216434 ms",
+				"SDcard.unwatch folder 174184 ms",
+				"SDcard.watch folder 174161 ms",
+				"SDcard.watch folder 137639 ms"
+			],
+			"pageErrors": [],
+			"seconds": 18.1
+		},
+		{
+			"id": "C07",
+			"title": "Running processes tell the shells apart by name and PID",
+			"evidence": {
+				"rows": [
+					"Kite app | 3509 | 283.3 MB",
+					"Alpine Linux (proot) | 6255 | MANAGED | 3.8 MB",
+					"Alpine Linux (proot) | 6273 | 1.0 MB",
+					"Terminal shell | 6295 | 5.8 MB",
+					"Terminal shell · Shell 1 | 6302 | 2.4 MB",
+					"Terminal shell · (tty; | 6624 | 2.4 MB"
+				],
+				"shot": "25-processes.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.3
+		},
+		{
+			"id": "C09",
+			"title": "The paste question fits and nothing runs before the choice",
+			"evidence": {
+				"2": {
+					"title": "Paste 2 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 1. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "26-paste-2.png"
+				},
+				"28": {
+					"title": "Paste 28 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 1. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "27-paste-28.png"
+				},
+				"ran": "nothing"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.4
+		},
+		{
+			"id": "P2-01",
+			"title": "A long line reaches the shell unchanged, also after rotating",
+			"evidence": {
+				"bytes": 589,
+				"same": true,
+				"shots": [
+					"28-long-line.png",
+					"29-long-line-landscape.png",
+					"30-long-line-back.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 15.4
+		},
+		{
+			"id": "P2-05",
+			"title": "A full-screen program gets the real size with the keyboard open",
+			"evidence": {
+				"closed": {
+					"rows": 14,
+					"columns": 51,
+					"fits": true
+				},
+				"open": {
+					"rows": 14,
+					"columns": 51,
+					"fits": true
+				},
+				"shot": "31-size-with-keyboard.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.5
+		},
+		{
+			"id": "C01",
+			"title": "Stop frees the port; when it is taken, card and server move together",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.rp-card.ready .rp-meta code')?.innerText\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async port (/home/runner/work/kite/kite/tests/device/checks/run.cjs:168:14)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:18:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"Run"
+				],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 361303 ms",
+				"SDcard.watch file 361300 ms",
+				"SDcard.watch folder 284032 ms",
+				"SDcard.unwatch folder 241782 ms",
+				"SDcard.watch folder 241759 ms",
+				"SDcard.watch folder 205237 ms"
+			],
+			"pageErrors": [],
+			"seconds": 34.3
+		},
+		{
+			"id": "B01",
+			"title": "Two projects run side by side; stopping one keeps the other",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async custom (/home/runner/work/kite/kite/tests/device/checks/run.cjs:163:37)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:76:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"Run"
+				],
+				"prompts": [],
+				"file": "edit.py"
+			},
+			"unanswered": [
+				"System.set-intent-handler 377817 ms",
+				"SDcard.watch file 377814 ms",
+				"SDcard.watch folder 300546 ms",
+				"SDcard.unwatch folder 258296 ms",
+				"SDcard.watch folder 258273 ms",
+				"SDcard.watch folder 221751 ms"
+			],
+			"pageErrors": [],
+			"seconds": 16.5
+		},
+		{
+			"id": "RUN-1",
+			"title": "Errors of a previewed page show on the Problems page",
+			"evidence": {
+				"rows": [
+					"Uncaught ReferenceError: missing is not defined | src/app.js:2:1"
+				],
+				"preview": "32-preview.png",
+				"shot": "33-preview-problems.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.6
+		},
+		{
+			"id": "AI-1",
+			"title": "A custom provider is set up in the settings and answers the test",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:308:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:12:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 408740 ms",
+				"SDcard.watch file 408737 ms",
+				"SDcard.unwatch folder 289219 ms",
+				"SDcard.watch folder 289196 ms",
+				"SDcard.watch folder 252674 ms",
+				"File.resolveLocalFileSystemURI 3 ms",
+				"File.resolveLocalFileSystemURI 2 ms"
+			],
+			"pageErrors": [],
+			"seconds": 14.3
+		},
+		{
+			"id": "AI-2",
+			"title": "The agent writes a file, asks before a command, and shows the diff",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.tool-card.approval .allow')\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:41:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html",
+				"chat": "What should we build?\n\nThe agent creates and edits files and runs commands in the Alpine terminal.\n\nTodo app\nNode API\nExplain project\nFix current file\nWrite project rules"
+			},
+			"unanswered": [
+				"System.set-intent-handler 449683 ms",
+				"SDcard.watch file 449680 ms",
+				"SDcard.unwatch folder 330162 ms",
+				"SDcard.watch folder 330139 ms",
+				"SDcard.watch folder 293617 ms"
+			],
+			"pageErrors": [],
+			"seconds": 40.9
+		},
+		{
+			"id": "AI-3",
+			"title": "A command that stops everything is marked as dangerous",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$('.approval-danger').at(-1)?.innerText\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:68:19)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html",
+				"chat": "What should we build?\n\nThe agent creates and edits files and runs commands in the Alpine terminal.\n\nTodo app\nNode API\nExplain project\nFix current file\nWrite project rules"
+			},
+			"unanswered": [
+				"System.set-intent-handler 490764 ms",
+				"SDcard.watch file 490761 ms",
+				"SDcard.unwatch folder 371243 ms",
+				"SDcard.watch folder 371220 ms",
+				"SDcard.watch folder 334698 ms"
+			],
+			"pageErrors": [],
+			"seconds": 41.2
+		},
+		{
+			"id": "AI-4",
+			"title": "A failing provider is asked again, and the edit is made once",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await until(() => $('.ai-messages').innerText.includes('Edited.'), 80000)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:94:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html",
+				"chat": "What should we build?\n\nThe agent creates and edits files and runs commands in the Alpine terminal.\n\nTodo app\nNode API\nExplain project\nFix current file\nWrite project rules"
+			},
+			"unanswered": [
+				"System.set-intent-handler 551806 ms",
+				"SDcard.watch file 551803 ms",
+				"SDcard.unwatch folder 432285 ms",
+				"SDcard.watch folder 432262 ms",
+				"SDcard.watch folder 395740 ms"
+			],
+			"pageErrors": [],
+			"seconds": 61
+		},
+		{
+			"id": "AI-5",
+			"title": "A relay without tools, max_tokens and temperature still runs the agent",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:308:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:113:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 565134 ms",
+				"SDcard.watch file 565131 ms",
+				"SDcard.unwatch folder 445613 ms",
+				"SDcard.watch folder 445590 ms",
+				"SDcard.watch folder 409068 ms",
+				"SDcard.stats 1 ms"
+			],
+			"pageErrors": [],
+			"seconds": 13.3
+		},
+		{
+			"id": "RULES-1",
+			"title": "The agent follows the AGENTS.md of the project and says so",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:308:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:139:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 578211 ms",
+				"SDcard.watch file 578208 ms",
+				"SDcard.unwatch folder 458690 ms",
+				"SDcard.watch folder 458667 ms",
+				"SDcard.watch folder 422145 ms"
+			],
+			"pageErrors": [],
+			"seconds": 13.1
+		},
+		{
+			"id": "TAB-1",
+			"title": "The AI suggests code in the editor and a tap takes it",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:308:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:162:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 591282 ms",
+				"SDcard.watch file 591280 ms",
+				"SDcard.unwatch folder 471762 ms",
+				"SDcard.watch folder 471739 ms",
+				"SDcard.watch folder 435217 ms"
+			],
+			"pageErrors": [],
+			"seconds": 13.1
+		},
+		{
+			"id": "WEB-1",
+			"title": "The hidden browser opens a page, answers and closes",
+			"evidence": {
+				"create": 18,
+				"loadURL": 49,
+				"loaded": 507,
+				"evaluate": 1,
+				"at": "http://10.0.2.2:8791/app/",
+				"look": 1,
+				"text": "0\n78*=\n\nStorage works. It draws at 980x2122.",
+				"destroy": 17,
+				"isolated": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.1
+		},
+		{
+			"id": "AI-6",
+			"title": "The agent opens its web app, uses it and reads the result",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".prompt input, .prompt textarea\").at(-1)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:15\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async answer (/home/runner/work/kite/kite/tests/device/app.cjs:64:2)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:308:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:237:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 606514 ms",
+				"SDcard.watch file 606511 ms",
+				"SDcard.unwatch folder 486993 ms",
+				"SDcard.watch folder 486970 ms",
+				"SDcard.watch folder 450448 ms"
+			],
+			"pageErrors": [],
+			"seconds": 13.1
+		},
+		{
+			"id": "P2-02",
+			"title": "Wide tables and code in an answer scroll inside the chat",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.ai-messages').innerText.includes('Done here.')\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:1\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:276:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html",
+				"chat": "What should we build?\n\nThe agent creates and edits files and runs commands in the Alpine terminal.\n\nTodo app\nNode API\nExplain project\nFix current file\nWrite project rules"
+			},
+			"unanswered": [
+				"System.set-intent-handler 647552 ms",
+				"SDcard.watch file 647549 ms",
+				"SDcard.unwatch folder 528031 ms",
+				"SDcard.watch folder 528008 ms",
+				"SDcard.watch folder 491486 ms"
+			],
+			"pageErrors": [],
+			"seconds": 41.1
+		},
+		{
+			"id": "SEC-3",
+			"title": "The API key is not readable in Kite's files",
+			"evidence": "searched 52 files",
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.4
+		},
+		{
+			"id": "AI-7",
+			"title": "A pasted screenshot reaches the model, small, and stays in the chat",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $(\".ai-messages\").innerText.includes(\"I see a red button.\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:15:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/pictures.cjs:35:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html",
+				"chat": "What should we build?\n\nThe agent creates and edits files and runs commands in the Alpine terminal.\n\nTodo app\nNode API\nExplain project\nFix current file\nWrite project rules"
+			},
+			"unanswered": [
+				"System.set-intent-handler 693221 ms",
+				"SDcard.watch file 693218 ms",
+				"SDcard.unwatch folder 573700 ms",
+				"SDcard.watch folder 573677 ms",
+				"SDcard.watch folder 537155 ms"
+			],
+			"pageErrors": [],
+			"seconds": 42.3
+		},
+		{
+			"id": "P2-03a",
+			"title": "Matcha is found, installed and used as the editor's theme",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const search = $(\".ext-header input\");\n\t\tsearch.value = data;\n\t\tsearch.dispatchEvent(new E\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:14:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 755657 ms",
+				"SDcard.watch file 755654 ms",
+				"SDcard.unwatch folder 636136 ms",
+				"SDcard.watch folder 636113 ms",
+				"SDcard.watch folder 599591 ms"
+			],
+			"pageErrors": [],
+			"seconds": 62.4
+		},
+		{
+			"id": "P2-03b",
+			"title": "File Stats counts 10,000 lines right and can be turned off",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const search = $(\".ext-header input\");\n\t\tsearch.value = data;\n\t\tsearch.dispatchEvent(new E\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:46:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 818075 ms",
+				"SDcard.watch file 818072 ms",
+				"SDcard.unwatch folder 698554 ms",
+				"SDcard.watch folder 698531 ms",
+				"SDcard.watch folder 662009 ms"
+			],
+			"pageErrors": [],
+			"seconds": 62.4
+		},
+		{
+			"id": "UI-1",
+			"title": "Every page opens and fits the screen",
+			"evidence": {
+				"opened": {
+					"settings": "Settings",
+					"ai-settings": "AI Agent",
+					"ai-cloud": "Kite Cloud",
+					"offline-ai": "Offline AI",
+					"about": "About",
+					"help": "Help",
+					"problems": "Problems",
+					"file_browser": "File Browser",
+					"dev-tools": "Dev Tools",
+					"builtin-extensions": "Built-in extensions (25)"
+				},
+				"shots": [
+					"35-settings.png",
+					"36-ai-settings.png",
+					"37-ai-cloud.png",
+					"38-offline-ai.png",
+					"39-about.png",
+					"40-help.png",
+					"41-problems.png",
+					"42-file_browser.png",
+					"43-dev-tools.png",
+					"44-builtin-extensions.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 23.4
+		},
+		{
+			"id": "UI-2",
+			"title": "Every page fits with large text (1.3)",
+			"evidence": {
+				"opened": {
+					"settings": "Settings",
+					"ai-settings": "AI Agent",
+					"ai-cloud": "Kite Cloud",
+					"offline-ai": "Offline AI",
+					"about": "About",
+					"help": "Help",
+					"problems": "Problems",
+					"file_browser": "File Browser",
+					"dev-tools": "Dev Tools",
+					"builtin-extensions": "Built-in extensions (25)"
+				},
+				"shots": [
+					"45-large-settings.png",
+					"46-large-ai-settings.png",
+					"47-large-ai-cloud.png",
+					"48-large-offline-ai.png",
+					"49-large-about.png",
+					"50-large-help.png",
+					"51-large-problems.png",
+					"52-large-file_browser.png",
+					"53-large-dev-tools.png",
+					"54-large-builtin-extensions.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1184:25)\n    at Object.pop (https://localhost/build/main.js:55318:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 36.7
+		},
+		{
+			"id": "UI-3",
+			"title": "Rotates and comes back",
+			"evidence": {
+				"wide": [
+					802,
+					345
+				],
+				"sameText": true,
+				"shot": "55-landscape.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.5
+		},
+		{
+			"id": "UI-4",
+			"title": "Kite Cloud page reads the state of the live server",
+			"evidence": {
+				"said": "Kite Cloud\n\nUse Kite Agent without bringing your own API key. Usage and limits are shown below.\n\nKite Cloud is being set up\n\nIt cannot answer yet. Your own API key works meanwhile.\n\nKite Cloud · Free\nBeing set up\nNo API key needed\n150 requests and 1.5M tokens a day, reset at Wed 12:00 AM\nFree. No payment is collected.\nOn phone ·\nIn cloud\n\nYour project, its files and every command stay on this phone. Your messages, and the parts of files the agent reads or writes, go to Kite Cloud and then to its model provider to write the answer.\n\nSecret files (.env, keys, keystores, credentials) are not sent",
+				"shot": "56-kite-cloud.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "LIFE-1",
+			"title": "Unsaved text and settings survive a killed app",
+			"evidence": {
+				"unsavedKept": true,
+				"provider": "custom",
+				"shot": "57-after-kill.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.5
+		},
+		{
+			"id": "LIFE-4",
+			"title": "The agent's chat and its Undo are back after a killed app",
+			"evidence": {
+				"skipped": "no provider was set up"
+			},
+			"status": "SKIPPED",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "LIFE-2",
+			"title": "The API key still works after the restart",
+			"evidence": {
+				"skipped": "no provider was set up"
+			},
+			"status": "SKIPPED",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "LIFE-3",
+			"title": "An installed theme is still used after the restart",
+			"status": "FAIL",
+			"evidence": "Error: {\"theme\":\"githubLight\",\"background\":\"rgb(255, 255, 255)\"}\n    at run (/home/runner/work/kite/kite/tests/device/checks/restart.cjs:106:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:76:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:58:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"System.set-intent-handler 3988 ms",
+				"SDcard.watch file 3955 ms",
+				"SDcard.watch folder 3056 ms",
+				"SDcard.watch folder 3054 ms",
+				"SDcard.watch folder 3053 ms",
+				"SDcard.watch folder 3053 ms",
+				"SDcard.watch folder 3052 ms",
+				"SDcard.watch folder 3052 ms",
+				"SDcard.watch folder 3051 ms",
+				"Server.setOnRequestHandler 2887 ms"
+			],
+			"pageErrors": [],
+			"seconds": 0.3
+		},
+		{
+			"id": "NET-1",
+			"title": "Without internet Kite starts, edits, saves and says what is wrong",
+			"evidence": {
+				"waitedMs": 2735,
+				"online": false,
+				"asked": "",
+				"saved": "// offline",
+				"cloudSays": "// offline",
+				"shot": "58-offline.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.9
+		},
+		{
+			"id": "PERM-1",
+			"title": "Without storage access Kite says which switch to turn on",
+			"evidence": {
+				"said": "Error\nAndroid does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.\nError details\nOK",
+				"afterAllowing": 7,
+				"shot": "59-no-storage-access.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 23.6
+		},
+		{
+			"id": "DISK-1",
+			"title": "A save on a full phone fails loudly and keeps the old file",
+			"evidence": {
+				"said": "Error | There isn't enough storage space left on this device. | Error details | OK",
+				"stillUnsaved": true,
+				"textLength": 32023893,
+				"shot": "60-phone-full.png",
+				"free": "/dev/block/dm-40   6082144 5939860        72 100% /data/user/0",
+				"sameFile": true,
+				"savedAfterwards": 32023893
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.4
+		}
+	]
+}
