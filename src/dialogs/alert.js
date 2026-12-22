@@ -21,6 +21,9 @@ function alert(titleText, message, onhide) {
 		});
 	}
 
+	// HTML has its own line breaks; plain text would lose them.
+	if (!/<(?!\/?a\b)/.test(message)) message = message.replaceAll("\n", "<br>");
+
 	const titleSpan = tag("strong", {
 		className: "title",
 		textContent: titleText,
