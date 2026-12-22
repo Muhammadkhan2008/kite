@@ -35,6 +35,45 @@ describe.each(backends())("Kite Cloud limits, retries and failures on %s", (name
 		expect((await usage()).requests).toBe(3);
 	});
 
+	it("passes on only what the plan pays for", async () => {
+		const bodies = [];
+		const { call, amy } = await start((body) => {
+			bodies.push(body);
+			return ok();
+		});
+		const tool = { type: "function", function: { name: "read_file", parameters: {} } };
+		const extra = {
+			max_completion_tokens: 900_000,
+			n: 50,
+			best_of: 50,
+			web_search_options: {},
+			plugins: [{ id: "web" }],
+			service_tier: "priority",
+			stream: true,
+			tools: [tool, { type: "web_search" }],
+			tool_choice: "auto",
+			temperature: 0.2,
+		};
+		const send = (more) => call("POST", "/v1/chat/completions", { ...ask("fast"), ...more }, amy);
+		expect((await send(extra)).status).toBe(200);
+		expect(bodies[0]).toEqual({
+			model: "fast",
+			messages: ask("fast").messages,
+			tools: [tool],
+			tool_choice: "auto",
+			temperature: 0.2,
+			stream: false,
+			max_tokens: 8192,
+		});
+		// The newer name of the same wish is heard, within the plan.
+		await send({ max_completion_tokens: 100 });
+		expect(bodies[1].max_tokens).toBe(100);
+		// No tools left: providers refuse an empty list.
+		await send({ tools: [{ type: "web_search" }], tool_choice: "auto" });
+		expect(bodies[2]).not.toHaveProperty("tools");
+		expect(bodies[2]).not.toHaveProperty("tool_choice");
+	});
+
 	it("holds a model's own limit for requests at once too", async () => {
 		const { call, amy, owner, sent } = await start(async () => {
 			await wait(30);

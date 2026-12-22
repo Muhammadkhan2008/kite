@@ -11,6 +11,11 @@ import { count, planOf } from "./settings.js";
 const MAX_BODY = 1024 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
 const CANCELLED = 499;
+/**
+ * What a provider gets to see of a request. Others can cost more than the
+ * plan allows: many answers at once, a longer one, or a paid search.
+ */
+const FIELDS = ["messages", "tools", "tool_choice", "temperature", "top_p", "stop", "response_format"];
 
 /**
  * @param {{store: any, pool: any, settings: any, accounts: any, now: () => number}} deps
@@ -130,10 +135,9 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 	}
 
 	async function complete({ body, plan, modelId, user, usage, signal }) {
-		const { model: asked, ...rest } = body;
 		const cap = plan.maxOutputTokens;
-		const wanted = count(body.max_tokens) || cap;
-		const forwarded = { ...rest, stream: false, max_tokens: Math.min(wanted, cap) };
+		const wanted = count(body.max_tokens) || count(body.max_completion_tokens) || cap;
+		const forwarded = { ...allowed(body), stream: false, max_tokens: Math.min(wanted, cap) };
 		const result = await pool.complete(forwarded, modelId, dayStart(now()), signal);
 		if (signal.aborted) {
 			await record(user, modelId, 0, 0, CANCELLED, result.providerId);
@@ -171,6 +175,17 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 export function dayStart(time) {
 	const date = new Date(time);
 	return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function allowed(body) {
+	const known = Object.fromEntries(
+		FIELDS.filter((name) => body[name] !== undefined).map((name) => [name, body[name]]),
+	);
+	if (!known.tools) return known;
+	const tools = [known.tools].flat().filter((tool) => tool?.type === "function");
+	if (tools.length) return { ...known, tools };
+	const { tools: none, tool_choice, ...rest } = known;
+	return rest;
 }
 
 function estimate(value) {
