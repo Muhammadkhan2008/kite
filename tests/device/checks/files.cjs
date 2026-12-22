@@ -136,7 +136,7 @@ module.exports = [
 			const rows = await find(js, "file-24");
 			const shot = kite.shot("same-names");
 			const opened = await js(
-				`const row = $$("#palette li").find((it) => it.innerText.includes("two"));
+				`const row = $$("#hints li").find((it) => it.innerText.includes("two"));
 				row?.click();
 				await sleep(1500);
 				return editorManager.activeFile.uri;`,

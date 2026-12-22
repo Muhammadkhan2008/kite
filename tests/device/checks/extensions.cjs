@@ -1,0 +1,100 @@
+// Extensions from the store that ships with the app (Review 6: P2-03, G4).
+const { closeAll, dismiss } = require("../app.cjs");
+const MATCHA = "rgb(26, 32, 27)";
+const STATS = "acode.exec('kite-file-stats', editorManager.editor)";
+
+module.exports = [
+	{
+		id: "P2-03a",
+		title: "Matcha is found, installed and used as the editor's theme",
+		seconds: 120,
+		async run(kite) {
+			const { js } = kite;
+			await openStore(js);
+			const found = await install(js, "Matcha");
+			const shot = kite.shot("store-matcha");
+			await js(
+				`const settings = acode.require("settings");
+				await settings.update({ editorTheme: "kite-matcha" });
+				acode.require("sidebarApps").hide?.();
+				await sleep(1500);
+				return 1;`,
+			);
+			await closeAll(js);
+			const background = await editorColor(js);
+			if (background !== MATCHA) throw new Error(`background ${background}`);
+			return { found, background, shots: [shot, kite.shot("matcha")] };
+		},
+	},
+	{
+		id: "P2-03b",
+		title: "File Stats counts 10,000 lines right and can be turned off",
+		seconds: 120,
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			sh(`seq 1 10000 > ${dir}/shop/ten-thousand.txt`);
+			await openStore(js);
+			const found = await install(js, "File Stats");
+			await closeAll(js);
+			await js(
+				"await acode.require('openFile')(data + '/shop/ten-thousand.txt', { render: true }); await sleep(2500); return 1",
+				uri,
+			);
+			await js(`${STATS}; await sleep(1200); return 1`);
+			const said = await js(
+				"$$('.prompt:not(.hide)').at(-1)?.innerText.replace(/\\s+/g, ' ')",
+			);
+			const shot = kite.shot("file-stats");
+			await closeAll(js);
+			await openStore(js);
+			await js(
+				`const item = await until(() => $$(".ext-item").find((it) => it.innerText.startsWith("File Stats")), 10000);
+				item.querySelector(".ext-more").click();
+				const off = await until(() => $$(".prompt li, .prompt .tile").find((it) => it.innerText.trim() === "Turn off"), 8000);
+				off.click();
+				await sleep(1500);
+				return 1;`,
+			);
+			const offShot = kite.shot("file-stats-off");
+			const gone = await js(
+				`try { return ${STATS} ? "still runs" : "gone"; } catch (e) { return "gone"; }`,
+			);
+			await closeAll(js);
+			if (!/Lines 10,?000\b/.test(said || "") || gone !== "gone")
+				throw new Error(JSON.stringify({ said, gone }));
+			return { found, said, afterTurningOff: gone, shots: [shot, offShot] };
+		},
+	},
+];
+module.exports.editorColor = editorColor;
+
+function editorColor(js) {
+	return js("getComputedStyle($('.cm-editor')).backgroundColor");
+}
+
+async function openStore(js) {
+	await dismiss(js);
+	await js(
+		`acode.require("sidebarApps").open?.("extensions");
+		if (!$(".ext-header")?.offsetParent) acode.exec("toggle-sidebar");
+		await until(() => $(".ext-header")?.offsetParent, 10000);
+		await sleep(1200);
+		return 1;`,
+	);
+}
+
+/** Searches the store and presses Install, like a user. */
+async function install(js, name) {
+	return js(
+		`const search = $(".ext-header input");
+		search.value = data;
+		search.dispatchEvent(new Event("input", { bubbles: true }));
+		const item = await until(() => $$(".ext-item").find((it) => it.innerText.includes(data) && it.querySelector(".ext-action")), 15000);
+		const text = item.innerText.replace(/\\n+/g, " | ");
+		item.querySelector(".ext-action").click();
+		await until(() => $$(".ext-item").find((it) => it.innerText.includes(data) && it.querySelector(".ext-more")), 40000);
+		await sleep(800);
+		return text;`,
+		name,
+	);
+}

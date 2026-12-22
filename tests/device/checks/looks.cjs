@@ -2,7 +2,7 @@
 const { closeAll } = require("../app.cjs");
 const { type, content } = require("../shell.cjs");
 const SHOW =
-	"if ($('.kite-terminal-panel').hidden) acode.exec('toggle-terminal-panel'); await sleep(1500); return 1";
+	"if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); await sleep(1500); return 1";
 const PASTE = `const target = $(".kite-panel-session:not([hidden]) .xterm-helper-textarea");
 	const clip = new DataTransfer();
 	clip.setData("text/plain", data);

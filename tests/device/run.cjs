@@ -15,6 +15,7 @@ const FILES = [
 	"looks",
 	"run",
 	"agent",
+	"extensions",
 	"pages",
 	"restart",
 ];

@@ -56,7 +56,7 @@ async function find(js, name) {
 		input.value = data;
 		input.dispatchEvent(new Event("input", { bubbles: true }));
 		await sleep(1500);
-		return $$("#palette li").filter((it) => it.offsetParent).map((it) => it.innerText.replace(/\\n+/g, " | "));`,
+		return $$("#hints li").filter((it) => it.offsetParent).map((it) => it.innerText.replace(/\\n+/g, " | "));`,
 		name,
 	);
 }
