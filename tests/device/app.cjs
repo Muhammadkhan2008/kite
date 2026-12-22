@@ -25,7 +25,11 @@ async function started(js) {
 /** Closes pages, menus and dialogs, one step back at a time. */
 async function closeAll(js) {
 	await js(
-		"const stack = acode.require('actionStack'); for (let i = 0; i < 6 && stack.length; i++) { stack.pop(); await sleep(350); } return 1",
+		`const stack = acode.require("actionStack");
+		// A box that says "Loading" cannot be closed: what it waits for comes first.
+		await until(() => !$("#__loader"), 30000).catch(() => {});
+		for (let i = 0; i < 12 && stack.length; i++) { stack.pop(); await sleep(350); }
+		return 1`,
 	);
 }
 

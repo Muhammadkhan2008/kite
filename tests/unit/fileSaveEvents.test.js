@@ -208,3 +208,43 @@ it("drops completion notifications after closing the captured custom tab", async
 		false,
 	);
 });
+it("tries again at once after a failed save, also while the backup copy is written", async () => {
+	const f = setup();
+	const file = f.file("editor");
+	const backup = deferred();
+	file.flushCacheWrite = () => backup.promise;
+	f.write.mockResolvedValueOnce(false);
+	expect(await Promise.race([file.save(), later("waits for the backup")])).toBe(
+		false,
+	);
+	const again = file.save();
+	await Promise.resolve();
+	expect(f.write).toHaveBeenCalledTimes(2);
+	backup.resolve();
+	expect(await again).toBe(true);
+});
+it("saves what was typed during a save when Save is pressed again", async () => {
+	const f = setup();
+	const file = f.file("editor");
+	const first = deferred();
+	const versions = [];
+	f.write.mockImplementation(async () => {
+		const version = file.docVersion;
+		versions.push(version);
+		if (versions.length === 1) await first.promise;
+		file.savedVersion = version;
+		return true;
+	});
+	const saving = file.save();
+	expect(file.save()).toBe(saving);
+	await Promise.resolve();
+	file.docVersion++;
+	const again = file.save();
+	first.resolve();
+	expect(await again).toBe(true);
+	expect(versions).toHaveLength(2);
+	expect(file.savedVersion).toBe(file.docVersion);
+});
+
+const later = (value) =>
+	new Promise((resolve) => setTimeout(resolve, 50, value));

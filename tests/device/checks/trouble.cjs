@@ -123,6 +123,8 @@ module.exports = [
 				await acode.exec("save", false);
 				await until(() => !editorManager.activeFile.isUnsaved, 60000);
 				return 1;`,
+				null,
+				110,
 			);
 			answer.savedAfterwards = Number(sh(`stat -c %s ${file}`));
 			const good =

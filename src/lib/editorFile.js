@@ -464,6 +464,7 @@ export default class EditorFile {
 	#loadOptions;
 	#loadPromise = null;
 	#pendingSave = null;
+	#pendingSaveVersion = 0;
 	/**
 	 * Weather file is changed and needs to be saved
 	 * @type {boolean}
@@ -2086,7 +2087,18 @@ export default class EditorFile {
 
 	#save(as, automatic = false) {
 		if (!this.canSave) return Promise.resolve(false);
-		if (this.#pendingSave) return this.#pendingSave;
+		const pending = this.#pendingSave;
+		if (pending) {
+			if (automatic || this.docVersion === this.#pendingSaveVersion)
+				return pending;
+			// Typed on since it began: that text is asked to be saved as well.
+			return pending.then((saved) =>
+				saved && this.docVersion !== this.savedVersion
+					? this.#save(false)
+					: saved,
+			);
+		}
+		this.#pendingSaveVersion = this.docVersion;
 		// Set the promise before dispatch so re-entrant requests also share it.
 		this.#pendingSave = Promise.resolve()
 			.then(() => (this.canSave ? this.#dispatchSave(as, automatic) : false))
@@ -2117,10 +2129,16 @@ export default class EditorFile {
 			});
 		if (event.defaultPrevented || this.type !== "editor")
 			return Promise.resolve(false);
-		return Promise.all([
-			this.flushCacheWrite(),
-			saveFile(this, as, { automatic, savedDoc: this.#savedDoc }),
-		]).then(([, saved]) => saved === true);
+		const backup = this.flushCacheWrite();
+		return saveFile(this, as, { automatic, savedDoc: this.#savedDoc }).then(
+			async (saved) => {
+				// On a full phone the backup copy takes long. Waiting for it here
+				// swallowed every new try to save.
+				if (saved !== true) return false;
+				await backup;
+				return true;
+			},
+		);
 	}
 
 	#run(file) {
