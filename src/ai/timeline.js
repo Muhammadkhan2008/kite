@@ -1,6 +1,7 @@
 import { activeView, copyText, insertAtCursor } from "builtins/editorUtils";
 import DOMPurify from "dompurify";
 import renderMarkdown from "./markdown";
+import waitingLine from "./waitingLine";
 
 const TOOL_LABELS = {
 	list_files: ["folder-outline", "List"],
@@ -30,12 +31,14 @@ export default class Timeline {
 	$el;
 	/** Approved approval cards, waiting to become their call's tool card. */
 	#approved = new Map();
+	#waiting = null;
 
 	constructor() {
 		this.$el = <div className="ai-messages scroll"></div>;
 	}
 
 	clear() {
+		this.hideThinking();
 		this.$el.textContent = "";
 		this.#approved.clear();
 	}
@@ -234,24 +237,22 @@ export default class Timeline {
 		});
 	}
 
-	showThinking() {
-		if (this.$el.querySelector(".ai-thinking")) return;
-		this.$el.append(
-			<div className="ai-thinking">
-				<span className="ai-spinner"></span>
-				<span className="ai-shimmer">Working</span>
-			</div>,
-		);
+	/** @param {string} [name] who is asked */
+	showThinking(name) {
+		if (this.#waiting) return;
+		this.#waiting = waitingLine(name);
+		this.$el.append(this.#waiting.$el);
 		this.#scroll();
 	}
 
 	hideThinking() {
-		this.$el.querySelector(".ai-thinking")?.remove();
+		this.#waiting?.stop();
+		this.#waiting?.$el.remove();
+		this.#waiting = null;
 	}
 
 	#append($child) {
-		const $thinking = this.$el.querySelector(".ai-thinking");
-		if ($thinking) this.$el.insertBefore($child, $thinking);
+		if (this.#waiting) this.$el.insertBefore($child, this.#waiting.$el);
 		else this.$el.append($child);
 		this.#scroll();
 		return $child;

@@ -378,7 +378,7 @@ function errorActions(error, message) {
 /** A one-tap fix for errors the user can solve in settings. */
 function errorAction(message) {
 	if (
-		/cannot use tools|no credit|credits|model .*not found|not a valid model|no endpoints/i.test(
+		/cannot use tools|no credit|credits|model .*not found|not a valid model|no endpoints|did not answer|temporarily|overloaded|^5\d\d:/i.test(
 			message,
 		)
 	) {
@@ -411,17 +411,21 @@ function runAgent(timeline, text, signal) {
 
 async function runAsk(timeline, text, signal) {
 	askHistory.push({ role: "user", content: withFile(text) });
-	const $reply = timeline.assistant();
-	$reply.classList.add("loading");
+	timeline.showThinking(aiConfig.activeProvider()?.name);
+	let $reply = null;
 	try {
 		const reply = await chat({
 			messages: askHistory,
 			signal,
-			onToken: (_, full) => timeline.render($reply, full),
+			onToken(_, full) {
+				timeline.hideThinking();
+				$reply ??= timeline.assistant();
+				timeline.render($reply, full);
+			},
 		});
 		if (!reply.trim()) {
 			askHistory.pop();
-			$reply.remove();
+			$reply?.remove();
 			timeline.notice(
 				"The model sent an empty answer. Thinking models sometimes use every token before replying. Send again, raise Max tokens, or pick another model.",
 				true,
@@ -430,13 +434,11 @@ async function runAsk(timeline, text, signal) {
 			return;
 		}
 		askHistory.push({ role: "assistant", content: reply });
-		timeline.render($reply, reply);
+		timeline.render($reply ?? timeline.assistant(), reply);
 	} catch (error) {
 		askHistory.pop();
-		$reply.remove();
+		$reply?.remove();
 		throw error;
-	} finally {
-		$reply.classList.remove("loading");
 	}
 }
 

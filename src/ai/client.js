@@ -2,6 +2,7 @@ import {
 	affordableTokens,
 	requestError,
 	retryAfterSeconds,
+	sleep,
 	unreachable,
 } from "agent/adapters";
 import cloudRequest, { isFinal } from "./cloudRequest";
@@ -96,8 +97,7 @@ async function request({ messages, signal, provider, extra }) {
 		}
 		const wait = retryAfterSeconds(response, message);
 		if (attempt === 0 && wait) {
-			await new Promise((resolve) => setTimeout(resolve, wait * 1000));
-			if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+			await sleep(wait * 1000, signal);
 			continue;
 		}
 		throw requestError(status, message || response.statusText, provider, code);
@@ -163,10 +163,11 @@ export function ask(prompt, signal) {
 
 /**
  * Sends a tiny request to verify the key and endpoint.
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string>}
  */
-export function testConnection() {
-	return ask("Reply with the single word: pong");
+export function testConnection(signal) {
+	return ask("Reply with the single word: pong", signal);
 }
 
 async function readSse(body, onData) {

@@ -41,6 +41,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Claude Code, Codex CLI and Qwen Code can use your custom provider. Codex works again with its current version, which removed an option Kite used.
 - **Long tasks go on with small models.** When a conversation gets too long for the model, Kite leaves out old steps or asks for a shorter answer and carries on. What you asked first and last always stays. It used to stop with an error.
 - After a stopped or failed task you can write again with models that want strict turns, such as Gemma and Mistral.
+- **A provider that does not answer no longer looks like a hang.** The chat counts the wait and says who is silent. The agent waited up to 40 minutes before; now it stops after the first long silence, and offers another model.
+- When a gateway gives up on a slow model (504, 524), Kite asks for a stream, which such gateways let through.
+- **Test connection** ends after a minute, and Stop works at once while Kite waits for a rate limit.
 
 ### The agent uses your app (new)
 - After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.

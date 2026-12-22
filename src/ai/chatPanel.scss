@@ -212,11 +212,6 @@
       }
     }
 
-    &.loading:empty::after {
-      content: "Thinking…";
-      color: var(--ai-muted);
-    }
-
     a {
       color: var(--link-text-color);
     }
@@ -719,9 +714,16 @@
 
   .ai-thinking {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     font-size: 12.5px;
+
+    .ai-wait-why {
+      flex-basis: 100%;
+      color: var(--ai-muted);
+      line-height: 1.45;
+    }
 
     .ai-spinner {
       width: 12px;

@@ -116,6 +116,10 @@ export function learn(failure, quirks, context) {
 	const limit = waits ? null : learnLimit(message, quirks);
 	if (limit) return { ...quirks, ...limit };
 	if (status === 429 || context.cloud) return null;
+	// The gateway in front gave up on a long silence; a stream never has one.
+	if ([504, 524].includes(status) && !quirks.stream) {
+		return { ...quirks, stream: true };
+	}
 	for (const rule of [tokens, sampling, stream, tools, shape]) {
 		const change = rule(message, quirks);
 		if (change) return { ...quirks, ...change };

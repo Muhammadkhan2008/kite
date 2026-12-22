@@ -1,5 +1,6 @@
 import changesCard from "./changesCard";
 import { WAKING } from "./cloudWake";
+import aiConfig from "./config";
 
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
@@ -12,7 +13,7 @@ import { WAKING } from "./cloudWake";
 export function agentEvents(timeline, signal, agent) {
 	const cards = new Map();
 	return {
-		onStep: () => timeline.showThinking(),
+		onStep: () => timeline.showThinking(aiConfig.activeProvider()?.name),
 		onText(reply) {
 			timeline.hideThinking();
 			timeline.assistant(reply);

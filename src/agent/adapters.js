@@ -6,7 +6,7 @@ import { hiddenFailure, readFailure, refusesApp } from "ai/failure";
 import { buildRequest, readBody, readReply } from "ai/formats";
 import { readCalls } from "ai/formats/textTools";
 import { tidyCalls } from "ai/formats/toolCalls";
-import providerFetch from "ai/providerFetch";
+import providerFetch, { READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
 
 const MAX_ATTEMPTS = 4;
@@ -14,6 +14,8 @@ const MAX_ATTEMPTS = 4;
 const THINKING_TOKENS = 32_000;
 /** Provider and gateway errors that usually pass on a second try. */
 const RETRY_STATUS = new Set([408, 500, 502, 503, 504, 520, 522, 524, 529]);
+/** A try that failed this late is not repeated: the user has waited enough. */
+const LONG_TRY = 60_000;
 
 /**
  * Provider-neutral conversation used by the agent:
@@ -95,6 +97,7 @@ async function attempts({
 		});
 		let response;
 		let text;
+		const sent = Date.now();
 		try {
 			response = await providerFetch(provider, request.url, {
 				method: "POST",
@@ -107,6 +110,9 @@ async function attempts({
 			text = await response.text();
 		} catch (error) {
 			if (signal?.aborted || error?.name === "AbortError") throw error;
+			// It took the request and then said nothing: three more waits like
+			// this one would only look like a hang.
+			if (Date.now() - sent >= READ_TIMEOUT) throw silent(provider, model);
 			// Phone networks drop often: wait and try again before giving up.
 			if (attempt < MAX_ATTEMPTS) {
 				onRetry?.(attempt, "connection lost");
@@ -175,7 +181,8 @@ async function attempts({
 			}
 		}
 		const again = RETRY_STATUS.has(status) || failure.attempt;
-		if (again && attempt < MAX_ATTEMPTS) {
+		const late = Date.now() - sent > LONG_TRY;
+		if (again && !late && attempt < MAX_ATTEMPTS) {
 			onRetry?.(attempt, `${status} from the provider`);
 			await sleep(backoff(attempt), signal);
 			continue;
@@ -190,6 +197,13 @@ async function attempts({
 
 function isEmpty({ text, toolCalls }) {
 	return !text.trim() && !toolCalls.length;
+}
+
+/** @returns {Error} the provider took the request and never answered it */
+export function silent(provider, model) {
+	return new Error(
+		`${provider.name} took the request but did not answer. "${model}" may be busy or down there. Try again later, or pick another model.`,
+	);
 }
 
 /** @returns {Error} says which address did not answer */
@@ -237,13 +251,23 @@ export function backoff(attempt) {
 	return [1500, 4000, 8000][attempt - 1] || 8000;
 }
 
-function sleep(ms, signal) {
+/** Waits, and ends at once with an AbortError when the user stops. */
+export function sleep(ms, signal) {
 	return new Promise((resolve, reject) => {
-		const timer = setTimeout(resolve, ms);
-		signal?.addEventListener("abort", () => {
+		const timer = setTimeout(done, ms);
+		signal?.addEventListener("abort", stop);
+		if (signal?.aborted) stop();
+
+		function done() {
+			signal?.removeEventListener("abort", stop);
+			resolve();
+		}
+
+		function stop() {
 			clearTimeout(timer);
+			signal.removeEventListener("abort", stop);
 			reject(new DOMException("Aborted", "AbortError"));
-		});
+		}
 	});
 }
 
@@ -287,6 +311,9 @@ export function friendlyError(status, answer, provider) {
 	}
 	if (status === 429) {
 		return `${provider.name} rate limit reached. Wait a moment and try again. ${message}`.trim();
+	}
+	if (status === 504 || status === 524) {
+		return silent(provider, aiConfig.activeModel()).message;
 	}
 	if (status === 404 && provider?.editableUrl) {
 		return `404: ${message || "Not found"}. Check the Endpoint URL and the model name in Settings › AI Agent.`;

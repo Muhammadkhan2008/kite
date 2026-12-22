@@ -2,7 +2,7 @@ import brand from "lib/brand";
 
 const CONNECT_TIMEOUT = 30_000;
 /** A thinking model may stay silent for minutes before its first byte. */
-const READ_TIMEOUT = 10 * 60_000;
+export const READ_TIMEOUT = 10 * 60_000;
 
 /**
  * Sends a request to the user's own provider through the phone's HTTP client.
