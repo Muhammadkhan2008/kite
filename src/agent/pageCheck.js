@@ -2,11 +2,15 @@ import webview from "lib/webview";
 import drive from "./pageDriver";
 
 const LOAD_LIMIT = 15000;
+/** A page that is stuck in a loop never answers. */
+const ANSWER_LIMIT = 10000;
 /** Time a page gets for its first requests and drawing. */
 const SETTLE = 1500;
 const AFTER_STEP = 350;
 const MAX_STEPS = 30;
 const MAX_WAIT = 10000;
+const STUCK =
+	"The page does not answer. Its script may run in an endless loop.";
 /** Servers on this phone or in its own network. */
 const LOCAL =
 	/^(localhost|0\.0\.0\.0|\[::1\]|(127|10)(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/i;
@@ -37,36 +41,48 @@ export default async function checkPage(url, steps = [], signal) {
 	if (steps.length && !isLocal(url)) {
 		throw new Error("steps only work on a local server, not on a website");
 	}
-	const report = { errors: [], failed: [], dialogs: [], steps: [] };
-	const page = await webview.create({
+	const opening = webview.create({
 		mode: "hidden",
 		incognito: true,
 		unattended: true,
 	});
-	const close = () => page.destroy().catch(() => {});
-	signal?.addEventListener("abort", close, { once: true });
-	listen(page, url, report);
 	try {
-		// Without its own profile it has the cookies of Kite's browser: a
-		// website would show the agent what only the user may see.
-		if (!page.isIsolated && !isLocal(url)) {
-			throw new Error(
-				"This phone's Android System WebView is too old to open websites apart from the user's logins. Read it with read_url.",
-			);
-		}
-		await load(page, url, report);
-		await wait(SETTLE);
-		for (const step of steps.slice(0, MAX_STEPS)) {
-			report.steps.push(await run(page, step));
-		}
-		return { ...report, ...(await inPage(page, { action: "look" })) };
-	} catch (error) {
-		if (!signal?.aborted) throw error;
-		throw Object.assign(new Error("Stopped"), { name: "AbortError" });
+		const work = limited(opening, "The hidden browser did not start").then(
+			(page) => visit(page, url, steps),
+		);
+		return await Promise.race([work, stopped(signal)]);
 	} finally {
-		signal?.removeEventListener("abort", close);
-		await close();
+		const closing = opening.then((page) => page.destroy());
+		await limited(closing, "The page did not close").catch(console.warn);
 	}
+}
+
+async function visit(page, url, steps) {
+	const report = { errors: [], failed: [], dialogs: [], steps: [] };
+	listen(page, url, report);
+	// Without its own profile it has the cookies of Kite's browser: a
+	// website would show the agent what only the user may see.
+	if (!page.isIsolated && !isLocal(url)) {
+		throw new Error(
+			"This phone's Android System WebView is too old to open websites apart from the user's logins. Read it with read_url.",
+		);
+	}
+	await load(page, url, report);
+	await wait(SETTLE);
+	for (const step of steps.slice(0, MAX_STEPS)) {
+		report.steps.push(await run(page, step));
+	}
+	return { ...report, ...(await inPage(page, { action: "look" })) };
+}
+
+/** Rejects when the user stops the task. */
+function stopped(signal) {
+	return new Promise((_resolve, reject) => {
+		const stop = () =>
+			reject(Object.assign(new Error("Stopped"), { name: "AbortError" }));
+		if (signal?.aborted) stop();
+		signal?.addEventListener("abort", stop, { once: true });
+	});
 }
 
 function listen(page, url, report) {
@@ -99,7 +115,7 @@ async function load(page, url, report) {
 		if (!/timed out/i.test(error.message)) return error;
 		report.errors.push(`The page still loads after ${LOAD_LIMIT / 1000} s.`);
 	});
-	await page.loadURL(url);
+	await limited(page.loadURL(url), "The hidden browser did not answer");
 	const failure = await loaded;
 	if (failure) {
 		throw new Error(
@@ -129,12 +145,21 @@ async function run(page, step) {
 
 /** Only while it still shows a page of the same kind: a page can lead away. */
 async function inPage(page, step) {
-	const at = await page.evaluate("location.href");
+	const ask = (script) => limited(page.evaluate(script), STUCK);
+	const at = await ask("location.href");
 	if ((step.action !== "look" || !page.isIsolated) && !isLocal(at)) {
 		throw new Error(`The page went to ${at}, which is not a local page.`);
 	}
 	const script = `JSON.stringify((${drive})(${JSON.stringify(step)}))`;
-	return JSON.parse(await page.evaluate(script));
+	return JSON.parse(await ask(script));
+}
+
+function limited(promise, message) {
+	let timer;
+	const late = new Promise((_resolve, reject) => {
+		timer = setTimeout(() => reject(new Error(message)), ANSWER_LIMIT);
+	});
+	return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
 function isLocal(url) {

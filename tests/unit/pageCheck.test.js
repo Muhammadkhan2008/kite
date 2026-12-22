@@ -164,4 +164,23 @@ describe("websites", () => {
 		expect(page.loadURL).not.toHaveBeenCalled();
 		await expect(check(LOCAL)).resolves.toBeTruthy();
 	});
+
+	it("gives up on a page that never answers, instead of waiting forever", async () => {
+		page.evaluate.mockImplementation(() => new Promise(() => {}));
+		await expect(check(LOCAL)).rejects.toThrow(/does not answer.*endless loop/);
+		expect(page.destroy).toHaveBeenCalledOnce();
+		create.mockImplementation(() => new Promise(() => {}));
+		await expect(check(LOCAL)).rejects.toThrow(/did not start/);
+	});
+
+	it("stops at once while a page does not answer", async () => {
+		page.evaluate.mockImplementation(() => new Promise(() => {}));
+		const task = new AbortController();
+		const result = checkPage(LOCAL, [], task.signal).catch((error) => error);
+		await vi.advanceTimersByTimeAsync(3000);
+		task.abort();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(page.destroy).toHaveBeenCalledOnce();
+		expect((await result).name).toBe("AbortError");
+	});
 });

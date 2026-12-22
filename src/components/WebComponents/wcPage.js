@@ -1,6 +1,9 @@
 import { animate, press } from "motion";
 import tile from "../tile";
 
+/** The longest a fading page stays when a busy phone holds its fade up. */
+const FADE_LIMIT = 500;
+
 export default class WCPage extends HTMLElement {
 	#leadBtn;
 	#header;
@@ -98,6 +101,7 @@ export default class WCPage extends HTMLElement {
 
 	connectedCallback() {
 		this.#hiding = false;
+		this.style.pointerEvents = "";
 		this.classList.remove("hide");
 		const isPrimary = this.classList.contains("primary");
 		const isNoTransition = this.classList.contains("no-transition");
@@ -167,16 +171,19 @@ export default class WCPage extends HTMLElement {
 	}
 
 	hide() {
+		// A second call would take the way back of the page that follows it.
+		if (this.#hiding) return;
 		this.#hiding = true;
+		this.style.pointerEvents = "none";
 		if (typeof this.onhide === "function") this.onhide();
 
 		const isPrimary = this.classList.contains("primary");
 		const isNoTransition = this.classList.contains("no-transition");
 
 		if (isPrimary || document.body.classList.contains("no-animation")) {
-			this.remove();
-			this.handler.remove();
+			this.#leave();
 		} else {
+			setTimeout(() => this.#leave(), FADE_LIMIT);
 			animate(
 				this,
 				{
@@ -186,11 +193,14 @@ export default class WCPage extends HTMLElement {
 					duration: isNoTransition ? 0.08 : 0.12,
 					ease: "easeIn",
 				},
-			).then(() => {
-				this.remove();
-				this.handler.remove();
-			});
+			).then(() => this.#leave());
 		}
+	}
+
+	#leave() {
+		if (!this.#hiding) return;
+		this.remove();
+		this.handler.remove();
 	}
 
 	get body() {
@@ -350,7 +360,7 @@ class PageHandler {
  * Remove invisible pages from DOM and add them to the stack
  */
 function handlePagesForSmoothExperience() {
-	const $pages = [...tag.getAll("wc-page")];
+	const $pages = [...tag.getAll("wc-page")].filter((page) => !page.hiding);
 	for (let $page of $pages.slice(0, -2)) {
 		$page.handler.replaceEl();
 	}

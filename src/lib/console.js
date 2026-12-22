@@ -1,5 +1,6 @@
 import "core-js/stable";
 import "html-tag-js/dist/polyfill";
+import "./polyfill";
 import { parse } from "acorn";
 import { VariableVirtualList } from "components/virtualList";
 import css from "styles/console.m.scss";
