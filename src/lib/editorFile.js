@@ -1912,7 +1912,7 @@ export default class EditorFile {
 		try {
 			const fs = fsOperation(this.cacheFile);
 			if (!(await fs.exists())) return;
-			fs.renameTo(newId);
+			await fs.renameTo(newId);
 		} catch (error) {
 			window.log("error", "renameCacheFile");
 			window.log("error", error);

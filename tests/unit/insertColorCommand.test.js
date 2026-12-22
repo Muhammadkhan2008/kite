@@ -64,6 +64,7 @@ function setup(active) {
 			"handlers/quickTools",
 			"lib/recents",
 			"utils/helpers",
+			"utils/renameEntry",
 			"utils/Url",
 			"./checkFiles",
 			"./config",

@@ -69,7 +69,7 @@ const initKeyboardEventType = (function (event) {
 			9
 		); // FireFox|w3c
 	} catch (error) {
-		initKeyboardEventType = 0;
+		return 0;
 	}
 })(document.createEvent("KeyboardEvent"));
 

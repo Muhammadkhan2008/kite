@@ -62,6 +62,20 @@ export default {
 	},
 
 	/**
+	 * Where an entry is after it, or a folder around it, got another place.
+	 * @param {string} url
+	 * @param {string} from
+	 * @param {string} to
+	 * @returns {string|null} null when it is not in there
+	 */
+	moved(url, from, to) {
+		if (!this.isSameOrDescendant(url, from)) return null;
+		const parent = this.parse(from).url.replace(/\/$/, "");
+		const rest = this.parse(url).url.slice(parent.length);
+		return rest.length > 1 ? this.join(to, rest) : to;
+	},
+
+	/**
 	 *
 	 * @param {String} url
 	 * returns the extension of the path, from the last occurrence of the . (period)

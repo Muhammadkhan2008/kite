@@ -1,9 +1,9 @@
 import fsOperation from "fileSystem";
 import loader from "dialogs/loader";
 import JSZip from "jszip";
+import freeName from "utils/freeName";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
-import freeName from "./freeName";
 
 /**
  * Packs files and folders into a new zip next to them. Nothing stays behind

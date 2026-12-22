@@ -1,5 +1,4 @@
 import select from "dialogs/select";
-import escapeStringRegexp from "escape-string-regexp";
 import helpers from "utils/helpers";
 import Uri from "utils/Uri";
 import Url from "utils/Url";
@@ -60,10 +59,18 @@ const recents = {
 	},
 
 	removeFile(url) {
-		({ url } = Url.parse(url));
-		this.files = this.files.filter((file) => {
-			return !new RegExp("^" + escapeStringRegexp(url)).test(file);
-		});
+		this.files = this.files.filter(
+			(file) => !Url.isSameOrDescendant(file, url),
+		);
+	},
+
+	/** Keeps the lists right after a file or a folder was renamed or moved. */
+	move(from, to) {
+		this.files = this.files.map((file) => Url.moved(file, from, to) || file);
+		this.folders = this.folders.map((folder) => ({
+			...folder,
+			url: Url.moved(folder.url, from, to) || folder.url,
+		}));
 	},
 
 	clear() {

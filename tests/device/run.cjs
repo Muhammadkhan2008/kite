@@ -11,6 +11,7 @@ const [apk, out = "device-evidence"] = process.argv.slice(2);
 const FILES = [
 	"start",
 	"files",
+	"names",
 	"terminal",
 	"work",
 	"tabs",

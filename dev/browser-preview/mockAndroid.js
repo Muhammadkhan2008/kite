@@ -247,6 +247,24 @@
 					if (key === path || key.startsWith(`${path}/`)) fs.delete(key);
 				return ok(null);
 			}
+			case "moveTo":
+			case "copyTo": {
+				const from = norm(args[0]);
+				const to = norm(`${norm(args[1])}/${args[2] || from.split("/").pop()}`);
+				const inside = (path) =>
+					[...fs.keys()].filter(
+						(it) => it === path || it.startsWith(`${path}/`),
+					);
+				// As on Android: a file is replaced without a word, a folder is not.
+				const node = fs.get(to) || fs.get(from);
+				if (from === to || fs.get(from).dir !== node.dir) return fail(9);
+				if (node.dir && inside(to).length > 1) return fail(9);
+				for (const path of inside(from)) {
+					fs.set(to + path.slice(from.length), { ...fs.get(path) });
+					if (action === "moveTo") fs.delete(path);
+				}
+				return ok(entry(to));
+			}
 			default:
 				return ok(null);
 		}

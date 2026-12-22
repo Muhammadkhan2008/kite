@@ -1,6 +1,5 @@
 import fsOperation from "fileSystem";
 import alert from "dialogs/alert";
-import escapeStringRegexp from "escape-string-regexp";
 import adRewards from "lib/adRewards";
 import config from "lib/config";
 import fileIcons from "lib/fileIcons";
@@ -293,19 +292,13 @@ export default {
 	 * @param {String} newUrl
 	 */
 	updateUriOfAllActiveFiles(oldUrl, newUrl) {
-		const files = editorManager.files;
-		const { url } = Url.parse(oldUrl);
-
-		for (let file of files) {
-			if (!file.uri) continue;
-			const fileUrl = Url.parse(file.uri).url;
-			if (new RegExp("^" + escapeStringRegexp(url)).test(fileUrl)) {
-				if (newUrl) {
-					file.uri = Url.join(newUrl, file.filename);
-				} else {
-					file.uri = null;
-				}
-			}
+		for (const file of [...editorManager.files]) {
+			if (!file.uri || !Url.isSameOrDescendant(file.uri, oldUrl)) continue;
+			const uri = newUrl ? Url.moved(file.uri, oldUrl, newUrl) : null;
+			// The tab of a file that this one replaced.
+			const replaced = uri && editorManager.getFile(uri, "uri");
+			if (replaced) replaced.uri = null;
+			file.uri = uri;
 		}
 
 		editorManager.onupdate("file-delete");

@@ -11,14 +11,14 @@ import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
-import escapeStringRegexp from "escape-string-regexp";
 import tag from "html-tag-js";
 import fileIcons from "lib/fileIcons";
-import copyEntry from "utils/copyEntry";
-import { isExcludedFileOperationPath } from "utils/fileOperationExclusions";
+import deleteEntry from "utils/deleteEntry";
 import haptic from "utils/haptic";
 import helpers from "utils/helpers";
+import isTermux from "utils/isTermux";
 import Path from "utils/Path";
+import renameEntry from "utils/renameEntry";
 import Uri from "utils/Uri";
 import Url from "utils/Url";
 import config from "./config";
@@ -26,19 +26,16 @@ import * as FileList from "./fileList";
 import iosGuestPath from "./iosGuestPath";
 import { loadFileBrowser } from "./lazyImports";
 import openFile from "./openFile";
+import pasteEntry from "./pasteEntry";
 import platform from "./platform";
 import recents from "./recents";
 import appSettings from "./settings";
 import watchFolder from "./watchFolder";
 
-const isTermuxSafUri = (value = "") =>
-	value.startsWith("content://com.termux.documents/tree/");
 const isKiteTerminalPublicSafUri = (value = "") =>
 	value.startsWith(
 		`content://${globalThis.BuildInfo?.packageName || "com.kite.editor"}.documents/tree/`,
 	);
-const isTerminalSafUri = (value = "") =>
-	isTermuxSafUri(value) || isKiteTerminalPublicSafUri(value);
 
 const getTerminalPaths = () => {
 	const packageName = window.BuildInfo?.packageName || "com.kite.editor";
@@ -710,12 +707,12 @@ function execOperation(type, action, url, $target, name) {
 		const confirmation = await confirm(strings.warning, msg);
 		if (!confirmation) return;
 		startLoading();
-		if (!(await deleteEntry(url, type))) return;
+		if (!(await deleteItem(url, type))) return;
 		toast(strings.success);
 	}
 
 	async function renameFile() {
-		if (isTermuxSafUri(url) && !helpers.isFile(type)) {
+		if (isTermux(url) && !helpers.isFile(type)) {
 			alert(strings.warning, strings["rename not supported"]);
 			return;
 		}
@@ -733,19 +730,7 @@ function execOperation(type, action, url, $target, name) {
 		if (!newName || newName === name) return;
 
 		startLoading();
-		const fs = fsOperation(url);
-		let newUrl;
-
-		if (isTermuxSafUri(url) && helpers.isFile(type)) {
-			// Special handling for Termux SAF content files
-			const newFilePath = Url.join(Url.dirname(url), newName);
-			const content = await fs.readFile();
-			await fsOperation(Url.dirname(url)).createFile(newName, content);
-			await fs.delete();
-			newUrl = newFilePath;
-		} else {
-			newUrl = await fs.renameTo(newName);
-		}
+		const newUrl = await renameEntry(url, newName);
 
 		newName = Url.basename(newUrl);
 		if (helpers.isFile(type)) {
@@ -757,6 +742,7 @@ function execOperation(type, action, url, $target, name) {
 		} else {
 			helpers.updateUriOfAllActiveFiles(url, newUrl);
 		}
+		recents.move(url, newUrl);
 		FileList.rename(url, newUrl);
 		await refreshRenamedEntryInOpenFolders(url, newUrl);
 		toast(strings.success);
@@ -785,7 +771,11 @@ function execOperation(type, action, url, $target, name) {
 			} else {
 				newUrl = await helpers.createFileStructure(url, newName, false);
 			}
-			if (!newUrl.created) return;
+			if (!newUrl.created) {
+				const kind = action === "new file" ? "file" : "folder";
+				alert(strings.warning, strings[`${kind} already exists`]);
+				return;
+			}
 
 			if (isNestedPath) {
 				await refreshOpenFolder(url);
@@ -876,10 +866,10 @@ function execOperation(type, action, url, $target, name) {
  * @param {"file"|"dir"} type
  * @returns {Promise<boolean>} false when the entry no longer exists
  */
-async function deleteEntry(url, type) {
+async function deleteItem(url, type) {
 	if (!(await fsOperation(url).exists())) return false;
 	recents.removeFile(url);
-	await deleteFromDisk(url, type);
+	await deleteEntry(url, helpers.isDir(type));
 	if (helpers.isFile(type)) {
 		removeEntryFromOpenFolder(url);
 		const file = editorManager.getFile(url, "uri");
@@ -899,33 +889,6 @@ async function deleteEntry(url, type) {
 }
 
 /**
- * Remove a file or folder from its file system without touching any views.
- * @param {string} url
- * @param {"file"|"dir"} type
- */
-async function deleteFromDisk(url, type) {
-	if (!helpers.isDir(type) || !isTerminalSafUri(url)) {
-		await fsOperation(url).delete();
-		return;
-	}
-
-	// Terminal SAF providers can't delete non-empty folders.
-	const deleteRecursively = async (currentUrl) => {
-		const currentFs = fsOperation(currentUrl);
-		const currentEntries = await currentFs.lsDir();
-		for (const entry of currentEntries) {
-			if (entry.isDirectory) {
-				await deleteRecursively(entry.url);
-			} else {
-				await fsOperation(entry.url).delete();
-			}
-		}
-		await currentFs.delete();
-	};
-	await deleteRecursively(url);
-}
-
-/**
  * Paste entries one by one so a failure doesn't stop the rest.
  * @param {ClipBoardItem[]} items
  * @param {string} targetUrl
@@ -940,7 +903,7 @@ async function pasteEntries(items, targetUrl, action) {
 
 	for (const item of items) {
 		try {
-			if (await pasteEntry(item, targetUrl, action)) {
+			if (await pasteItem(item, targetUrl, action)) {
 				pasted++;
 				continue;
 			}
@@ -955,170 +918,39 @@ async function pasteEntries(items, targetUrl, action) {
 }
 
 /**
- * Identify the connection a url belongs to. Providers can only move or copy
- * within their own connection (e.g. one SFTP server or one SAF tree).
- * @param {string} url
- * @returns {string}
- */
-function getConnectionKey(url) {
-	const { url: parsedUrl } = Url.parse(url);
-	const protocol = Url.getProtocol(parsedUrl);
-
-	if (!protocol || protocol === "file:") return "file:";
-
-	if (protocol === "content:") {
-		try {
-			return `content:${Uri.parse(parsedUrl).rootUri}`;
-		} catch (error) {
-			return parsedUrl;
-		}
-	}
-
-	const { username, hostname, port } = Url.decodeUrl(parsedUrl);
-	return `${protocol}//${username || ""}@${hostname}:${port || ""}`;
-}
-
-/**
- * Paste a clipboard entry into a folder.
+ * Paste a clipboard entry into a folder and update every view.
  * @param {ClipBoardItem} item
  * @param {string} targetUrl
  * @param {"cut"|"copy"} action
  * @returns {Promise<string|null>} New url, or null when skipped
  */
-async function pasteEntry({ url: srcUrl, type: srcType }, targetUrl, action) {
-	const IS_FILE = helpers.isFile(srcType);
-	const IS_DIR = helpers.isDir(srcType);
+async function pasteItem({ url: srcUrl, type }, targetUrl, action) {
+	const isDirectory = helpers.isDir(type);
+	const { url, skipped, replaced } = await pasteEntry(srcUrl, targetUrl, {
+		isDirectory,
+		cut: action === "cut",
+	});
 
-	// Prevent pasting a folder into itself or its subdirectories
-	if (IS_DIR) {
-		const sourcePath = Url.parse(srcUrl).url;
-		const targetPath = Url.parse(targetUrl).url;
+	if (skipped) toast(strings.skipped);
+	if (!url) return null;
+	if (url === srcUrl) return url;
 
-		if (sourcePath === targetPath) {
-			alert(strings.warning, "Cannot paste a folder into itself");
-			return null;
-		}
-
-		if (
-			targetPath.startsWith(sourcePath + "/") ||
-			targetPath.startsWith(sourcePath + "\\")
-		) {
-			alert(strings.warning, "Cannot paste a folder into its subdirectory");
-			return null;
-		}
+	if (replaced) {
+		removeEntryFromOpenFolder(replaced);
+		FileList.remove(replaced);
 	}
-
-	const fs = fsOperation(srcUrl);
-	const itemName = Url.basename(srcUrl);
-	const possibleConflictUrl = Url.join(targetUrl, itemName);
-	const doesExist = await fsOperation(possibleConflictUrl).exists();
-	if (doesExist) {
-		const confirmation = await confirm(
-			strings.warning,
-			strings["already exists"]
-				? strings["already exists"].replace("{name}", itemName)
-				: `"${itemName}" already exists in this location.`,
-		);
-		if (!confirmation) return null;
-	}
-
-	const excludePatterns =
-		action === "copy" && appSettings.value.useFileOperationExclusions
-			? appSettings.value.excludeFolders
-			: null;
-
-	let newUrl;
-	if (getConnectionKey(srcUrl) !== getConnectionKey(targetUrl)) {
-		// Different servers or storage: read from the source and write to the
-		// target, since the source provider can't reach the target.
-		// Check exclusions first so a skipped entry never replaces anything.
-		if (
-			excludePatterns &&
-			isExcludedFileOperationPath(srcUrl, excludePatterns)
-		) {
-			toast(strings.skipped);
-			return null;
-		}
-
-		if (doesExist && IS_FILE) {
-			// copyEntry only creates new files, so overwrite the confirmed one.
-			await fsOperation(possibleConflictUrl).writeFile(await fs.readFile());
-			newUrl = possibleConflictUrl;
-		} else {
-			if (doesExist) {
-				// The user confirmed replacing what's there.
-				const { isDirectory } = await fsOperation(possibleConflictUrl).stat();
-				await deleteFromDisk(possibleConflictUrl, isDirectory ? "dir" : "file");
-			}
-			const result = await copyEntry(srcUrl, targetUrl, {
-				excludePatterns: excludePatterns || [],
-			});
-			newUrl = result.url;
-		}
-		if (newUrl && action === "cut") await deleteFromDisk(srcUrl, srcType);
-	} else if (action === "cut") {
-		// Special handling for SAF folders backed by terminal providers - move manually due to SAF limitations
-		if (isTerminalSafUri(srcUrl) && IS_DIR) {
-			const moveRecursively = async (sourceUrl, targetParentUrl) => {
-				const sourceFs = fsOperation(sourceUrl);
-				const sourceName = Url.basename(sourceUrl);
-				const targetUrl = Url.join(targetParentUrl, sourceName);
-
-				// Create target folder
-				await fsOperation(targetParentUrl).createDirectory(sourceName);
-
-				// Get all entries in source folder
-				const entries = await sourceFs.lsDir();
-
-				// Move all files and folders recursively
-				for (const entry of entries) {
-					if (entry.isDirectory) {
-						await moveRecursively(entry.url, targetUrl);
-					} else {
-						const fileContent = await fsOperation(entry.url).readFile();
-						const fileName = entry.name || Url.basename(entry.url);
-						await fsOperation(targetUrl).createFile(fileName, fileContent);
-						await fsOperation(entry.url).delete();
-					}
-				}
-
-				// Delete the now-empty source folder
-				await sourceFs.delete();
-				return targetUrl;
-			};
-
-			newUrl = await moveRecursively(srcUrl, targetUrl);
-		} else {
-			newUrl = await fs.moveTo(targetUrl);
-		}
-	} else if (excludePatterns) {
-		const result = await copyEntry(srcUrl, targetUrl, { excludePatterns });
-		newUrl = result.url;
-	} else {
-		newUrl = await fs.copyTo(targetUrl);
-	}
-
-	if (!newUrl) {
-		toast(strings.skipped);
-		return null;
-	}
-
 	if (action === "cut") {
-		if (IS_FILE) {
-			const file = editorManager.getFile(srcUrl, "uri");
-			if (file) file.uri = newUrl;
-		} else if (IS_DIR) {
-			helpers.updateUriOfAllActiveFiles(srcUrl, newUrl);
-			migrateOpenFolderStateUrls(srcUrl, newUrl);
-		}
+		helpers.updateUriOfAllActiveFiles(srcUrl, url);
+		if (isDirectory) migrateOpenFolderStateUrls(srcUrl, url);
+		recents.move(srcUrl, url);
 		removeEntryFromOpenFolder(srcUrl);
-		FileList.rename(srcUrl, newUrl);
+		FileList.rename(srcUrl, url);
 	} else {
-		FileList.append(targetUrl, newUrl);
+		FileList.append(targetUrl, url);
 	}
 
-	appendEntryToOpenFolder(targetUrl, newUrl, IS_DIR ? "folder" : "file");
-	return newUrl;
+	appendEntryToOpenFolder(targetUrl, url, isDirectory ? "folder" : "file");
+	return url;
 }
 
 /**
@@ -1286,7 +1118,7 @@ async function deleteEntries(items) {
 	try {
 		for (const { url, type } of items) {
 			try {
-				await deleteEntry(url, type);
+				await deleteItem(url, type);
 			} catch (error) {
 				console.error(error);
 				failed++;
@@ -1656,6 +1488,7 @@ openFolder.renameItem = (oldFile, newFile) => {
 	FileList.rename(oldFile, newFile);
 
 	helpers.updateUriOfAllActiveFiles(oldFile, newFile);
+	recents.move(oldFile, newFile);
 	refreshRenamedEntryInOpenFolders(oldFile, newFile).catch(helpers.error);
 };
 

@@ -53,6 +53,16 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 - A swipe right after opening a file is kept. The text jumped back to where you were last time.
 
+### Renaming, copying and moving
+- **Renaming never replaces another file.** Giving a file the name of one that is there already deleted that one without a word. Kite now refuses.
+- **A folder with open files can be renamed.** Kite looked for the files of its subfolders in the wrong place afterwards. Open files of a folder with a similar name ("shop-old" next to "shop") were sent to the wrong place too.
+- Pasting over a file or folder keeps the old one until the new one is complete, so a full phone costs you neither. In the explorer, overwriting always failed on the phone's own storage.
+- Pasting next to the original makes a second one ("notes 2.txt"). The file browser did nothing before.
+- New project: with a name that was taken, "Loading..." stayed for good and the Back key was dead. The next free name is now proposed.
+- A new file or folder with a name that is taken says so. A folder tapped twice opens once.
+- Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
+- Copying on an FTP server also works when no folders are excluded.
+
 ### Extensions and zip files
 - **An update that does not work leaves you the old version.** It deleted the extension before. The old one is put back and runs on.
 - On a full phone an extension was called installed although files were missing, and installing it again did not help. Kite now says so, and installing again repairs every file.

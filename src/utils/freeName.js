@@ -1,5 +1,5 @@
 import fsOperation from "fileSystem";
-import Url from "utils/Url";
+import Url from "./Url";
 
 /**
  * "shop.zip", or "shop 2.zip" when the folder has a "shop.zip" already.

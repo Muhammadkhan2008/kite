@@ -1,4 +1,5 @@
 import settings from "lib/settings";
+import copyEntry from "utils/copyEntry";
 import { decode, encode } from "utils/encodings";
 import helpers from "utils/helpers";
 import loadMimeTypes from "utils/mimeTypes";
@@ -267,10 +268,6 @@ class FtpClient {
 		return this.#stat;
 	}
 
-	async copyTo() {
-		throw new Error("Not supported by FTP.");
-	}
-
 	async getWorkingDirectory() {
 		await this.#connectIfNotConnected();
 		return new Promise((resolve, reject) => {
@@ -409,9 +406,8 @@ function createFs(ftp) {
 		delete() {
 			return ftp.delete();
 		},
-		copyTo(dest) {
-			dest = Url.pathname(dest);
-			return ftp.copyTo(dest);
+		async copyTo(dest) {
+			return (await copyEntry(url, dest)).url;
 		},
 		moveTo(dest) {
 			dest = Url.pathname(dest);

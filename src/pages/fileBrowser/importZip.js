@@ -2,9 +2,9 @@ import fsOperation from "fileSystem";
 import loader from "dialogs/loader";
 import JSZip from "jszip";
 import unzipInto from "lib/unzip";
+import freeName from "utils/freeName";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
-import freeName from "./freeName";
 
 /**
  * Unpacks a zip the user picks into a new folder. Nothing stays behind when

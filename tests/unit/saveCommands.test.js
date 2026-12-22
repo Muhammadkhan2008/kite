@@ -22,6 +22,7 @@ function setup(files, capabilities = platform) {
 			"handlers/quickTools",
 			"lib/recents",
 			"utils/color/regex",
+			"utils/renameEntry",
 			"utils/Url",
 			"./checkFiles",
 			"./config",

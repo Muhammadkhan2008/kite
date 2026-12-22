@@ -16,8 +16,8 @@ import actionStack from "lib/actionStack";
 import checkFiles from "lib/checkFiles";
 import config from "lib/config";
 import openFolder from "lib/openFolder";
+import pasteEntry from "lib/pasteEntry";
 import platform from "lib/platform";
-import projects from "lib/projects";
 import recents from "lib/recents";
 import remoteStorage from "lib/remoteStorage";
 import appSettings from "lib/settings";
@@ -25,10 +25,12 @@ import { deleteSftpProfile, getSftpProfileId } from "lib/sftpProfiles";
 import mustache from "mustache";
 import filesSettings from "settings/filesSettings";
 import URLParse from "url-parse";
-import copyEntry from "utils/copyEntry";
+import deleteEntry from "utils/deleteEntry";
 import haptic from "utils/haptic";
 import helpers from "utils/helpers";
+import isTermux from "utils/isTermux";
 import loadMimeTypes from "utils/mimeTypes";
+import renameEntry from "utils/renameEntry";
 import Url from "utils/Url";
 import _addMenu from "./add-menu.hbs";
 import _addMenuHome from "./add-menu-home.hbs";
@@ -36,6 +38,7 @@ import exportZip from "./exportZip";
 import _template from "./fileBrowser.hbs";
 import importZip from "./importZip";
 import _list from "./list.hbs";
+import newProject from "./newProject";
 import {
 	addPhoneStorage,
 	askForPhoneStorage,
@@ -162,6 +165,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 
 		const progress = {};
 		let cachedDir = new Map();
+		let lastNavigation = 0;
 		let currentDir = {
 			url: null,
 			name: null,
@@ -501,35 +505,13 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 
 		/**
 		 * @param {string} url
-		 */
-		function isTermuxUrl(url) {
-			url = `${url ?? ""}`;
-			return url.startsWith("content://com.termux.documents/tree/");
-		}
-
-		/**
-		 * @param {string} url
 		 * @param {string} [type]
 		 */
 		async function deleteDirOrFile(url, type) {
-			const fs = fsOperation(url);
-			const isDir = type ? helpers.isDir(type) : (await fs.stat()).isDirectory;
-
-			if (isDir && isTermuxUrl(url)) {
-				const deleteRecursively = async (currentFs) => {
-					const entries = await currentFs.lsDir();
-					if (entries) {
-						for (const entry of entries) {
-							const fs = fsOperation(entry.url);
-							await (entry.isDirectory ? deleteRecursively(fs) : fs.delete());
-						}
-					}
-					await currentFs.delete();
-				};
-				await deleteRecursively(fs);
-			} else {
-				await fs.delete();
-			}
+			const isDir = type
+				? helpers.isDir(type)
+				: (await fsOperation(url).stat()).isDirectory;
+			await deleteEntry(url, isDir);
 
 			if (isDir) {
 				helpers.updateUriOfAllActiveFiles(url);
@@ -540,7 +522,13 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 			}
 			recents.removeFile(url);
 			openFolder.removeItem(url);
-			cachedDir.delete(url);
+			forgetFolder(url);
+		}
+
+		/** A new folder with the name of an old one must not show its files. */
+		function forgetFolder(url) {
+			for (const cached of [...cachedDir.keys()])
+				if (Url.isSameOrDescendant(cached, url)) cachedDir.delete(cached);
 		}
 
 		function updateSelectionCount() {
@@ -779,60 +767,13 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 
 			try {
 				for (const url of copiedItems) {
-					const fs = fsOperation(url);
-					const stat = await fs.stat();
-					const name = stat.name || Url.basename(url);
-
-					const result = await copyEntry(url, targetDirUrl, {
-						name,
-						stat,
-						excludePatterns: appSettings.value.useFileOperationExclusions
-							? appSettings.value.excludeFolders
-							: [],
-						async onBeforeCopy() {
-							if (stat.isDirectory && isInsideDirectory(url, targetDirUrl)) {
-								alert(
-									strings.warning,
-									strings["cannot paste folder into itself"] ||
-										"Cannot paste a folder into itself",
-								);
-								return false;
-							}
-
-							const possibleConflictUrl = Url.join(targetDirUrl, name);
-							if (!(await fsOperation(possibleConflictUrl).exists())) {
-								return true;
-							}
-
-							if (Url.areSame(url, possibleConflictUrl)) return false;
-
-							const targetFs = fsOperation(possibleConflictUrl);
-							const targetStat = await targetFs.stat();
-							if (stat.isDirectory || targetStat.isDirectory) {
-								alert(
-									strings.warning,
-									strings["folder already exists"] || "Folder already exists",
-								);
-								return false;
-							}
-
-							const confirmation = await confirm(
-								strings.warning,
-								strings["file already exists force named"]
-									? strings["file already exists force named"].replace(
-											"{name}",
-											name,
-										)
-									: `"${name}" already exists in this location.`,
-							);
-							if (!confirmation) return false;
-
-							await targetFs.delete();
-							return true;
-						},
+					const { isDirectory, name } = await fsOperation(url).stat();
+					const pasted = await pasteEntry(url, targetDirUrl, {
+						isDirectory,
+						name: name || undefined,
 					});
-					if (result.url) copiedCount++;
-					skippedCount += result.skipped;
+					if (pasted.url) copiedCount++;
+					if (pasted.skipped) skippedCount++;
 				}
 			} catch (err) {
 				helpers.error(err);
@@ -847,20 +788,6 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				loadingDialog.destroy();
 				isPasting = false;
 			}
-		}
-
-		function isInsideDirectory(sourceUrl, targetUrl) {
-			let source = Url.parse(sourceUrl).url;
-			let target = Url.parse(targetUrl).url;
-
-			if (source.endsWith("/")) source = source.slice(0, -1);
-			if (target.endsWith("/")) target = target.slice(0, -1);
-
-			return (
-				source === target ||
-				target.startsWith(source + "/") ||
-				target.startsWith(source + "\\")
-			);
 		}
 
 		function toggleSelectionMode(active) {
@@ -1235,33 +1162,19 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 			}
 
 			async function renameFile(newname) {
-				let newUrl;
+				if (isTermux(url) && helpers.isDir(type)) {
+					alert(strings.warning, strings["rename not supported"]);
+					return;
+				}
 				try {
-					if (isTermuxUrl(url)) {
-						if (helpers.isDir(type)) {
-							alert(strings.warning, strings["rename not supported"]);
-							return;
-						} else {
-							// Special handling for Termux content files
-							const fs = fsOperation(url);
-							const content = await fs.readFile();
-							const dirname = Url.dirname(url);
-							newUrl = Url.join(dirname, newname);
-							await fsOperation(dirname).createFile(newname, content);
-							await fs.delete();
-						}
-					} else {
-						const fs = fsOperation(url);
-						newUrl = await fs.renameTo(newname);
-					}
-					recents.removeFile(url);
-					recents.addFile(newUrl);
+					const newUrl = await renameEntry(url, newname);
 					const file = editorManager.getFile(url, "uri");
 					if (file) {
 						file.uri = newUrl;
 						file.filename = newname;
 					}
 					openFolder.renameItem(url, newUrl, newname);
+					forgetFolder(url);
 					toast(strings.success);
 					reload();
 				} catch (err) {
@@ -1321,7 +1234,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				} catch (error) {
 					console.error(error);
 				} finally {
-					testDirFs.delete();
+					testDirFs.delete().catch(console.error);
 				}
 			} else if (ANDROID_SDK_INT > 29) {
 				hasInternalStorage = false;
@@ -1506,6 +1419,8 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				if (IS_FOLDER_MODE) $openFolder.disabled = false;
 			}
 
+			// A second tap while a slow folder is read: only the last one counts.
+			const navigation = ++lastNavigation;
 			const $nav = tag.get(`#${getNavId(url)}`);
 
 			//If navigate to previous directories, clear the rest navigation
@@ -1525,14 +1440,14 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				localStorage.fileBrowserState = JSON.stringify(state);
 
 				const dir = await getDir(url, name);
-				if (dir) {
+				if (dir && navigation === lastNavigation) {
 					render(dir);
 				}
 				return;
 			}
 
 			const dir = await getDir(url, name);
-			if (dir) {
+			if (dir && navigation === lastNavigation) {
 				const { url: curl, name: cname } = currentDir;
 				let action;
 				if (doesOpenLast) pushState({ name, url });
@@ -1547,108 +1462,27 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 		}
 
 		/**
-		 * @param {"file"|"folder"|"project"} arg
+		 * @param {"file"|"folder"|"project"} type
+		 * @returns {Promise<string|null>} the new url, null when nothing was made
 		 */
-		async function create(arg) {
+		async function create(type) {
 			const { url } = currentDir;
-			const alreadyCreated = [];
-			const options = [];
-			let ctUrl = "";
-			let projectLocation = null;
-			let projectFiles = "";
-			let projectName = "";
-			let project = "";
-			let newUrl;
+			if (type === "project") return newProject(url);
 
-			if (arg === "file" || arg === "folder") {
-				let title = strings["enter folder name"];
-				if (arg === "file") {
-					title = strings["enter file name"];
-				}
-
-				let entryName = await prompt(title, "", "filename", {
-					match: config.FILE_NAME_REGEX,
-					required: true,
-				});
-
-				if (!entryName) return;
-				entryName = helpers.fixFilename(entryName);
-
-				if (arg === "folder") {
-					newUrl = await helpers.createFileStructure(url, entryName, false);
-				}
-				if (arg === "file") {
-					newUrl = await helpers.createFileStructure(url, entryName);
-				}
-				if (!newUrl.created) return;
-				return newUrl.uri;
-			}
-
-			if (arg === "project") {
-				projects.list().map((project) => {
-					const { name, icon } = project;
-					options.push([name, name, icon]);
-				});
-
-				project = await select(strings["new project"], options);
-				if (!project) return;
-				loader.create(project, strings.loading + "...");
-				projectFiles = await projects.get(project).files();
-				loader.destroy();
-				projectName = await prompt(strings["project name"], project, "text", {
-					required: true,
-					match: config.FILE_NAME_REGEX,
-				});
-
-				if (!projectName) return;
-				loader.create(projectName, strings.loading + "...");
-				const fs = fsOperation(url);
-				const files = Object.keys(projectFiles); // All project files
-
-				newUrl = await fs.createDirectory(projectName);
-				projectLocation = Url.join(url, projectName, "/");
-				await createProject(files); // Creating project
-				loader.destroy();
-				return newUrl;
-			}
-
-			async function createProject(files) {
-				// checking if it's the last file
-				if (!files.length) {
-					reload();
-					return;
-				}
-				ctUrl = "";
-				const file = files.pop();
-				await createFile(file);
-				return await createProject(files);
-			}
-
-			function createFile(fileUrl) {
-				const paths = fileUrl.split("/");
-				const filename = paths.pop();
-				return createDir(projectFiles, fileUrl, filename, paths);
-			}
-
-			async function createDir(project, fileUrl, filename, paths) {
-				const lclUrl = Url.join(projectLocation, ctUrl);
-				const fs = fsOperation(lclUrl);
-
-				if (paths.length === 0) {
-					const data = project[fileUrl].replace(/<%name%>/g, projectName);
-					await fs.createFile(filename, data);
-					return;
-				}
-
-				const name = paths.splice(0, 1)[0];
-				const toCreate = Url.join(lclUrl, name);
-				if (!alreadyCreated.includes(toCreate)) {
-					await fs.createDirectory(name);
-					alreadyCreated.push(toCreate);
-				}
-				ctUrl += name + "/";
-				return await createDir(project, fileUrl, filename, paths);
-			}
+			const isFile = type === "file";
+			const typed = await prompt(
+				strings[isFile ? "enter file name" : "enter folder name"],
+				"",
+				"filename",
+				{ match: config.FILE_NAME_REGEX, required: true },
+			);
+			const name = helpers.fixFilename(typed);
+			if (!name) return null;
+			const made = await helpers.createFileStructure(url, name, isFile);
+			if (made.created) return made.uri;
+			const kind = isFile ? "file" : "folder";
+			alert(strings.warning, strings[`${kind} already exists`]);
+			return null;
 		}
 
 		/**
