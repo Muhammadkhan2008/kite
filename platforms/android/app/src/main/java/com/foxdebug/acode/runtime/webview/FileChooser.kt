@@ -115,7 +115,13 @@ internal class FileChooser(private val host: Host) {
                         if (resultCode == Activity.RESULT_OK) {
                             val uris: MutableList<Uri?> = ArrayList<Uri?>()
 
-                            if (intent != null && intent.getData() != null) {
+                            // Some pickers put the first of several files in the data too.
+                            if ((intent?.clipData?.itemCount ?: 0) > 1) {
+                                val clipData = intent!!.clipData!!
+                                for (i in 0..<clipData.itemCount) {
+                                    uris.add(clipData.getItemAt(i).uri ?: continue)
+                                }
+                            } else if (intent != null && intent.getData() != null) {
                                 // single file
                                 Log.v(
                                     LOG_TAG,
