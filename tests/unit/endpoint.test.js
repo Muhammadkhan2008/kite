@@ -14,6 +14,11 @@ describe("endpoint address", () => {
 			"https://host.example/api": "https://host.example/api",
 			"192.168.1.5:11434": "http://192.168.1.5:11434/v1",
 			"localhost:1234/v1": "http://localhost:1234/v1",
+			"nas.local": "http://nas.local/v1",
+			// Not on this network: the key must not travel unencrypted.
+			"localhost.example.com": "https://localhost.example.com/v1",
+			"10.example.com/v1": "https://10.example.com/v1",
+			"nas.local.example.com": "https://nas.local.example.com/v1",
 			"": "",
 		};
 		for (const [typed, expected] of Object.entries(same)) {

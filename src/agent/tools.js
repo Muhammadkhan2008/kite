@@ -306,9 +306,12 @@ async function runCommand(args, { workspace, signal }) {
 	if (signal?.aborted) throw stoppedError();
 	const script = `cd ${alpine.quote(cwd)} || { echo __KITE_CWD_FAILED; exit 97; }\ntimeout ${timeout} sh -c ${alpine.quote(args.command)} 2>&1`;
 	let output = "";
+	let cut = 0;
 	const proc = await alpine.start(script, (text) => {
 		output += text;
-		if (output.length > MAX_OUTPUT * 4) output = output.slice(-MAX_OUTPUT * 2);
+		if (output.length <= MAX_OUTPUT * 4) return;
+		cut += output.length - MAX_OUTPUT * 2;
+		output = output.slice(-MAX_OUTPUT * 2);
 	});
 	const code = await untilExit(proc, signal, args.command);
 	// `kite <path>` in the command: report what the editor actually did.
@@ -322,7 +325,8 @@ async function runCommand(args, { workspace, signal }) {
 	}
 	let text = output.trimEnd();
 	if (text.length > MAX_OUTPUT) {
-		text = `… (${text.length - MAX_OUTPUT} chars cut)\n${text.slice(-MAX_OUTPUT)}`;
+		cut += text.length - MAX_OUTPUT;
+		text = `… (${cut} chars cut)\n${text.slice(-MAX_OUTPUT)}`;
 	}
 	const timedOut = code === 124 ? " (timed out)" : "";
 	const opens = opened.length ? `\n${opened.join("\n")}` : "";

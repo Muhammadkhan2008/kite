@@ -103,7 +103,7 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
         Response.Status.OK,
         mime,
         getInputStream(file),
-        (int) file.length()
+        file.length()
       );
     res.addHeader("Accept-Ranges", "bytes");
     return res;
@@ -123,24 +123,7 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
         (path + file.lastModified() + "" + fileLen).hashCode()
       );
 
-      // Support (simple) skipping:
-      long startFrom = 0;
-      long endAt = -1;
-      String range = header.get("range");
-      if (range != null) {
-	        if (range.startsWith("bytes=")) {
-	          range = range.substring("bytes=".length());
-	          int minus = range.indexOf('-');
-	          try {
-	            if (minus > 0) {
-	              startFrom = Long.parseLong(range.substring(0, minus));
-	              endAt = Long.parseLong(range.substring(minus + 1));
-	            }
-	          } catch (NumberFormatException error) {
-	            Log.w("NanoHTTPDWebserver", "Invalid range header: " + range, error);
-	          }
-	        }
-	      }
+      ByteRange range = ByteRange.parse(header.get("range"), fileLen);
 
       // get if-range header. If present, it must match etag or else we
       // should ignore the range request
@@ -156,50 +139,40 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
       if (
         headerIfRangeMissingOrMatching &&
         range != null &&
-        startFrom >= 0 &&
-        startFrom < fileLen
+        range.start < fileLen
       ) {
         // range request that matches current etag
-        // and the startFrom of the range is satisfiable
+        // and the start of the range is satisfiable
         if (headerIfNoneMatchPresentAndMatching) {
           // range request that matches current etag
-          // and the startFrom of the range is satisfiable
+          // and the start of the range is satisfiable
           // would return range from file
           // respond with not-modified
           res = newFixedLengthResponse(Response.Status.NOT_MODIFIED, mime, "");
           res.addHeader("ETag", etag);
         } else {
-          if (endAt < 0) {
-            endAt = fileLen - 1;
-          }
-          long newLen = endAt - startFrom + 1;
-          if (newLen < 0) {
-            newLen = 0;
-          }
-
           InputStream is = getInputStream(file);
-          is.skip(startFrom);
+          is.skip(range.start);
 
           res =
             newFixedLengthResponse(
               Response.Status.PARTIAL_CONTENT,
               mime,
               is,
-              newLen
+              range.length()
             );
           res.addHeader("Accept-Ranges", "bytes");
-          res.addHeader("Content-Length", "" + newLen);
+          res.addHeader("Content-Length", "" + range.length());
 
           String contentRange =
-            "bytes " + startFrom + "-" + endAt + "/" + fileLen;
+            "bytes " + range.start + "-" + range.end + "/" + fileLen;
           res.addHeader("Content-Range", contentRange);
           res.addHeader("ETag", etag);
         }
       } else {
         if (
           headerIfRangeMissingOrMatching &&
-          range != null &&
-          startFrom >= fileLen
+          range != null
         ) {
           // return the size of the file
           // 4xx responses are not trumped by if-none-match

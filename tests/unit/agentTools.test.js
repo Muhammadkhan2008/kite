@@ -69,6 +69,24 @@ describe("agent tools", () => {
 		expect(text).toBe("b.txt (3 lines)\n2\ty\n3\tz");
 	});
 
+	it("says how much of a long output is missing", async () => {
+		const line = "x".repeat(99);
+		globalThis.Executor = {
+			BackgroundExecutor: {
+				start: async (script, onEvent) => {
+					setTimeout(() => {
+						for (let i = 0; i < 1000; i++) onEvent("stdout", line);
+						onEvent("exit", "0");
+					});
+					return "p1";
+				},
+			},
+		};
+		const output = await getTool("run_command").run({ command: "yes" }, ctx);
+		// 1000 lines of 100 characters, without the last line break.
+		expect(output).toContain(`… (${99_999 - 12_000} chars cut)`);
+	});
+
 	it("runs commands in the project folder and reports the exit code", async () => {
 		const scripts = [];
 		globalThis.Executor = {

@@ -1,7 +1,8 @@
 const ENDPOINTS =
 	/\/(chat\/completions|completions|responses|messages|models)$/i;
+/** The whole host: "localhost.example.com" is not on this network. */
 const LOCAL =
-	/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[\w-]+\.local\b)/i;
+	/^(localhost|(127|10)(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)(?=[:/?#]|$)/i;
 
 /**
  * The base address Kite needs, from whatever was pasted: with or without

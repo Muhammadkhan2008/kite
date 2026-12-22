@@ -7,11 +7,13 @@ import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
+import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
@@ -75,6 +77,27 @@ public class NanoHTTPDWebserverTest {
         assertEquals(
             "Bearer key 127.0.0.1:" + server.getListeningPort(),
             read(connection.getInputStream()));
+    }
+
+    @Test
+    public void sendsThePartOfAFileThatThePlayerAsksFor() throws Exception {
+        File file = File.createTempFile("clip", ".txt");
+        Files.write(file.toPath(), "0123456789".getBytes(StandardCharsets.UTF_8));
+        answerWith(request -> new JSONObject().put("path", file.toURI().toString().replace("file:/", "file:///")));
+        String[][] asked = {
+            { "bytes=2-4", "206", "234", "bytes 2-4/10" },
+            { "bytes=6-1048575", "206", "6789", "bytes 6-9/10" },
+            { "bytes=-3", "206", "789", "bytes 7-9/10" },
+            { "bytes=4-2", "200", "0123456789", null },
+        };
+        for (String[] it : asked) {
+            HttpURLConnection connection = open();
+            connection.setRequestProperty("Range", it[0]);
+            connection.getOutputStream().write('1');
+            assertEquals(it[0], Integer.parseInt(it[1]), connection.getResponseCode());
+            assertEquals(it[0], it[2], read(connection.getInputStream()));
+            assertEquals(it[0], it[3], connection.getHeaderField("Content-Range"));
+        }
     }
 
     @Test
