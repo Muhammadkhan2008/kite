@@ -103,7 +103,8 @@ module.exports = [
 				!answer.shop ||
 				!answer.blog ||
 				after.status !== 200 ||
-				seenByBlog.join().includes("8173")
+				// The user sees every server, each with its project's name.
+				!seenByBlog.every((card) => card.includes(" | shop · "))
 			)
 				throw new Error(JSON.stringify(answer));
 			return answer;

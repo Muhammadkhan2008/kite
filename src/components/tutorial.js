@@ -14,5 +14,7 @@ export default function tutorial(id, message) {
 		message = message(toast.hide);
 	}
 
-	toast(message, false, "#17c", "#fff");
+	// A plain tip goes away by itself; one with buttons waits for a tap.
+	const seconds = typeof message === "string" && 12;
+	toast(message, seconds && seconds * 1000, "#17c", "#fff");
 }

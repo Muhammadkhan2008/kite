@@ -25,7 +25,10 @@ module.exports = [
 			const said = await content(kite, file);
 			if (!said[0].endsWith("/Kite-check/shop"))
 				throw new Error(`the shell is not in the project: ${said}`);
-			return { said, shots: [setup, kite.shot("terminal-ready")] };
+			const drawnBy = await js(
+				"$('.kite-terminal-panel .xterm-rows') ? 'DOM' : 'WebGL'",
+			);
+			return { said, drawnBy, shots: [setup, kite.shot("terminal-ready")] };
 		},
 	},
 	{

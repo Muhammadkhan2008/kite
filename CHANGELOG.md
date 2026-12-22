@@ -17,6 +17,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Termux works too**: allow it in the same settings, copy the command and paste it into Termux once.
 - `kite` in any terminal opens files and folders (`kite .`, `kite src/app.js:12`) and has `run`, `preview`, `problems`, `status` and `help`. It also works inside scripts and agents.
 - Only programs with Kite's key get in; web pages are refused. Kite asks before every command from another app, and before dangerous ones from its own terminal.
+- A command Kite types into an open terminal arrives whole. Its first letter was lost when it came right behind Ctrl+C.
+- On phones whose graphics driver draws only half of each letter, the terminal draws its text another way.
 
 ### The explorer and the editor follow the disk (new)
 - Files and folders that a terminal, an agent or Git adds, renames or removes show up by themselves.
@@ -25,6 +27,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Find file and Search in files know files that a terminal or an agent just made, also in folders you never opened.
 - **A full phone no longer costs you a file.** When there is no room to save, the file on disk keeps its old content, your text stays open, and Kite says that space is missing.
 - Opening a Python or TypeScript file before the terminal is set up shows a short note once, not an error to click away.
+- **Android 13 and newer: folders in the phone's storage open in the explorer again.** "All files access" was not looked at, so the folder stayed empty with "An error occurred". When access is missing, Kite now says which switch to turn on.
+- The list under Find file goes away with the field, and filters also when Android sends no focus event.
 
 ### Works with nearly any AI provider
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
