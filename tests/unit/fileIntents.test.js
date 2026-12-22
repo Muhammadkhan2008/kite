@@ -5,7 +5,7 @@ import { loadSourceModule } from "../helpers/loadSourceModule";
 
 afterEach(() => vi.restoreAllMocks());
 
-function setup({ pluginHandled = [] } = {}) {
+function setup({ pluginHandled = [], confirm, extensionStore } = {}) {
 	let restored = false,
 		pluginsReady = false;
 	const open = vi.fn(async () => {});
@@ -35,6 +35,8 @@ function setup({ pluginHandled = [] } = {}) {
 			},
 			"lib/loadPlugins": { isInitialPluginLoadComplete: () => pluginsReady },
 			"dialogs/select": select,
+			"dialogs/confirm": confirm,
+			"lib/extensionStore": { __esModule: true, default: extensionStore },
 			"utils/helpers": { error: reportError },
 		},
 		{
@@ -256,4 +258,24 @@ it("keeps waiting for plugins when a document needs a plugin handler", async () 
 	} finally {
 		vi.useRealTimers();
 	}
+});
+
+it("installs an extension from a link only when the user agrees", async () => {
+	const install = vi.fn();
+	const listed = { id: "kite.git", name: "Git tools" };
+	const extensionStore = { list: async () => [listed], install };
+	const confirm = vi.fn(async () => false);
+	const app = setup({ confirm, extensionStore });
+	const link = (id) => ({
+		action: "android.intent.action.VIEW",
+		data: `kite://plugin/install/${id}`,
+	});
+	await app.default(link("kite.git"));
+	expect(confirm.mock.calls[0][1]).toContain("Git tools");
+	expect(install).not.toHaveBeenCalled();
+	await app.default(link("unknown"));
+	expect(confirm).toHaveBeenCalledTimes(1);
+	confirm.mockResolvedValue(true);
+	await app.default(link("kite.git"));
+	expect(install).toHaveBeenCalledWith(listed);
 });

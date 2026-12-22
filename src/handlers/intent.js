@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import confirm from "dialogs/confirm";
 import select from "dialogs/select";
 import fileTypeHandler from "lib/fileTypeHandler";
 import { isInitialPluginLoadComplete } from "lib/loadPlugins";
@@ -58,7 +59,15 @@ export default async function HandleIntent(intent = {}) {
 				const listed = (await extensionStore.list()).find(
 					(item) => item.id === value,
 				);
-				if (listed) await extensionStore.install(listed);
+				// Any web page can open a kite:// link, so the user decides.
+				if (
+					listed &&
+					(await confirm(
+						"Install extension",
+						`Install ${listed.name} from the Kite store? A link asked for it.`,
+					))
+				)
+					await extensionStore.install(listed);
 			}
 
 			return;
