@@ -62,8 +62,8 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--mut)}.split{display:flex;justify
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
 #status{position:fixed;left:12px;right:12px;bottom:12px;max-width:736px;margin:0 auto;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--acc);color:var(--ink);z-index:5}#status:empty{display:none}body{padding-bottom:72px}
 [hidden]{display:none!important}
-.row2{margin:0 0 10px}.meter{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--acc)}.meter.full i{background:var(--bad)}
-.checks{display:flex;flex-wrap:wrap;gap:4px 14px}.checks label{margin:0;display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ink)}.checks input{width:auto}
+.row2{margin:10px 0}.meter{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--acc)}.meter.full i{background:var(--bad)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}.checks label{margin:0;display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ink)}.checks input{width:auto;flex:none}
 .picks{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0 0}.picks label{width:100%;overflow-wrap:anywhere}
 </style></head><body><main>
 <h1>Kite Cloud console</h1>

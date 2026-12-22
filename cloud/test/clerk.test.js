@@ -105,6 +105,17 @@ describe("Kite Cloud with Clerk", () => {
 		expect(waiting.data.pending).toBe(true);
 	});
 
+	it("does not ask Clerk for its keys again for every forged token", async () => {
+		const { call, pair, claims, calls } = await setup();
+		const { userCode } = (await call("POST", "/v1/auth/device")).data;
+		for (let i = 0; i < 6; i++) {
+			const forged = await token(pair, claims, `made-up-${i}`);
+			expect((await call("POST", "/v1/auth/approve", { userCode }, forged)).status).toBe(401);
+		}
+		expect(calls.filter((url) => url.endsWith("jwks.json"))).toHaveLength(1);
+		expect((await call("POST", "/v1/auth/approve", { userCode }, await token(pair, claims))).status).toBe(200);
+	});
+
 	it("serves the sign-in page without echoing the request into it", async () => {
 		const { app } = await setup();
 		const response = await app(new Request(`${ORIGIN}/signin?code=<script>alert(1)</script>`));

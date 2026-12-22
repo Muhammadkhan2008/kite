@@ -7,6 +7,8 @@
  */
 
 const JWKS_TTL = 60 * 60 * 1000;
+/** A new key at Clerk is rare; a forged key id is not worth a request. */
+const JWKS_PAUSE = 30 * 1000;
 const SKEW = 10;
 
 /**
@@ -50,7 +52,8 @@ export default function clerkAuth({ publishableKey, origin, fetch: send = fetch,
 	}
 
 	async function keyFor(kid) {
-		if (!keys || now() - fetchedAt > JWKS_TTL || !keys.has(kid)) await loadKeys();
+		const wait = keys?.has(kid) ? JWKS_TTL : JWKS_PAUSE;
+		if (!keys || now() - fetchedAt > wait) await loadKeys();
 		const key = keys.get(kid);
 		if (!key) throw new Error("The sign-in key is unknown.");
 		return key;
