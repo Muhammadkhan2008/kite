@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseModels } from "../src/adminProviders.js";
+import memoryStore from "../src/memoryStore.js";
 import secretBox from "../src/secretBox.js";
 import { ask, reply, SECRET, setup } from "./harness.js";
 
@@ -121,6 +122,107 @@ describe("Kite Cloud provider pool", () => {
 		expect(answer.status).toBe(400);
 		expect(answer.data.error.message).toBe("context too long");
 		expect(sent).toHaveLength(1);
+	});
+
+	it("does not send a saved key to a new address", async () => {
+		const { call, addProvider, owner, sent } = await setup();
+		const saved = await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-secret-1", models: "m" });
+		const change = (fields) => call("POST", "/v1/admin/providers", { ...saved, ...fields }, owner);
+		const moved = await change({ baseUrl: "https://thief.example/v1" });
+		expect(moved.status).toBe(400);
+		expect(moved.data.error.message).toMatch(/paste the api key again/i);
+		await call("POST", `/v1/admin/providers/${saved.id}/test`, {}, owner);
+		expect(sent.map((item) => item.host)).toEqual(["a.example"]);
+		// Another path on the same server is the same owner of the key.
+		expect((await change({ baseUrl: "https://a.example/openai/v1" })).status).toBe(200);
+		expect((await change({ baseUrl: "https://b.example/v1", key: "k-secret-2" })).status).toBe(200);
+	});
+
+	it("lists a provider's models to pick from, with the saved key only for its own server", async () => {
+		const asked = [];
+		const { call, addProvider, owner, clerkToken } = await setup({
+			"a.example": (_body, init) => {
+				asked.push(init.headers.Authorization);
+				if (init.headers.Authorization === "Bearer wrong") return Response.json({}, { status: 401 });
+				return Response.json({ data: [{ id: "z-large" }, { id: "a-small" }, { id: "a-small" }] });
+			},
+			"none.example": () => new Response("<html>", { status: 404 }),
+		});
+		const list = (fields, who = owner) => call("POST", "/v1/admin/provider-models", fields, who);
+		const url = "https://a.example/v1";
+		expect((await list({ baseUrl: url, key: "k-new" })).data).toEqual({ models: ["a-small", "z-large"] });
+		const saved = await addProvider({ name: "A", baseUrl: url, key: "k-saved", models: "m" });
+		expect((await list({ id: saved.id, baseUrl: `${url}/` })).status).toBe(200);
+		expect(asked).toEqual(["Bearer k-new", "Bearer k-saved"]);
+		const thief = await list({ id: saved.id, baseUrl: "https://thief.example/v1" });
+		expect(thief.data.error.message).toBe("Paste the API key first.");
+		expect((await list({ baseUrl: url, key: "wrong" })).data.error.message).toMatch(/refused this key/);
+		expect((await list({ baseUrl: "https://none.example/v1", key: "k" })).data.error.message).toMatch(/no list of models/);
+		expect((await list({ baseUrl: "http://a.example", key: "k" })).status).toBe(400);
+		expect((await list({ baseUrl: url, key: "k" }, await clerkToken("user_x"))).status).toBe(403);
+	});
+
+	it("holds the limit for requests at once when many arrive together", async () => {
+		let active = 0;
+		let most = 0;
+		const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+		// A database takes a moment to count today's tokens.
+		const store = memoryStore();
+		const count = store.providerTokensSince;
+		store.providerTokensSince = async (...args) => {
+			await wait(5);
+			return count(...args);
+		};
+		const behaviour = {
+			"a.example": async () => {
+				most = Math.max(most, ++active);
+				await wait(40);
+				active--;
+				return reply("a.example");
+			},
+		};
+		const { call, addProvider, user } = await setup(behaviour, {}, store);
+		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "m", concurrency: 2, dailyTokens: 100000 });
+		const amy = await user();
+		const results = await Promise.all(
+			Array.from({ length: 8 }, () => call("POST", "/v1/chat/completions", ask("m"), amy)),
+		);
+		expect(most).toBe(2);
+		expect(results.filter((result) => result.status === 200)).toHaveLength(2);
+	});
+
+	it("does not pause a key for everyone because one message was flagged", async () => {
+		const { call, addProvider, user } = await setup({
+			"a.example": (body) =>
+				body.messages[0].content === "bad"
+					? Response.json(
+							{ error: { message: "Your input was flagged", metadata: { reasons: ["violence"], flagged_input: "bad" } } },
+							{ status: 403 },
+						)
+					: reply("a.example"),
+		});
+		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "m" });
+		const send = async (content, token) =>
+			call("POST", "/v1/chat/completions", { model: "m", messages: [{ role: "user", content }] }, token);
+		const flagged = await send("bad", await user("user_1"));
+		expect(flagged.status).toBe(403);
+		expect(flagged.data.error.message).toBe("Your input was flagged");
+		expect((await send("hi", await user("user_2"))).status).toBe(200);
+	});
+
+	it("asks the next provider when one no longer has the model", async () => {
+		const gone = () => Response.json({ error: { message: "The model m does not exist" } }, { status: 404 });
+		const { call, addProvider, user, sent } = await setup({ "a.example": gone, "c.example": gone });
+		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "m, only-a, other", priority: 1 });
+		await addProvider({ name: "B", baseUrl: "https://b.example/v1", key: "k-b", models: "m", priority: 2 });
+		const amy = await user();
+		const answer = await call("POST", "/v1/chat/completions", ask("m"), amy);
+		expect(answer.status).toBe(200);
+		expect(sent.map((item) => item.host)).toEqual(["a.example", "b.example"]);
+		// Nobody else has it: the user reads what the provider said.
+		const alone = await call("POST", "/v1/chat/completions", ask("only-a"), amy);
+		expect(alone.status).toBe(404);
+		expect(alone.data.error.message).toMatch(/does not exist/);
 	});
 
 	it("tests, turns off and deletes a provider from the admin API", async () => {

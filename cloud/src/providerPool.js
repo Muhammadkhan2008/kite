@@ -89,20 +89,23 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 	 */
 	async function complete(body, modelId, dayStart, signal) {
 		let busy = false;
+		let missing = null;
 		for (const provider of await all()) {
 			const model = provider.models.find((item) => item.id === modelId);
 			if (!model) continue;
-			if (!(await hasRoom(provider, dayStart))) {
+			const state = await takePlace(provider, dayStart);
+			if (!state) {
 				busy = true;
 				continue;
 			}
-			const state = stateOf(provider.id);
-			state.active++;
-			state.times.push(now());
 			try {
 				const result = await ask(provider, { ...body, model: model.upstream }, signal);
 				if (signal?.aborted) return { providerId: provider.id };
 				if (result.data) return { data: { ...result.data, model: modelId }, providerId: provider.id };
+				if (result.error?.status === 404) {
+					missing ||= { error: result.error, providerId: provider.id };
+					continue;
+				}
 				if (result.retry) {
 					state.coolUntil = now() + result.retry;
 					state.reason = result.reason;
@@ -114,6 +117,8 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 				state.active--;
 			}
 		}
+		// Only when no other provider of this model could be asked later.
+		if (missing && !busy) return missing;
 		return {
 			error: {
 				status: 503,
@@ -164,7 +169,9 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		const status = response.status;
 		const refused = String(data?.error?.metadata?.raw || data?.error?.message || data?.message || "");
 		if (status === 429) return { retry: retryAfter(response), reason: "busy" };
-		if (status === 401 || status === 403) return { retry: COOL_REFUSED, reason: "key refused" };
+		if (status === 401 || (status === 403 && !isFlagged(data?.error))) {
+			return { retry: COOL_REFUSED, reason: "key refused" };
+		}
 		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
 		if (status >= 500 || response.ok) {
 			return { retry: COOL_FAILING, reason: `failing (${status})`, refused };
@@ -175,17 +182,22 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		};
 	}
 
-	async function hasRoom(provider, dayStart) {
-		const state = stateOf(provider.id);
-		if (state.coolUntil > now()) return false;
-		if (provider.concurrency && state.active >= provider.concurrency) return false;
-		state.times = state.times.filter((time) => time > now() - MINUTE);
-		if (provider.rpm && state.times.length >= provider.rpm) return false;
+	/** Takes a place at this provider; null when it is paused or full. */
+	async function takePlace(provider, dayStart) {
 		if (provider.dailyTokens && store.providerTokensSince) {
 			const used = await store.providerTokensSince(provider.id, dayStart);
-			if (used >= provider.dailyTokens) return false;
+			if (used >= provider.dailyTokens) return null;
 		}
-		return true;
+		// Nothing may be waited for from here to taking the place: requests
+		// that arrive together would all see the same free place.
+		const state = stateOf(provider.id);
+		if (state.coolUntil > now()) return null;
+		if (provider.concurrency && state.active >= provider.concurrency) return null;
+		state.times = state.times.filter((time) => time > now() - MINUTE);
+		if (provider.rpm && state.times.length >= provider.rpm) return null;
+		state.active++;
+		state.times.push(now());
+		return state;
 	}
 
 	/** What each provider is doing now, for the admin page. */
@@ -210,6 +222,14 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		}
 		return live.get(id);
 	}
+}
+
+/** The words of one user were refused, not the key. */
+function isFlagged(error) {
+	return (
+		Boolean(error?.metadata?.reasons || error?.metadata?.flagged_input) ||
+		/flagged|moderation|content.?(policy|filter)/i.test(`${error?.code} ${error?.type} ${error?.message}`)
+	);
 }
 
 /** A provider's error text without key or account ids. */

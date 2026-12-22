@@ -28,7 +28,7 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 			return new Response(JSON.stringify({ keys: [jwk] }));
 		}
 		const host = new URL(url).host;
-		const body = JSON.parse(init.body);
+		const body = init.body ? JSON.parse(init.body) : {};
 		sent.push({ host, model: body.model, auth: init.headers.Authorization });
 		const answer = behaviour[host] || (() => reply(host));
 		return answer(body, init);

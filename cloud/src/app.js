@@ -72,7 +72,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	const accounts = accountsOf({ store, now, dayStart, sha256 });
 	const errors = errorLog({ now });
 	const limits = limiter({ now });
-	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings, accounts, errors });
+	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings, accounts, errors, fetch: send });
 	const { chat, stop, todayUsage } = chatOf({ store, pool, settings, accounts, now });
 
 	return async function handle(request) {

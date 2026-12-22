@@ -88,6 +88,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A link to a folder without the last `/`, short links such as `/about`, and files with `#` or `%` in their name open in the preview. One missing file in a folder from another app no longer blocks all files after it.
 
 ### Kite Cloud
+- Admin page: **Load models** asks a provider which models it has, so you tick them instead of typing their names.
+- Admin page: a saved provider key is only ever sent to the server it was saved for. Another address needs the key again; a team member could have had it sent to a server of their own.
+- A provider's limit for requests at once holds when many arrive together. When a provider no longer has a model, the next one is asked, and one user's flagged message no longer pauses a key for everybody.
 - The server passes on only what a plan pays for. A request that asked for fifty answers at once, a longer answer under another name, or a paid web search went to the provider as it was.
 - The app now connects to Kite's own server: sign in on the Kite Cloud page and use the agent without your own key. The page says when the service is not open yet.
 - Announcements and planned maintenance show above the chat. You can close an announcement; it does not come back.

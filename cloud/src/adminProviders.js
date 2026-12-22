@@ -46,11 +46,16 @@ export default function adminProviders({ store, pool, box, now, dayStart }) {
 		const baseUrl = String(input.baseUrl || "").trim().replace(/\/+$/, "");
 		const models = parseModels(input.models);
 		if (!name) return bad("Give the provider a name.");
-		if (!/^https:\/\/[^\s/]+/.test(baseUrl)) return bad("The endpoint must start with https://");
+		if (!originOf(baseUrl)) return bad("The endpoint must start with https://");
 		if (!models.length) return bad("Add at least one model.");
 		if (models.length > MAX_MODELS) return bad(`At most ${MAX_MODELS} models per provider.`);
 		const key = String(input.key || "").trim();
 		if (!old && !key) return bad("Paste the API key.");
+		// Or anyone who may edit providers could have the key sent to a server
+		// of their own and read it there.
+		if (old && !key && originOf(baseUrl) !== originOf(old.baseUrl)) {
+			return bad("The endpoint is on another server. Paste the API key again.");
+		}
 		if (key && !box.ready) return bad("PROVIDER_KEY_SECRET is not set on the server.");
 		const provider = {
 			id: old?.id || randomId(),
@@ -128,6 +133,16 @@ export function parseModels(value) {
 		models.push({ id, upstream: upstream || id });
 	}
 	return models;
+}
+
+/** @returns {string} "" for anything but an https address */
+export function originOf(address) {
+	try {
+		const { protocol, origin, username, password } = new URL(address);
+		return protocol === "https:" && !username && !password ? origin : "";
+	} catch {
+		return "";
+	}
 }
 
 function withoutKey({ keyEnc, key, ...rest }) {

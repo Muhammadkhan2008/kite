@@ -5,6 +5,7 @@
  * written to the audit log.
  */
 
+import adminModels from "./adminModels.js";
 import adminOverview from "./adminOverview.js";
 import adminPlans from "./adminPlans.js";
 import adminProviders from "./adminProviders.js";
@@ -22,6 +23,7 @@ export default function adminRoutes(deps) {
 	const routes = [
 		...adminOverview({ ...deps, owners }),
 		...adminProviders(deps),
+		...adminModels(deps),
 		...adminPlans(deps),
 		...adminUsers({ ...deps, owners }),
 		...adminTeam({ ...deps, owners }),

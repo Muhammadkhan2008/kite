@@ -14,6 +14,7 @@ export default function providersTab(ui) {
 		["Mistral", "https://api.mistral.ai/v1"], ["Together", "https://api.together.xyz/v1"], ["Cerebras", "https://api.cerebras.ai/v1"],
 	];
 	const manage = me.can.includes("providers");
+	const pick = ui.parts.modelPicker(ui);
 	return render;
 
 	async function render($root) {
@@ -93,6 +94,7 @@ export default function providersTab(ui) {
 				} },
 				el("h2", { textContent: p ? `Edit ${p.name}` : "Add provider" }),
 				field("Type", $preset), field("Name", $name), field("Endpoint (OpenAI-compatible)", $url), field("API key", $key),
+				pick(() => ({ id: p?.id, baseUrl: $url.value, key: $key.value }), $models),
 				field('Models: one per line. "kite-name" or "kite-name = provider-model-id"', $models),
 				el("div", { className: "grid" }, field("Requests / minute (0 = no limit)", $rpm), field("At once (0 = no limit)", $con), field("Tokens / day (0 = no limit)", $tokens), field("Priority (lower first)", $priority)),
 				el("label", {}, $enabled, " Enabled"),

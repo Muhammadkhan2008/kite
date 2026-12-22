@@ -1,4 +1,5 @@
 import logTab from "./consoleUi/log.js";
+import modelPickerPart from "./consoleUi/modelPicker.js";
 import overviewTab from "./consoleUi/overview.js";
 import plansTab from "./consoleUi/plans.js";
 import providersTab from "./consoleUi/providers.js";
@@ -17,7 +18,7 @@ import usersTab from "./consoleUi/users.js";
  */
 export default function adminPage({ frontendApi, publishableKey }) {
 	const base = `https://${frontendApi}/npm`;
-	const makers = { overviewTab, usersTab, plansTab, teamTab, providersTab, settingsTab, logTab, userDetailPart };
+	const makers = { overviewTab, usersTab, plansTab, teamTab, providersTab, settingsTab, logTab, userDetailPart, modelPickerPart };
 	const script = `(${consoleShell})({ ${Object.entries(makers)
 		.map(([name, make]) => `${name.replace(/Tab$|Part$/, "")}: ${make}`)
 		.join(", ")} });`;
@@ -63,6 +64,7 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--mut)}.split{display:flex;justify
 [hidden]{display:none!important}
 .row2{margin:0 0 10px}.meter{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--acc)}.meter.full i{background:var(--bad)}
 .checks{display:flex;flex-wrap:wrap;gap:4px 14px}.checks label{margin:0;display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ink)}.checks input{width:auto}
+.picks{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0 0}.picks label{width:100%;overflow-wrap:anywhere}
 </style></head><body><main>
 <h1>Kite Cloud console</h1>
 <p id="lead">Loading…</p>
