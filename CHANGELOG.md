@@ -42,6 +42,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 
 ### Works with nearly any AI provider
+- **Claude costs less in long tasks.** Kite marks what Claude already read, so with your own Anthropic key each further step reads it from Claude's cache instead of paying for it in full again. A server that does not know the marks is asked without them.
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
 - When a provider refuses a request, Kite reads why and asks again the way it wants: other token names and limits, no temperature, streams only, no system message, the Responses API (Codex) or the Messages API (Claude). It remembers this for each model.
 - **Models without tool calling can run the agent too**: Kite describes the tools in text and reads the calls from the answer, in the formats of Qwen, Kimi, DeepSeek, Mistral, Llama and others.

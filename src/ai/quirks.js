@@ -22,6 +22,7 @@ const NO =
  * @property {number} [squeeze] how much of the conversation to leave out, 1 to 3
  * @property {boolean} [alternate] a result may not be followed by the user
  * @property {boolean} [noTemperature]
+ * @property {boolean} [noCache] it does not know Claude's cache marks
  * @property {boolean} [stream] it only answers as a stream
  * @property {boolean} [noSystem] no system message: put it in the first one
  * @property {boolean} [textTools] no tool calling: tools are described in text
@@ -120,11 +121,17 @@ export function learn(failure, quirks, context) {
 	if ([504, 524].includes(status) && !quirks.stream) {
 		return { ...quirks, stream: true };
 	}
-	for (const rule of [tokens, sampling, stream, tools, shape]) {
+	for (const rule of [cache, tokens, sampling, stream, tools, shape]) {
 		const change = rule(message, quirks);
 		if (change) return { ...quirks, ...change };
 	}
 	return context.format === "openai" ? route(failure, quirks, context) : null;
+}
+
+function cache(message, quirks) {
+	return /cache_control/i.test(message) && !quirks.noCache
+		? { noCache: true }
+		: null;
 }
 
 function tokens(message, quirks) {

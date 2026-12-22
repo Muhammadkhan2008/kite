@@ -90,7 +90,8 @@ describe("agent adapters", () => {
 	it("builds Anthropic tool_use and tool_result blocks", () => {
 		const { body, headers } = ADAPTERS.anthropic.request(base);
 		expect(headers["x-api-key"]).toBe("k");
-		expect(body.system).toBe("sys");
+		const cache_control = { type: "ephemeral" };
+		expect(body.system).toEqual([{ type: "text", text: "sys", cache_control }]);
 		expect(body.messages[1].content[1]).toEqual({
 			type: "tool_use",
 			id: "t1",
@@ -105,10 +106,42 @@ describe("agent adapters", () => {
 					tool_use_id: "t1",
 					content: "Wrote a.txt",
 					is_error: false,
+					cache_control,
 				},
 			],
 		});
 		expect(body.tools[0].input_schema.required).toEqual(["path"]);
+	});
+
+	it("marks only the end of the agent's conversation for Claude's cache", () => {
+		const marks = (change) =>
+			JSON.stringify(
+				ADAPTERS.anthropic.request({ ...base, ...change }).body,
+			).split("cache_control").length - 1;
+		expect(marks({})).toBe(2);
+		const messages = [
+			...base.messages,
+			{ role: "assistant", content: "Done", toolCalls: [] },
+			{ role: "user", content: "And now?" },
+		];
+		expect(marks({ messages })).toBe(2);
+		expect(
+			ADAPTERS.anthropic.request({ ...base, messages }).body.messages.at(-1),
+		).toEqual({
+			role: "user",
+			content: [
+				{
+					type: "text",
+					text: "And now?",
+					cache_control: { type: "ephemeral" },
+				},
+			],
+		});
+		// A short question without tools is not worth the price of writing it.
+		expect(marks({ tools: [] })).toBe(0);
+		// Kite learned that this server does not know the marks.
+		expect(marks({ quirks: { noCache: true } })).toBe(0);
+		expect(base.messages.at(-1)).not.toHaveProperty("cache_control");
 	});
 
 	it("parses Anthropic replies", () => {

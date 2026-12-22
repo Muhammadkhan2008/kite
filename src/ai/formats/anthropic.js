@@ -35,6 +35,7 @@ export default {
 				description: tool.description,
 				input_schema: tool.parameters,
 			}));
+			if (!quirks.noCache) remember(body);
 		}
 		return { url: `${baseUrl}/messages`, headers, body };
 	},
@@ -85,6 +86,24 @@ export default {
 	delta: (event) =>
 		event.type === "content_block_delta" ? event.delta?.text || "" : "",
 };
+
+/**
+ * The agent sends the whole conversation again with every step. Marked like
+ * this, Claude reads what it already saw from its cache, at a tenth of the
+ * price: the tools with the system text, and everything up to now.
+ */
+function remember(body) {
+	const mark = { cache_control: { type: "ephemeral" } };
+	if (body.system) {
+		body.system = [{ type: "text", text: body.system, ...mark }];
+	}
+	const last = body.messages.at(-1);
+	if (typeof last?.content === "string" && last.content) {
+		last.content = [{ type: "text", text: last.content, ...mark }];
+	} else if (last?.role === "user" && last.content.length) {
+		Object.assign(last.content.at(-1), mark);
+	}
+}
 
 function toAnthropic(messages) {
 	return messages.map((message) => {

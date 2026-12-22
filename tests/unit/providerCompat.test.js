@@ -201,6 +201,21 @@ describe("providers that want requests their own way", () => {
 		});
 	});
 
+	it("leaves the cache marks out for a Claude server that refuses them", async () => {
+		ai.provider = { ...ai.provider, format: "anthropic" };
+		provider((body) =>
+			JSON.stringify(body).includes("cache_control")
+				? refuse(
+						"messages.0.content.0.text.cache_control: Extra inputs are not permitted",
+					)
+				: [200, { content: [{ type: "text", text: "Hi" }] }],
+		);
+		expect((await ask()).text).toBe("Hi");
+		expect(asked.at(-1).body).toMatchObject({ system: "Sys", messages: start });
+		await ask();
+		expect(asked).toHaveLength(3);
+	});
+
 	it("finds the API below /v1 when the typed address shows a web page", async () => {
 		ai.base = "https://relay.example/api";
 		provider((body, path) =>
