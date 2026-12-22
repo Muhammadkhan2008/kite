@@ -43,7 +43,7 @@
 		}),
 	};
 	window.Android = {
-		exec(service, action, argsJson, id) {
+		exec(secret, service, action, argsJson, id) {
 			const args = JSON.parse(argsJson || "[]");
 			calls.push(`${service}.${action}`);
 			const handler = handlers[`${service}.${action}`];
