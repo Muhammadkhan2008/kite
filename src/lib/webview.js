@@ -116,6 +116,7 @@ const BEHAVIOUR_KEYS = [
 	"profileName",
 	"allowNavigation",
 	"allowDownloads",
+	"unattended",
 ];
 
 const CREATE_KEYS = [...BEHAVIOUR_KEYS, ...SETTING_KEYS];

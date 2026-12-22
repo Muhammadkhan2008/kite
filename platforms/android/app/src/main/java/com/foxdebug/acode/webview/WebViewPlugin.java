@@ -187,6 +187,7 @@ public class WebViewPlugin extends Service {
         } else {
           // "hidden" mode: a headless WebView that is never displayed.
           instance.createWebView(host.getActivity());
+          if (options.unattended) instance.placeBehind(host.getActivity());
         }
 
         JSONObject result = new JSONObject();

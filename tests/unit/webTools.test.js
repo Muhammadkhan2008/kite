@@ -3,6 +3,9 @@
 import { htmlToText, parseSearchResults } from "agent/webText";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const { checkPage } = vi.hoisted(() => ({ checkPage: vi.fn() }));
+vi.mock("agent/pageCheck", () => ({ default: checkPage }));
+
 const { default: webTools } = await import("agent/webTools");
 const tool = (name) => webTools.find((item) => item.name === name);
 
@@ -102,35 +105,30 @@ describe("agent web tools", () => {
 		).rejects.toThrow(/Only http/);
 	});
 
-	it("previews in a sandbox frame without same-origin access", async () => {
-		vi.stubGlobal("Bridge", {
-			http: {
-				sendRequest: (url, options, ok) =>
-					ok({
-						status: 200,
-						headers: {},
-						data: "<html><head></head><body>Hi</body></html>",
-					}),
-			},
+	it("gives the page a view that cannot reach Kite's storage, and says what it saw", async () => {
+		checkPage.mockResolvedValue({
+			title: "Todo",
+			text: "Milk",
+			errors: ["Uncaught Error: x (/app.js:3)"],
+			failed: [],
+			dialogs: [],
+			steps: ['click "Add": Clicked'],
+			controls: ['button "Add"'],
 		});
-		const appended = [];
-		const append = document.body.append.bind(document.body);
-		vi.spyOn(document.body, "append").mockImplementation((node) => {
-			appended.push(node);
-			append(node);
-		});
-		vi.useFakeTimers();
-		const result = tool("preview_page").run(
-			{ url: "http://127.0.0.1:5173/" },
+		const steps = [{ action: "click", target: "Add" }];
+		const report = await tool("preview_page").run(
+			{ url: "http://127.0.0.1:5173/", steps },
 			{},
 		);
-		await vi.advanceTimersByTimeAsync(5000);
-		const report = await result;
-		vi.useRealTimers();
-		const frame = appended.find((node) => node.tagName === "IFRAME");
-		expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-		expect(frame.srcdoc).toContain('<base href="http://127.0.0.1:5173/">');
+		expect(checkPage).toHaveBeenCalledWith(
+			"http://127.0.0.1:5173/",
+			steps,
+			undefined,
+		);
 		expect(report).toMatch(/HTTP 200/);
-		expect(frame.isConnected).toBe(false);
+		expect(report).toMatch(/Steps \(1\):\nclick "Add": Clicked/);
+		expect(report).toMatch(/Errors \(1\):\nUncaught Error: x \(\/app.js:3\)/);
+		expect(report).toMatch(/Buttons and fields \(1\):\nbutton "Add"/);
+		expect(report).toMatch(/Visible text:\nMilk/);
 	});
 });

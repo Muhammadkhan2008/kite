@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Callback;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -214,6 +215,19 @@ public class WebViewInstance {
       .put("isolated", profileIsolated)
       .put("profileName", profileName != null ? profileName : JSONObject.NULL);
     emit(EVENT_READY, ready);
+  }
+
+  /**
+   * Puts the view under the app's own page, where nobody sees it. A view that
+   * is in no window has no size and never draws, so games and animations in
+   * its page would stand still.
+   */
+  void placeBehind(Activity activity) {
+    if (!(activity instanceof BaseWebActivity)) return;
+    webView.setFocusable(false);
+    webView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+    ((BaseWebActivity) activity).getContentView()
+      .addView(webView, 0, new ViewGroup.LayoutParams(-1, -1));
   }
 
   /** True once the native WebView exists and can accept evaluate(). */
@@ -1143,13 +1157,13 @@ public class WebViewInstance {
     @Override
     public boolean onJsAlert(WebView view, String url, String message, android.webkit.JsResult result) {
       emit(EVENT_JS_ALERT, data().put("url", url).put("message", message));
-      return false; // Let the WebView show its default dialog.
+      return answered(result); // Else the WebView shows its default dialog.
     }
 
     @Override
     public boolean onJsConfirm(WebView view, String url, String message, android.webkit.JsResult result) {
       emit(EVENT_JS_CONFIRM, data().put("url", url).put("message", message));
-      return false;
+      return answered(result);
     }
 
     @Override
@@ -1164,7 +1178,8 @@ public class WebViewInstance {
         .put("url", url)
         .put("message", message)
         .put("defaultValue", defaultValue != null ? defaultValue : ""));
-      return false;
+      if (options.unattended) result.confirm(defaultValue);
+      return options.unattended;
     }
 
     @Override
@@ -1175,7 +1190,13 @@ public class WebViewInstance {
       android.webkit.JsResult result
     ) {
       emit(EVENT_JS_BEFORE_UNLOAD, data().put("url", url).put("message", message));
-      return false;
+      return answered(result);
+    }
+
+    /** Nobody is there to answer a dialog of an unattended page. */
+    private boolean answered(android.webkit.JsResult result) {
+      if (options.unattended) result.confirm();
+      return options.unattended;
     }
 
     @Override

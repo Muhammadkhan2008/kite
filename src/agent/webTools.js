@@ -1,13 +1,14 @@
+import checkPage from "./pageCheck";
 import { htmlToText, readSearchPage } from "./webText";
 
 const MAX_TEXT = 12000;
-const PREVIEW_WAIT = 4000;
+const MAX_LINES = 40;
 
 /**
  * The agent's lightweight browser: search the web, read a page as text, and
- * load a page (usually its own preview) to see what renders and what fails.
+ * use a page (usually its own preview) to see what works and what fails.
  * Requests go through the app's native HTTP client, so there is no CORS
- * wall; previews run in a sandboxed frame that cannot reach Kite's storage.
+ * wall; previews run in a view of their own that cannot reach Kite's storage.
  * @type {import("./tools").AgentTool[]}
  */
 export default [
@@ -46,12 +47,36 @@ export default [
 	{
 		name: "preview_page",
 		description:
-			"Open a page (e.g. your dev server http://127.0.0.1:5173) in a hidden sandboxed browser, run its scripts, and report the title, visible text, console errors and failed files. Use it after changing a web app to check it really works. show=true also opens it for the user.",
+			"Open a page (e.g. your dev server http://127.0.0.1:5173) in a hidden browser and report the title, visible text, buttons and fields, console errors and failed files. With steps it uses the page like a person first: click buttons, type in fields, press keys, read a result. Use it after changing a web app or game to check it really works. show=true also opens it for the user.",
 		risk: "read",
 		parameters: {
 			type: "object",
 			properties: {
 				url: { type: "string", description: "Page URL" },
+				steps: {
+					type: "array",
+					description:
+						'What to do on the page, in order (local pages only), e.g. [{"action":"type","target":"Task","text":"Milk"},{"action":"click","target":"Add"},{"action":"read","target":"#list"}]',
+					items: {
+						type: "object",
+						properties: {
+							action: {
+								type: "string",
+								enum: ["click", "type", "press", "read", "wait"],
+							},
+							target: {
+								type: "string",
+								description: "Text of the button or field, or a CSS selector",
+							},
+							text: {
+								type: "string",
+								description:
+									"Text to type, key to press (Enter, ArrowLeft, a) or ms to wait",
+							},
+						},
+						required: ["action"],
+					},
+				},
 				show: {
 					type: "boolean",
 					description: "Also open it in Kite's browser for the user",
@@ -122,74 +147,22 @@ async function previewPage(args, { signal }) {
 		const { default: browser } = await import("native/browser");
 		browser.open(url);
 	}
-	const page = await httpGet(url, signal);
-	if (page.status >= 400)
-		return `HTTP ${page.status} for ${url}. Is the server running?`;
-	const report = await runInSandbox(page.text, url, signal);
+	const report = await checkPage(url, [].concat(args.steps || []), signal);
+	const part = (title, list) =>
+		list.length &&
+		`${title} (${list.length}):\n${list.slice(0, MAX_LINES).join("\n")}`;
 	const lines = [
-		`${url} (HTTP ${page.status})`,
+		`${url} (HTTP ${report.status || 200})`,
 		`Title: ${report.title || "(none)"}`,
-		report.errors.length
-			? `Errors (${report.errors.length}):\n${report.errors.slice(0, 20).join("\n")}`
-			: "Errors: none",
-		report.failed.length
-			? `Files that failed to load:\n${report.failed.slice(0, 20).join("\n")}`
-			: "",
+		part("Steps", report.steps),
+		part("Errors", report.errors) || "Errors: none",
+		part("Files that failed to load", report.failed),
+		part("Dialogs, answered with OK", report.dialogs),
+		part("Buttons and fields", report.controls),
 		`Visible text:\n${(report.text || "(nothing visible)").slice(0, 4000)}`,
-		args.show ? "Opened for the user too." : "",
+		args.show && "Opened for the user too.",
 	];
 	return lines.filter(Boolean).join("\n\n");
-}
-
-/**
- * Renders HTML in a sandboxed iframe (scripts on, no same-origin: it cannot
- * read Kite's storage or keys) and collects what happened.
- */
-function runInSandbox(html, baseUrl, signal) {
-	return new Promise((resolve) => {
-		const id = `kite-preview-${Date.now()}`;
-		const report = { title: "", text: "", errors: [], failed: [] };
-		const frame = document.createElement("iframe");
-		frame.setAttribute("sandbox", "allow-scripts");
-		frame.style.cssText =
-			"position:fixed;left:-10000px;top:0;width:390px;height:800px;border:0;visibility:hidden";
-		const onMessage = (event) => {
-			if (event.source !== frame.contentWindow || event.data?.id !== id) return;
-			const { kind, value } = event.data;
-			if (kind === "error") report.errors.push(String(value).slice(0, 300));
-			if (kind === "failed") report.failed.push(String(value).slice(0, 300));
-			if (kind === "done") Object.assign(report, value);
-		};
-		const finish = () => {
-			window.removeEventListener("message", onMessage);
-			frame.remove();
-			resolve(report);
-		};
-		window.addEventListener("message", onMessage);
-		signal?.addEventListener("abort", finish, { once: true });
-		frame.srcdoc = instrument(html, baseUrl, id);
-		document.body.append(frame);
-		setTimeout(() => {
-			try {
-				frame.contentWindow?.postMessage({ id, kind: "collect" }, "*");
-			} catch {}
-			setTimeout(finish, 400);
-		}, PREVIEW_WAIT);
-	});
-}
-
-/** Adds a <base> and a reporter script that runs before the page's own. */
-function instrument(html, baseUrl, id) {
-	const reporter = `<base href="${baseUrl.replace(/"/g, "&quot;")}"><script>(function(){
-var id=${JSON.stringify(id)},send=function(k,v){parent.postMessage({id:id,kind:k,value:v},"*")};
-var ce=console.error;console.error=function(){send("error",[].map.call(arguments,String).join(" "));return ce.apply(console,arguments)};
-addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))send("failed",(t.tagName||"")+" "+(t.src||t.href));else send("error",(e.message||"Error")+(e.lineno?" (line "+e.lineno+")":""))},true);
-addEventListener("unhandledrejection",function(e){send("error","Unhandled promise: "+(e.reason&&e.reason.message||e.reason))});
-addEventListener("message",function(e){if(!e.data||e.data.id!==id||e.data.kind!=="collect")return;send("done",{title:document.title,text:(document.body&&document.body.innerText||"").replace(/\\n{3,}/g,"\\n\\n").trim()})});
-})();</script>`;
-	return /<head[^>]*>/i.test(html)
-		? html.replace(/<head[^>]*>/i, (head) => head + reporter)
-		: reporter + html;
 }
 
 function checkedUrl(value) {

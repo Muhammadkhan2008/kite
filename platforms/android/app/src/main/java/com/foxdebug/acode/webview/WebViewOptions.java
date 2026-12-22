@@ -66,6 +66,8 @@ final class WebViewOptions {
   final String profileName;
   final boolean allowNavigation;
   final boolean allowDownloads;
+  /** Runs behind the app without a person: laid out, and dialogs answer themselves. */
+  final boolean unattended;
 
   /** Normalized, complete web-settings snapshot. */
   private final JSONObject values;
@@ -78,6 +80,7 @@ final class WebViewOptions {
     String profileName,
     boolean allowNavigation,
     boolean allowDownloads,
+    boolean unattended,
     JSONObject values
   ) {
     this.mode = mode;
@@ -87,6 +90,7 @@ final class WebViewOptions {
     this.profileName = profileName;
     this.allowNavigation = allowNavigation;
     this.allowDownloads = allowDownloads;
+    this.unattended = unattended;
     this.values = values;
   }
 
@@ -132,6 +136,7 @@ final class WebViewOptions {
       profileName,
       source.optBoolean("allowNavigation", true),
       source.optBoolean("allowDownloads", false),
+      source.optBoolean("unattended", false),
       values
     );
   }
@@ -148,6 +153,7 @@ final class WebViewOptions {
     }
     putQuietly(out, "allowNavigation", allowNavigation);
     putQuietly(out, "allowDownloads", allowDownloads);
+    putQuietly(out, "unattended", unattended);
     return out;
   }
 

@@ -194,6 +194,12 @@ interface WebViewOptions extends WebViewSettings {
 	 * system DownloadManager. Defaults to false.
 	 */
 	allowDownloads?: boolean;
+	/**
+	 * For a "hidden" WebView nobody uses: it gets the app's size and draws, so
+	 * games and animations run, and its dialogs are answered with OK. Defaults
+	 * to false.
+	 */
+	unattended?: boolean;
 	/** Resolved by the native layer: whether profile isolation is active. */
 	readonly isolated?: boolean;
 }
