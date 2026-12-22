@@ -125,6 +125,28 @@ installAPIFetch(window);
 	});
 })([Element.prototype, Document.prototype, DocumentFragment.prototype]);
 
+// polyfill for crypto.randomUUID (WebView below 92)
+
+(function (source) {
+	if (!source || typeof source.randomUUID === "function") return;
+	Object.defineProperty(source, "randomUUID", {
+		configurable: true,
+		enumerable: false,
+		writable: true,
+		value: function randomUUID() {
+			var bytes = source.getRandomValues(new Uint8Array(16));
+			bytes[6] = (bytes[6] & 0x0f) | 0x40;
+			bytes[8] = (bytes[8] & 0x3f) | 0x80;
+			var text = "";
+			for (var i = 0; i < 16; i++) {
+				if (i === 4 || i === 6 || i === 8 || i === 10) text += "-";
+				text += (bytes[i] + 256).toString(16).slice(1);
+			}
+			return text;
+		},
+	});
+})(window.crypto);
+
 // polyfill for toggleAttribute
 
 (function (arr) {
