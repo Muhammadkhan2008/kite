@@ -1,0 +1,863 @@
+{
+	"facts": {
+		"startMs": 20276,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39282427,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 20276,
+				"android": "14",
+				"api": "34",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "113.0.5672.136",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39282427,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 27.4
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "FILES-1",
+			"title": "Opens a folder and a file in it",
+			"evidence": {
+				"firstStartAsked": "Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK",
+				"file": "file:///storage/emulated/0/Kite-check/shop/src/app.js",
+				"text": "const price = 5;",
+				"folders": [
+					"shop"
+				],
+				"shown": [
+					"shop",
+					"src",
+					"index.html"
+				],
+				"shot": "02-explorer.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.3
+		},
+		{
+			"id": "FILES-2",
+			"title": "The explorer shows files another program adds and removes",
+			"evidence": {
+				"appearedAfterMs": 415,
+				"removed": true,
+				"shot": "03-explorer-new-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.8
+		},
+		{
+			"id": "FILES-3",
+			"title": "An open file follows the disk, unsaved work is kept",
+			"evidence": {
+				"shownAfterMs": 404,
+				"unsavedKept": true,
+				"warning": "Warning\napp.js changed on disk while you have unsaved edits. Saving now may overwrite the external changes.\nOK",
+				"shot": "04-changed-on-disk.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.4
+		},
+		{
+			"id": "FILES-4",
+			"title": "Asks before overwriting a newer file, then saves the exact bytes",
+			"evidence": {
+				"question": "Warning\napp.js: the source has changed or its saved version could not be verified. Overwrite it with this document?\nCancel\nOK",
+				"bytes": 43,
+				"exact": true,
+				"shot": "05-overwrite-question.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.4
+		},
+		{
+			"id": "FILES-5",
+			"title": "The file browser opens the phone's storage with one tap",
+			"evidence": {
+				"storages": [
+					null,
+					null,
+					"Internal storage",
+					"Select document",
+					"Terminal Public"
+				],
+				"inside": 16,
+				"shots": [
+					"06-storages.png",
+					"07-phone-storage.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1155:25)\n    at Object.pop (https://localhost/build/main.js:53601:17)\n    at <anonymous>:14:97"
+			],
+			"seconds": 6.4
+		},
+		{
+			"id": "P2-04",
+			"title": "Two files of the same name are told apart, and the right one opens",
+			"evidence": {
+				"rows": [
+					"file-24.js\nshop/one/file-24.js",
+					"file-24.js\nshop/two/file-24.js"
+				],
+				"opened": "file:///storage/emulated/0/Kite-check/shop/two/file-24.js",
+				"shot": "08-same-names.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 14.1
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"evidence": {
+				"said": [
+					"/storage/emulated/0/Kite-check/shop",
+					"x86_64",
+					"PRETTY_NAME=\"Alpine Linux v3.21\"",
+					"/dev/pts/0"
+				],
+				"drawnBy": "DOM",
+				"shots": [
+					"09-terminal-setup.png",
+					"10-terminal-ready.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.5
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"evidence": {
+				"withoutKey": 401,
+				"wrongKey": 401,
+				"withKitesKey": 200,
+				"otherAppReadsTheKeyFile": "cat: /data/data/com.kite.editor/files/axs-key: Permission denied"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"evidence": {
+				"file": "file:///sdcard/Kite-check/made-by-agent/src/main.py",
+				"line": 3,
+				"folders": [
+					"shop",
+					"made-by-agent"
+				],
+				"status": [
+					"Folders in the explorer:",
+					"- /storage/emulated/0/Kite-check/shop",
+					"- /sdcard/Kite-check/made-by-agent",
+					"Open files:",
+					"- /storage/emulated/0/Kite-check/shop/src/app.js",
+					"- /storage/emulated/0/Kite-check/shop/two/file-24.js",
+					"- /sdcard/Kite-check/made-by-agent/src/main.py (on screen)",
+					"Cursor: line 3"
+				],
+				"shot": "11-kite-command.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.8
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"evidence": {
+				"said": [
+					"/dev/pts/1"
+				],
+				"shot": "12-kite-run.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.6
+		},
+		{
+			"id": "EDIT-1",
+			"title": "Edit, undo, redo, replace everywhere and save",
+			"evidence": {
+				"steps": {
+					"edited": "# é ✓ اردو\none = 1\ntwo = one\n",
+					"undone": "one = 1\ntwo = one\n",
+					"redone": "# é ✓ اردو\none = 1\ntwo = one\n",
+					"question": "",
+					"replaced": "# é ✓ اردو\nfirst = 1\ntwo = first\n"
+				},
+				"onDisk": "# é ✓ اردو\nfirst = 1\ntwo = first\n",
+				"shot": "13-replace.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.7
+		},
+		{
+			"id": "BIG-1",
+			"title": "A file of 50,000 lines opens, scrolls, changes and saves",
+			"evidence": {
+				"lines": 50002,
+				"openedMs": 416,
+				"editMs": 162,
+				"shown": true,
+				"last": [
+					"const item49999 = { id: 49999, name: \"item 49999\" };",
+					"const item50000 = { id: 50000, name: \"item 50000\" };",
+					"// the end"
+				],
+				"savedMs": 1261,
+				"before": 2616682,
+				"after": 2616693,
+				"shot": "14-big-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.3
+		},
+		{
+			"id": "ROT-1",
+			"title": "Turning the phone keeps the text and nothing leaves the screen",
+			"evidence": {
+				"landscape": {
+					"width": 802,
+					"height": 345,
+					"page": 802,
+					"header": 802.1818237304688,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"portrait": {
+					"width": 393,
+					"height": 778,
+					"page": 393,
+					"header": 393.0909118652344,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"shots": [
+					"15-landscape.png",
+					"16-portrait.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 7.8
+		},
+		{
+			"id": "PROJ-1",
+			"title": "A closed project is asked about, and never swapped silently",
+			"evidence": {
+				"said": "The project \"closed-one\" is closed. Open it again or choose another project. Nothing was run. | Choose project",
+				"project": "file:///storage/emulated/0/Kite-check/blog",
+				"shot": "17-project-closed.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.1
+		},
+		{
+			"id": "GIT-1",
+			"title": "Source control shows, stages and commits a change",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(\".sc-group-head\").some((it) => /staged/i.test(it.innerText) && !/un/i.test(it.innerText))\n    at until (<anonymous>:12:8)\n    at async <anonymous>:15:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:188:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:73:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:55:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [
+					"Source control\nerror: unable to write file .git/objects/1e/5d82d8097151aef8fb919045525b525357a0bd: No such file or directory error: index.html: failed to insert into database error: unable to index fi"
+				],
+				"file": "edit.py"
+			},
+			"pageErrors": [],
+			"seconds": 39.5
+		},
+		{
+			"id": "C04",
+			"title": "Restart keeps the panel and gives a new shell",
+			"evidence": {
+				"before": "6348",
+				"after": "7336",
+				"mark": "[]",
+				"shown": true,
+				"shot": "19-tab-restarted.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 6.9
+		},
+		{
+			"id": "C05",
+			"title": "Stops at eight tabs, also with fast taps",
+			"evidence": {
+				"tabs": [
+					"Shell 1",
+					"Shell 3",
+					"Shell 4",
+					"Shell 5",
+					"Shell 6",
+					"Shell 7",
+					"Shell 8",
+					"Shell 9"
+				],
+				"shot": "20-eight-tabs.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.4
+		},
+		{
+			"id": "C06",
+			"title": "The selected tab scrolls fully into view",
+			"evidence": {
+				"first": true,
+				"firstShot": "21-tab-first.png",
+				"last": true,
+				"lastShot": "22-tab-last.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.9
+		},
+		{
+			"id": "C11",
+			"title": "Hide leaves a closed keyboard closed, and closes the terminal's",
+			"evidence": {
+				"closed": {
+					"before": false,
+					"after": false
+				},
+				"open": {
+					"before": true,
+					"shot": "23-keyboard-open.png",
+					"after": false
+				},
+				"shot": "24-panel-hidden.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 9.5
+		},
+		{
+			"id": "C15",
+			"title": "What is typed stays visible when the keyboard opens and closes",
+			"evidence": {
+				"received": [
+					"round1",
+					"round2"
+				],
+				"panelBottomAndPageHeight": [
+					[
+						419,
+						499
+					],
+					[
+						419,
+						499
+					]
+				],
+				"shots": [
+					"25-typing-1.png",
+					"26-keyboard-closed-1.png",
+					"27-typing-2.png",
+					"28-keyboard-closed-2.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13
+		},
+		{
+			"id": "C07",
+			"title": "Running processes tell the shells apart by name and PID",
+			"evidence": {
+				"rows": [
+					"Kite app | 2646 | 275.6 MB",
+					"Alpine Linux (proot) | 6306 | MANAGED | 4.0 MB",
+					"Alpine Linux (proot) | 6324 | 1.0 MB",
+					"Terminal shell | 6345 | 7.1 MB",
+					"Terminal shell · (tty; | 6758 | 2.4 MB",
+					"Terminal shell · Shell 1 | 7336 | 2.5 MB",
+					"Terminal shell · Shell 3 | 7393 | 2.4 MB",
+					"Terminal shell · Shell 4 | 7434 | 2.5 MB",
+					"Terminal shell · Shell 5 | 7478 | 2.4 MB",
+					"Terminal shell · Shell 6 | 7517 | 2.5 MB",
+					"Terminal shell · Shell 7 | 7558 | 2.4 MB",
+					"Terminal shell · Shell 8 | 7602 | 2.4 MB",
+					"Terminal shell · Shell 9 | 7648 | 2.4 MB"
+				],
+				"shot": "29-processes.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.3
+		},
+		{
+			"id": "C09",
+			"title": "The paste question fits and nothing runs before the choice",
+			"evidence": {
+				"2": {
+					"title": "Paste 2 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "30-paste-2.png"
+				},
+				"28": {
+					"title": "Paste 28 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "31-paste-28.png"
+				},
+				"ran": "nothing"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.2
+		},
+		{
+			"id": "P2-01",
+			"title": "A long line reaches the shell unchanged, also after rotating",
+			"evidence": {
+				"bytes": 589,
+				"same": true,
+				"shots": [
+					"32-long-line.png",
+					"33-long-line-landscape.png",
+					"34-long-line-back.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1155:25)\n    at Object.pop (https://localhost/build/main.js:53601:17)\n    at <anonymous>:14:97",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1155:25)\n    at Object.pop (https://localhost/build/main.js:53601:17)\n    at <anonymous>:14:97"
+			],
+			"seconds": 14.9
+		},
+		{
+			"id": "P2-05",
+			"title": "A full-screen program gets the real size with the keyboard open",
+			"evidence": {
+				"closed": {
+					"rows": 14,
+					"columns": 51,
+					"fits": true
+				},
+				"open": {
+					"rows": 14,
+					"columns": 51,
+					"fits": true
+				},
+				"shot": "35-size-with-keyboard.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.1
+		},
+		{
+			"id": "C01",
+			"title": "Stop frees the port; when it is taken, card and server move together",
+			"evidence": {
+				"first": 8080,
+				"type": "text/html; charset=utf-8",
+				"utf8": true,
+				"afterStop": "socket hang up",
+				"question": "Port in use\nCould not open port 8080: bind failed: EADDRINUSE (Address already in use) Use port 8081 instead?\nCancel\nOK",
+				"second": 8081,
+				"statusOnNewPort": 200,
+				"shots": [
+					"36-server-running.png",
+					"37-port-in-use.png",
+					"38-server-on-new-port.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.3
+		},
+		{
+			"id": "B01",
+			"title": "Two projects run side by side; stopping one keeps the other",
+			"evidence": {
+				"seenByBlog": [
+					"python3 -m http.server 8173 | shop · /storage/emulated/0/Kite-check/shop | Running | http://127.0.0.1:8173 | started 11:53:21 AM | Open | Copy URL | Restart | Stop | Hide output | $ python3 -m http.server 8173 | 127.0.0.1 - - [22/Dec/2026 11:53:22] \"GET /index.html HTTP/1.1\" 200 - | 127.0.0.1 - - [22/Dec/2026 11:53:23] \"GET / HTTP/1.1\" 200 - | Ready at http://127.0.0.1:8173",
+					"Static files | shop · /storage/emulated/0/Kite-check/shop | Stopped | http://127.0.0.1:8081 | started 11:53:10 AM | Open | Copy URL | Restart | Remove | Hide output | $ static files on :8080 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8080 (UTF-8) | Ready at http://127.0.0.1:8080 | Exited with code 0 | Stopped by Kite | $ static files on :8080 | Could not open port 8080: bind failed: EADDRINUSE (Address already in use) | $ static files on :8081 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8081 (UTF-8) | Ready at http://127.0.0.1:8081 | Exited with code 0 | Stopped by Kite"
+				],
+				"shop": true,
+				"blog": true,
+				"shopAfterBlogStopped": 200,
+				"shot": "39-two-projects.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.1
+		},
+		{
+			"id": "RUN-1",
+			"title": "Errors of a previewed page show on the Problems page",
+			"evidence": {
+				"rows": [
+					"Uncaught ReferenceError: missing is not defined | src/app.js:2:1"
+				],
+				"preview": "40-preview.png",
+				"shot": "41-preview-problems.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.8
+		},
+		{
+			"id": "AI-1",
+			"title": "A custom provider is set up in the settings and answers the test",
+			"evidence": {
+				"said": "Test connection\n✓ Connected, the model answered \"OK\". The agent can use its tools.\nOK",
+				"shot": "42-provider-test.png",
+				"agent": "Kite/1.0.0 (Android)"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.4
+		},
+		{
+			"id": "AI-2",
+			"title": "The agent writes a file, asks before a command, and shows the diff",
+			"evidence": {
+				"file": "<h1>Made by the agent</h1>",
+				"changes": "1 file changed\n+1\n−0\nUndo all\nKeep all\nagent.html\nNEW\n+1\n−0\nDiff\nUndo\nKeep",
+				"shots": [
+					"43-agent-asks.png",
+					"44-agent-done.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.2
+		},
+		{
+			"id": "AI-3",
+			"title": "A command that stops everything is marked as dangerous",
+			"evidence": {
+				"danger": "This stops every program with that name, also servers of other projects.",
+				"shot": "45-agent-danger.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1
+		},
+		{
+			"id": "AI-4",
+			"title": "A failing provider is asked again, and the edit is made once",
+			"evidence": {
+				"file": "<h1>Made by the agent!</h1>",
+				"requests": 3,
+				"shot": "46-agent-retry.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.2
+		},
+		{
+			"id": "AI-5",
+			"title": "A relay without tools, max_tokens and temperature still runs the agent",
+			"evidence": {
+				"file": "from a relay",
+				"requestsUntilItFit": 5,
+				"shot": "47-agent-relay.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 11.7
+		},
+		{
+			"id": "WEB-1",
+			"title": "The hidden browser opens a page, answers and closes",
+			"evidence": {
+				"create": 21,
+				"loadURL": 20,
+				"loaded": 517,
+				"evaluate": 1,
+				"at": "http://10.0.2.2:8791/app/",
+				"look": 2,
+				"text": "0\n78*=\n\nStorage works. It draws at 980x2122.",
+				"destroy": 11,
+				"isolated": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.1
+		},
+		{
+			"id": "AI-6",
+			"title": "The agent opens its web app, uses it and reads the result",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.ai-messages').innerText.includes('The calculator works.')\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:181:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:73:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:55:17)",
+			"scene": {
+				"pages": [
+					"AI Agent",
+					"AI Agent"
+				],
+				"prompts": [],
+				"file": "relay.txt",
+				"chat": "ame, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nRun\npkill -f node\n$ pkill -f node\n\n── result ──\nThe user declined this action.\nI left them running.\nAdd an exclamation mark\nModel request failed (502 from the provider). Retrying automatically (2/4)…\nEdit\nagent.html\nEdited.\n1 file changed\n+1\n−1\nUndo all\nKeep all\nagent.html\n+1\n−1\nDiff\nUndo\nKeep\nWrite relay.txt\nI write it.\nWrite\nrelay.txt\nRelay finished.\n1 file changed\n+1\n−0\nUndo all\nKeep all\nrelay.txt\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nCheck the calculator\nPreview\nError: Cannot read properties of undefined (reading 'replace')\nDone."
+			},
+			"pageErrors": [],
+			"seconds": 65
+		},
+		{
+			"id": "P2-02",
+			"title": "Wide tables and code in an answer scroll inside the chat",
+			"evidence": {
+				"wider": {
+					"page": 0,
+					"messages": 0,
+					"right": -57
+				},
+				"shot": "48-agent-table.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.1
+		},
+		{
+			"id": "SEC-3",
+			"title": "The API key is not readable in Kite's files",
+			"evidence": "searched 56 files",
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3
+		},
+		{
+			"id": "P2-03a",
+			"title": "Matcha is found, installed and used as the editor's theme",
+			"evidence": {
+				"found": "Matcha Theme | Calm green tea tones that are easy on the eyes. | Kite · v1.0.0 · Themes | Install",
+				"background": "rgb(26, 32, 27)",
+				"shots": [
+					"49-store-matcha.png",
+					"50-theme-page.png",
+					"51-matcha.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 38.8
+		},
+		{
+			"id": "P2-03b",
+			"title": "File Stats counts 10,000 lines right and can be turned off",
+			"evidence": {
+				"found": "File Stats | Lines, code lines, words, characters and reading time for the file or selection. | Kite · v1.0.1 · Tools | Install",
+				"said": "ten-thousand.txt Lines 10,000 Code lines 10,000 Comment lines 0 Blank lines 0 Words 10,000 Characters 48,894 Without spaces 38,894 Size (bytes) 48,894 Longest line 5 Reading time (min) 45 OK",
+				"afterTurningOff": "gone",
+				"shots": [
+					"52-file-stats.png",
+					"53-file-stats-off.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 35.4
+		},
+		{
+			"id": "UI-1",
+			"title": "Every page opens and fits the screen",
+			"status": "FAIL",
+			"evidence": "Error: settings: 2 pages are open: AI Agent,Settings\n    at visit (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:105:10)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:73:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:55:17)",
+			"scene": {
+				"pages": [
+					"AI Agent",
+					"Settings"
+				],
+				"prompts": [],
+				"file": "ten-thousand.txt"
+			},
+			"pageErrors": [],
+			"seconds": 2.1
+		},
+		{
+			"id": "UI-2",
+			"title": "Every page fits with large text (1.3)",
+			"evidence": {
+				"opened": {
+					"settings": "Settings",
+					"ai-settings": "AI Agent",
+					"ai-cloud": "Kite Cloud",
+					"offline-ai": "Offline AI",
+					"about": "About",
+					"help": "Help",
+					"problems": "Problems",
+					"file_browser": "File Browser",
+					"dev-tools": "Dev Tools",
+					"builtin-extensions": "Built-in extensions (25)"
+				},
+				"shots": [
+					"54-large-settings.png",
+					"55-large-ai-settings.png",
+					"56-large-ai-cloud.png",
+					"57-large-offline-ai.png",
+					"58-large-about.png",
+					"59-large-help.png",
+					"60-large-problems.png",
+					"61-large-file_browser.png",
+					"62-large-dev-tools.png",
+					"63-large-builtin-extensions.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1155:25)\n    at Object.pop (https://localhost/build/main.js:53601:17)\n    at <anonymous>:14:97\n    at <anonymous>:15:3"
+			],
+			"seconds": 36.3
+		},
+		{
+			"id": "UI-3",
+			"title": "Rotates and comes back",
+			"evidence": {
+				"wide": [
+					802,
+					345
+				],
+				"sameText": true,
+				"shot": "64-landscape.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.4
+		},
+		{
+			"id": "UI-4",
+			"title": "Kite Cloud page reads the state of the live server",
+			"evidence": {
+				"said": "Kite Cloud\n\nUse Kite Agent without bringing your own API key. Usage and limits are shown below.\n\nKite Cloud could not be reached. Check your connection.\n\nTry again\nYour own key\nAvailable now\nFree\nOpenAI, Claude, Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI\nLocal models with Ollama\nKeys stay on your device\nYour provider bills you directly\nSet up your key\n\nNo payment is collected in this version.",
+				"shot": "65-kite-cloud.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 60.6
+		},
+		{
+			"id": "LIFE-1",
+			"title": "Unsaved text and settings survive a killed app",
+			"evidence": {
+				"unsavedKept": true,
+				"provider": "custom",
+				"shot": "66-after-kill.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.5
+		},
+		{
+			"id": "LIFE-2",
+			"title": "The API key still works after the restart",
+			"evidence": {
+				"requestHadTheKey": true
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.8
+		},
+		{
+			"id": "LIFE-3",
+			"title": "An installed theme is still used after the restart",
+			"evidence": {
+				"theme": "kite-matcha",
+				"background": "rgb(26, 32, 27)",
+				"shot": "67-matcha-after-restart.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.2
+		},
+		{
+			"id": "NET-1",
+			"title": "Without internet Kite starts, edits, saves and says what is wrong",
+			"evidence": {
+				"waitedMs": 1811,
+				"online": false,
+				"asked": "",
+				"saved": "// offline",
+				"cloudSays": "// offline",
+				"shot": "68-offline.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.1
+		},
+		{
+			"id": "PERM-1",
+			"title": "Without storage access Kite says which switch to turn on",
+			"evidence": {
+				"said": "Error\nAndroid does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.\nError details\nOK",
+				"afterAllowing": 9,
+				"shot": "69-no-storage-access.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 22.5
+		},
+		{
+			"id": "DISK-1",
+			"title": "A save on a full phone fails loudly and keeps the old file",
+			"evidence": {
+				"said": "Error | There isn't enough storage space left on this device. | Error details | OK",
+				"stillUnsaved": true,
+				"textLength": 32023893,
+				"shot": "70-phone-full.png",
+				"free": "/dev/block/dm-40   6082144 5939864        68 100% /data/user/0",
+				"sameFile": true,
+				"savedAfterwards": 32023893
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.3
+		}
+	]
+}
