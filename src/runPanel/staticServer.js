@@ -1,5 +1,8 @@
 import fsOperation from "fileSystem";
 import mimeType from "mime-types";
+import intoHead from "preview/intoHead";
+import problems from "preview/problems";
+import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
 import hasTraversalSegment from "utils/hasTraversalSegment";
 import Url from "utils/Url";
 
@@ -63,7 +66,7 @@ export default function startStaticServer(rootUrl, port, onLog) {
 		}
 	});
 
-	async function respond(server, { requestId, path }) {
+	async function respond(server, { requestId, path, query }) {
 		const send = (data) =>
 			server.send(
 				requestId,
@@ -79,6 +82,11 @@ export default function startStaticServer(rootUrl, port, onLog) {
 			send({ status: 400, body: "Bad path" });
 			return;
 		}
+		if (relative === PROBLEM_ROUTE) {
+			problems.report(rootUrl, query);
+			send({ status: 200, body: "" });
+			return;
+		}
 		if (hasTraversalSegment(relative)) {
 			send({ status: 403, body: "Forbidden" });
 			return;
@@ -92,6 +100,13 @@ export default function startStaticServer(rootUrl, port, onLog) {
 			}
 			const type = mimeType.lookup(relative) || "application/octet-stream";
 			const header = TEXT.test(type) ? `${type}; charset=utf-8` : type;
+			if (type === "text/html") {
+				problems.pageLoaded(rootUrl, relative);
+				const page = await fsOperation(url).readFile("utf-8");
+				const body = intoHead(page, reporterTag("kite-preview"));
+				send({ status: 200, body, headers: { "Content-Type": header } });
+				return;
+			}
 			if (/^file:/.test(url)) {
 				send({ status: 200, path: url, headers: { "Content-Type": header } });
 				return;

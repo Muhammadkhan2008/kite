@@ -11,15 +11,23 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The last discard can be undone. Creating a repository, branches and history are there too.
 - Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
 
+### Preview errors (new)
+- When a previewed page throws an error, rejects a promise or cannot load a file, it shows on the **Problems** page with file and line.
+- Tap it to open the file at that line, or tap **Fix with agent** to hand over the whole list.
+- Works for Run (▶) and for static files started in the Run panel. The list of a page is cleared when it loads again.
+- Pages without a `<head>` keep their layout in the preview: Kite no longer puts its script in front of the DOCTYPE.
+
 ### Kite Cloud
 - The app now connects to Kite's own server: sign in on the Kite Cloud page and use the agent without your own key. The page says when the service is not open yet.
 - Announcements and planned maintenance show above the chat. You can close an announcement; it does not come back.
 - Shows your plan, what is left today and when it resets. Each problem has its own clear message.
 - A lost connection does not count a request twice, and Stop frees your place at once.
 - Ask mode with Kite Cloud no longer shows an empty answer.
+- When the server is still starting, the app says so and waits up to 90 seconds instead of failing. A dropped connection no longer ends the sign-in.
 
 ### Safer
 - API keys, access tokens and the Kite Cloud sign-in are now **encrypted with the Android Keystore**. Keys from older versions move over by themselves.
+- A phone whose secure storage opens slowly no longer looks as if its keys are gone.
 - Kite's data is left out of Android's cloud backup.
 - Key files that a killed command left behind are removed at the next start.
 - The agent asks every time, also in Full auto, before commands that stop programs by name, delete outside the project, force-push, reset or run a script from the internet.
@@ -33,6 +41,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Restart keeps the tab's name and place. Panel tabs and full-screen terminals have different names.
 - The paste dialog names the target, shows the text and never presses Enter.
 - Hiding the panel does not open the keyboard.
+
+### Easier to read
+- Status colours, faded texts and buttons on the Settings, About, Kite Cloud and Source control pages have enough contrast in light and dark themes.
 
 ## v1.7.0
 

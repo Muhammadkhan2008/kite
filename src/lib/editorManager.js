@@ -116,6 +116,7 @@ import SideButton, { sideButtonContainer } from "components/sideButton";
 import keyboardHandler, { keydownState } from "handlers/keyboard";
 import scrollTabListOnWheel from "handlers/tabListWheel";
 import { animate } from "motion";
+import previewProblems from "preview/problems";
 import config from "./config";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
 import openFile from "./openFile";
@@ -307,6 +308,7 @@ async function EditorManager($header, $body) {
 			acode.exec("open", "problems");
 		},
 	});
+	previewProblems.onChange(() => toggleProblemButton());
 
 	function createEditorContainer() {
 		const $el = <div className="editor-container"></div>;
@@ -5245,7 +5247,9 @@ async function EditorManager($header, $body) {
 			return;
 		}
 
-		const hasProblems = manager.files.some((file) => fileHasProblems(file));
+		const hasProblems =
+			previewProblems.list.length > 0 ||
+			manager.files.some((file) => fileHasProblems(file));
 		if (hasProblems) {
 			problemButton.show();
 		} else {

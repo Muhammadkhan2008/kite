@@ -10,6 +10,9 @@ import mimeType from "mime-types";
 import mustache from "mustache";
 import browser from "native/browser";
 import openMarkdownPreview from "pages/markdownPreview";
+import intoHead from "preview/intoHead";
+import previewProblems from "preview/problems";
+import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
 import hasTraversalSegment from "utils/hasTraversalSegment";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
@@ -223,8 +226,16 @@ async function run(
 
 		const ext = Url.extname(reqPath);
 		let url = null;
+		if (!ext || /^\.html?$/i.test(ext)) {
+			previewProblems.pageLoaded(pathName, reqPath);
+		}
 
 		switch (reqPath) {
+			case PROBLEM_ROUTE:
+				if (!isConsole) previewProblems.report(pathName, req.query);
+				sendText("", reqId, "text/plain");
+				break;
+
 			case CONSOLE_SCRIPT:
 				if (
 					isConsole ||
@@ -444,8 +455,9 @@ async function run(
 	 * @param {string} id
 	 */
 	function sendHTML(text, id) {
-		const js = `<!-- Injected code, this is not present in original code --><meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-    <script class="${uuid}">window.__consoleWorkerScript = "/${CONSOLE_WORKER_SCRIPT}";</script>
+		const js =
+			`<!-- Injected code, this is not present in original code --><meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    ${reporterTag(uuid)}<script class="${uuid}">window.__consoleWorkerScript = "/${CONSOLE_WORKER_SCRIPT}";</script>
     <script class="${uuid}" src="/${CONSOLE_SCRIPT}" crossorigin="anonymous"></script>
     <script class="${uuid}">
       if(window.eruda){
@@ -474,17 +486,11 @@ async function run(
         var scripts = document.querySelectorAll('.${uuid}');
         scripts.forEach(function(el){document.head.removeChild(el)});
       }, 0);
-    </script><!-- Injected code, this is not present in original code -->`;
+    </script><!-- Injected code, this is not present in original code -->`
+				// One line, so errors in the page keep their real line numbers.
+				.replace(/\s*\n\s*/g, " ");
 		text = text.replace(/><\/script>/g, ' crossorigin="anonymous"></script>');
-		const part = text.split("<head>");
-		if (part.length === 2) {
-			text = `${part[0]}<head>${js}${part[1]}`;
-		} else if (/<html>/i.test(text)) {
-			text = text.replace("<html>", `<html><head>${js}</head>`);
-		} else {
-			text = `<head>${js}</head>` + text;
-		}
-		sendText(text, id);
+		sendText(intoHead(text, js), id);
 	}
 
 	/**

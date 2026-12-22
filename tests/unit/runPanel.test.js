@@ -6,13 +6,16 @@ const listening = vi.hoisted(() => new Set());
 const procs = vi.hoisted(() => new Map());
 
 vi.mock("lib/kiteOpen", () => ({ openRequestReader: () => (text) => text }));
+vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("fileSystem", () => ({
 	default: (url) => ({
 		stat: async () => ({ isDirectory: !/\.\w+$/.test(url) }),
-		readFile: async () => "<h1>नमस्ते</h1>",
+		readFile: async () =>
+			'<!DOCTYPE html>\n<html lang="ur">\n<h1>नमस्ते سلام</h1>',
 	}),
 }));
 
+const { default: problems } = await import("preview/problems");
 const { default: servers } = await import("runPanel/servers");
 const { serverPort } = await import("runPanel/tasks");
 
@@ -179,14 +182,39 @@ describe("Run panel servers", () => {
 		});
 		expect(server.status).toBe("ready");
 		expect(Executor.BackgroundExecutor.start).not.toHaveBeenCalled();
-		await handler({ requestId: "1", path: "/" });
+		await handler({ requestId: "1", path: "/style.css" });
 		await handler({ requestId: "2", path: "/../secret" });
 		expect(sent[0]).toMatchObject({
 			status: 200,
-			path: "file:///sdcard/shop/index.html",
-			headers: { "Content-Type": "text/html; charset=utf-8" },
+			path: "file:///sdcard/shop/style.css",
+			headers: { "Content-Type": "text/css; charset=utf-8" },
 		});
 		expect(sent[1].status).toBe(403);
+		await handler({ requestId: "3", path: "/" });
+		expect(sent[2]).toMatchObject({
+			status: 200,
+			headers: { "Content-Type": "text/html; charset=utf-8" },
+		});
+		expect(sent[2].body).toMatch(
+			/^<!DOCTYPE html>\n<html lang="ur"><head><script/,
+		);
+		expect(sent[2].body).toContain("<h1>नमस्ते سلام</h1>");
+		await handler({
+			requestId: "4",
+			path: "/__kite_problem",
+			query: encodeURIComponent(
+				'{"message":"boom","page":"/","file":"/app.js","line":2,"column":1}',
+			),
+		});
+		expect(problems.list).toEqual([
+			expect.objectContaining({
+				root: "file:///sdcard/shop",
+				path: "app.js",
+				line: 2,
+			}),
+		]);
+		await handler({ requestId: "5", path: "/index.html" });
+		expect(problems.list).toEqual([]);
 		expect(await servers.stop(server.id)).toBe(true);
 	});
 

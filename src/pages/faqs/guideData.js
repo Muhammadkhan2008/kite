@@ -60,7 +60,9 @@ Language servers give completion and diagnostics for JavaScript, TypeScript, HTM
 	},
 	{
 		q: "Preview and run",
-		a: `Open an HTML or Markdown file and press **Run** (▶). For servers, start one in the terminal, for example \`python3 -m http.server 8080\` or \`npm run dev\`, then open \`http://localhost:8080\` in the preview.`,
+		a: `Open an HTML or Markdown file and press **Run** (▶). For servers, start one in the terminal, for example \`python3 -m http.server 8080\` or \`npm run dev\`, then open \`http://localhost:8080\` in the preview.
+
+If a page you run from Kite has an error, it shows on the **Problems** page: tap it to open the line, or tap **Fix with agent**.`,
 	},
 	{
 		q: "Git, SFTP and FTP",

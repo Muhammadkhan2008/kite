@@ -5,12 +5,14 @@ import Page from "components/page";
 import actionStack from "lib/actionStack";
 import EditorFile from "lib/editorFile";
 import helpers from "utils/helpers";
+import previewProblems from "./previewProblems";
 
 export default function Problems() {
 	const $page = Page(strings["problems"]);
 	/**@type {EditorFile[]} */
 	const files = editorManager.files;
-	const $content = <div id="problems"></div>;
+	const preview = previewProblems(() => $page.hide());
+	const $content = <div id="problems">{preview.$el}</div>;
 
 	files.forEach((file) => {
 		if (file.type !== "editor") return;
@@ -54,6 +56,7 @@ export default function Problems() {
 	helpers.showAd();
 
 	$page.onhide = function () {
+		preview.stop();
 		actionStack.remove("problems");
 	};
 

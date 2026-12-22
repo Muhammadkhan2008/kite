@@ -2,6 +2,47 @@
   height: 100%;
   width: 100%;
 
+  .preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    button {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--button-background-color);
+      color: var(--button-text-color);
+      font: inherit;
+      font-weight: 600;
+
+      &.secondary {
+        border-color: var(--border-color);
+        background: transparent;
+        color: var(--primary-text-color);
+      }
+    }
+  }
+
+  button.problem {
+    width: 100%;
+    min-height: 44px;
+    border-width: 0 0 1px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+
+    small {
+      display: block;
+      margin-top: 2px;
+      color: var(--secondary-text-color);
+      overflow-wrap: anywhere;
+    }
+  }
+
   .single-file {
     padding: 10px;
     box-sizing: border-box;
