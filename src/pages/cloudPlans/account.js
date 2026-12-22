@@ -191,7 +191,7 @@ export default function cloudAccount() {
 			<button type="button" className="secondary" onclick={signOut}>
 				Sign out
 			</button>,
-			<button type="button" className="danger" onclick={remove}>
+			<button type="button" className="secondary danger" onclick={remove}>
 				Delete account and data
 			</button>,
 		];

@@ -172,8 +172,9 @@
     align-self: flex-start;
     border: none;
     background: none;
+    min-height: 32px;
     padding: 4px 2px;
-    color: var(--active-color);
+    color: var(--link-text-color);
     font-size: 13px;
   }
 

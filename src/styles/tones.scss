@@ -1,0 +1,10 @@
+/// A status colour that stays readable on light and dark themes: half of it
+/// is the theme's own text colour. Old WebViews get the plain colour.
+@mixin tone($color) {
+  color: $color;
+  color: color-mix(in srgb, #{$color} 50%, var(--primary-text-color));
+}
+
+$good: rgb(40, 200, 120);
+$warn: rgb(255, 170, 0);
+$bad: rgb(248, 60, 50);

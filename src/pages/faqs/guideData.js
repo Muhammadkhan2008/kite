@@ -24,7 +24,7 @@ Tap a tool card to see the full diff or command output. Press **Stop** to end a 
 		q: "AI providers and keys",
 		a: `Supported: Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek, Mistral, xAI and any OpenAI-compatible server (for example a local Ollama).
 
-Keys are saved only on this device. They are not stored in settings backups and are sent only to the provider you chose. Kite does not charge for anything; your provider bills you directly. **Kite Cloud** (one subscription, no keys) is coming soon.`,
+Keys are saved only on this device. They are not stored in settings backups and are sent only to the provider you chose. Kite does not charge for anything; your provider bills you directly. **Kite Cloud** lets you use the agent without a key: sign in under Settings › AI Agent › Kite Cloud.`,
 	},
 	{
 		q: "Alpine Linux terminal",

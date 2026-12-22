@@ -1,3 +1,5 @@
+@use "../../styles/tones.scss" as *;
+
 .cloud-plans {
   padding: 16px;
   display: flex;
@@ -51,17 +53,16 @@
       padding: 3px 8px;
       border-radius: 999px;
       background: rgba(255, 170, 0, 0.18);
-      color: rgb(255, 170, 0);
+      @include tone($warn);
       font-weight: 600;
 
       &.ok {
         background: rgba(40, 200, 120, 0.18);
-        color: rgb(40, 200, 120);
+        @include tone($good);
       }
     }
 
     .plan-price {
-      opacity: 0.75;
       margin: 4px 0 8px;
     }
 
@@ -107,7 +108,6 @@
 
   .cloud-note {
     font-size: 0.75rem;
-    opacity: 0.6;
     text-align: center;
   }
 
@@ -209,7 +209,7 @@
   }
 
   .cloud-using {
-    color: rgb(40, 200, 120);
+    @include tone($good);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -233,9 +233,15 @@
     gap: 8px;
     margin-top: 10px;
 
-    .danger {
-      color: #f85149;
-      border-color: #f85149;
+    button.secondary.danger {
+      border-color: currentColor;
+      @include tone($bad);
     }
+  }
+
+  [data-card="sign-in"] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 }

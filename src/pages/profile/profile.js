@@ -1,4 +1,5 @@
 import "./profile.scss";
+import cloud from "ai/cloud";
 import aiConfig from "ai/config";
 import providers from "ai/providers";
 import Page from "components/page";
@@ -104,17 +105,22 @@ function planCard() {
 		<div className="profile-cloud">
 			<div>
 				<strong>{brand.name} Cloud</strong>
-				<small>One plan, no API keys, agents and CLIs in the cloud.</small>
+				<small>Use the agent without your own API key.</small>
 			</div>
 			<button
 				type="button"
 				className="profile-soon"
 				onclick={() => acode.exec("open", "ai-cloud")}
 			>
-				Coming soon
+				{cloudState()}
 			</button>
 		</div>,
 	];
+}
+
+function cloudState() {
+	if (!cloud.isAvailable()) return "Coming soon";
+	return cloud.session() ? "Signed in" : "Open";
 }
 
 function providerList() {

@@ -1,4 +1,5 @@
 import { openAgent } from "ai/chatPanel";
+import cloud from "ai/cloud";
 import createComposer from "ai/composer";
 import aiConfig from "ai/config";
 import builtins from "builtins";
@@ -196,9 +197,12 @@ function createWelcomeContent() {
 				>
 					<div>
 						<strong>
-							{brand.name} Cloud <span className="soon-badge">Coming soon</span>
+							{brand.name} Cloud
+							{!cloud.isAvailable() && (
+								<span className="soon-badge">Coming soon</span>
+							)}
 						</strong>
-						<small>No API key needed · bigger models · synced tasks</small>
+						<small>Use the agent without your own API key</small>
 					</div>
 					<span className="icon arrow_forward"></span>
 				</div>

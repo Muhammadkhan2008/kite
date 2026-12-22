@@ -194,11 +194,12 @@
   }
 
   .soon-badge {
+    margin-left: 6px;
     padding: 2px 7px;
     border-radius: 999px;
     font-size: 10.5px;
     font-weight: 500;
-    color: var(--active-color);
+    color: var(--link-text-color);
     border: 1px solid color-mix(in srgb, var(--active-color) 40%, transparent);
   }
 

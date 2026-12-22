@@ -1,3 +1,5 @@
+@use "../../styles/tones.scss" as *;
+
 .container.source-control {
   display: flex;
   flex-direction: column;
@@ -133,16 +135,16 @@
     flex: none;
     width: 14px;
     font-weight: 700;
-    color: #d29922;
+    @include tone($warn);
 
     &[data-letter="A"],
     &[data-letter="?"] {
-      color: #3fb950;
+      @include tone($good);
     }
 
     &[data-letter="D"],
     &[data-letter="U"] {
-      color: #f85149;
+      @include tone($bad);
     }
   }
 

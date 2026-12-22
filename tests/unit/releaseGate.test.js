@@ -54,6 +54,22 @@ describe("what a public build must keep", () => {
 		);
 	});
 
+	it("names the Alpine system and native programs inside the APK", () => {
+		const list = read("licenses/android-libraries.md");
+		for (const part of [
+			"Alpine Linux 3.21.0",
+			"BusyBox",
+			"apk-tools",
+			"musl",
+			"OpenSSL",
+			"libproot.so",
+			"libaxs.so",
+			"talloc",
+		]) {
+			expect(list).toContain(part);
+		}
+	});
+
 	it("lists the licence of every npm package the app may contain", () => {
 		const text = require("../../dev/webLicenses")();
 		const { dependencies } = JSON.parse(read("package.json"));

@@ -1,3 +1,5 @@
+@use "../../styles/tones.scss" as *;
+
 .git-diff {
   color: var(--primary-text-color);
 
@@ -21,11 +23,11 @@
   }
 
   .gd-add {
-    color: #3fb950;
+    @include tone($good);
   }
 
   .gd-del {
-    color: #f85149;
+    @include tone($bad);
   }
 
   button {

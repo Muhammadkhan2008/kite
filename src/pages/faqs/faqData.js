@@ -32,8 +32,8 @@ export default [
 		a: "Open the **Extensions** panel in the sidebar. Built-in extensions can be turned on and off. To add one from GitHub, tap **Install from GitHub or URL** and paste a repository like `owner/repo` or a link to a `.zip`.",
 	},
 	{
-		q: "Is the cloud subscription available?",
-		a: "Not yet. Kite Cloud is coming soon. Until then everything runs with your own API key, and nothing is charged by Kite.",
+		q: "What is Kite Cloud?",
+		a: "A way to use the agent without your own API key. Open Settings › AI Agent › Kite Cloud and sign in. The page shows your plan, today's use and when it resets. While the service is paused or being set up it says so, and your own API key keeps working. No payment is collected.",
 	},
 	{
 		q: "How do I change the theme?",
