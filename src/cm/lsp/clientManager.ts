@@ -12,6 +12,7 @@ import { getIndentUnit, indentUnit } from "@codemirror/language";
 import { EditorState, Extension, Facet, MapMode } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import lspStatusBar from "components/lspStatusBar";
+import DOMPurify from "dompurify";
 import notificationManager from "lib/notificationManager";
 import Uri from "utils/Uri";
 import Url from "utils/Url";
@@ -1016,6 +1017,13 @@ export class LspClientManager {
 		if (!clientConfig.highlightLanguage) {
 			clientConfig.highlightLanguage = resolveLspHoverHighlightLanguage;
 		}
+
+		// Documentation comes from comments in whatever code is open. Unclean, an
+		// <img onerror> in a cloned project would run inside the app on hover.
+		clientConfig.sanitizeHTML = (html) =>
+			DOMPurify.sanitize(html, {
+				FORBID_TAGS: ["style", "form", "input", "button"],
+			});
 
 		let transportHandle: TransportHandle | undefined;
 		let client: ExtendedLSPClient | undefined;

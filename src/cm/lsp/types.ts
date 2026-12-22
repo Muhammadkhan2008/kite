@@ -265,6 +265,7 @@ export interface KiteClientConfig {
 	rootUri?: string;
 	timeout?: number;
 	highlightLanguage?: (name: string) => Language | null;
+	sanitizeHTML?: (html: string) => string;
 }
 
 export interface LanguageResolverContext {

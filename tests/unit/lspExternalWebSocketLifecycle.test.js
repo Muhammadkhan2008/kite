@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 
+import { LSPPlugin } from "@acode.app/lsp-client";
 import { StateEffect } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import DOMPurify from "dompurify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const registry = vi.hoisted(() => ({ servers: [] }));
@@ -16,6 +18,10 @@ vi.mock("cm/lsp/serverRegistry", () => ({
 					server.enabled !== false && server.languages.includes(languageId),
 			),
 	},
+}));
+
+vi.mock("dompurify", () => ({
+	default: { sanitize: vi.fn((html) => html) },
 }));
 
 vi.mock("components/lspStatusBar", () => ({
@@ -43,6 +49,7 @@ vi.mock("lib/settings", () => ({
 vi.mock("cm/lsp/diagnostics", () => ({
 	clearDiagnosticsEffect: StateEffect.define(),
 	disposePullDiagnostics: vi.fn(),
+	forgetPullDiagnostics: vi.fn(),
 	lspDiagnosticsAutoSyncExtension: () => [],
 }));
 
@@ -214,6 +221,26 @@ describe("LSP client idle lifecycle", () => {
 			dataSupport: true,
 			resolveSupport: { properties: ["edit"] },
 		});
+	});
+
+	it("does not run code from the documentation of the project's code", async () => {
+		manager = new LspClientManager();
+		const extensions = await manager.getExtensionsForFile({
+			uri: "file:///workspace/main.rs",
+			rootUri: "file:///workspace",
+			languageId: LANGUAGE_ID,
+			view,
+		});
+		view.dispatch({ effects: StateEffect.appendConfig.of(extensions) });
+		const [{ client }] = manager.getActiveClients();
+		// DOMPurify needs a real browser; here only that nothing gets past it.
+		DOMPurify.sanitize.mockReturnValueOnce("clean");
+		const html = LSPPlugin.get(view, client).docToHTML({
+			kind: "markdown",
+			value: '**Adds** <img src="x" onerror="steal()">',
+		});
+		expect(DOMPurify.sanitize.mock.calls[0][0]).toContain("onerror");
+		expect(html).toBe("clean");
 	});
 
 	it("reuses an external WebSocket client when a file attaches during the grace period", async () => {
