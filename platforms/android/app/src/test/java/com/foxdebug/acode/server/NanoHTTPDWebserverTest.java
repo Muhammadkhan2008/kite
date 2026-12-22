@@ -7,13 +7,18 @@ import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
+import fi.iki.elonen.NanoHTTPD.IHTTPSession;
+import fi.iki.elonen.NanoHTTPD.Method;
+import fi.iki.elonen.NanoHTTPD.Response;
 import java.io.File;
 import java.io.InputStream;
+import java.lang.reflect.Proxy;
 import java.net.HttpURLConnection;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
@@ -131,6 +136,24 @@ public class NanoHTTPDWebserverTest {
         arrived.get(5, TimeUnit.SECONDS);
         server.stop();
         assertNotNull(result.get(5, TimeUnit.SECONDS));
+    }
+
+    // A client asks again when its connection ends, and that can slip in while the port closes.
+    @Test
+    public void refusesARequestThatComesAfterItStopped() throws Exception {
+        server.onRequestCallbackContext = callback(request -> null);
+        server.stop();
+        IHTTPSession late = (IHTTPSession) Proxy.newProxyInstance(
+            getClass().getClassLoader(),
+            new Class<?>[] { IHTTPSession.class },
+            (session, method, arguments) -> switch (method.getName()) {
+                case "getHeaders" -> Map.of();
+                case "getMethod" -> Method.POST;
+                case "getUri" -> "/mcp";
+                default -> null;
+            });
+        Response response = CompletableFuture.supplyAsync(() -> server.serve(late)).get(5, TimeUnit.SECONDS);
+        assertEquals(503, response.getStatus().getRequestStatus());
     }
 
     private interface Handler<T> {

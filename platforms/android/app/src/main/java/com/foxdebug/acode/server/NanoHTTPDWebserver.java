@@ -32,6 +32,7 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
   private static final long MAX_BODY = 8 * 1024 * 1024;
 
   private final Map<String, CompletableFuture<JSONObject>> waiting = new ConcurrentHashMap<>();
+  private volatile boolean stopped;
   public volatile Callback onRequestCallbackContext;
   Context context;
 
@@ -234,6 +235,7 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
 
   @Override
   public void stop() {
+    stopped = true;
     super.stop();
     for (CompletableFuture<JSONObject> request : waiting.values()) {
       request.cancel(true);
@@ -252,6 +254,8 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
     CompletableFuture<JSONObject> answer = new CompletableFuture<>();
     waiting.put(requestId, answer);
     try {
+      // Clients ask again when their connection ends: that request came after stop() looked.
+      if (stopped) return plain(Response.Status.SERVICE_UNAVAILABLE, "Stopped");
       Payload request = new Payload(
         Payload.Status.OK,
         this.createJSONRequest(requestId, session)
