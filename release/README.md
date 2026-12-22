@@ -55,6 +55,6 @@ to a release-signed build in place, so the move is a one-time reinstall:
    Note your API keys (they are never in backups).
 2. Uninstall the old Kite. (App-private data, the Alpine setup and keys
    saved in the app are removed.)
-3. Install Kite 1.7.0. Settings › **Backup & restore** › Restore the backup, re-enter API
+3. Install the newest Kite. Settings › **Backup & restore** › Restore the backup, re-enter API
    keys, and let the terminal install Alpine again on first use.
 4. From then on, updates install in place from inside the app.

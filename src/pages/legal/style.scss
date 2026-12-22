@@ -1,0 +1,74 @@
+.legal-page {
+  box-sizing: border-box;
+  max-width: 800px;
+  margin: auto;
+  padding: 8px 16px 40px;
+  color: var(--primary-text-color);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--link-text-color);
+  }
+
+  .legal-body table {
+    display: block;
+    border-collapse: collapse;
+
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      border: 0;
+      padding: 0;
+      background: none;
+    }
+
+    tr {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td:first-child {
+      font-weight: 600;
+    }
+
+    td:not(:first-child) {
+      font-size: 0.85em;
+      opacity: 0.8;
+    }
+  }
+
+  .legal-texts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    h2 {
+      margin: 24px 0 4px;
+      font-size: 1.1rem;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+    }
+  }
+
+  .legal-full {
+    margin: 0;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+}

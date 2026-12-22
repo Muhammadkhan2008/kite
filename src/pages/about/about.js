@@ -51,6 +51,16 @@ export default function AboutInclude() {
 								},
 							},
 				)}
+				{legalLink(
+					"Privacy",
+					"security",
+					"What stays here and what leaves the phone",
+				)}
+				{legalLink(
+					"Open-source licences",
+					"document-text",
+					"The projects Kite contains",
+				)}
 			</div>
 		</main>
 	);
@@ -71,4 +81,26 @@ export default function AboutInclude() {
 
 	app.append($page);
 	helpers.showAd();
+}
+
+function legalLink(title, icon, text) {
+	return (
+		<button
+			type="button"
+			className="info-item"
+			onclick={async () => {
+				const { privacy, licences } = await import("pages/legal");
+				if (title === "Privacy") privacy();
+				else licences();
+			}}
+		>
+			<div className="info-item-icon">
+				<span className={`icon ${icon}`}></span>
+			</div>
+			<div className="info-item-text">
+				{title}
+				<div className="info-item-subtext">{text}</div>
+			</div>
+		</button>
+	);
 }

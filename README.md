@@ -8,7 +8,7 @@
 
 Describe what you want to build. The Kite agent plans it, creates and edits
 the files, runs commands in Alpine Linux and shows every step so you stay in
-control. Bring your own API key; nothing is charged by Kite.
+control. Bring your own API key or sign in to Kite Cloud; nothing is charged by Kite.
 
 ## Features
 
@@ -28,8 +28,18 @@ sidebar; replies stream back from the CLI running in the open folder.
 
 ### Bring your own key
 OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Ollama
-and any OpenAI-compatible server. Keys are stored only on the device, never in
-settings files or backups. **Kite Cloud** (subscription) is coming soon.
+and any OpenAI-compatible server. Keys are encrypted with the Android Keystore and
+never go to settings files or backups. See [PRIVACY.md](PRIVACY.md).
+
+### Kite Cloud
+Use the agent without your own key: sign in on the Kite Cloud page, which also says
+when the service is not open. The server is in
+[`cloud/`](cloud/README.md); its owner manages model providers, plans, users and
+limits on its `/admin` page.
+
+### Source control
+Changed files, partial staging, commit, branches, conflicts, pull and push from the
+sidebar, with Git in Alpine.
 
 ### Editor
 - CodeMirror 6 editor with LSP, multi-cursor, search across files, SFTP/FTP and a web preview.
@@ -72,6 +82,8 @@ unit tests and `npx biome check src tests` checks formatting.
 | Path | What it holds |
 | --- | --- |
 | `src/agent/` | Agent loop, tools, provider adapters, workspace paths |
+| `src/git/`, `src/sidebarApps/git/` | Source control |
+| `cloud/` | Kite Cloud server and its admin page |
 | `src/ai/` | Providers, BYOK config, streaming client, agent panel, composer, timeline |
 | `src/builtins/` | Built-in extension loader and the extensions |
 | `src/sidebarApps/extensions/` | Extensions panel (built-in, store, installed) |

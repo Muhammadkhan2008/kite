@@ -1,5 +1,39 @@
 # Change Log
 
+## v1.0.0
+
+The first public release of Kite. It follows beta 1.7.0; the build number is 1042, so it installs over it as an update.
+
+### Source control (new)
+- A Git panel in the sidebar: changed files, branch, how far you are ahead or behind, commit, pull and push.
+- Tap a file to see its changes, and stage, unstage or discard **one part** of it.
+- Conflicts are listed, and a file cannot be marked as resolved while the conflict marks are still in it.
+- The last discard can be undone. Creating a repository, branches and history are there too.
+- Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
+
+### Kite Cloud
+- The app now connects to Kite's own server: sign in on the Kite Cloud page and use the agent without your own key. The page says when the service is not open yet.
+- Announcements and planned maintenance show above the chat. You can close an announcement; it does not come back.
+- Shows your plan, what is left today and when it resets. Each problem has its own clear message.
+- A lost connection does not count a request twice, and Stop frees your place at once.
+- Ask mode with Kite Cloud no longer shows an empty answer.
+
+### Safer
+- API keys, access tokens and the Kite Cloud sign-in are now **encrypted with the Android Keystore**. Keys from older versions move over by themselves.
+- Kite's data is left out of Android's cloud backup.
+- Key files that a killed command left behind are removed at the next start.
+- The agent asks every time, also in Full auto, before commands that stop programs by name, delete outside the project, force-push, reset or run a script from the internet.
+- About has a **Privacy** page and the **open-source licences**.
+
+### Terminal
+- The first command in a new panel no longer loses the project folder.
+- If the shell never connects, Kite says that nothing was run instead of losing the command.
+- A tab that is closing says so. A shell the terminal server forgot, but that still runs, is no longer reported as stopped.
+- Closing a tab while its shell starts ends that shell. A stop that is not confirmed offers Check status and Retry.
+- Restart keeps the tab's name and place. Panel tabs and full-screen terminals have different names.
+- The paste dialog names the target, shows the text and never presses Enter.
+- Hiding the panel does not open the keyboard.
+
 ## v1.7.0
 
 Fixes from the tester's fourth review, a review card for the agent's edits, Kite Cloud, release signing and in-app updates.
@@ -205,9 +239,9 @@ Fixes from the tester's review of 1.3.0.
 - Release builds are no longer minified, so plugins and the native bridge always find what they look up.
 - Every remaining old-brand reference in the interface, notifications, terminal and Android code was replaced.
 
-## v1.0.0
+## First beta (1.0.0)
 
-The first release of Kite, an AI agent code editor for Android with a real Linux terminal.
+The first beta of Kite, an AI agent code editor for Android with a real Linux terminal.
 
 ### Agent
 - An AI agent that plans the work, creates and edits files in the open folder, searches the project and runs commands in the Alpine terminal.

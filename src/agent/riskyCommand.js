@@ -23,7 +23,7 @@ const RULES = [
 		"This can discard work for good.",
 	],
 	[
-		/\b(?:curl|wget)\b[^;&\n]*\|\s*(?:sudo\s+)?(?:ba|z|da|a)?sh\b/,
+		/\b(?:curl|wget)\b[^;&\n]*\|\s*(?:sudo\s+)?(?:bash|zsh|dash|ash|sh)\b/,
 		"This runs a script straight from the internet.",
 	],
 	[

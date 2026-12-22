@@ -2,6 +2,7 @@ const path = require('path');
 const { rspack } = require('@rspack/core');
 const { getAppConfig, getWebBundlePath, getAdConfig } = require('./dev/config');
 const StripSourceMapCommentsPlugin = require('./dev/stripSourceMapComments');
+const webLicenses = require('./dev/webLicenses');
 
 module.exports = (env, options) => {
   const { mode = 'development' } = options;
@@ -220,10 +221,13 @@ module.exports = (env, options) => {
           },
           { from: 'extensions/dist', to: 'extensions' },
           { from: 'src/res/favicon.ico', to: 'favicon.ico' },
-          // MIT notice for the Acode code Kite is built on; shipped, not shown.
+          // Notices of everything the app contains, see src/pages/legal.
           { from: 'license.txt', to: 'licenses/acode-mit.txt' },
+          { from: 'licenses/*LICENSE', to: 'licenses/[name].txt' },
+          { from: 'licenses/native-runtime-NOTICE', to: 'licenses/[name].txt' },
         ],
       }),
+      { apply: (compiler) => emitWebLicenses(compiler) },
       ...(variant === 'paid' ? [new rspack.NormalModuleReplacementPlugin(
         /^(?:\.\/|lib\/)(startAd|rewardedAd)(?:\.js)?$/,
         (resource) => {
@@ -255,3 +259,13 @@ module.exports = (env, options) => {
 
   return [main];
 };
+
+/** Adds licenses/web-packages.txt: the npm packages in the app. */
+function emitWebLicenses(compiler) {
+  compiler.hooks.thisCompilation.tap('WebLicenses', (compilation) => {
+    const stage = rspack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL;
+    compilation.hooks.processAssets.tap({ name: 'WebLicenses', stage }, () => {
+      compilation.emitAsset('licenses/web-packages.txt', new rspack.sources.RawSource(webLicenses()));
+    });
+  });
+}
