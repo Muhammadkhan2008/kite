@@ -15,6 +15,8 @@ import java.util.concurrent.atomic.AtomicReference;
 class ProcessServer extends WebSocketServer {
 
     private final String[] cmd;
+    /** Only the caller knows it; other apps can reach the port too. */
+    private final String path = "/" + TerminalKey.random();
     private final CountDownLatch readyLatch = new CountDownLatch(1);
     private final AtomicReference<Exception> startError = new AtomicReference<>();
 
@@ -40,6 +42,10 @@ class ProcessServer extends WebSocketServer {
         if (err != null) throw err;
     }
 
+    String address() {
+        return getPort() + path;
+    }
+
     @Override
     public void onStart() {
         readyLatch.countDown();
@@ -58,6 +64,10 @@ class ProcessServer extends WebSocketServer {
 
     @Override
     public void onOpen(WebSocket conn, ClientHandshake handshake) {
+        if (!path.equals(handshake.getResourceDescriptor())) {
+            conn.close(1008, "Wrong address");
+            return;
+        }
         try {
             Process process = new ProcessBuilder(cmd).redirectErrorStream(true).start();
             InputStream  stdout = process.getInputStream();

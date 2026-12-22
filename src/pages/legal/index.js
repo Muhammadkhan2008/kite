@@ -9,6 +9,7 @@ const TEXTS = [
 	["web-packages", "JavaScript packages"],
 	["acode-mit", "Editor code by Foxdebug (MIT)"],
 	["proot-LICENSE", "PRoot (GPL 2.0)"],
+	["axs-LICENSE", "AXS terminal server (MIT)"],
 	["talloc-LICENSE", "talloc and Synergy (LGPL 3.0)"],
 	["native-runtime-LICENSE", "Apache 2.0"],
 	["native-runtime-NOTICE", "Apache Cordova notice"],

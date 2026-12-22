@@ -1,5 +1,6 @@
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
+import { loadKey } from "lib/terminalKey";
 import { isBuiltinAlpineAccessible } from "../runtimeProviders";
 import {
 	checkServerInstallation,
@@ -149,6 +150,7 @@ export const builtinAlpineRuntimeProvider: LspRuntimeProvider = {
 	async start(server, context) {
 		const session = context.serverId || server.id;
 		const result = await ensureServerRunning(server, session);
+		await loadKey();
 		const transport = createTransport(server, {
 			...context,
 			dynamicPort: result.discoveredPort,

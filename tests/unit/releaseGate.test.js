@@ -70,6 +70,20 @@ describe("what a public build must keep", () => {
 		}
 	});
 
+	it("ships a terminal server that asks for a key, for every kind of phone", () => {
+		for (const abi of ["arm64-v8a", "armeabi-v7a", "x86_64"]) {
+			const file = path.join(
+				root,
+				`platforms/android/app/src/store/jniLibs/${abi}/libaxs.so`,
+			);
+			const bytes = readFileSync(file);
+			expect(bytes.includes("AXS_KEY_FILE")).toBe(true);
+			expect(bytes.includes("This server needs a key")).toBe(true);
+			// It must not replace itself with the original from GitHub.
+			expect(bytes.includes("/releases/latest")).toBe(false);
+		}
+	});
+
 	it("lists the licence of every npm package the app may contain", () => {
 		const text = require("../../dev/webLicenses")();
 		const { dependencies } = JSON.parse(read("package.json"));

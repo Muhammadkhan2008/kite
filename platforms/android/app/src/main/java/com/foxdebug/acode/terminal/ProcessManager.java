@@ -80,6 +80,7 @@ public class ProcessManager {
         env.put("ANDROID_TZ", tz.getID());
         
         env.put("FDROID", String.valueOf(isFdroidBuild()));
+        env.put("AXS_KEY_FILE", TerminalKey.file(context).getAbsolutePath());
 
         if (prootDebug) {
             env.put("PROOT_VERBOSE", "2");

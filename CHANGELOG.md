@@ -48,6 +48,10 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### Safer
 - API keys, access tokens and the Kite Cloud sign-in are now **encrypted with the Android Keystore**. Keys from older versions move over by themselves.
 - A phone whose secure storage opens slowly no longer looks as if its keys are gone.
+- **The terminal server asks for a key.** Before, any app on the phone, and any web page open in a browser, could run commands in Kite's terminal and read its files.
+- Native functions answer only Kite's own page. A web page the agent checks can no longer reach them.
+- Documentation from language servers is cleaned before it is shown: code hidden in a project's comments no longer runs in Kite.
+- A link on a web page can no longer install an extension without asking you.
 - Kite's data is left out of Android's cloud backup.
 - Key files that a killed command left behind are removed at the next start. They are no longer written to shared storage, which other apps could read on Android 10 and older.
 - New installs on Android 10 and older keep plugins, settings and unsaved text in private storage.

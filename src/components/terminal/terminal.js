@@ -19,6 +19,7 @@ import {
 import fonts from "lib/fonts";
 import platform from "lib/platform";
 import appSettings from "lib/settings";
+import { loadKey, withKey } from "lib/terminalKey";
 import { quotePosixShellArg } from "utils/shell";
 import LigaturesAddon from "./ligatures";
 import openTerminalLink from "./openTerminalLink";
@@ -779,6 +780,7 @@ export default class TerminalComponent {
 			// This is especially noticeable during a cold app start.
 			await this.waitForServerReady();
 
+			await loadKey();
 			if (this.disposed) throw cancelledStart();
 			const requestBody = {
 				cols: this.terminal.cols,
@@ -787,7 +789,7 @@ export default class TerminalComponent {
 
 			const response = await new Promise((resolve, reject) => {
 				Bridge.http.sendRequest(
-					`http://127.0.0.1:${this.options.port}/terminals`,
+					withKey(`http://127.0.0.1:${this.options.port}/terminals`),
 					{
 						method: "POST",
 						responseType: "text",
@@ -879,7 +881,10 @@ export default class TerminalComponent {
 
 		this.pid = pid;
 
-		const wsUrl = `ws://127.0.0.1:${this.options.port}/terminals/${pid}`;
+		await loadKey();
+		const wsUrl = withKey(
+			`ws://127.0.0.1:${this.options.port}/terminals/${pid}`,
+		);
 
 		await new Promise((resolve, reject) => {
 			const websocket = new WebSocket(wsUrl);
@@ -1184,7 +1189,9 @@ export default class TerminalComponent {
 		try {
 			await new Promise((resolve, reject) => {
 				Bridge.http.sendRequest(
-					`http://127.0.0.1:${this.options.port}/terminals/${this.pid}/resize`,
+					withKey(
+						`http://127.0.0.1:${this.options.port}/terminals/${this.pid}/resize`,
+					),
 					{
 						method: "POST",
 						serializer: "json",

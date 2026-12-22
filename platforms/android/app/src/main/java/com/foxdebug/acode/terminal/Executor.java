@@ -282,7 +282,7 @@ public class Executor extends Service {
                 ProcessServer server = new ProcessServer(port, cmd);
                 server.startAndAwait(); // blocks until onStart() fires — server is listening before port is returned
 
-                callbackContext.success(port);
+                callbackContext.success(server.address());
             } catch (Exception e) {
                 e.printStackTrace();
                 callbackContext.error("Failed to spawn process: " + e.getMessage());
@@ -291,6 +291,15 @@ public class Executor extends Service {
             return true;
         }
 
+
+        if (action.equals("terminalKey")) {
+            try {
+                callbackContext.success(TerminalKey.read(context));
+            } catch (Exception e) {
+                callbackContext.error("Failed to read the terminal's key: " + e.getMessage());
+            }
+            return true;
+        }
 
         if (action.equals("listAllProcesses")) {
             try {

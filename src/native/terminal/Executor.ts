@@ -33,8 +33,9 @@ class Executor {
 		onError?: (error: unknown) => void,
 	) {
 		exec(
-			(port) => {
-				const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+			// "<port>/<secret>" on Android
+			(address) => {
+				const socket = new WebSocket(`ws://127.0.0.1:${address}`);
 				socket.binaryType = "arraybuffer";
 				socket.onopen = () => callback(socket);
 				socket.onerror = (event) => onError?.(event);
@@ -84,6 +85,10 @@ class Executor {
 	}
 	async isRunning(id: string) {
 		return (await this.call<string>("isRunning", [id])) === "running";
+	}
+	/** What the local terminal server asks for, see lib/terminalKey. */
+	terminalKey() {
+		return this.call<string>("terminalKey");
 	}
 	async listProcesses() {
 		return (await this.call<ProcessInfo[]>("listProcesses")).map((process) => ({

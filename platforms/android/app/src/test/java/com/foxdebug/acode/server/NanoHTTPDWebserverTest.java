@@ -9,6 +9,7 @@ import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
@@ -68,10 +69,13 @@ public class NanoHTTPDWebserverTest {
     @Test
     public void refusesAHugeBodyWithoutReadingIt() throws Exception {
         answerWith(request -> new JSONObject().put("status", 200));
-        HttpURLConnection connection = open();
-        connection.setFixedLengthStreamingMode(9L * 1024 * 1024);
-        connection.getOutputStream().flush();
-        assertEquals(413, connection.getResponseCode());
+        try (Socket socket = new Socket("127.0.0.1", server.getListeningPort())) {
+            socket.setSoTimeout(5000);
+            socket.getOutputStream().write(("POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                + "Content-Type: application/json\r\nContent-Length: 9437184\r\n\r\n{")
+                .getBytes(StandardCharsets.US_ASCII));
+            assertTrue(read(socket.getInputStream()).startsWith("HTTP/1.1 413"));
+        }
     }
 
     @Test

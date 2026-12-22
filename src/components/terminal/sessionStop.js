@@ -1,3 +1,5 @@
+import { loadKey, withKey } from "lib/terminalKey";
+
 /** How long to wait for the terminal server to confirm a stop. */
 export const STOP_TIMEOUT = 8000;
 
@@ -11,10 +13,11 @@ export const STOP_TIMEOUT = 8000;
 export async function requestStop({ port, pid }) {
 	let forgotten = false;
 	try {
+		await loadKey();
 		await withTimeout(
 			new Promise((resolve, reject) => {
 				Bridge.http.sendRequest(
-					`http://127.0.0.1:${port}/terminals/${pid}/terminate`,
+					withKey(`http://127.0.0.1:${port}/terminals/${pid}/terminate`),
 					{ method: "POST", data: {} },
 					(res) => {
 						if (!res?.status || (res.status >= 200 && res.status < 300)) {

@@ -3,6 +3,7 @@ import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import notificationManager from "lib/notificationManager";
+import { loadKey, withKey } from "lib/terminalKey";
 import { buildShellArchCase } from "./installerUtils";
 import {
 	formatCommand,
@@ -279,6 +280,7 @@ export async function canReuseExistingServer(
 	}
 
 	const url = `ws://127.0.0.1:${portInfo.port}/`;
+	await loadKey();
 	const status = await checkAxsBridgeStatus(url, 1000);
 	const alive =
 		status === "alive" ||
@@ -1286,9 +1288,10 @@ export async function getServerStats(
 		const controller = new AbortController();
 		const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-		const response = await fetch(`http://127.0.0.1:${entry.port}/status`, {
-			signal: controller.signal,
-		});
+		const response = await fetch(
+			withKey(`http://127.0.0.1:${entry.port}/status`),
+			{ signal: controller.signal },
+		);
 
 		clearTimeout(timeoutId);
 

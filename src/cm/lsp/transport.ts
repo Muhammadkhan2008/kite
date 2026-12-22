@@ -4,6 +4,7 @@
 */
 
 import type { Transport } from "@acode.app/lsp-client";
+import { withKey } from "lib/terminalKey";
 import { addLspLog } from "./logs";
 import type {
 	LspServerDefinition,
@@ -41,7 +42,7 @@ function createWebSocketTransport(
 
 	// Use dynamic port from auto-port discovery if available
 	if (context.dynamicPort && context.dynamicPort > 0) {
-		url = `ws://127.0.0.1:${context.dynamicPort}/`;
+		url = withKey(`ws://127.0.0.1:${context.dynamicPort}/`);
 		console.info(
 			`[LSP:${server.id}] Using auto-discovered port ${context.dynamicPort}`,
 		);

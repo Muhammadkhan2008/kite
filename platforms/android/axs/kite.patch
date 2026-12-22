@@ -1,0 +1,486 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 8a9509f..c0baee6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "axs"
+-version = "0.2.16"
++version = "0.2.16+kite.1"
+ edition = "2021"
+ 
+ 
+@@ -28,11 +28,6 @@ regex = { version = "1.11.1", default-features = false, features = [
+     "perf",
+     "std",
+ ] }
+-reqwest = { version = "0.12.12", default-features = false, features = [
+-    "json",
+-    "rustls-tls",
+-] }
+-semver = "1.0.25"
+ serde = { version = "1.0.215", features = ["derive"] }
+ serde_json = "1.0.133"
+ tokio = { version = "1.42.0", features = [
+diff --git a/src/guard.rs b/src/guard.rs
+new file mode 100644
+index 0000000..a4cec3c
+--- /dev/null
++++ b/src/guard.rs
+@@ -0,0 +1,98 @@
++//! Lets only the app that started this server in.
++//!
++//! Every app on an Android phone can reach 127.0.0.1, and a web page can open
++//! a WebSocket to it. Without a key both could run commands here. The app
++//! writes a key to a private file and names it in AXS_KEY_FILE.
++use axum::{
++    extract::Request,
++    http::{header, StatusCode},
++    middleware::{from_fn, Next},
++    response::{IntoResponse, Response},
++    Router,
++};
++use std::sync::Arc;
++
++/// Puts the check in front of all routes. `open` stays reachable without a
++/// key, so the app can wait for the server to start.
++pub fn protect(app: Router, open: Option<&'static str>) -> Router {
++    let Some(key) = read_key() else { return app };
++    let key: Arc<str> = key.into();
++    app.layer(from_fn(move |request: Request, next: Next| {
++        let key = key.clone();
++        async move { check(&key, open, request, next).await }
++    }))
++}
++
++/// Without AXS_KEY_FILE the server works as before. A file that is named but
++/// cannot be used stops the start: running open would be a surprise.
++fn read_key() -> Option<String> {
++    let path = std::env::var("AXS_KEY_FILE").ok().filter(|p| !p.is_empty())?;
++    match std::fs::read_to_string(&path) {
++        Ok(text) if text.trim().len() >= 16 => Some(text.trim().to_string()),
++        Ok(_) => stop(&path, "the key is too short"),
++        Err(error) => stop(&path, &error.to_string()),
++    }
++}
++
++fn stop(path: &str, reason: &str) -> ! {
++    eprintln!("Cannot use the key in {path}: {reason}");
++    std::process::exit(1)
++}
++
++async fn check(key: &str, open: Option<&str>, request: Request, next: Next) -> Response {
++    if open == Some(request.uri().path()) || has_key(key, &request) {
++        return next.run(request).await;
++    }
++    (StatusCode::UNAUTHORIZED, "This server needs a key").into_response()
++}
++
++/// The key comes as a bearer token, or as `?key=` because a browser cannot
++/// set headers on a WebSocket.
++fn has_key(key: &str, request: &Request) -> bool {
++    let bearer = request
++        .headers()
++        .get(header::AUTHORIZATION)
++        .and_then(|value| value.to_str().ok())
++        .and_then(|value| value.strip_prefix("Bearer "));
++    let query = request
++        .uri()
++        .query()
++        .and_then(|query| query.split('&').find_map(|part| part.strip_prefix("key=")));
++    bearer.or(query).is_some_and(|given| same(given, key))
++}
++
++/// Compares without stopping at the first difference.
++fn same(a: &str, b: &str) -> bool {
++    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0, |sum, (x, y)| sum | (x ^ y)) == 0
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use axum::body::Body;
++
++    fn request(uri: &str, bearer: Option<&str>) -> Request {
++        let mut builder = Request::builder().uri(uri);
++        if let Some(value) = bearer {
++            builder = builder.header("authorization", value);
++        }
++        builder.body(Body::empty()).unwrap()
++    }
++
++    #[test]
++    fn takes_the_key_from_the_header_or_the_address() {
++        let key = "0123456789abcdef";
++        assert!(has_key(key, &request("/x", Some("Bearer 0123456789abcdef"))));
++        assert!(has_key(key, &request("/x?a=1&key=0123456789abcdef", None)));
++    }
++
++    #[test]
++    fn refuses_everything_else() {
++        let key = "0123456789abcdef";
++        for uri in ["/x", "/x?key=", "/x?key=0123456789abcdeg", "/x?monkey=0123456789abcdef"] {
++            assert!(!has_key(key, &request(uri, None)), "{uri}");
++        }
++        assert!(!has_key(key, &request("/x", Some("0123456789abcdef"))));
++        assert!(!has_key(key, &request("/x?key=0123456789abcdef", Some("Bearer wrong"))));
++    }
++}
+diff --git a/src/lsp.rs b/src/lsp.rs
+index 2826afb..2b2d78a 100644
+--- a/src/lsp.rs
++++ b/src/lsp.rs
+@@ -156,10 +156,11 @@ pub async fn start_lsp_server(
+     let app = Router::new()
+         .route("/", get(upgrade_lsp_bridge))
+         .route("/status", get(get_lsp_status))
+-        .with_state(state)
++        .with_state(state);
++    let app = crate::guard::protect(app, None)
+         .layer(
+             TraceLayer::new_for_http()
+-                .make_span_with(DefaultMakeSpan::default().include_headers(true)),
++                .make_span_with(DefaultMakeSpan::default().include_headers(false)),
+         )
+         .layer(cors);
+ 
+diff --git a/src/main.rs b/src/main.rs
+index a9214e7..8f4bcf2 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,6 @@
++mod guard;
+ mod lsp;
+ mod terminal;
+-mod updates;
+ mod utils;
+ 
+ use clap::{Parser, Subcommand};
+@@ -8,7 +8,6 @@ use colored::Colorize;
+ use lsp::{start_lsp_server, LspBridgeConfig};
+ use std::net::Ipv4Addr;
+ use terminal::{set_default_command, start_server};
+-use updates::UpdateChecker;
+ use utils::get_ip_address;
+ 
+ const DEFAULT_PORT: u16 = 8767;
+@@ -35,8 +34,6 @@ struct Cli {
+ 
+ #[derive(Subcommand)]
+ enum Commands {
+-    /// Update axs server
+-    Update,
+     /// Start a WebSocket LSP bridge for a stdio language server
+     Lsp {
+         /// Session ID for port discovery (allows multiple instances of same server)
+@@ -50,30 +47,6 @@ enum Commands {
+     },
+ }
+ 
+-fn print_update_available(current_version: &str, new_version: &str) {
+-    println!("\n{}", "═".repeat(40).yellow());
+-    println!("{}", "  🎉  Update Available!".bright_yellow().bold());
+-    println!("  Current version: {}", current_version.bright_red());
+-    println!("  Latest version:  {}", new_version.bright_green());
+-    println!("  To update, run: {} {}", "axs".cyan(), "update".cyan());
+-    println!("{}\n", "═".repeat(40).yellow());
+-}
+-
+-async fn check_updates_in_background() {
+-    let checker = UpdateChecker::new(env!("CARGO_PKG_VERSION"));
+-    match checker.check_update().await {
+-        Ok(Some(version)) => {
+-            print_update_available(env!("CARGO_PKG_VERSION"), &version);
+-        }
+-        Err(e) => eprintln!(
+-            "{} {}",
+-            "⚠️".yellow(),
+-            format!("Failed to check for updates: {e}").red()
+-        ),
+-        _ => {}
+-    }
+-}
+-
+ #[tokio::main]
+ async fn main() {
+     let cli: Cli = Cli::parse();
+@@ -87,61 +60,6 @@ async fn main() {
+     } = cli;
+ 
+     match command {
+-        Some(Commands::Update) => {
+-            println!("{} {}", "⟳".blue().bold(), "Checking for updates...".blue());
+-
+-            let checker = UpdateChecker::new(env!("CARGO_PKG_VERSION"));
+-
+-            match checker.check_update().await {
+-                Ok(Some(version)) => {
+-                    println!(
+-                        "{} Found new version: {}",
+-                        "↓".bright_green(),
+-                        version.green()
+-                    );
+-                    println!(
+-                        "{} {}",
+-                        "⟳".blue(),
+-                        "Downloading and installing update...".blue()
+-                    );
+-
+-                    match checker.update().await {
+-                        Ok(()) => {
+-                            println!(
+-                                "\n{} {}",
+-                                "✓".bright_green().bold(),
+-                                "Update successful! Please restart axs.".green().bold()
+-                            );
+-                        }
+-                        Err(e) => {
+-                            eprintln!(
+-                                "\n{} {} {}",
+-                                "✗".red().bold(),
+-                                "Update failed:".red().bold(),
+-                                e
+-                            );
+-                            std::process::exit(1);
+-                        }
+-                    }
+-                }
+-                Ok(None) => {
+-                    println!(
+-                        "{} {}",
+-                        "✓".bright_green().bold(),
+-                        "You're already on the latest version!".green().bold()
+-                    );
+-                }
+-                Err(e) => {
+-                    eprintln!(
+-                        "{} {} {}",
+-                        "✗".red().bold(),
+-                        "Failed to check for updates:".red().bold(),
+-                        e
+-                    );
+-                    std::process::exit(1);
+-                }
+-            }
+-        }
+         Some(Commands::Lsp {
+             session,
+             server,
+@@ -176,8 +94,6 @@ async fn main() {
+             start_lsp_server(host, lsp_port, session, allow_any_origin, config).await;
+         }
+         None => {
+-            tokio::task::spawn(check_updates_in_background());
+-
+             if let Some(cmd) = command_override {
+                 // Set custom default command for interactive terminals
+                 set_default_command(cmd);
+diff --git a/src/terminal/mod.rs b/src/terminal/mod.rs
+index c60d4e7..833cfc1 100644
+--- a/src/terminal/mod.rs
++++ b/src/terminal/mod.rs
+@@ -66,11 +66,12 @@ pub async fn start_server(host: Ipv4Addr, port: u16, allow_any_origin: bool) {
+         .route("/terminals/{pid}/terminate", post(terminate_terminal))
+         .route("/execute-command", post(execute_command))
+         .route("/status", get(|| async { "OK" }))
+-        .with_state(sessions)
++        .with_state(sessions);
++    let app = crate::guard::protect(app, Some("/status"))
+         .layer(cors)
+         .layer(
+             TraceLayer::new_for_http()
+-                .make_span_with(DefaultMakeSpan::default().include_headers(true)),
++                .make_span_with(DefaultMakeSpan::default().include_headers(false)),
+         );
+ 
+     let addr: std::net::SocketAddr = (host, port).into();
+diff --git a/src/updates.rs b/src/updates.rs
+deleted file mode 100644
+index d09327c..0000000
+--- a/src/updates.rs
++++ /dev/null
+@@ -1,184 +0,0 @@
+-use reqwest::Client;
+-use semver::Version;
+-use serde::Deserialize;
+-use std::path::PathBuf;
+-use std::time::{Duration, SystemTime};
+-use tokio::fs::{self, File};
+-use tokio::io::AsyncWriteExt;
+-
+-const GITHUB_API_URL: &str =
+-    "https://api.github.com/repos/bajrangCoder/acodex_server/releases/latest";
+-const UPDATE_CHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
+-const CACHE_FILE: &str = ".axs_update_cache";
+-
+-#[derive(Deserialize)]
+-struct GithubRelease {
+-    tag_name: String,
+-    assets: Vec<GithubAsset>,
+-}
+-
+-#[derive(Deserialize)]
+-struct GithubAsset {
+-    name: String,
+-    browser_download_url: String,
+-}
+-
+-struct UpdateCache {
+-    last_check: SystemTime,
+-    latest_version: String,
+-}
+-
+-pub struct UpdateChecker {
+-    client: Client,
+-    current_version: Version,
+-}
+-
+-impl UpdateChecker {
+-    pub fn new(current_version: &str) -> Self {
+-        Self {
+-            client: Client::new(),
+-            current_version: Version::parse(current_version).unwrap(),
+-        }
+-    }
+-
+-    async fn get_cache() -> Option<UpdateCache> {
+-        let cache_path = Self::get_cache_path()?;
+-        let content = fs::read_to_string(cache_path).await.ok()?;
+-        let parts: Vec<&str> = content.split(',').collect();
+-        if parts.len() != 2 {
+-            return None;
+-        }
+-
+-        let timestamp = parts[0].parse::<u64>().ok()?;
+-        Some(UpdateCache {
+-            last_check: SystemTime::UNIX_EPOCH + Duration::from_secs(timestamp),
+-            latest_version: parts[1].to_string(),
+-        })
+-    }
+-
+-    async fn save_cache(version: &str) -> tokio::io::Result<()> {
+-        if let Some(cache_path) = Self::get_cache_path() {
+-            if let Some(parent) = cache_path.parent() {
+-                fs::create_dir_all(parent).await?;
+-            }
+-
+-            let now = SystemTime::now()
+-                .duration_since(SystemTime::UNIX_EPOCH)
+-                .unwrap()
+-                .as_secs();
+-            let content = format!("{now},{version}");
+-            fs::write(cache_path, content).await?;
+-        }
+-        Ok(())
+-    }
+-
+-    fn get_cache_path() -> Option<PathBuf> {
+-        match std::env::var_os("HOME") {
+-            Some(home) => {
+-                let mut path = PathBuf::from(home);
+-                path.push(".cache");
+-                path.push("axs");
+-                path.push(CACHE_FILE);
+-                Some(path)
+-            }
+-            None => match std::env::var_os("TMPDIR").or_else(|| std::env::var_os("TMP")) {
+-                Some(tmp) => {
+-                    let mut path = PathBuf::from(tmp);
+-                    path.push("axs");
+-                    path.push(CACHE_FILE);
+-                    Some(path)
+-                }
+-                None => None,
+-            },
+-        }
+-    }
+-
+-    pub async fn check_update(&self) -> Result<Option<String>, Box<dyn std::error::Error>> {
+-        // Check cache first
+-        if let Some(cache) = Self::get_cache().await {
+-            let elapsed = SystemTime::now()
+-                .duration_since(cache.last_check)
+-                .unwrap_or(UPDATE_CHECK_INTERVAL);
+-            if elapsed < UPDATE_CHECK_INTERVAL {
+-                let cached_version = Version::parse(&cache.latest_version)?;
+-                if cached_version > self.current_version {
+-                    return Ok(Some(cache.latest_version));
+-                }
+-                return Ok(None);
+-            }
+-        }
+-
+-        // Fetch latest release from GitHub
+-        let release: GithubRelease = self
+-            .client
+-            .get(GITHUB_API_URL)
+-            .header("User-Agent", "axs-update-checker")
+-            .send()
+-            .await?
+-            .json()
+-            .await?;
+-
+-        let latest_version = Version::parse(release.tag_name.trim_start_matches('v'))?;
+-        Self::save_cache(&latest_version.to_string()).await?;
+-
+-        if latest_version > self.current_version {
+-            Ok(Some(release.tag_name))
+-        } else {
+-            Ok(None)
+-        }
+-    }
+-
+-    pub async fn update(&self) -> Result<(), Box<dyn std::error::Error>> {
+-        let release: GithubRelease = self
+-            .client
+-            .get(GITHUB_API_URL)
+-            .header("User-Agent", "axs-update-checker")
+-            .send()
+-            .await?
+-            .json()
+-            .await?;
+-
+-        // Detect current architecture
+-        let arch = match std::env::consts::ARCH {
+-            "arm" => "android-armv7",
+-            "aarch64" => "android-arm64",
+-            _ => return Err("Unsupported architecture".into()),
+-        };
+-
+-        let asset = release
+-            .assets
+-            .iter()
+-            .find(|a| a.name == format!("axs-{arch}"))
+-            .ok_or("No matching binary found")?;
+-
+-        // Download binary
+-        let response = self
+-            .client
+-            .get(&asset.browser_download_url)
+-            .send()
+-            .await?
+-            .bytes()
+-            .await?;
+-
+-        let current_exe = std::env::current_exe()?;
+-        let temp_path = current_exe.with_extension("new");
+-
+-        let mut file = File::create(&temp_path).await?;
+-        file.write_all(&response).await?;
+-        file.sync_all().await?;
+-
+-        #[cfg(unix)]
+-        {
+-            use std::os::unix::fs::PermissionsExt;
+-            let metadata = fs::metadata(&temp_path).await?;
+-            let mut perms = metadata.permissions();
+-            perms.set_mode(0o755);
+-            fs::set_permissions(&temp_path, perms).await?;
+-        }
+-
+-        // Replace old binary with new one
+-        fs::rename(temp_path, current_exe).await?;
+-
+-        Ok(())
+-    }
+-}

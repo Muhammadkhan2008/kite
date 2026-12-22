@@ -8,7 +8,7 @@ from source: https://github.com/Muhammadkhan2008/kite
 | Editor code by Foxdebug | MIT (`acode-mit.txt`) | Foxdebug and contributors |
 | PRoot (`libproot.so`, `libloader.so`, `libloader32.so`) | GPL-2.0-or-later (`proot-LICENSE`) | github.com/termux/proot, source in `platforms/android/proot` |
 | Samba talloc (inside `libproot.so`) | LGPL-3.0-or-later (`talloc-LICENSE`) | talloc.samba.org, source in `platforms/android/proot` |
-| AXS terminal server (`libaxs.so`) | MIT | github.com/bajrangCoder/acodex_server |
+| AXS terminal server (`libaxs.so`) | MIT (`axs-LICENSE`) | github.com/bajrangCoder/acodex_server, changes in `platforms/android/axs` |
 | Alpine Linux 3.21.0 mini root filesystem, unchanged, for the terminal | see the list below | alpinelinux.org |
 | Native file, device and runtime code | Apache-2.0 (`native-runtime-LICENSE`) | github.com/apache/cordova-android |
 | Native HTTP code | MIT (`advanced-http-LICENSE`) | github.com/silkimen/cordova-plugin-advanced-http |

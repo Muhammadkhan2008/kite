@@ -1,3 +1,4 @@
+import { withKey } from "lib/terminalKey";
 import { quoteArg } from "../installRuntime";
 import type { BridgeConfig } from "../types";
 
@@ -69,7 +70,7 @@ export async function checkAxsBridgeStatus(
 	url: string,
 	timeout = 1000,
 ): Promise<AxsBridgeStatusCheckResult> {
-	const statusUrl = getAxsBridgeStatusUrl(url);
+	const statusUrl = withKey(getAxsBridgeStatusUrl(url));
 	const controller = new AbortController();
 	const timeoutId = setTimeout(() => controller.abort(), timeout);
 
@@ -98,7 +99,7 @@ export async function checkServerAliveViaWebSocket(
 ): Promise<boolean> {
 	return new Promise((resolve) => {
 		try {
-			const ws = new WebSocket(url);
+			const ws = new WebSocket(withKey(url));
 			let settled = false;
 			const finish = (alive: boolean) => {
 				if (settled) return;
