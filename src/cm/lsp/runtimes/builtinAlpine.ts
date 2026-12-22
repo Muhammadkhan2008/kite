@@ -112,7 +112,7 @@ export const builtinAlpineRuntimeProvider: LspRuntimeProvider = {
 		if (!isTerminalInstalled) {
 			const message =
 				strings?.terminal_required_message_for_lsp ??
-				"Terminal not installed. Please install Terminal first to use LSP servers.";
+				"Completion and error checks for this language need Kite's Linux terminal. Open the terminal once to set it up.";
 
 			if (!localStorage.getItem("dontAskTerminalRequiredForLsp")) {
 				const response = await confirm(strings?.error, message, false, {

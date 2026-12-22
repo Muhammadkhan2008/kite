@@ -1,6 +1,5 @@
 import lspStatusBar from "components/lspStatusBar";
 import toast from "components/toast";
-import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import notificationManager from "lib/notificationManager";
 import { loadKey, withKey } from "lib/terminalKey";
@@ -53,7 +52,7 @@ let alreadyInformed = false;
 function getTerminalRequiredMessage(): string {
 	return (
 		strings?.terminal_required_message_for_lsp ??
-		"Terminal not installed. Please install Terminal first to use LSP servers."
+		"Completion and error checks for this language need Kite's Linux terminal. Open the terminal once to set it up."
 	);
 }
 
@@ -1075,23 +1074,13 @@ export async function ensureServerRunning(
 	if (!isTerminalInstalled) {
 		const message = getTerminalRequiredMessage();
 
-		if (!localStorage.getItem(DONT_ASK_TERMINAL_REQUIRED_FOR_LSP)) {
-			if (!alreadyInformed) {
-				const response = await confirm(strings?.error, message, false, {
-					checkboxText: strings["don't ask again"],
-					returnState: true,
-				});
-				if (
-					typeof response === "object" &&
-					response.confirmed &&
-					response.checked
-				) {
-					localStorage.setItem(DONT_ASK_TERMINAL_REQUIRED_FOR_LSP, "true");
-				}
-				alreadyInformed = true;
-			} else {
-				toast(message);
-			}
+		// The user only opened a file, so say it once and do not stop them.
+		if (
+			!alreadyInformed &&
+			!localStorage.getItem(DONT_ASK_TERMINAL_REQUIRED_FOR_LSP)
+		) {
+			alreadyInformed = true;
+			toast(message);
 		}
 
 		const unavailable: LspError = new Error(message);

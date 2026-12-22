@@ -23,6 +23,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.
 - A folder you open shows its files at once. After a restart it is open or closed as you left it.
 - Find file and Search in files know files that a terminal or an agent just made, also in folders you never opened.
+- **A full phone no longer costs you a file.** When there is no room to save, the file on disk keeps its old content, your text stays open, and Kite says that space is missing.
+- Opening a Python or TypeScript file before the terminal is set up shows a short note once, not an error to click away.
 
 ### Works with nearly any AI provider
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
