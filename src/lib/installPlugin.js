@@ -164,6 +164,10 @@ export default async function installPlugin(
 			if (!pluginDir) {
 				pluginJson.source = pluginUrl;
 				id = pluginJson.id;
+				// The id is the name of its folder, so it must not lead out of it.
+				if (!/^(?!\.+$)[^/\\]+$/.test(id || "")) {
+					throw new Error(strings["invalid plugin"]);
+				}
 				pluginDir = Url.join(PLUGIN_DIR, id);
 			}
 

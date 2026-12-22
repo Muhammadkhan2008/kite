@@ -28,7 +28,21 @@ it("installs a dependency whose own dependency is already up to date", async () 
 	]);
 });
 
-async function setup({ installedNestedVersion } = {}) {
+it.each([
+	"..",
+	"../settings",
+	"a/b",
+	"a\\\\b",
+	"",
+])("refuses an extension whose id is %j, which is not a folder name", async (id) => {
+	const fixture = await setup({ parentId: id });
+	const before = [...fixture.files.keys()];
+	await fixture.install("file:///parent.zip").catch(() => {});
+	expect([...fixture.files.keys()]).toEqual(before);
+	expect(fixture.loaded).not.toHaveBeenCalled();
+});
+
+async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 	const platform = loadSourceModule(
 		"src/lib/platform.js",
 		{},
@@ -62,9 +76,9 @@ async function setup({ installedNestedVersion } = {}) {
 		[
 			"file:///parent.zip",
 			await pluginZip({
-				id: "parent",
+				id: parentId,
 				main: "main.js",
-				dependencies: ["direct"],
+				dependencies: parentId === "parent" ? ["direct"] : undefined,
 			}),
 		],
 	]);
@@ -143,5 +157,5 @@ async function setup({ installedNestedVersion } = {}) {
 			strings: new Proxy({}, { get: (target, key) => key }),
 		},
 	).default;
-	return { install, confirm, downloads, loaded };
+	return { install, confirm, downloads, files, loaded };
 }
