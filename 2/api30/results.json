@@ -1,0 +1,455 @@
+{
+	"facts": {
+		"startMs": 14924,
+		"android": "11",
+		"api": "30",
+		"device": "sdk_gphone_x86_64",
+		"webview": "83.0.4103.106",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39255707,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 14924,
+				"android": "11",
+				"api": "30",
+				"device": "sdk_gphone_x86_64",
+				"webview": "83.0.4103.106",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39255707,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 30.4
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "FILES-1",
+			"title": "Opens a folder and a file in it",
+			"evidence": {
+				"firstStartAsked": "Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK",
+				"file": "file:///storage/emulated/0/Kite-check/shop/src/app.js",
+				"text": "const price = 5;",
+				"folders": [
+					"shop"
+				],
+				"shown": [
+					"shop",
+					"src",
+					"index.html"
+				],
+				"shot": "02-explorer.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.7
+		},
+		{
+			"id": "FILES-2",
+			"title": "The explorer shows files another program adds and removes",
+			"evidence": {
+				"appearedAfterMs": 405,
+				"removed": true,
+				"shot": "03-explorer-new-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.2
+		},
+		{
+			"id": "FILES-3",
+			"title": "An open file follows the disk, unsaved work is kept",
+			"evidence": {
+				"shownAfterMs": 428,
+				"unsavedKept": true,
+				"warning": "",
+				"shot": "04-changed-on-disk.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.7
+		},
+		{
+			"id": "FILES-4",
+			"title": "Asks before overwriting a newer file, then saves the exact bytes",
+			"evidence": {
+				"question": "Warning\napp.js: the source has changed or its saved version could not be verified. Overwrite it with this document?\nCancel\nOK",
+				"bytes": 43,
+				"exact": true,
+				"shot": "05-overwrite-question.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.3
+		},
+		{
+			"id": "P2-04",
+			"title": "Two files of the same name are told apart, and the right one opens",
+			"status": "FAIL",
+			"evidence": "Error: {\"rows\":[],\"opened\":\"file:///storage/emulated/0/Kite-check/shop/src/app.js\"}\n    at run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:146:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 10.8
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:25:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 54.8
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"evidence": {
+				"withoutKey": 401,
+				"wrongKey": 401,
+				"withKitesKey": 200,
+				"otherAppReadsTheKeyFile": "cat: /data/data/com.kite.editor/files/axs-key: Permission denied"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => editorManager.activeFile.uri?.endsWith(\"main.py\") && line() === 3\n    at until (<anonymous>:12:8)\n    at async <anonymous>:19:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:77:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 31.5
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:96:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 40.6
+		},
+		{
+			"id": "C04",
+			"title": "Restart keeps the panel and gives a new shell",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:20:26)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 48.3
+		},
+		{
+			"id": "C05",
+			"title": "Stops at eight tabs, also with fast taps",
+			"evidence": {
+				"tabs": [
+					"Shell 1",
+					"Shell 3",
+					"Shell 4",
+					"Shell 5",
+					"Shell 6",
+					"Shell 7",
+					"Shell 8",
+					"Shell 9"
+				],
+				"shot": "08-eight-tabs.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 15.2
+		},
+		{
+			"id": "C06",
+			"title": "The selected tab scrolls fully into view",
+			"evidence": {
+				"first": true,
+				"firstShot": "09-tab-first.png",
+				"last": true,
+				"lastShot": "10-tab-last.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.9
+		},
+		{
+			"id": "C11",
+			"title": "Hide leaves a closed keyboard closed, and closes the terminal's",
+			"evidence": {
+				"closed": {
+					"before": false,
+					"after": false
+				},
+				"open": {
+					"before": true,
+					"shot": "11-keyboard-open.png",
+					"after": false
+				},
+				"shot": "12-panel-hidden.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 10.8
+		},
+		{
+			"id": "C15",
+			"title": "What is typed stays visible when the keyboard opens and closes",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:124:21)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 58.2
+		},
+		{
+			"id": "C07",
+			"title": "Running processes tell the shells apart by name and PID",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:22:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 42.4
+		},
+		{
+			"id": "C09",
+			"title": "The paste question fits and nothing runs before the choice",
+			"evidence": {
+				"2": {
+					"title": "Paste 2 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "17-paste-2.png"
+				},
+				"28": {
+					"title": "Paste 28 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "18-paste-28.png"
+				},
+				"ran": "nothing"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.4
+		},
+		{
+			"id": "P2-01",
+			"title": "A long line reaches the shell unchanged, also after rotating",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:82:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 42.1
+		},
+		{
+			"id": "P2-05",
+			"title": "A full-screen program gets the real size with the keyboard open",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => lines().at(-1) === \"end\"\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async content (/home/runner/work/kite/kite/tests/device/shell.cjs:19:2)\n    at async measure (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:110:20)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:120:19)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 42.3
+		},
+		{
+			"id": "C01",
+			"title": "Stop frees the port; when it is taken, card and server move together",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$('.prompt:not(.hide)').at(-1)?.innerText\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:78:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:37:21)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 19.7
+		},
+		{
+			"id": "B01",
+			"title": "Two projects run side by side; stopping one keeps the other",
+			"status": "FAIL",
+			"evidence": "Error: {\"seenByBlog\":[\"python3 -m http.server 8173 | shop · /storage/emulated/0/Kite-check/shop | Running | http://127.0.0.1:8173 | started 10:05:59 AM | Open | Copy URL | Restart | Stop | Hide output | $ python3 -m http.server 8173 | 127.0.0.1 - - [22/Dec/2026 10:06:01] \\\"GET /index.html HTTP/1.1\\\" 200 - | Ready at http://127.0.0.1:8173 | 127.0.0.1 - - [22/Dec/2026 10:06:01] \\\"GET / HTTP/1.1\\\" 200 -\",\"Static files | shop · /storage/emulated/0/Kite-check/shop | Running | http://127.0.0.1:8080 | started 10:05:38 AM | Open | Copy URL | Restart | Stop | Hide output | $ static files on :8080 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8080 (UTF-8) | Ready at http://127.0.0.1:8080 | Exited with code 0 | Stopped by Kite | $ static files on :8080 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8080 (UTF-8) | Ready at http://127.0.0.1:8080\"],\"shop\":true,\"blog\":true,\"shopAfterBlogStopped\":200,\"shot\":\"20-two-projects.png\"}\n    at run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:108:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69",
+			"pageErrors": [],
+			"seconds": 19.8
+		},
+		{
+			"id": "RUN-1",
+			"title": "Errors of a previewed page show on the Problems page",
+			"evidence": {
+				"rows": [
+					"Uncaught ReferenceError: missing is not defined | src/app.js:2:1",
+					"Uncaught TypeError: this.itemContainer.replaceChildren is not a function | nb76ivls_console.js:1102:32 · 29 times"
+				],
+				"preview": "21-preview.png",
+				"shot": "22-preview-problems.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.5
+		},
+		{
+			"id": "AI-1",
+			"title": "A custom provider is set up in the settings and answers the test",
+			"evidence": {
+				"said": "Test connection\n✓ Connected, the model answered \"OK\". The agent can use its tools.\nOK",
+				"shot": "23-provider-test.png",
+				"agent": "Kite/1.0.0 (Android)"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.1
+		},
+		{
+			"id": "AI-2",
+			"title": "The agent writes a file, asks before a command, and shows the diff",
+			"evidence": {
+				"file": "<h1>Made by the agent</h1>",
+				"changes": "1 file changed\n+1\n−0\nUndo all\nKeep all\nagent.html\nNEW\n+1\n−0\nDiff\nUndo\nKeep",
+				"shots": [
+					"24-agent-asks.png",
+					"25-agent-done.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.6
+		},
+		{
+			"id": "AI-3",
+			"title": "A command that stops everything is marked as dangerous",
+			"evidence": {
+				"danger": "This stops every program with that name, also servers of other projects.",
+				"shot": "26-agent-danger.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.7
+		},
+		{
+			"id": "AI-4",
+			"title": "A failing provider is asked again, and the edit is made once",
+			"evidence": {
+				"file": "<h1>Made by the agent!</h1>",
+				"requests": 3,
+				"shot": "27-agent-retry.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.3
+		},
+		{
+			"id": "AI-5",
+			"title": "A relay without tools, max_tokens and temperature still runs the agent",
+			"evidence": {
+				"file": "from a relay",
+				"requestsUntilItFit": 5,
+				"shot": "28-agent-relay.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 10.9
+		},
+		{
+			"id": "P2-02",
+			"title": "Wide tables and code in an answer scroll inside the chat",
+			"evidence": {
+				"wider": {
+					"page": 0,
+					"messages": 0,
+					"right": -58
+				},
+				"shot": "29-agent-table.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.3
+		},
+		{
+			"id": "SEC-3",
+			"title": "The API key is not readable in Kite's files",
+			"evidence": "searched 91 files",
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.3
+		},
+		{
+			"id": "UI-1",
+			"title": "Every page opens and fits the screen",
+			"status": "FAIL",
+			"evidence": "TypeError: Cannot read properties of undefined (reading 'length')\n    at visit (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:102:12)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 2.5
+		},
+		{
+			"id": "UI-2",
+			"title": "Every page fits with large text (1.3)",
+			"status": "FAIL",
+			"evidence": "TypeError: Cannot read properties of undefined (reading 'length')\n    at visit (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:102:12)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:36:12)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:69:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:51:17)",
+			"pageErrors": [],
+			"seconds": 14.2
+		},
+		{
+			"id": "UI-3",
+			"title": "Rotates and comes back",
+			"evidence": {
+				"wide": [
+					754,
+					365
+				],
+				"sameText": true,
+				"shot": "30-landscape.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 11.4
+		},
+		{
+			"id": "UI-4",
+			"title": "Kite Cloud page reads the state of the live server",
+			"evidence": {
+				"said": "Kite Cloud\n\nUse Kite Agent without bringing your own API key. Usage and limits are shown below.\n\nKite Cloud is being set up\n\nIt cannot answer yet. Your own API key works meanwhile.\n\nKite Cloud · Free\nBeing set up\nNo API key needed\n150 requests and 1.5M tokens a day, reset at Wed 12:00 AM\nFree. No payment is collected.\nOn phone ·\nIn cloud\n\nYour project, its files and every command stay on this phone. Your messages, and the parts of files the agent reads or writes, go to Kite Cloud and then to its model provider to write the answer.\n\nSecret files (.env, keys, keystores, credentials) are never se",
+				"shot": "31-kite-cloud.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "LIFE-1",
+			"title": "Unsaved text and settings survive a killed app",
+			"evidence": {
+				"unsavedKept": true,
+				"provider": "custom",
+				"shot": "32-after-kill.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 14
+		},
+		{
+			"id": "LIFE-2",
+			"title": "The API key still works after the restart",
+			"evidence": {
+				"requestHadTheKey": true
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.4
+		}
+	]
+}
