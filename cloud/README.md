@@ -100,10 +100,11 @@ instead (`GITHUB_CLIENT_ID`).
 | Usage list: time, model, provider, input/output token counts, status | |
 | Provider keys, encrypted (admin page) | |
 | Team members, console settings and a log of console changes | |
+| After an account is deleted: a one-way hash of its id with that day's counts, until the next day (longer if it was blocked) | |
 
 Usage rows, expired sessions and old sign-ins are deleted after
 `RETENTION_DAYS` (daily). **Delete account and data** in the app removes
-everything at once.
+the user, sessions and usage at once.
 
 ## Deploy: Render + Supabase + Clerk
 
@@ -114,7 +115,7 @@ everything at once.
 2. **Clerk**: create an application. Copy its publishable key (`pk_...`).
 3. **Render**: new Web Service from this repository, root directory
    `cloud`, build `npm install --omit=dev`, start `node server.js`, health
-   check `/v1/status`. Environment:
+   check `/v1/health`. Environment:
 
    | Name | Value |
    | --- | --- |
