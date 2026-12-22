@@ -1,16 +1,15 @@
-import fsOperation from "fileSystem";
 import settingsPage from "components/settingsPage";
 import { DEFAULT_TERMINAL_SETTINGS } from "components/terminal/terminalDefaults";
 import TerminalThemeManager from "components/terminal/terminalThemeManager";
-import toast from "components/toast";
 import alert from "dialogs/alert";
-import confirm from "dialogs/confirm";
-import loader from "dialogs/loader";
 import fonts from "lib/fonts";
 import platform from "lib/platform";
 import appSettings from "lib/settings";
-import FileBrowser from "pages/fileBrowser";
-import helpers from "utils/helpers";
+import {
+	backupTerminal,
+	restoreTerminal,
+	uninstallTerminal,
+} from "./terminalBackup";
 
 export default function terminalSettings() {
 	const title = strings["terminal settings"];
@@ -308,31 +307,15 @@ export default function terminalSettings() {
 
 				return;
 			case "backup":
-				terminalBackup();
+				backupTerminal();
 				return;
 
 			case "restore":
-				terminalRestore();
+				restoreTerminal();
 				return;
 
 			case "uninstall":
-				const confirmation = await confirm(
-					strings.confirm,
-					strings["settings-info-terminal-uninstall"],
-				);
-				if (confirmation) {
-					loader.showTitleLoader();
-					Terminal.uninstall()
-						.then(() => {
-							loader.removeTitleLoader();
-							alert(strings.success, `${strings["uninstalled successfully"]}.`);
-						})
-						.catch((error) => {
-							loader.removeTitleLoader();
-							console.error("Terminal uninstall failed:", error);
-							helpers.error(error);
-						});
-				}
+				uninstallTerminal();
 				return;
 
 			case "prootDebug":
@@ -359,81 +342,6 @@ export default function terminalSettings() {
 				break;
 		}
 	}
-
-	/**
-	 * Creates a backup of the terminal installation
-	 */
-	async function terminalBackup() {
-		try {
-			// Ask user to select backup location
-			const { url } = await FileBrowser("folder", strings["select folder"]);
-
-			loader.showTitleLoader();
-
-			// Create backup
-			const backupPath = await Terminal.backup();
-			await system.copyToUri(
-				backupPath,
-				url,
-				"aterm_backup.tar",
-				console.log,
-				console.error,
-			);
-			loader.removeTitleLoader();
-			alert(strings.success, `${strings["backup successful"]}.`);
-		} catch (error) {
-			loader.removeTitleLoader();
-			console.error("Terminal backup failed:", error);
-			toast(error.toString());
-		}
-	}
-
-	/**
-	 * Restores terminal installation
-	 */
-	async function terminalRestore() {
-		try {
-			await clearBackup();
-
-			sdcard.openDocumentFile(
-				async (data) => {
-					loader.showTitleLoader();
-					//this will create a file at $PREFIX/atem_backup.tar.tar
-					await system.copyToUri(
-						data.uri,
-						Bridge.file.dataDirectory,
-						"aterm_backup.tar",
-						console.log,
-						console.error,
-					);
-
-					// Restore
-					await Terminal.restore();
-
-					//Cleanup restore file
-					await clearBackup();
-
-					loader.removeTitleLoader();
-					alert(strings.success, `${strings["restored successfully"]}.`);
-				},
-				(error) => {
-					if (helpers.isCancelled(error)) return;
-					toast(error);
-				},
-				"application/x-tar",
-			);
-		} catch (error) {
-			loader.removeTitleLoader();
-			console.error("Terminal restore failed:", error);
-			toast(error.toString());
-		}
-	}
-}
-
-function clearBackup() {
-	return platform.isIOS
-		? Terminal.clearBackup()
-		: Executor.execute("rm -rf $PREFIX/aterm_backup.*");
 }
 
 /**

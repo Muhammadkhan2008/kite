@@ -2,6 +2,11 @@
 const { dismiss, started: ready } = require("../app.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 const FILL = "/data/local/tmp/kite-fill";
+const COPY = `const copy = (from, folder) => new Promise((done, failed) =>
+	system.copyToUri(from, folder, "aterm_backup.tar", done, failed));`;
+const RESTORE = `${COPY}
+	await copy(data, Bridge.file.dataDirectory);
+	return Terminal.restore().then(() => "ok", (error) => String(error?.message || error));`;
 
 module.exports = [
 	{
@@ -41,6 +46,50 @@ module.exports = [
 			} finally {
 				sh("svc wifi enable; svc data enable");
 			}
+		},
+	},
+	{
+		id: "TERM-3",
+		title: "A saved Linux comes back; a damaged backup changes nothing",
+		seconds: 240,
+		async run(kite) {
+			const { js, sh, asApp, dir } = kite;
+			const saved = await js(
+				`${COPY}
+				const began = Date.now();
+				await copy(await Terminal.backup(), data);
+				return { ms: Date.now() - began };`,
+				`file:///storage/emulated/0/Kite-check`,
+				200,
+			);
+			const archive = `${dir}/aterm_backup.tar`;
+			saved.bytes = Number(sh(`stat -c %s ${archive}`));
+			asApp("echo later > files/alpine/etc/added-later");
+			sh(`head -c ${Math.round(saved.bytes / 2)} ${archive} > ${dir}/half.tar`);
+			const refused = await js(RESTORE, `file:///sdcard/Kite-check/half.tar`);
+			const kept = asApp("cat files/alpine/etc/added-later");
+			const restored = await js(
+				RESTORE,
+				`file:///sdcard/Kite-check/aterm_backup.tar`,
+				200,
+			);
+			const added = asApp(
+				"ls files/alpine/etc/added-later 2>/dev/null || echo gone",
+			);
+			const works = await js(
+				"Executor.BackgroundExecutor.execute('. /etc/os-release; echo $ID; ls /public | head -1', true)",
+			);
+			sh(`rm ${archive} ${dir}/half.tar`);
+			const seen = { saved, refused, kept, restored, added, works };
+			if (
+				!/Nothing was changed/.test(refused) ||
+				kept !== "later" ||
+				restored !== "ok" ||
+				added !== "gone" ||
+				!/alpine/.test(works)
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
 		},
 	},
 	{

@@ -5,6 +5,7 @@ import http from "../http/advanced-http";
 import runtime from "../runtime";
 import system from "../system";
 import Alpine from "./Alpine";
+import { pack, remove, replace, unpack } from "./backup";
 import Executor from "./Executor";
 
 const Terminal = {
@@ -350,125 +351,26 @@ const Terminal = {
 		});
 	},
 	/**
-	 * Creates a backup of the Alpine Linux installation
-	 * @async
-	 * @function backup
-	 * @description Creates a compressed tar archive of the Alpine installation
-	 * @returns {Promise<string>} Promise that resolves to the file URI of the created backup file (aterm_backup.tar)
-	 * @throws {string} Rejects with "Alpine is not installed." if Alpine is not currently installed
-	 * @throws {string} Rejects with command output if backup creation fails
-	 * @example
-	 * try {
-	 *   const backupPath = await backup();
-	 *   console.log(`Backup created at: ${backupPath}`);
-	 * } catch (error) {
-	 *   console.error(`Backup failed: ${error}`);
-	 * }
+	 * Packs the installed Linux into one archive.
+	 * @returns {Promise<string>} the file URI of the archive (aterm_backup.tar)
 	 */
-	backup() {
-		return new Promise(async (resolve, reject) => {
-			if (!(await this.isInstalled())) {
-				reject("Alpine is not installed.");
-				return;
-			}
-			const cmd = `
-            set -e
-            INCLUDE_FILES="alpine .downloaded .extracted .configured axs"
-            EXCLUDE="--exclude=alpine/data --exclude=alpine/system --exclude=alpine/vendor --exclude=alpine/sdcard --exclude=alpine/storage --exclude=alpine/public --exclude=alpine/apex --exclude=alpine/odm --exclude=alpine/product --exclude=alpine/system_ext --exclude=alpine/linkerconfig --exclude=alpine/proc --exclude=alpine/sys --exclude=alpine/dev --exclude=alpine/run --exclude=alpine/tmp"
-            tar -cf "$PREFIX/aterm_backup.tar" -C "$PREFIX" $EXCLUDE $INCLUDE_FILES
-            echo "ok"
-            `;
-			const result = await Executor.execute(cmd);
-			if (result === "ok") {
-				resolve(file.dataDirectory + "aterm_backup.tar");
-			} else {
-				reject(result);
-			}
-		});
+	async backup() {
+		if (!(await this.isInstalled())) throw new Error("Linux is not installed.");
+		return file.dataDirectory + (await pack());
 	},
 	/**
-	 * Restores Alpine Linux installation from a backup file
-	 * @async
-	 * @function restore
-	 * @description Restores the Alpine installation from a previously created backup file (aterm_backup.tar).
-	 * This function stops any running Alpine processes, removes existing installation files, and extracts
-	 * the backup to restore the previous state. The backup file must exist in the expected location.
-	 * @returns {Promise<string>} Promise that resolves to "ok" when restoration completes successfully
-	 * @throws {string} Rejects with "Backup File does not exist" if aterm_backup.tar is not found
-	 * @throws {string} Rejects with command output if restoration fails
-	 * @example
-	 * try {
-	 *   await restore();
-	 *   console.log("Alpine installation restored successfully");
-	 * } catch (error) {
-	 *   console.error(`Restore failed: ${error}`);
-	 * }
+	 * Puts the archive aterm_backup.* in the place of the installed Linux. A
+	 * damaged or wrong archive is refused before anything is changed.
 	 */
-	restore() {
-		return new Promise(async (resolve, reject) => {
-			if (await this.isAxsRunning()) {
-				await this.stopAxs();
-			}
-			const cmd = `
-            set -e
-
-            INCLUDE_FILES="$PREFIX/alpine $PREFIX/.downloaded $PREFIX/.extracted $PREFIX/.configured $PREFIX/axs"
-
-            for item in $INCLUDE_FILES; do
-                rm -rf -- "$item"
-            done
-
-            tar -xf $PREFIX/aterm_backup.* -C "$PREFIX"
-            echo "ok"
-            `;
-			const result = await Executor.BackgroundExecutor.execute(cmd);
-			if (result === "ok") {
-				resolve(result);
-			} else {
-				reject(result);
-			}
-		});
+	async restore() {
+		await unpack();
+		if (await this.isAxsRunning()) await this.stopAxs();
+		await replace();
 	},
-	/**
-	 * Uninstalls the Alpine Linux installation
-	 * @async
-	 * @function uninstall
-	 * @description Completely removes the Alpine Linux installation from the device by deleting all
-	 * Alpine-related files and directories. This function stops any running Alpine processes before
-	 * removal. NOTE: This does not perform cleanup of $PREFIX
-	 * @returns {Promise<string>} Promise that resolves to "ok" when uninstallation completes successfully
-	 * @throws {string} Rejects with command output if uninstallation fails
-	 * @example
-	 * try {
-	 *   await uninstall();
-	 *   console.log("Alpine installation removed successfully");
-	 * } catch (error) {
-	 *   console.error(`Uninstall failed: ${error}`);
-	 * }
-	 */
-	uninstall() {
-		return new Promise(async (resolve, reject) => {
-			if (await this.isAxsRunning()) {
-				await this.stopAxs();
-			}
-			const cmd = `
-            set -e
-
-            INCLUDE_FILES="$PREFIX/alpine $PREFIX/.downloaded $PREFIX/.extracted $PREFIX/.configured $PREFIX/axs $PREFIX/libtalloc.so.2 $PREFIX/libproot-xed.so $PREFIX/libproot.so $PREFIX/libproot32.so"
-
-            for item in $INCLUDE_FILES; do
-                rm -rf -- "$item"
-            done
-
-            echo "ok"
-            `;
-			const result = await Executor.BackgroundExecutor.execute(cmd);
-			if (result === "ok") {
-				resolve(result);
-			} else {
-				reject(result);
-			}
-		});
+	/** Removes Linux and all shells of it. The user's files in public stay. */
+	async uninstall() {
+		if (await this.isAxsRunning()) await this.stopAxs();
+		await remove();
 	},
 	/**
 	 * Migrates the legacy terminal home directories into public/MIGRATE.
