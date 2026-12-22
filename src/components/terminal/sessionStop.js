@@ -3,11 +3,13 @@ export const STOP_TIMEOUT = 8000;
 
 /**
  * Asks the terminal server to end a shell and waits for its answer. A shell
- * the server no longer knows (404) counts as stopped.
+ * the server no longer knows (404) counts as stopped, unless Android still
+ * lists its process: a restarted server forgets shells that keep running.
  * @param {{port: number|string, pid: string|number}} session
  * @returns {Promise<{stopped: true} | {stopped: false, error: string}>}
  */
 export async function requestStop({ port, pid }) {
+	let forgotten = false;
 	try {
 		await withTimeout(
 			new Promise((resolve, reject) => {
@@ -19,11 +21,18 @@ export async function requestStop({ port, pid }) {
 							resolve();
 						} else reject(statusError(res));
 					},
-					(err) => (err?.status === 404 ? resolve() : reject(statusError(err))),
+					(err) => {
+						forgotten = err?.status === 404;
+						if (forgotten) resolve();
+						else reject(statusError(err));
+					},
 				);
 			}),
 			STOP_TIMEOUT,
 		);
+		if (forgotten && (await shellAlive(pid))) {
+			throw new Error("The terminal server lost this shell, but it still runs");
+		}
 		return { stopped: true };
 	} catch (error) {
 		console.error(`Failed to stop terminal ${pid}:`, error);

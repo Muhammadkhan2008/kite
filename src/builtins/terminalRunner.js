@@ -1,10 +1,9 @@
 import { projectFolder, toTerminalPath } from "agent/workspace";
+import waitForConnection from "components/terminal/connected";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
 import { inFolder } from "lib/alpine";
 import platform from "lib/platform";
-
-const CONNECT_TIMEOUT = 20000;
 
 /**
  * Opens a new Alpine (proot) terminal and types the command into it.
@@ -38,7 +37,9 @@ export default async function runInTerminal(command, options = {}) {
 			terminal = await terminalManager.createServerTerminal({
 				name: options.name,
 			});
-			await waitForConnection(terminal.component);
+			if (!(await waitForConnection(terminal.component))) {
+				throw new Error("it did not connect, so nothing was run");
+			}
 		}
 		terminal.component.write(`${inFolder(command, projectPath)}\r`);
 		return terminal;
@@ -69,18 +70,4 @@ function findOpenTerminal(terminalManager, name) {
 		}
 	}
 	return null;
-}
-
-function waitForConnection(component) {
-	return new Promise((resolve) => {
-		const started = Date.now();
-		const check = () => {
-			if (component.isConnected || Date.now() - started > CONNECT_TIMEOUT) {
-				setTimeout(resolve, 300);
-				return;
-			}
-			setTimeout(check, 200);
-		};
-		check();
-	});
 }

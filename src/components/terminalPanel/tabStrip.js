@@ -23,7 +23,7 @@ function attach(tabs, handlers) {
 }
 
 /**
- * @param {Array<{name: string, component: unknown}>} sessions
+ * @param {Array<{name: string, component: unknown, stopping?: boolean}>} sessions
  * @param {unknown} current the shown terminal component
  */
 function render(sessions, current) {
@@ -34,7 +34,10 @@ function render(sessions, current) {
 			const $tab = document.createElement("button");
 			$tab.type = "button";
 			$tab.className = `kite-panel-tab${selected ? " active" : ""}`;
-			$tab.textContent = session.name;
+			$tab.textContent = session.stopping
+				? `${session.name} · stopping…`
+				: session.name;
+			$tab.classList.toggle("stopping", !!session.stopping);
 			$tab.title = selected ? `${session.name}: tap to rename` : session.name;
 			$tab.setAttribute("aria-selected", String(selected));
 			$tab.onclick = () =>

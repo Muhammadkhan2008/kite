@@ -68,6 +68,16 @@ describe("stopping a terminal shell", () => {
 		expect((await requestStop({ port: 8767, pid: "42" })).stopped).toBe(true);
 	});
 
+	it("does not call a shell stopped that only the server forgot", async () => {
+		bridge(404);
+		globalThis.Executor = { listAllProcesses: async () => [{ pid: "42" }] };
+		const lost = await requestStop({ port: 8767, pid: "42" });
+		expect(lost.stopped).toBe(false);
+		expect(lost.error).toContain("still runs");
+		globalThis.Executor = { listAllProcesses: async () => [{ pid: "7" }] };
+		expect((await requestStop({ port: 8767, pid: "42" })).stopped).toBe(true);
+	});
+
 	it("reports a failed stop and a stop with no reply", async () => {
 		bridge(500);
 		const failed = await requestStop({ port: 8767, pid: "42" });

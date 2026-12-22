@@ -5,6 +5,7 @@ const made = vi.hoisted(() => []);
 const control = vi.hoisted(() => ({
 	failNext: false,
 	gate: null,
+	connected: true,
 	stop: [],
 	pid: 100,
 }));
@@ -36,6 +37,7 @@ vi.mock("components/terminal/terminal", () => ({
 				throw new Error("no shell");
 			}
 			this.pid = String(control.pid++);
+			this.isConnected = control.connected;
 		}
 		write(data) {
 			this.written = (this.written || "") + data;
@@ -239,5 +241,113 @@ describe("terminal panel tabs", () => {
 		expect(sessions.count).toBe(1);
 		expect(state.component).toBe(made[0]);
 		expect(made[1].written).toBeUndefined();
+	});
+
+	it("says a tab is stopping while its shell ends", async () => {
+		await sessions.add({ name: "Shell A" });
+		let finish;
+		control.stop.push(
+			new Promise((resolve) => {
+				finish = resolve;
+			}),
+		);
+		const closing = sessions.closeActive();
+		await vi.waitFor(() => expect(names()).toEqual(["Shell A · stopping…*"]));
+		finish({ stopped: false, error: "no reply" });
+		await closing;
+		expect(names()).toEqual(["Shell A*"]);
+	});
+});
+
+describe("the terminal panel", () => {
+	let panel;
+	beforeEach(async () => {
+		vi.resetModules();
+		made.length = 0;
+		Object.assign(control, { stop: [], gate: null, failNext: false });
+		document.body.innerHTML = '<div id="root"><main></main></div>';
+		vi.doMock("lib/platform", () => ({ default: { localExecution: true } }));
+		globalThis.tag = (await import("html-tag-js")).default;
+		panel = (await import("components/terminalPanel")).default;
+	});
+
+	it("does not send Ctrl+C to a new shell, so the project folder stays open", async () => {
+		control.connected = true;
+		expect(await panel.run("npm start")).toBe(true);
+		expect(made[0].written).toBe("cd -- '/sdcard/my app'\rnpm start\r");
+		expect(await panel.run("npm test")).toBe(true);
+		expect(made[0].written).toContain("\rnpm start\r\x03npm test\r");
+	});
+
+	it("runs nothing and says so when the shell never connects", async () => {
+		const { default: toast } = await import("components/toast");
+		control.connected = false;
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const running = panel.run("npm start");
+		await vi.advanceTimersByTimeAsync(25000);
+		expect(await running).toBe(false);
+		expect(made[0].written || "").not.toContain("npm start");
+		expect(toast).toHaveBeenLastCalledWith(
+			expect.stringContaining("Nothing was run"),
+		);
+		vi.useRealTimers();
+	});
+
+	it("hides without giving the editor focus and keeps the shell", async () => {
+		control.connected = true;
+		await panel.open();
+		const input = document.createElement("textarea");
+		made[0].el.append(input);
+		input.focus();
+		panel.hide();
+		expect(document.activeElement).toBe(document.body);
+		expect(panel.isOpen).toBe(false);
+		expect(made[0].disposed).toBe(false);
+		await panel.open();
+		expect(made).toHaveLength(1);
+		expect(panel.isOpen).toBe(true);
+	});
+});
+
+describe("the row of tabs", () => {
+	/** happy-dom has no layout, so the boxes are given here. */
+	function layout(strip, widths, visible) {
+		Object.defineProperties(strip, {
+			clientWidth: { value: visible, configurable: true },
+			scrollWidth: { value: widths.reduce((a, b) => a + b, 0) },
+		});
+		strip.getBoundingClientRect = () => ({ left: 0, right: visible });
+		[...strip.children].forEach((tab, index) => {
+			const start = widths.slice(0, index).reduce((a, b) => a + b, 0);
+			tab.getBoundingClientRect = () => ({
+				left: start - strip.scrollLeft,
+				right: start + widths[index] - strip.scrollLeft,
+			});
+		});
+	}
+
+	it("scrolls to the shown tab and fades the sides that hide more", async () => {
+		const { default: tabStrip } = await import(
+			"components/terminalPanel/tabStrip"
+		);
+		const strip = document.createElement("div");
+		tabStrip.attach(strip, { show() {}, rename() {} });
+		const list = ["a", "b", "c", "d"].map((name) => ({
+			name,
+			component: name,
+		}));
+		const shown = (current) => {
+			tabStrip.render(list, current);
+			layout(strip, [100, 100, 100, 100], 150);
+			tabStrip.reveal();
+			return [
+				strip.scrollLeft,
+				strip.classList.contains("more-left"),
+				strip.classList.contains("more-right"),
+			];
+		};
+		expect(shown("a")).toEqual([0, false, true]);
+		expect(shown("c")).toEqual([158, true, true]);
+		expect(shown("b")).toEqual([92, true, true]);
 	});
 });

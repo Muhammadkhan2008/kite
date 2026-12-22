@@ -1,4 +1,5 @@
 import "./style.scss";
+import waitForConnection from "components/terminal/connected";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
 import platform from "lib/platform";
@@ -75,12 +76,20 @@ function hide() {
 /**
  * Types a command into the panel's shell.
  * @param {string} command
+ * @returns {Promise<boolean>} false when nothing was run
  */
 async function run(command) {
+	// Ctrl+C clears a half-typed line in a shell that was already there. A new
+	// shell gets none: it would also throw away the `cd` into the project that
+	// was just typed for it.
+	const fresh = !!opening || !sessions.count;
 	const component = await open();
 	if (!component) return false;
-	await waitForConnection(component);
-	component.write(`\x03${command}\r`);
+	if (!(await waitForConnection(component))) {
+		toast("The terminal is not connected. Nothing was run; tap Restart.");
+		return false;
+	}
+	component.write(`${fresh ? "" : "\x03"}${command}\r`);
 	state.focused = true;
 	component.focus();
 	return true;
@@ -193,18 +202,4 @@ async function openTab() {
 	const terminalManager = await loadTerminalManager();
 	hide();
 	await terminalManager.createServerTerminal();
-}
-
-function waitForConnection(component) {
-	return new Promise((resolve) => {
-		const started = Date.now();
-		const check = () => {
-			if (component.isConnected || Date.now() - started > 20000) {
-				setTimeout(resolve, 200);
-				return;
-			}
-			setTimeout(check, 150);
-		};
-		check();
-	});
 }

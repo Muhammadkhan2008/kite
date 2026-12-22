@@ -167,8 +167,14 @@ function remove(session, { keepPanel = false, showNext = true } = {}) {
 async function stopThen(session, next) {
 	if (session.stopping) return null;
 	session.stopping = true;
-	const result = await session.component.terminate();
-	session.stopping = false;
+	render();
+	let result;
+	try {
+		result = await session.component.terminate();
+	} finally {
+		session.stopping = false;
+		render();
+	}
 	if (!sessions.includes(session)) return null;
 	if (result.stopped) return next();
 	showStopNotice(session.$el, session, result.error, next);
