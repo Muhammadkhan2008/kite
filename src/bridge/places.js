@@ -76,7 +76,7 @@ export async function openFolder({ url, path, name }, show) {
 		openFolderInSidebar(url, { name, saveState: true, listFiles: true });
 	}
 	const folder = known || openRoot(url, path);
-	folder?.$node?.expand?.();
+	if (folder?.$node && !folder.$node.unclasped) folder.$node.expand();
 	if (folder) setProject(folder.url);
 	if (show) sidebarApps.open("files");
 	return `${known ? `${path} is open` : `Opened ${path}`} in Kite's file explorer and is the current project.`;

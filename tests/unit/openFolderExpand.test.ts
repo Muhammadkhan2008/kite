@@ -104,7 +104,12 @@ afterEach(() => vi.unstubAllGlobals());
  */
 async function openAndToggle() {
 	const { default: openFolder } = await import("lib/openFolder");
-	openFolder(ROOT, { name: "project", saveState: false, listFiles: false });
+	openFolder(ROOT, {
+		name: "project",
+		saveState: false,
+		listFiles: false,
+		listState: {},
+	});
 	const { $node: $root } = openFolder.find(ROOT);
 
 	$root.expand();
@@ -173,4 +178,25 @@ it("ignores a failed stale read instead of collapsing the folder", async () => {
 	await flush();
 	expect(rendered($root)).toEqual(["latest.txt"]);
 	expect(isLoading($root)).toBe(false);
+});
+
+it("shows the files of a folder that was just opened", async () => {
+	const { default: openFolder } = await import("lib/openFolder");
+	openFolder(ROOT, { name: "project", listFiles: false });
+
+	expect(openFolder.find(ROOT).$node.unclasped).toBe(true);
+	fs.reads[0].resolve([entry("index.js")]);
+	await flush();
+	expect(rendered(openFolder.find(ROOT).$node)).toEqual(["index.js"]);
+});
+
+it.each([
+	["open", { [ROOT]: true }, true],
+	["closed", { [ROOT]: false }, false],
+	["never opened", {}, false],
+])("brings back a folder that was left %s the same way", async (_, listState, shown) => {
+	const { default: openFolder } = await import("lib/openFolder");
+	openFolder(ROOT, { name: "project", listFiles: false, listState });
+
+	expect(!!openFolder.find(ROOT).$node.unclasped).toBe(shown);
 });

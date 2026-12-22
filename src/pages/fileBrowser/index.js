@@ -74,7 +74,7 @@ FileBrowser.openFolder = async (res) => {
 	}
 
 	const folder = addedFolder.find((folder) => folder.url === url);
-	folder?.$node?.$title?.click();
+	if (folder && !folder.$node.unclasped) folder.$node.expand();
 };
 
 FileBrowser.openFolderError = (err) => {

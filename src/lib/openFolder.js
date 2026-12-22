@@ -243,7 +243,9 @@ function openFolder(_path, opts = {}) {
 		});
 	}
 
-	if (listState[_path]) {
+	// A folder opened just now shows its files; one restored from the last
+	// session comes back the way it was left.
+	if (listState[_path] ?? !opts.listState) {
 		$root.expand();
 	}
 
