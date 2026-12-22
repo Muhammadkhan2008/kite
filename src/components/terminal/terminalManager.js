@@ -18,6 +18,8 @@ import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
 import { fromTerminalPath } from "utils/terminalPath";
 import Url from "utils/Url";
+import serviceUse from "./serviceUse";
+import { cancelledStart } from "./sessionStop";
 import TerminalComponent from "./terminal";
 import TerminalTouchSelection from "./terminalTouchSelection";
 
@@ -27,6 +29,9 @@ class TerminalManager {
 	constructor() {
 		this.terminals = new Map();
 		this.terminalCounter = 0;
+		/** Numbers of tabs whose shell is starting: they are taken too. */
+		this.startingNumbers = [];
+		this.installing = null;
 	}
 
 	extractTerminalNumber(name) {
@@ -38,7 +43,7 @@ class TerminalManager {
 	}
 
 	getNextAvailableTerminalNumber() {
-		const usedNumbers = new Set();
+		const usedNumbers = new Set(this.startingNumbers);
 
 		for (const terminal of this.terminals.values()) {
 			const number = terminal?.terminalNumber;
@@ -95,12 +100,13 @@ class TerminalManager {
 					? entry.name.trim()
 					: `Terminal ${pid}`;
 			const pinned = entry.pinned === true;
+			const prefix = typeof entry.prefix === "string" ? entry.prefix : "";
 
 			if (entry.pid !== pid || entry.name !== name || entry.pinned !== pinned) {
 				changed = true;
 			}
 
-			sessions.push({ pid, name, pinned });
+			sessions.push({ pid, name, pinned, prefix });
 		}
 
 		for (const session of sessions) {
@@ -117,6 +123,7 @@ class TerminalManager {
 						? session.name.trim()
 						: `Terminal ${pid}`,
 				pinned: session.pinned === true,
+				...(session.prefix && { prefix: session.prefix }),
 			});
 		}
 
@@ -187,7 +194,14 @@ class TerminalManager {
 		}
 	}
 
-	async persistTerminalSession(pid, name, pinned = false) {
+	/**
+	 * Remembers a shell, so its tab comes back when Kite starts again.
+	 * @param {string|number} pid
+	 * @param {string} name what the tab shows, with the program's own title
+	 * @param {boolean} pinned
+	 * @param {string} prefix the tab's own name, without that title
+	 */
+	async persistTerminalSession(pid, name, pinned = false, prefix = "") {
 		if (!pid) return;
 
 		const pidStr = String(pid);
@@ -199,6 +213,7 @@ class TerminalManager {
 			pid: pidStr,
 			name: name || `Terminal ${pidStr}`,
 			pinned: pinned === true,
+			...(prefix && { prefix }),
 		};
 
 		if (existingIndex >= 0) {
@@ -243,6 +258,7 @@ class TerminalManager {
 					pid: session.pid,
 					name: session.name,
 					pinned: session.pinned === true,
+					prefix: session.prefix,
 					reconnecting: true,
 					render: false,
 				});
@@ -280,9 +296,16 @@ class TerminalManager {
 	 * @returns {Promise<object>} Terminal instance info
 	 */
 	async createTerminal(options = {}) {
+		let terminalNumber = null;
 		try {
-			const { render, serverMode, reconnecting, pinned, ...terminalOptions } =
-				options;
+			const {
+				render,
+				serverMode,
+				reconnecting,
+				pinned,
+				prefix,
+				...terminalOptions
+			} = options;
 			const shouldRender = render !== false;
 			const isServerMode = serverMode !== false;
 			const isReconnecting = reconnecting === true;
@@ -291,13 +314,16 @@ class TerminalManager {
 			const terminalId = `terminal_${++this.terminalCounter}`;
 			const providedName =
 				typeof options.name === "string" ? options.name.trim() : "";
-			const terminalNumber = providedName
+			terminalNumber = providedName
 				? this.extractTerminalNumber(providedName)
 				: this.getNextAvailableTerminalNumber();
+			if (terminalNumber) this.startingNumbers.push(terminalNumber);
 			const terminalName = providedName || `Terminal ${terminalNumber}`;
 			const titlePrefix = terminalNumber
 				? `Terminal ${terminalNumber}`
-				: terminalName;
+				: prefix || terminalName;
+			// A restored tab shows the last title, but keeps its own name.
+			const ownName = isReconnecting ? titlePrefix : terminalName;
 
 			// Check if terminal is installed before proceeding
 			if (isServerMode && !isRemoteSsh) {
@@ -341,6 +367,8 @@ class TerminalManager {
 				pinned,
 				render: shouldRender,
 			});
+			// The shell needs seconds to start, and the tab can close before.
+			terminalFile.onclose = () => void terminalComponent.dispose();
 
 			// Wait for tab creation and setup
 			return await new Promise((resolve, reject) => {
@@ -366,10 +394,12 @@ class TerminalManager {
 							);
 						}
 
+						if (terminalComponent.disposed) throw cancelledStart();
+
 						// Use PID as unique ID if available, otherwise fall back to terminalId
 						const uniqueId = terminalComponent.pid || terminalId;
-						terminalComponent.label = terminalName;
-						shellNames.set(terminalComponent.pid, terminalName);
+						terminalComponent.label = ownName;
+						shellNames.set(terminalComponent.pid, ownName);
 
 						// Setup event handlers
 						this.setupTerminalHandlers(
@@ -381,7 +411,7 @@ class TerminalManager {
 
 						const instance = {
 							id: uniqueId,
-							name: terminalName,
+							name: ownName,
 							terminalNumber,
 							component: terminalComponent,
 							file: terminalFile,
@@ -399,6 +429,7 @@ class TerminalManager {
 								terminalComponent.pid,
 								terminalName,
 								terminalFile.pinned,
+								titlePrefix,
 							);
 						}
 						resolve(instance);
@@ -441,14 +472,28 @@ class TerminalManager {
 		} catch (error) {
 			console.error("Failed to create terminal:", error);
 			throw error;
+		} finally {
+			const index = this.startingNumbers.indexOf(terminalNumber);
+			if (index >= 0) this.startingNumbers.splice(index, 1);
 		}
 	}
 
 	/**
-	 * Check if terminal is installed and install if needed
+	 * Check if terminal is installed and install if needed. Everyone who asks
+	 * meanwhile waits for the same installation: a second one would begin by
+	 * deleting the files of the first.
 	 * @returns {Promise<{success: boolean, error?: string}>}
 	 */
-	async checkAndInstallTerminal() {
+	checkAndInstallTerminal() {
+		this.installing ||= this.installWhenNeeded().finally(() => {
+			this.installing = null;
+		});
+		return this.installing;
+	}
+
+	async installWhenNeeded() {
+		// Its tab may be closed; the installation goes on.
+		serviceUse.hold(this);
 		try {
 			// Check if terminal is already installed
 			const isInstalled = await Terminal.isInstalled();
@@ -468,30 +513,30 @@ class TerminalManager {
 			// Create installation progress terminal
 			const installTerminal = await this.createInstallationTerminal();
 
+			const { component, file } = installTerminal;
+			const say = (text) => {
+				if (!component.disposed) component.write(`${text}\r\n`);
+			};
+			const sayEnd = (text) => {
+				if (component.disposed) toast(text);
+				else file.setCustomTitle(() => text);
+			};
+
 			// Install terminal with progress logging
 			const installResult = await Terminal.install(
-				(message) => {
-					// Remove stdout/stderr prefix for
-					const cleanMessage = this.formatInstallLog(message);
-					installTerminal.component.write(`${cleanMessage}\r\n`);
-				},
-				(...errorParts) => {
-					// Remove stdout/stderr prefix
-					const cleanError = this.formatInstallLog(errorParts);
-					installTerminal.component.write(
-						`\x1b[31mError: ${cleanError}\x1b[0m\r\n`,
-					);
-				},
+				(message) => say(this.formatInstallLog(message)),
+				(...errorParts) =>
+					say(`\x1b[31mError: ${this.formatInstallLog(errorParts)}\x1b[0m`),
 			);
 
 			// Only return success if Terminal.install() indicates success (exit code 0)
 			if (installResult === true) {
-				installTerminal.file.setCustomTitle(() => "Linux is ready");
+				sayEnd("Linux is ready");
 				const { default: bridge } = await import("bridge");
 				await bridge.start().catch(console.error);
 				return { success: true };
 			} else {
-				installTerminal.file.setCustomTitle(() => "Setup did not finish");
+				sayEnd("Setup did not finish");
 				const error =
 					Terminal.lastInstallError ||
 					"Terminal installation failed - process did not exit with code 0";
@@ -506,6 +551,8 @@ class TerminalManager {
 				success: false,
 				error: `Terminal installation failed: ${this.formatInstallLog(error)}`,
 			};
+		} finally {
+			serviceUse.release(this);
 		}
 	}
 
@@ -617,7 +664,9 @@ class TerminalManager {
 	) {
 		const textarea = terminalComponent.terminal?.textarea;
 		if (textarea) {
+			let focused = false;
 			const onFocus = () => {
+				focused = true;
 				clearTimeout(this.onBlurTimeout);
 				this.onFocusTimeout = setTimeout(() => {
 					const { $toggler } = quickTools;
@@ -630,6 +679,7 @@ class TerminalManager {
 			};
 
 			const onBlur = () => {
+				focused = false;
 				clearTimeout(this.onFocusTimeout);
 				this.onBlurTimeout = setTimeout(() => {
 					const { $toggler } = quickTools;
@@ -649,6 +699,8 @@ class TerminalManager {
 			terminalComponent.cleanupFocusHandlers = () => {
 				textarea.removeEventListener("focus", onFocus);
 				textarea.removeEventListener("blur", onBlur);
+				// The button hidden while typing here has to come back.
+				if (focused) onBlur();
 			};
 		}
 
@@ -680,11 +732,18 @@ class TerminalManager {
 			this.closeTerminal(terminalId);
 		};
 		terminalFile.onpinstatechange = (pinned) => {
-			if (!terminalComponent.serverMode || !terminalComponent.pid) return;
+			if (
+				!terminalComponent.serverMode ||
+				terminalComponent.remoteSsh ||
+				!terminalComponent.pid
+			) {
+				return;
+			}
 			void this.persistTerminalSession(
 				terminalComponent.pid,
 				terminalFile.filename,
 				pinned,
+				titlePrefix,
 			);
 		};
 
@@ -871,6 +930,7 @@ class TerminalManager {
 						terminalComponent.pid,
 						formattedTitle,
 						terminalFile.pinned,
+						titlePrefix,
 					);
 				}
 
@@ -1007,10 +1067,6 @@ class TerminalManager {
 				} catch (removeError) {
 					console.error("Error removing terminal tab:", removeError);
 				}
-			}
-
-			if (this.getAllTerminals().size <= 0) {
-				Executor.stopService();
 			}
 
 			console.log(`Terminal ${terminalId} closed`);

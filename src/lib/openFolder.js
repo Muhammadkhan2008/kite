@@ -4,6 +4,7 @@ import fileSelection from "sidebarApps/files/selection";
 import collapsableList from "components/collapsableList";
 import FileTree from "components/fileTree";
 import Sidebar from "components/sidebar";
+import waitForConnection from "components/terminal/connected";
 import { loadTerminalManager } from "components/terminal/loader";
 import tile from "components/tile";
 import toast from "components/toast";
@@ -19,6 +20,7 @@ import helpers from "utils/helpers";
 import isTermux from "utils/isTermux";
 import Path from "utils/Path";
 import renameEntry from "utils/renameEntry";
+import { quotePosixShellArg } from "utils/shell";
 import Uri from "utils/Uri";
 import Url from "utils/Url";
 import config from "./config";
@@ -665,25 +667,11 @@ function execOperation(type, action, url, $target, name) {
 				name: `Terminal - ${name}`,
 				render: true,
 			});
-			if (terminal?.component) {
-				const waitForConnection = (timeoutMs = 5000) =>
-					new Promise((resolve, reject) => {
-						const startTime = Date.now();
-						const check = () => {
-							if (terminal.component.isConnected) {
-								resolve();
-							} else if (Date.now() - startTime > timeoutMs) {
-								reject(new Error("Terminal connection timeout"));
-							} else {
-								setTimeout(check, 50);
-							}
-						};
-						check();
-					});
-				await waitForConnection();
-				terminal.component.write(`cd ${JSON.stringify(prootPath)}\n`);
-				Sidebar.hide();
+			if (!(await waitForConnection(terminal.component))) {
+				throw new Error("it did not connect");
 			}
+			terminal.component.write(`cd -- ${quotePosixShellArg(prootPath)}\r`);
+			Sidebar.hide();
 		} catch (error) {
 			console.error("Failed to open terminal:", error);
 			const errorMsg = error.message || "Unknown error occurred";

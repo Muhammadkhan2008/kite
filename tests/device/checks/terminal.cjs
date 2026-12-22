@@ -1,4 +1,5 @@
 // The real terminal: Alpine, its server's key, and the kite command.
+const { closeAll } = require("../app.cjs");
 const { type, content } = require("../shell.cjs");
 const SERVER = "http://127.0.0.1:28767/execute-command";
 
@@ -62,6 +63,63 @@ module.exports = [
 			)
 				throw new Error(JSON.stringify(answer));
 			return answer;
+		},
+	},
+	{
+		id: "TERM-2",
+		title:
+			"A folder's name is never a command, and closing a tab ends only its own shell",
+		seconds: 150,
+		async run(kite) {
+			const { js, dir, uri } = kite;
+			await closeAll(js);
+			const name = "$(touch hacked) it's";
+			await type(kite, `sleep 900 & (echo $!; echo end) > ${dir}/panel.txt`);
+			const [sleeper] = await content(kite, `${dir}/panel.txt`);
+			// The menu of the project in the explorer › Open in Terminal.
+			await js(
+				`const f = acode.require("fs");
+				if (!(await f(data.uri + "/odd").exists())) await f(data.uri).createDirectory("odd");
+				await f(data.uri + "/odd").createDirectory(data.name);
+				await acode.require("openfolder")(data.uri + "/odd/" + data.name, { name: data.name });
+				await sleep(1200);
+				addedFolder.at(-1).$node.$title.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+				const row = await until(() => $$(".prompt li, .prompt .tile").find((it) => it.offsetParent && /terminal/i.test(it.innerText)), 10000);
+				row.click();
+				return 1;`,
+				{ uri, name },
+			);
+			await js(
+				"return await until(() => [...acode.require('terminal').getAll().values()].at(-1)?.component.isConnected, 60000) && 1",
+			);
+			await kite.sleep(3000);
+			await js(
+				"[...acode.require('terminal').getAll().values()].at(-1).component.write(data); return 1",
+				`(pwd; ls | wc -l; echo end) > ${dir}/odd.txt\r`,
+			);
+			const [folder, files] = await content(kite, `${dir}/odd.txt`);
+			const shot = kite.shot("odd-folder");
+			await js(
+				`const { file } = [...acode.require("terminal").getAll().values()].at(-1);
+				file._skipTerminalCloseConfirm = true;
+				await file.remove(true, { ignorePinned: true });
+				return 1;`,
+			);
+			// The service of the terminals used to end with the last tab.
+			await kite.sleep(12000);
+			await type(
+				kite,
+				`(kill -0 ${sleeper} && echo alive; echo end) > ${dir}/after.txt`,
+			);
+			const [after] = await content(kite, `${dir}/after.txt`);
+			await type(kite, `kill ${sleeper}`);
+			if (
+				!folder.endsWith(`/odd/${name}`) ||
+				files !== "0" ||
+				after !== "alive"
+			)
+				throw new Error(JSON.stringify({ folder, files, after }));
+			return { folder, files, after, shot };
 		},
 	},
 	{

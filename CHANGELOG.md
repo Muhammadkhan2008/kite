@@ -171,6 +171,13 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - About has a **Privacy** page and the **open-source licences**.
 
 ### Terminal
+- **Closing a terminal tab no longer ends the shells of the panel at the bottom.** When it was the last tab, also the one that says "Linux is ready", a server running in the panel stopped with it.
+- Setting up Linux happens once, also when two parts of Kite ask for it at the same time: the second one used to delete the files of the first. You can close its tab; it goes on and says when it is ready.
+- "Open in Terminal" in the explorer works with every folder name. A folder with `$(...)` in its name could run a command.
+- Closing a full-screen terminal while its shell or SSH connection starts ends that shell. It used to run on without a tab.
+- Programs that use the whole screen, such as Vim and Claude Code, always know its exact width. Lines could break one column too early after a zoom.
+- A terminal keeps its name after a restart of Kite, two opened at once get different numbers, and a pinned SSH tab is no longer looked for on the phone.
+- The round button for the quick tools comes back when a terminal closes.
 - Saving in the terminal's folders works on phones with an old Android WebView (before version 92).
 - Closing the question Node.js or browser preview runs nothing. It used to open the preview.
 - The first command in a new panel no longer loses the project folder.

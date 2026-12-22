@@ -24,6 +24,7 @@ import { quotePosixShellArg } from "utils/shell";
 import LigaturesAddon from "./ligatures";
 import openTerminalLink from "./openTerminalLink";
 import guardedPaste from "./pasteGuard";
+import serviceUse from "./serviceUse";
 import { cancelledStart, requestStop } from "./sessionStop";
 import {
 	DEFAULT_TERMINAL_SETTINGS,
@@ -98,6 +99,7 @@ export default class TerminalComponent {
 		this.disconnected = false;
 		this.boundResumeConnection = null;
 
+		serviceUse.hold(this);
 		this.init();
 	}
 
@@ -221,17 +223,12 @@ export default class TerminalComponent {
 		let resizeTimeout = null;
 		let lastKnownScrollPosition = 0;
 		let isResizing = false;
-		let resizeCount = 0;
 		const RESIZE_DEBOUNCE = 100;
-		const MAX_RAPID_RESIZES = 3;
 
 		// Store original dimensions for comparison
 		let originalRows = this.terminal.rows;
-		let originalCols = this.terminal.cols;
 
 		this.terminal.onResize((size) => {
-			// Track resize events
-			resizeCount++;
 			isResizing = true;
 
 			// Store current scroll position before resize
@@ -247,19 +244,8 @@ export default class TerminalComponent {
 			// Debounced resize handling
 			resizeTimeout = setTimeout(async () => {
 				try {
-					// Only proceed with server resize if dimensions actually changed significantly
-					const rowDiff = Math.abs(size.rows - originalRows);
-					const colDiff = Math.abs(size.cols - originalCols);
-
-					// If this is a minor resize (likely intermediate state), skip server update
-					if (rowDiff < 2 && colDiff < 2 && resizeCount > 1) {
-						console.log("Skipping minor resize to prevent instability");
-						isResizing = false;
-						resizeCount = 0;
-						return;
-					}
-
-					// Handle server resize
+					// Even one column matters: programs that draw the whole screen
+					// would break every line at the wrong place.
 					if (this.serverMode) {
 						await this.resizeTerminal(size.cols, size.rows);
 					}
@@ -298,11 +284,9 @@ export default class TerminalComponent {
 
 					// Update stored dimensions
 					originalRows = size.rows;
-					originalCols = size.cols;
 
 					// Mark resize as complete
 					isResizing = false;
-					resizeCount = 0;
 
 					// Notify touch selection if it exists
 					if (this.touchSelection) {
@@ -311,7 +295,6 @@ export default class TerminalComponent {
 				} catch (error) {
 					console.error("Resize handling failed:", error);
 					isResizing = false;
-					resizeCount = 0;
 				}
 			}, RESIZE_DEBOUNCE);
 		});
@@ -664,14 +647,14 @@ export default class TerminalComponent {
 			// First render pass: schedule a fit + focus once the frame is ready
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(() => {
-					if (!this.terminal) return;
+					if (this.disposed) return;
 					this.fitAddon.fit();
 					this.terminal.focus();
 					this.setupTouchSelection();
 				});
 			} else {
 				setTimeout(() => {
-					if (!this.terminal) return;
+					if (this.disposed) return;
 					this.fitAddon.fit();
 					this.terminal.focus();
 					this.setupTouchSelection();
@@ -682,14 +665,14 @@ export default class TerminalComponent {
 			// uses correct metrics even if font wasn't ready for first paint
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(() => {
-					if (this.terminal) {
+					if (!this.disposed) {
 						this.terminal.options.fontFamily = this.options.fontFamily;
 						this.terminal.refresh(0, this.terminal.rows - 1);
 					}
 				});
 			} else {
 				setTimeout(() => {
-					if (this.terminal) {
+					if (!this.disposed) {
 						this.terminal.options.fontFamily = this.options.fontFamily;
 						this.terminal.refresh(0, this.terminal.rows - 1);
 					}
@@ -865,11 +848,11 @@ export default class TerminalComponent {
 				"Terminal is in local mode, cannot connect to server session",
 			);
 		}
+		if (this.disposed) throw cancelledStart();
 		if (this.remoteSsh) {
 			return this.connectToRemoteShell();
 		}
 
-		if (this.disposed) throw cancelledStart();
 		if (!pid) {
 			pid = await this.createSession();
 			if (this.disposed) {
@@ -1094,6 +1077,17 @@ export default class TerminalComponent {
 			const onEvent = (event) => {
 				switch (event?.type) {
 					case "ready":
+						if (this.disposed) {
+							// The tab closed while the server let Kite in.
+							sftp.closeShell(
+								event.sessionId,
+								() => {},
+								() => {},
+							);
+							settled = true;
+							reject(cancelledStart());
+							break;
+						}
 						this.remoteShellId = event.sessionId;
 						this.pid = `ssh:${event.sessionId}`;
 						this.isConnected = true;
@@ -1392,7 +1386,7 @@ export default class TerminalComponent {
 		);
 
 		requestAnimationFrame(() => {
-			if (!this.terminal) return;
+			if (this.disposed) return;
 			void this.fitAndResizeTerminal();
 		});
 	}
@@ -1618,6 +1612,7 @@ export default class TerminalComponent {
 		this.intentionalClose = true;
 		this.disposed = true;
 		const stopped = this.terminate();
+		stopped.finally(() => serviceUse.release(this));
 
 		if (this.boundResumeConnection) {
 			document.removeEventListener("resume", this.boundResumeConnection);
