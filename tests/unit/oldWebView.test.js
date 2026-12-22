@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// Its protected window.fetch can never be removed again, also not by Vitest.
+vi.mock("lib/apiFetch", () => ({ default: vi.fn() }));
+
 describe("an old Android WebView", () => {
 	const original = globalThis.crypto;
 	afterEach(() => {
