@@ -1,4 +1,5 @@
 import { projectFolder, toTerminalPath } from "agent/workspace";
+import clearLine from "components/terminal/clearLine";
 import waitForConnection from "components/terminal/connected";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
@@ -32,7 +33,7 @@ export default async function runInTerminal(command, options = {}) {
 			: null;
 		if (terminal) {
 			terminal.file.makeActive();
-			terminal.component.write("\x03");
+			await clearLine(terminal.component);
 		} else {
 			terminal = await terminalManager.createServerTerminal({
 				name: options.name,

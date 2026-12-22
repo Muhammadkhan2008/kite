@@ -1,4 +1,5 @@
 import "./style.scss";
+import clearLine from "components/terminal/clearLine";
 import waitForConnection from "components/terminal/connected";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
@@ -89,7 +90,8 @@ async function run(command) {
 		toast("The terminal is not connected. Nothing was run; tap Restart.");
 		return false;
 	}
-	component.write(`${fresh ? "" : "\x03"}${command}\r`);
+	if (!fresh) await clearLine(component);
+	component.write(`${command}\r`);
 	state.focused = true;
 	component.focus();
 	return true;

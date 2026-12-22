@@ -32,6 +32,7 @@ import {
 import TerminalThemeManager from "./terminalThemeManager";
 import TerminalTouchScrolling from "./terminalTouchScrolling";
 import TerminalTouchSelection from "./terminalTouchSelection";
+import webglWorks from "./webglWorks";
 
 const AXS_PORT = 8767;
 // Backoff for re-attaching to a live PTY after the socket drops (e.g. app suspension).
@@ -634,7 +635,7 @@ export default class TerminalComponent {
 			// Renderer selection: 'canvas' (default core), 'webgl', or 'auto'
 			if (
 				this.options.renderer === "webgl" ||
-				this.options.renderer === "auto"
+				(this.options.renderer === "auto" && webglWorks())
 			) {
 				try {
 					const addon = new WebglAddon();

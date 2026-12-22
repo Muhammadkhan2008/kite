@@ -25,6 +25,13 @@ vi.mock("components/terminal/terminal", () => ({
 	default: class {
 		constructor() {
 			this.disposed = false;
+			this.listeners = new Set();
+			this.terminal = {
+				onWriteParsed: (listener) => {
+					this.listeners.add(listener);
+					return { dispose: () => this.listeners.delete(listener) };
+				},
+			};
 			made.push(this);
 		}
 		mount(el) {
@@ -41,6 +48,15 @@ vi.mock("components/terminal/terminal", () => ({
 		}
 		write(data) {
 			this.written = (this.written || "") + data;
+			// A shell drops what is typed while it handles Ctrl+C.
+			if (data.startsWith("\x03")) {
+				this.written = this.written.slice(0, -data.length);
+				this.written += `\x03${data.slice(2)}`;
+				setTimeout(() => {
+					this.written += "<prompt>";
+					for (const listener of this.listeners) listener();
+				}, 30);
+			}
 		}
 		async terminate() {
 			this.stopCalls = (this.stopCalls || 0) + 1;
@@ -276,7 +292,8 @@ describe("the terminal panel", () => {
 		expect(await panel.run("npm start")).toBe(true);
 		expect(made[0].written).toBe("cd -- '/sdcard/my app'\rnpm start\r");
 		expect(await panel.run("npm test")).toBe(true);
-		expect(made[0].written).toContain("\rnpm start\r\x03npm test\r");
+		expect(made[0].written).toContain("\rnpm start\r\x03<prompt>npm test\r");
+		expect(made[0].listeners.size).toBe(0);
 	});
 
 	it("runs nothing and says so when the shell never connects", async () => {

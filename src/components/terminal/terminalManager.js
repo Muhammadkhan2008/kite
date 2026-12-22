@@ -486,10 +486,12 @@ class TerminalManager {
 
 			// Only return success if Terminal.install() indicates success (exit code 0)
 			if (installResult === true) {
+				installTerminal.file.setCustomTitle(() => "Linux is ready");
 				const { default: bridge } = await import("bridge");
 				await bridge.start().catch(console.error);
 				return { success: true };
 			} else {
+				installTerminal.file.setCustomTitle(() => "Setup did not finish");
 				const error =
 					Terminal.lastInstallError ||
 					"Terminal installation failed - process did not exit with code 0";
