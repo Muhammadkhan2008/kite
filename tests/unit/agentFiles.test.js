@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import phoneEncodings from "../phoneEncodings";
 
 const disk = vi.hoisted(() => new Map());
 vi.mock("fileSystem", () => ({
 	default: (url) => ({
-		readFile: async () => disk.get(url),
+		readFile: async (charset) =>
+			charset ? disk.get(url) : new TextEncoder().encode(disk.get(url)),
 		writeFile: async (content) => disk.set(url, content),
 		exists: async () => disk.has(url) || url === "file:///w",
 		createFile: async (name, content) => disk.set(`${url}/${name}`, content),
@@ -14,11 +16,16 @@ vi.mock("fileSystem", () => ({
 }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
+vi.mock("dialogs/alert", () => ({ default: vi.fn() }));
+vi.mock("lib/settings", () => ({
+	default: { value: { defaultFileEncoding: "UTF-8" } },
+}));
 vi.mock("lib/platform", () => ({ default: { localExecution: true } }));
 vi.mock("lib/openFolder", () => ({ addedFolder: [] }));
 const checkFiles = vi.hoisted(() => ({ quietly: vi.fn(async () => {}) }));
 vi.mock("lib/checkFiles", () => ({ default: checkFiles }));
 
+await phoneEncodings();
 const { getTool } = await import("agent/tools");
 const { undoIo } = await import("agent/fileText");
 const { default: ChangeSet } = await import("agent/changes");

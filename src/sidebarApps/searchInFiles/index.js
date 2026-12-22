@@ -11,8 +11,8 @@ import fileIndex from "lib/fileIndex";
 import files, { Tree, whenReady as waitForFileList } from "lib/fileList";
 import openFile from "lib/openFile";
 import { addedFolder } from "lib/openFolder";
-import settings from "lib/settings";
 import helpers from "utils/helpers";
+import { readTextFile } from "utils/textEncoding";
 import { createSearchResultView } from "./cmResultView";
 import createIncrementalSearch, { pushInChunks } from "./incrementalSearch";
 import navigateToResult from "./navigateToResult";
@@ -388,10 +388,7 @@ async function onWorkerMessage(e) {
 		case "replace-result": {
 			const { file, text } = data;
 			filesReplaced.push(file);
-			openFile(file.url, {
-				render: filesSearched.length === filesReplaced.length,
-				text,
-			});
+			void openReplaced(file.url, text);
 			break;
 		}
 
@@ -773,7 +770,7 @@ async function readSearchFileContent(uri) {
 		}
 	}
 
-	return fsOperation(uri).readFile(settings.value.defaultFileEncoding);
+	return (await readTextFile(fsOperation(uri))).text;
 }
 
 function cancelNativeSearch() {
@@ -821,10 +818,7 @@ function sendNativeSearch(
 					break;
 				case "replace-result":
 					filesReplaced.push(event.file);
-					openFile(event.file.url, {
-						render: filesSearched.length === filesReplaced.length,
-						text: event.text,
-					});
+					void openReplaced(event.file.url, event.text);
 					break;
 				case "done-searching":
 					nativeSearchId = null;
@@ -941,6 +935,14 @@ function withTimeout(promise, ms) {
 			timer = setTimeout(() => resolve(TIMEOUT), ms);
 		}),
 	]).finally(() => clearTimeout(timer));
+}
+
+/** Shows a replaced text, to be saved in the encoding that its file has. */
+async function openReplaced(url, text) {
+	const render = filesSearched.length === filesReplaced.length;
+	const { encoding } =
+		editorManager.getFile(url, "uri") || (await readTextFile(fsOperation(url)));
+	openFile(url, { render, text, encoding });
 }
 
 /**

@@ -58,6 +58,20 @@ describe("format on save", () => {
 	});
 });
 
+it("saves as UTF-8 and says so when the file's encoding lacks a letter", async () => {
+	const file = createFile("✅");
+	file.encoding = "windows-1252";
+	const { saveFile, writeFile, toast } = createSaveHarness(
+		file,
+		async () => {},
+		async () => "UTF-8",
+	);
+	expect(await saveFile(file)).toBe(true);
+	expect(writeFile).toHaveBeenCalledExactlyOnceWith("✅", "UTF-8");
+	expect(file.encoding).toBe("UTF-8");
+	expect(toast.mock.calls[0][0]).toContain("a.js is saved as UTF-8 now");
+});
+
 describe("review prompt", () => {
 	it("counts manual saves but not automatic ones", async () => {
 		const file = createFile("content");
@@ -150,7 +164,12 @@ function createFile(content) {
 	};
 }
 
-function createSaveHarness(file, format) {
+function createSaveHarness(
+	file,
+	format,
+	encodingFor = async (text, encoding) => encoding,
+) {
+	const toast = vi.fn();
 	const diskText = file.session.doc.toString();
 	const writeFile = vi.fn(async () => true);
 	const recordSave = vi.fn();
@@ -174,7 +193,7 @@ function createSaveHarness(file, format) {
 		{
 			fileSystem: filesystem,
 			"@codemirror/state": { Text },
-			"components/toast": vi.fn(),
+			"components/toast": toast,
 			"dialogs/confirm": async () => true,
 			"dialogs/prompt": async () => null,
 			"dialogs/select": async () => null,
@@ -186,6 +205,7 @@ function createSaveHarness(file, format) {
 				error: vi.fn(),
 				getStatMtime: (stat) => stat?.modifiedDate ?? null,
 			},
+			"utils/textEncoding": { encodingFor },
 			"utils/Url": {},
 			"./config": {},
 			"./editorFile": {},
@@ -198,5 +218,5 @@ function createSaveHarness(file, format) {
 			acode: { exec: (key) => key === "format" && format() },
 		},
 	);
-	return { saveFile, writeFile, recordSave };
+	return { saveFile, writeFile, recordSave, toast };
 }

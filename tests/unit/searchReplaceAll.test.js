@@ -68,3 +68,35 @@ describe("search in files replace all", () => {
 		expect(context.replacing).toBe(false);
 	});
 });
+
+describe("a replaced text", () => {
+	const show = async (open) => {
+		const openFile = vi.fn();
+		const context = vm.createContext({
+			filesSearched: [{}],
+			filesReplaced: [{}],
+			editorManager: { getFile: () => open },
+			fsOperation: (url) => url,
+			readTextFile: async () => ({ text: "", encoding: "windows-1252" }),
+			openFile,
+		});
+		vm.runInContext(
+			source.slice(
+				source.indexOf("async function openReplaced("),
+				source.indexOf("async function replaceAll()"),
+			),
+			context,
+		);
+		await vm.runInContext('openReplaced("file:///a.php", "x")', context);
+		return openFile.mock.calls[0];
+	};
+
+	it("keeps the encoding of its file", async () => {
+		expect(await show(null)).toEqual([
+			"file:///a.php",
+			{ render: true, text: "x", encoding: "windows-1252" },
+		]);
+		// Another encoding would load the open file again, without the change.
+		expect((await show({ encoding: "utf8" }))[1].encoding).toBe("utf8");
+	});
+});

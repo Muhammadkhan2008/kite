@@ -12,7 +12,8 @@ let encodings = {};
  * or lone surrogates still go to native so their replacement/error behaviour
  * is unchanged.
  */
-const UTF8 = "UTF-8";
+export const UTF8 = "UTF-8";
+const NOT_IN_WINDOWS_1252 = new Set([0x81, 0x8d, 0x8f, 0x90, 0x9d]);
 const LONE_SURROGATE =
 	/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 let utf8Decoder;
@@ -70,100 +71,26 @@ function detectBOM(bytes) {
 	return null;
 }
 
-function isValidUTF8(bytes) {
-	let i = 0;
-	while (i < bytes.length) {
-		const byte = bytes[i];
+/**
+ * Finds the encoding of a file by its bytes. What is neither marked nor UTF-8
+ * gets an encoding that has a letter for every byte in it, so that saving the
+ * file again changes nothing.
+ * @param {ArrayBuffer} buffer
+ * @returns {string}
+ */
+export function detectEncoding(buffer) {
+	const bytes = new Uint8Array(buffer || 0);
+	const marked = detectBOM(bytes);
+	if (marked) return marked;
 
-		if (byte < 0x80) {
-			i++;
-		} else if (byte >> 5 === 0x06) {
-			if (i + 1 >= bytes.length || bytes[i + 1] >> 6 !== 0x02) return false;
-			i += 2;
-		} else if (byte >> 4 === 0x0e) {
-			if (
-				i + 2 >= bytes.length ||
-				bytes[i + 1] >> 6 !== 0x02 ||
-				bytes[i + 2] >> 6 !== 0x02
-			)
-				return false;
-			i += 3;
-		} else if (byte >> 3 === 0x1e) {
-			if (
-				i + 3 >= bytes.length ||
-				bytes[i + 1] >> 6 !== 0x02 ||
-				bytes[i + 2] >> 6 !== 0x02 ||
-				bytes[i + 3] >> 6 !== 0x02
-			)
-				return false;
-			i += 4;
-		} else {
-			return false;
-		}
-	}
-	return true;
-}
-
-export async function detectEncoding(buffer) {
-	if (!buffer || buffer.byteLength === 0) {
-		const def = settings.value.defaultFileEncoding;
-		return def === "auto" ? "UTF-8" : def || "UTF-8";
-	}
-
-	const bytes = new Uint8Array(buffer);
-
-	const bomEncoding = detectBOM(bytes);
-	if (bomEncoding) return bomEncoding;
-
-	const sample = bytes.subarray(0, Math.min(2048, bytes.length));
-	let nulls = 0,
-		ascii = 0;
-
-	for (const byte of sample) {
-		if (byte === 0) nulls++;
-		else if (byte < 0x80) ascii++;
-	}
-
+	const sample = bytes.subarray(0, 2048);
+	const nulls = sample.reduce((count, byte) => count + (byte === 0), 0);
 	if (nulls > sample.length * 0.3) return "UTF-16LE";
 
-	if (isValidUTF8(sample)) return "UTF-8";
-
-	const encodings = [
-		...new Set([
-			"UTF-8",
-			settings.value.defaultFileEncoding === "auto"
-				? "UTF-8"
-				: settings.value.defaultFileEncoding || "UTF-8",
-			"windows-1252",
-			"ISO-8859-1",
-		]),
-	];
-
-	const testSample = sample.subarray(0, 512);
-	const testBuffer = testSample.buffer.slice(
-		testSample.byteOffset,
-		testSample.byteOffset + testSample.byteLength,
-	);
-
-	for (const encoding of encodings) {
-		try {
-			const encodingObj = getEncoding(encoding);
-			if (!encodingObj) continue;
-
-			const text = await execDecode(testBuffer, encodingObj.name);
-			if (
-				!text.includes("\uFFFD") &&
-				!/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(text)
-			) {
-				return encoding;
-			}
-		} catch (error) {
-			continue;
-		}
-	}
-
-	const def = settings.value.defaultFileEncoding;
-	return def === "auto" ? "UTF-8" : def || "UTF-8";
+	if (decodeUtf8(bytes) !== null || isDamagedUtf8(bytes)) return UTF8;
+	return bytes.some((byte) => NOT_IN_WINDOWS_1252.has(byte))
+		? "ISO-8859-1"
+		: "windows-1252";
 }
 
 /**
@@ -357,4 +284,12 @@ function decodeUtf8(buffer) {
 	} catch {
 		return null;
 	}
+}
+
+/** Is this UTF-8 with a few broken letters, such as a log that was cut off? */
+function isDamagedUtf8(bytes) {
+	const text = new TextDecoder().decode(bytes);
+	const broken = text.match(/\uFFFD/g)?.length || 0;
+	const letters = text.match(/[^\x00-\x7F\uFFFD]/gu)?.length || 0;
+	return letters > broken;
 }

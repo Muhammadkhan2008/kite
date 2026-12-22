@@ -86,7 +86,8 @@ describe("openFile cancellation", () => {
 				default: titleLoader,
 			},
 			"palettes/changeEncoding": {},
-			"utils/encodings": { decode, detectEncoding },
+			"utils/encodings": { decode },
+			"utils/textEncoding": { encodingOf: detectEncoding },
 			"utils/helpers": {
 				default: { getStatMtime: () => 0, isBinary: isBinaryFile },
 			},

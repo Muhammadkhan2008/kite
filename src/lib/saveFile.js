@@ -9,6 +9,7 @@ import reviewPrompt from "lib/reviewPrompt";
 import FileBrowser from "pages/fileBrowser";
 import { detectEol, getEolSeparator } from "utils/eol";
 import helpers from "utils/helpers";
+import { encodingFor } from "utils/textEncoding";
 import Url from "utils/Url";
 import config from "./config";
 import EditorFile from "./editorFile";
@@ -203,8 +204,16 @@ async function saveFile(
 			: "";
 		if (!isCurrent()) return false;
 
-		await fileOnDevice.writeFile(data, encoding);
+		const fitting = await encodingFor(data, encoding);
 		if (!isCurrent()) return false;
+		await fileOnDevice.writeFile(data, fitting);
+		if (!isCurrent()) return false;
+		if (fitting !== encoding) {
+			file.encoding = fitting;
+			toast(
+				`${file.filename} is saved as ${fitting} now: ${encoding} does not have all of its letters.`,
+			);
+		}
 		const stat = await fileOnDevice.stat?.().catch(() => null);
 		if (!isCurrent()) return false;
 		file.markSaved({

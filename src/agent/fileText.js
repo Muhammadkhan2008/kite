@@ -2,6 +2,7 @@ import fsOperation from "fileSystem";
 import checkFiles from "lib/checkFiles";
 import openFile from "lib/openFile";
 import { detectEol, getEolSeparator } from "utils/eol";
+import { encodingFor, readTextFile } from "utils/textEncoding";
 import Url from "utils/Url";
 import { ensureFolders } from "./workspace";
 
@@ -12,7 +13,7 @@ import { ensureFolders } from "./workspace";
  */
 export async function readText(url) {
 	const open = openEditor(url);
-	if (!open) return plain(await fsOperation(url).readFile("utf8"));
+	if (!open) return plain((await readTextFile(fsOperation(url))).text);
 	await open.load?.();
 	// A command may have changed it a moment ago.
 	if (!open.isUnsaved) await checkFiles.quietly([open]);
@@ -27,9 +28,9 @@ export async function currentText(url) {
 
 /** @returns {Promise<"windows"|"unix">} the line breaks a file uses */
 export async function eolOf(url) {
-	return (
-		openEditor(url)?.eol || detectEol(await fsOperation(url).readFile("utf8"))
-	);
+	const open = openEditor(url);
+	if (open?.eol) return open.eol;
+	return detectEol((await readTextFile(fsOperation(url))).text);
 }
 
 /**
@@ -59,7 +60,9 @@ export async function writeText(workspace, parts, url, content, eol) {
 	const fileUrl = Url.join(folderUrl, name);
 	const fs = fsOperation(fileUrl);
 	if (await fs.exists()) {
-		await fs.writeFile(withEol(content, await eolOf(fileUrl)));
+		const old = await readTextFile(fs);
+		const text = withEol(content, detectEol(old.text));
+		await fs.writeFile(text, await encodingFor(text, old.encoding));
 	} else {
 		await fsOperation(folderUrl).createFile(name, withEol(content, eol));
 	}

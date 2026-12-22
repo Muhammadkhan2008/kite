@@ -140,6 +140,7 @@ function setup() {
 			"lib/reviewPrompt": { recordSave: vi.fn() },
 			"pages/fileBrowser": {},
 			"utils/helpers": helpers,
+			"utils/textEncoding": { encodingFor: async (text, encoding) => encoding },
 			"utils/Url": url,
 			"utils/eol": { detectEol, getEolSeparator, normalizeEol },
 			"./config": {},

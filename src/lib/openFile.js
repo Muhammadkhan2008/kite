@@ -6,8 +6,9 @@ import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import { reopenWithNewEncoding } from "palettes/changeEncoding";
-import { decode, detectEncoding } from "utils/encodings";
+import { decode } from "utils/encodings";
 import helpers from "utils/helpers";
+import { encodingOf } from "utils/textEncoding";
 import EditorFile from "./editorFile";
 import { promoteSessionPersistence } from "./fileSessionPersistence";
 import fileTypeHandler from "./fileTypeHandler";
@@ -525,24 +526,8 @@ export default async function openFile(file, options = {}) {
 		const binData = await fs.readFile();
 		if (signal?.aborted) return;
 
-		// Determine encoding: if explicit provided use it, otherwise
-		// if settings.defaultFileEncoding === 'auto' then detect; else use the default as-is
-		let detectedEncoding = file.encoding || encoding;
-		if (!detectedEncoding) {
-			const defaultSetting = appSettings.value.defaultFileEncoding;
-			if (defaultSetting === "auto") {
-				try {
-					detectedEncoding = await detectEncoding(binData);
-					if (detectedEncoding === "auto") detectedEncoding = "UTF-8";
-				} catch (error) {
-					console.warn("Encoding detection failed, using UTF-8:", error);
-					detectedEncoding = "UTF-8";
-				}
-			} else {
-				detectedEncoding = defaultSetting || "UTF-8";
-			}
-		}
-
+		const detectedEncoding =
+			file.encoding || encoding || (await encodingOf(binData));
 		if (signal?.aborted) return;
 		const fileContent = await decode(binData, detectedEncoding);
 		if (signal?.aborted) return;

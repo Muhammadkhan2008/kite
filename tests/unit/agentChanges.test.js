@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import phoneEncodings from "../phoneEncodings";
 
 const disk = vi.hoisted(() => new Map());
 const state = vi.hoisted(() => ({ replies: [], sent: [] }));
 
 vi.mock("fileSystem", () => ({
 	default: (url) => ({
-		readFile: async () => {
+		readFile: async (charset) => {
 			if (!disk.has(url)) throw new Error("not found");
-			return disk.get(url);
+			return charset ? disk.get(url) : new TextEncoder().encode(disk.get(url));
 		},
 		writeFile: async (content) => disk.set(url, content),
 		exists: async () => disk.has(url) || url === "file:///w",
@@ -21,6 +22,10 @@ vi.mock("fileSystem", () => ({
 vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
+vi.mock("dialogs/alert", () => ({ default: vi.fn() }));
+vi.mock("lib/settings", () => ({
+	default: { value: { defaultFileEncoding: "UTF-8" } },
+}));
 vi.mock("lib/platform", () => ({ default: { localExecution: true } }));
 vi.mock("lib/openFolder", () => ({ addedFolder: [] }));
 vi.mock("ai/config", () => ({
@@ -44,6 +49,7 @@ vi.mock("agent/workspace", async (original) => ({
 	}),
 }));
 
+await phoneEncodings();
 const { default: Agent } = await import("agent/agent");
 const { undoIo } = await import("agent/fileText");
 const { diffLines } = await import("agent/changes");

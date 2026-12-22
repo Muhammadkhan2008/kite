@@ -80,6 +80,13 @@ public class WorkspaceIndexTest {
     assertEquals(1, run("search", "addedByAnAgent").size());
   }
 
+  @Test
+  public void keepsLettersOfFilesThatAreNotUtf8() throws Exception {
+    Files.write(file.toPath(), "const café = 1;\n".getBytes("windows-1252"));
+    List<JSONObject> events = run("replace", "const");
+    assertEquals("let café = 1;\n", events.get(0).getString("text"));
+  }
+
   private void write(String text) throws Exception {
     Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
   }

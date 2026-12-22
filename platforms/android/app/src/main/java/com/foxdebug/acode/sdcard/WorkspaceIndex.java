@@ -1620,7 +1620,28 @@ class WorkspaceIndex {
     }
     String utf16 = detectUtf16ByNullPattern(bytes);
     if (utf16 != null) return utf16;
-    return normalizeEncoding(defaultEncoding);
+    String wanted = normalizeEncoding(defaultEncoding);
+    return "UTF-8".equalsIgnoreCase(wanted) ? detectSingleByte(bytes) : wanted;
+  }
+
+  /** The same choice as detectEncoding in encodings.js, which opens the file. */
+  private String detectSingleByte(byte[] bytes) {
+    String text = new String(bytes, StandardCharsets.UTF_8);
+    int broken = 0;
+    int letters = 0;
+    for (int i = 0; i < text.length(); i++) {
+      char letter = text.charAt(i);
+      if (letter == '\uFFFD') broken++;
+      else if (letter > 127 && !Character.isLowSurrogate(letter)) letters++;
+    }
+    if (broken == 0 || letters > broken) return "UTF-8";
+    for (byte value : bytes) {
+      int letter = value & 0xff;
+      if (letter == 0x81 || letter == 0x8d || letter == 0x8f || letter == 0x90 || letter == 0x9d) {
+        return "ISO-8859-1";
+      }
+    }
+    return "windows-1252";
   }
 
   private String detectUtf16ByNullPattern(byte[] bytes) {
