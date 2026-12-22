@@ -88,30 +88,20 @@ public class ProcessManager {
     }
     
     /**
-     * Reads all output from a stream
-     */
-    public static String readStream(InputStream stream) throws IOException {
-        BufferedReader reader = new BufferedReader(new InputStreamReader(stream));
-        StringBuilder output = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            output.append(line).append("\n");
-        }
-        return output.toString();
-    }
-    
-    /**
      * Executes a command and returns the result
      */
     public ExecResult executeCommand(String cmd, boolean useAlpine) throws Exception {
         ProcessBuilder builder = createProcessBuilder(cmd, useAlpine);
         Process process = builder.start();
         
-        String stdout = readStream(process.getInputStream());
-        String stderr = readStream(process.getErrorStream());
-        int exitCode = process.waitFor();
-        
-        return new ExecResult(exitCode, stdout.trim(), stderr.trim());
+        StringBuffer stdout = new StringBuffer();
+        StringBuffer stderr = new StringBuffer();
+        // Both at once: a program that fills one pipe waits until it is read.
+        int exitCode = StreamHandler.follow(process, (type, line) ->
+            (type.equals("stdout") ? stdout : stderr).append(line).append("\n")
+        );
+
+        return new ExecResult(exitCode, stdout.toString().trim(), stderr.toString().trim());
     }
     
     /**

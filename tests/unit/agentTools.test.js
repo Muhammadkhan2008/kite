@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { emitLines } from "../phoneProcess";
 
 const disk = vi.hoisted(() => new Map());
 const listing = vi.hoisted(() => new Map());
@@ -76,7 +77,7 @@ describe("agent tools", () => {
 					expect(alpine).toBe(true);
 					scripts.push(script);
 					setTimeout(() => {
-						onEvent("stdout", "hello\n");
+						emitLines(onEvent, "stdout", "a.txt\n\n  b.txt\n");
 						onEvent("exit", "3");
 					});
 					return "p1";
@@ -87,7 +88,7 @@ describe("agent tools", () => {
 			{ command: "echo hello" },
 			ctx,
 		);
-		expect(output).toBe("exit code: 3 (in /w)\nhello");
+		expect(output).toBe("exit code: 3 (in /w)\na.txt\n\n  b.txt");
 		// The sandbox execs its arguments, so the script must be one sh -c word.
 		expect(scripts[0].startsWith("sh -c '")).toBe(true);
 		const inner = execFileSync(
@@ -104,7 +105,7 @@ describe("agent tools", () => {
 			BackgroundExecutor: {
 				start: vi.fn(async (script, onEvent) => {
 					setTimeout(() => {
-						onEvent("stdout", "__KITE_CWD_FAILED\n");
+						emitLines(onEvent, "stdout", "__KITE_CWD_FAILED\n");
 						onEvent("exit", "97");
 					});
 					return "p2";

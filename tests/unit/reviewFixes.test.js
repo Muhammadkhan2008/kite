@@ -24,6 +24,7 @@ import runner from "agentCli/runner";
 import { looksLikeCode } from "components/terminal/pasteGuard";
 import { inFolder } from "lib/alpine";
 import { extractOpenRequests, openRequestReader } from "lib/kiteOpen";
+import { emitLines } from "../phoneProcess";
 
 const codex = clis.find((cli) => cli.id === "codex");
 
@@ -34,7 +35,7 @@ function fakeAlpine(answer) {
 			start: vi.fn(async (script, onEvent) => {
 				const { out, code } = answer(script);
 				setTimeout(() => {
-					if (out) onEvent("stdout", out);
+					emitLines(onEvent, "stdout", out || "");
 					onEvent("exit", String(code));
 				});
 				return "id";
@@ -69,7 +70,7 @@ function shellAlpine(programs) {
 					code = error.status ?? 1;
 				}
 				setTimeout(() => {
-					if (out) onEvent("stdout", out);
+					emitLines(onEvent, "stdout", out || "");
 					onEvent("exit", String(code));
 				});
 				return "id";

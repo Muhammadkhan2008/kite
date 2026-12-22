@@ -168,28 +168,14 @@ public class TerminalService extends Service {
                 processInputs.put(pid, process.getOutputStream());
                 processDetails.put(pid, new ProcessDetails(cmd, useAlpine, pidVal));
                 
-                // Stream stdout
-                threadPool.execute(() -> 
-                    StreamHandler.streamOutput(process.getInputStream(), 
-                        line -> sendMessageToClient(pid, "stdout", line))
+                int exitCode = StreamHandler.follow(
+                    process,
+                    (type, line) -> sendMessageToClient(pid, type, line)
                 );
-                
-                // Stream stderr
-                threadPool.execute(() -> 
-                    StreamHandler.streamOutput(process.getErrorStream(), 
-                        line -> sendMessageToClient(pid, "stderr", line))
-                );
-                
-                // Wait for process completion
-                threadPool.execute(() -> {
-                    try {
-                        int exitCode = process.waitFor();
-                        sendMessageToClient(pid, "exit", String.valueOf(exitCode));
-                        cleanup(pid);
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                });
+                sendMessageToClient(pid, "exit", String.valueOf(exitCode));
+                cleanup(pid);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             } catch (IOException e) {
                 e.printStackTrace();
                 sendMessageToClient(pid, "stderr", "Failed to start process: " + e.getMessage());

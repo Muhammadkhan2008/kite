@@ -39,7 +39,8 @@ export async function start(script, onOutput) {
 		`sh -c ${quote(`export KITE_BACKGROUND=1\n${script}\n`)}`,
 		(type, data) => {
 			if (type === "exit") finish(Number(data));
-			else onOutput(stripAnsi(readRequests(data)));
+			// Android sends one line at a time, without its line break.
+			else onOutput(stripAnsi(readRequests(`${data}\n`)));
 		},
 		true,
 	);

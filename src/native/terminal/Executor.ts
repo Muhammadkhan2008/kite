@@ -60,8 +60,8 @@ class Executor {
 						await new Promise((resolve) => setTimeout(resolve, 100));
 						resolve(message);
 					} else {
-						const match = /^([^:]+):(.*)$/.exec(message);
-						onData(match?.[1] ?? "unknown", match?.[2] ?? message);
+						const colon = message.indexOf(":");
+						onData(message.slice(0, colon), message.slice(colon + 1));
 					}
 				},
 				reject,
