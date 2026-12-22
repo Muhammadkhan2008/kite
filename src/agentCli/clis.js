@@ -16,11 +16,14 @@
  * @property {(prompt: string, resume: boolean) => string} command
  * @property {string} interactive command that opens its full-screen UI
  * @property {string} policy what the sidebar chat lets the CLI do on its own
- * @property {(provider: string, key: string, model: string) => Record<string, string>} [env]
+ * @property {(provider: string, key: string, model: string, baseUrl: string) => Record<string, string>} [env]
  * @property {string} [login] runs before each message, e.g. to store the key
  */
 
 const OPENROUTER = "https://openrouter.ai/api/v1";
+/** Points Codex at the user's own server, only when there is one. */
+const CODEX =
+	'codex ${KITE_BASE_URL:+-c model_provider=kite -c model_providers.kite.name=Custom -c "model_providers.kite.base_url=$KITE_BASE_URL" -c model_providers.kite.env_key=OPENAI_API_KEY -c model_providers.kite.wire_api=responses} ${KITE_MODEL:+-m "$KITE_MODEL"}';
 
 /** @type {AgentCli[]} */
 export default [
@@ -29,33 +32,52 @@ export default [
 		name: "Codex CLI",
 		vendor: "OpenAI",
 		description:
-			"OpenAI's coding agent. Reads your project, edits files and runs commands.",
+			"OpenAI's coding agent. Reads your project, edits files and runs commands. Works with an OpenAI key or a custom provider made for Codex.",
 		npm: "@openai/codex",
 		bin: "codex",
 		homepage: "https://github.com/openai/codex",
-		providers: ["openai"],
+		providers: ["openai", "custom"],
+		env: (provider, key, model, baseUrl) => ({
+			OPENAI_API_KEY: key,
+			...(provider === "custom" && {
+				KITE_BASE_URL: baseUrl,
+				KITE_MODEL: model,
+			}),
+		}),
 		login:
-			'[ -n "$OPENAI_API_KEY" ] && printenv OPENAI_API_KEY | codex login --with-api-key >/dev/null 2>&1',
+			'[ -n "$OPENAI_API_KEY" ] && [ -z "$KITE_BASE_URL" ] && printenv OPENAI_API_KEY | codex login --with-api-key >/dev/null 2>&1',
 		command: (prompt, resume) =>
 			resume
-				? `codex exec --skip-git-repo-check --full-auto resume --last ${quote(prompt)}`
-				: `codex exec --skip-git-repo-check --full-auto ${quote(prompt)}`,
-		interactive: "codex",
+				? `${CODEX} exec --skip-git-repo-check --sandbox workspace-write resume --last ${quote(prompt)}`
+				: `${CODEX} exec --skip-git-repo-check --sandbox workspace-write ${quote(prompt)}`,
+		interactive: CODEX,
 		policy:
-			"Edits files and runs commands in the project without asking (--full-auto).",
+			"Edits files and runs commands in the project without asking (--sandbox workspace-write).",
 	},
 	{
 		id: "claude",
 		name: "Claude Code",
 		vendor: "Anthropic",
 		description:
-			"Anthropic's agentic coding tool. Plans, edits files and runs commands. Works with an Anthropic or OpenRouter key.",
+			"Anthropic's agentic coding tool. Plans, edits files and runs commands. Works with an Anthropic or OpenRouter key, or a custom provider made for Claude Code.",
 		npm: "@anthropic-ai/claude-code",
 		bin: "claude",
 		homepage: "https://github.com/anthropics/claude-code",
-		providers: ["anthropic", "openrouter"],
-		env(provider, key, model) {
-			if (provider !== "openrouter") return { ANTHROPIC_API_KEY: key };
+		providers: ["anthropic", "openrouter", "custom"],
+		env(provider, key, model, baseUrl) {
+			if (provider === "anthropic") return { ANTHROPIC_API_KEY: key };
+			if (provider === "custom") {
+				return {
+					// Claude Code adds /v1/messages itself.
+					ANTHROPIC_BASE_URL: baseUrl.replace(/\/v1$/, ""),
+					ANTHROPIC_AUTH_TOKEN: key,
+					ANTHROPIC_API_KEY: "",
+					...(model && {
+						ANTHROPIC_MODEL: model,
+						ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
+					}),
+				};
+			}
 			const env = {
 				ANTHROPIC_BASE_URL: "https://openrouter.ai/api",
 				ANTHROPIC_AUTH_TOKEN: key,
@@ -93,9 +115,10 @@ export default [
 		npm: "@qwen-code/qwen-code",
 		bin: "qwen",
 		homepage: "https://github.com/QwenLM/qwen-code",
-		providers: ["openrouter", "openai", "deepseek", "groq"],
-		env(provider, key, model) {
+		providers: ["openrouter", "openai", "deepseek", "groq", "custom"],
+		env(provider, key, model, baseUrl) {
 			const base = {
+				custom: [baseUrl, "model-name"],
 				openrouter: [OPENROUTER, "qwen/qwen3-coder"],
 				openai: ["https://api.openai.com/v1", "gpt-4.1-mini"],
 				deepseek: ["https://api.deepseek.com/v1", "deepseek-chat"],

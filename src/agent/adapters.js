@@ -1,9 +1,16 @@
 import cloudRequest, { isFinal } from "ai/cloudRequest";
 import { isWaking, WAKE_LIMIT, WAKE_WAIT, WAKING } from "ai/cloudWake";
 import aiConfig from "ai/config";
-import brand from "lib/brand";
+import { hiddenFailure, readFailure, refusesApp } from "ai/failure";
+import { buildRequest, readBody, readReply } from "ai/formats";
+import { readCalls } from "ai/formats/textTools";
+import { tidyCalls } from "ai/formats/toolCalls";
+import providerFetch from "ai/providerFetch";
+import learner from "ai/quirks";
 
 const MAX_ATTEMPTS = 4;
+/** What a thinking model gets when its first try was all thoughts. */
+const THINKING_TOKENS = 32_000;
 /** Provider and gateway errors that usually pass on a second try. */
 const RETRY_STATUS = new Set([408, 500, 502, 503, 504, 520, 522, 524, 529]);
 
@@ -63,27 +70,32 @@ async function attempts({
 	provider,
 	extra,
 }) {
-	const adapter = ADAPTERS[provider.format];
-	let maxTokens = aiConfig.value.maxTokens;
+	const model = aiConfig.activeModel();
+	const baseUrl = aiConfig.activeBaseUrl();
+	const { temperature } = aiConfig.value;
+	const server = learner(provider, baseUrl, model);
+	let { maxTokens } = aiConfig.value;
 	let fixedTokens = false;
 	let waitedForLimit = false;
 	const wakeUntil = Date.now() + WAKE_LIMIT;
 	let waking = false;
 	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-		const request = adapter.request({
+		const { quirks } = server;
+		const request = buildRequest({
+			provider,
+			quirks,
 			system,
 			messages,
 			tools,
-			model: aiConfig.activeModel(),
-			baseUrl: aiConfig.activeBaseUrl(),
+			settings: { temperature, maxTokens },
+			model,
+			baseUrl,
 			key: aiConfig.getKey(provider.id),
-			settings: { ...aiConfig.value, maxTokens },
-			providerId: provider.id,
 		});
 		let response;
 		let text;
 		try {
-			response = await fetch(request.url, {
+			response = await providerFetch(provider, request.url, {
 				method: "POST",
 				headers: { ...request.headers, ...extra.headers },
 				body: JSON.stringify(request.body),
@@ -100,15 +112,12 @@ async function attempts({
 				await sleep(backoff(attempt), signal);
 				continue;
 			}
-			throw error;
+			throw unreachable(error, provider, request.url);
 		}
-		let data = null;
-		try {
-			data = JSON.parse(text);
-		} catch {
-			// handled below
-		}
-		if (response.ok) {
+		const data = readBody(text, request.format);
+		const hidden =
+			response.ok && !provider.cloud ? hiddenFailure(text, data) : null;
+		if (response.ok && !hidden) {
 			if (!data && attempt < MAX_ATTEMPTS) {
 				onRetry?.(attempt, "incomplete response");
 				await sleep(backoff(attempt), signal);
@@ -116,15 +125,28 @@ async function attempts({
 			}
 			if (!data) throw new Error("The model returned an invalid response");
 			extra.answered(response);
-			return adapter.parse(data);
+			const reply = readReply(data, request.format, { tools, quirks });
+			// Thinking used every token before a word was said.
+			const roomier = Math.min(maxTokens * 4, THINKING_TOKENS);
+			if (isEmpty(reply) && reply.truncated && maxTokens < roomier) {
+				maxTokens = roomier;
+				continue;
+			}
+			server.keep();
+			return { ...reply, source: `${provider.id}|${model}` };
 		}
-		const message =
-			data?.error?.message || data?.message || text.slice(0, 300) || "";
+		const failure = hidden || readFailure(response.status, text, data);
+		const { status, message } = failure;
 		const code = provider.cloud ? data?.error?.code : "";
 		if (isFinal(code)) {
-			throw requestError(response.status, message, provider, code);
+			throw requestError(status, message, provider, code);
 		}
-		const affordable = affordableTokens(response.status, message);
+		if (server.adapt(failure)) {
+			// Asked in another way, so it is not one of the same tries.
+			attempt--;
+			continue;
+		}
+		const affordable = affordableTokens(status, message);
 		if (!fixedTokens && affordable) {
 			fixedTokens = true;
 			maxTokens = affordable;
@@ -136,11 +158,7 @@ async function attempts({
 			await sleep(wait * 1000, signal);
 			continue;
 		}
-		if (
-			provider.cloud &&
-			isWaking(response.status, data) &&
-			Date.now() < wakeUntil
-		) {
+		if (provider.cloud && isWaking(status, data) && Date.now() < wakeUntil) {
 			// Asked with the same request key, so it still counts once.
 			if (!waking) onRetry?.(attempt, WAKING);
 			waking = true;
@@ -148,14 +166,38 @@ async function attempts({
 			attempt--;
 			continue;
 		}
-		if (RETRY_STATUS.has(response.status) && attempt < MAX_ATTEMPTS) {
-			onRetry?.(attempt, `${response.status} from the provider`);
+		if (failure.attempt) {
+			// The provider refused the model's own broken call: read it here.
+			const found = readCalls(failure.attempt, tools, true);
+			if (found.calls.length) {
+				return { text: found.text, toolCalls: tidyCalls(found.calls, tools) };
+			}
+		}
+		const again = RETRY_STATUS.has(status) || failure.attempt;
+		if (again && attempt < MAX_ATTEMPTS) {
+			onRetry?.(attempt, `${status} from the provider`);
 			await sleep(backoff(attempt), signal);
 			continue;
 		}
-		throw requestError(response.status, message, provider, code);
+		// No address worked: the answer of the one the user typed says most.
+		const { lost } = server;
+		const final = lost && [404, 405, 501].includes(status) ? lost : failure;
+		throw requestError(final.status, final.message, provider, code);
 	}
 	throw new Error("The model did not answer");
+}
+
+function isEmpty({ text, toolCalls }) {
+	return !text.trim() && !toolCalls.length;
+}
+
+/** @returns {Error} says which address did not answer */
+export function unreachable(error, provider, url) {
+	if (provider.cloud) return error;
+	return new Error(
+		`Kite could not reach ${provider.name} at ${url.split("/")[2]} (${error?.message || error}). Check the internet connection, and the Endpoint URL in Settings › AI Agent.`,
+		{ cause: error },
+	);
 }
 
 /** The failure in the user's words, with Kite Cloud's code for the buttons. */
@@ -230,6 +272,9 @@ export function friendlyError(status, answer, provider) {
 	) {
 		return `The model "${aiConfig.activeModel()}" cannot use tools, so the agent cannot edit files or run commands with it. Pick another model in Settings › AI Agent › Model (models marked "tools"), or use Ask mode.`;
 	}
+	if (refusesApp(message)) {
+		return `${provider.name} only lets certain apps in, such as Claude Code or Codex, and refused Kite's agent. Open Claude Code or Codex CLI in Kite's extensions and use this provider there, or pick another provider in Settings › AI Agent. (${message})`;
+	}
 	if (status === 402) {
 		return `${provider.name} has no credit left for this request. Add credit on ${provider.name}, pick a free model, or lower "Max tokens" in Settings › AI Agent.`;
 	}
@@ -239,239 +284,10 @@ export function friendlyError(status, answer, provider) {
 	if (status === 429) {
 		return `${provider.name} rate limit reached. Wait a moment and try again. ${message}`.trim();
 	}
+	if (status === 404 && provider?.editableUrl) {
+		return `404: ${message || "Not found"}. Check the Endpoint URL and the model name in Settings › AI Agent.`;
+	}
 	return `${status}: ${message || "Request failed"}`;
 }
 
-export const ADAPTERS = {
-	openai: {
-		request({
-			system,
-			messages,
-			tools,
-			model,
-			baseUrl,
-			key,
-			settings,
-			providerId,
-		}) {
-			const headers = { "content-type": "application/json" };
-			if (key) headers.authorization = `Bearer ${key}`;
-			if (providerId === "openrouter") headers["X-Title"] = brand.name;
-			return {
-				url: `${baseUrl}/chat/completions`,
-				headers,
-				body: {
-					model,
-					temperature: settings.temperature,
-					max_tokens: settings.maxTokens,
-					messages: [
-						{ role: "system", content: system },
-						...toOpenAi(messages),
-					],
-					tools: tools.map((tool) => ({
-						type: "function",
-						function: {
-							name: tool.name,
-							description: tool.description,
-							parameters: tool.parameters,
-						},
-					})),
-				},
-			};
-		},
-		parse(data) {
-			const choice = data.choices?.[0] || {};
-			const message = choice.message || {};
-			return {
-				truncated: choice.finish_reason === "length",
-				text: message.content || "",
-				toolCalls: (message.tool_calls || []).map((call) => ({
-					id: call.id,
-					name: call.function?.name,
-					args: parseArgs(call.function?.arguments),
-				})),
-			};
-		},
-	},
-	anthropic: {
-		request({ system, messages, tools, model, baseUrl, key, settings }) {
-			return {
-				url: `${baseUrl}/messages`,
-				headers: {
-					"content-type": "application/json",
-					"x-api-key": key,
-					"anthropic-version": "2023-06-01",
-					"anthropic-dangerous-direct-browser-access": "true",
-				},
-				body: {
-					model,
-					system,
-					max_tokens: settings.maxTokens,
-					temperature: settings.temperature,
-					messages: toAnthropic(messages),
-					tools: tools.map((tool) => ({
-						name: tool.name,
-						description: tool.description,
-						input_schema: tool.parameters,
-					})),
-				},
-			};
-		},
-		parse(data) {
-			const blocks = data.content || [];
-			return {
-				truncated: data.stop_reason === "max_tokens",
-				text: blocks
-					.filter((block) => block.type === "text")
-					.map((block) => block.text)
-					.join(""),
-				toolCalls: blocks
-					.filter((block) => block.type === "tool_use")
-					.map((block) => ({
-						id: block.id,
-						name: block.name,
-						args: block.input || {},
-					})),
-			};
-		},
-	},
-	gemini: {
-		request({ system, messages, tools, model, baseUrl, key, settings }) {
-			return {
-				url: `${baseUrl}/models/${encodeURIComponent(model)}:generateContent`,
-				headers: { "content-type": "application/json", "x-goog-api-key": key },
-				body: {
-					systemInstruction: { parts: [{ text: system }] },
-					generationConfig: {
-						temperature: settings.temperature,
-						maxOutputTokens: settings.maxTokens,
-					},
-					contents: toGemini(messages),
-					tools: [
-						{
-							functionDeclarations: tools.map((tool) => ({
-								name: tool.name,
-								description: tool.description,
-								parameters: geminiSchema(tool.parameters),
-							})),
-						},
-					],
-				},
-			};
-		},
-		parse(data) {
-			const candidate = data.candidates?.[0] || {};
-			const parts = candidate.content?.parts || [];
-			return {
-				truncated: candidate.finishReason === "MAX_TOKENS",
-				text: parts.map((part) => part.text || "").join(""),
-				toolCalls: parts
-					.filter((part) => part.functionCall)
-					.map((part, index) => ({
-						id: `call_${Date.now()}_${index}`,
-						name: part.functionCall.name,
-						args: part.functionCall.args || {},
-					})),
-			};
-		},
-	},
-};
-
-function toOpenAi(messages) {
-	const out = [];
-	for (const message of messages) {
-		if (message.role === "user") {
-			out.push({ role: "user", content: message.content });
-		} else if (message.role === "assistant") {
-			const entry = { role: "assistant", content: message.content || null };
-			if (message.toolCalls?.length) {
-				entry.tool_calls = message.toolCalls.map((call) => ({
-					id: call.id,
-					type: "function",
-					function: { name: call.name, arguments: JSON.stringify(call.args) },
-				}));
-			}
-			out.push(entry);
-		} else if (message.role === "tool") {
-			for (const result of message.results) {
-				out.push({
-					role: "tool",
-					tool_call_id: result.id,
-					content: result.content,
-				});
-			}
-		}
-	}
-	return out;
-}
-
-function toAnthropic(messages) {
-	return messages.map((message) => {
-		if (message.role === "user")
-			return { role: "user", content: message.content };
-		if (message.role === "assistant") {
-			const content = [];
-			if (message.content)
-				content.push({ type: "text", text: message.content });
-			for (const call of message.toolCalls || []) {
-				content.push({
-					type: "tool_use",
-					id: call.id,
-					name: call.name,
-					input: call.args,
-				});
-			}
-			return { role: "assistant", content };
-		}
-		return {
-			role: "user",
-			content: message.results.map((result) => ({
-				type: "tool_result",
-				tool_use_id: result.id,
-				content: result.content,
-				is_error: !!result.isError,
-			})),
-		};
-	});
-}
-
-function toGemini(messages) {
-	return messages.map((message) => {
-		if (message.role === "user") {
-			return { role: "user", parts: [{ text: message.content }] };
-		}
-		if (message.role === "assistant") {
-			const parts = [];
-			if (message.content) parts.push({ text: message.content });
-			for (const call of message.toolCalls || []) {
-				parts.push({ functionCall: { name: call.name, args: call.args } });
-			}
-			return { role: "model", parts };
-		}
-		return {
-			role: "user",
-			parts: message.results.map((result) => ({
-				functionResponse: {
-					name: result.name,
-					response: { content: result.content },
-				},
-			})),
-		};
-	});
-}
-
-/** Gemini rejects empty object schemas, so tools without arguments send none. */
-function geminiSchema(schema) {
-	if (!Object.keys(schema.properties || {}).length) return undefined;
-	return schema;
-}
-
-function parseArgs(raw) {
-	if (!raw) return {};
-	if (typeof raw === "object") return raw;
-	try {
-		return JSON.parse(raw);
-	} catch {
-		return { unparsedArguments: raw };
-	}
-}
+export { FORMATS as ADAPTERS } from "ai/formats";

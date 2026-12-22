@@ -11,6 +11,15 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The last discard can be undone. Creating a repository, branches and history are there too.
 - Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
 
+### Works with nearly any AI provider
+- Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
+- When a provider refuses a request, Kite reads why and asks again the way it wants: other token names and limits, no temperature, streams only, no system message, the Responses API (Codex) or the Messages API (Claude). It remembers this for each model.
+- **Models without tool calling can run the agent too**: Kite describes the tools in text and reads the calls from the answer, in the formats of Qwen, Kimi, DeepSeek, Mistral, Llama and others.
+- Kimi, DeepSeek and Gemini 3 get their thoughts and signatures back, which they need to continue after a tool.
+- Endpoint URL accepts what a provider's docs show, with or without `/v1` or `/chat/completions`. The model list comes from the provider.
+- **Test connection** also checks that the agent can use its tools with the model.
+- Claude Code, Codex CLI and Qwen Code can use your custom provider. Codex works again with its current version, which removed an option Kite used.
+
 ### Preview errors (new)
 - When a previewed page throws an error, rejects a promise or cannot load a file, it shows on the **Problems** page with file and line.
 - Tap it to open the file at that line, or tap **Fix with agent** to hand over the whole list.

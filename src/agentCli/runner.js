@@ -1,6 +1,7 @@
 import vault from "devTools/vault";
 import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
+import { getProvider } from "ai/providers";
 import { capture, ensureAlpine, quote, start, stream } from "lib/alpine";
 import Url from "utils/Url";
 import { KEY_ENV } from "./clis";
@@ -188,7 +189,7 @@ function stop(id) {
 /**
  * The key the CLI will use: the active provider when the CLI supports it,
  * otherwise the first supported provider with a key.
- * @returns {{provider: string, key: string, model: string}|null}
+ * @returns {{provider: string, key: string, model: string, baseUrl?: string}|null}
  */
 function credential(cli) {
 	if (cli.token) {
@@ -205,6 +206,7 @@ function credential(cli) {
 		provider,
 		key: aiConfig.getKey(provider),
 		model: aiConfig.value?.models?.[provider] || "",
+		baseUrl: aiConfig.baseUrlOf(getProvider(provider)),
 	};
 }
 
@@ -241,7 +243,10 @@ export function envLines(cli) {
 	let env = {};
 	if (cli.env) {
 		const found = credential(cli);
-		if (found) env = cli.env(found.provider, found.key, found.model);
+		if (found) {
+			const { provider, key, model, baseUrl } = found;
+			env = cli.env(provider, key, model, baseUrl);
+		}
 	} else {
 		for (const provider of cli.providers) {
 			const key = aiConfig.getKey(provider);

@@ -2,6 +2,7 @@ import secrets, { SECRETS } from "lib/secrets";
 import settings from "lib/settings";
 import cloud from "./cloud";
 import { DEFAULT_AI_SETTINGS } from "./defaults";
+import tidyEndpoint from "./endpoint";
 import { getProvider } from "./providers";
 
 const listeners = new Set();
@@ -20,6 +21,7 @@ export default {
 	activeProvider,
 	activeModel,
 	activeBaseUrl,
+	baseUrlOf,
 	isReady,
 	onChange,
 	get modeChanges() {
@@ -88,10 +90,14 @@ function activeModel() {
 function activeBaseUrl() {
 	const provider = activeProvider();
 	if (provider.cloud) return `${cloud.url()}/v1`;
-	return (getAiSettings().baseUrls[provider.id] || provider.baseUrl).replace(
-		/\/+$/,
-		"",
-	);
+	return baseUrlOf(provider);
+}
+
+/** The address of a provider, active or not. */
+function baseUrlOf(provider) {
+	const typed = getAiSettings().baseUrls[provider.id];
+	if (typed && provider.format !== "gemini") return tidyEndpoint(typed);
+	return (typed || provider.baseUrl).replace(/\/+$/, "");
 }
 
 function isReady() {

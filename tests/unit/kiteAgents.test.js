@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { execFileSync } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("fileSystem", () => ({ default: vi.fn() }));
@@ -7,7 +8,14 @@ vi.mock("ai/config", () => ({
 		getKey: vi.fn(),
 		hasKey: vi.fn(),
 		activeProvider: vi.fn(() => ({ id: "openai" })),
-		value: { models: { openrouter: "anthropic/claude-sonnet-4" } },
+		baseUrlOf: ({ id, baseUrl }) =>
+			id === "custom" ? "https://relay.example/v1" : baseUrl,
+		value: {
+			models: {
+				openrouter: "anthropic/claude-sonnet-4",
+				custom: "relay-model",
+			},
+		},
 	},
 }));
 
@@ -20,6 +28,18 @@ const byId = Object.fromEntries(clis.map((cli) => [cli.id, cli]));
 const keys = (map) => {
 	aiConfig.hasKey.mockImplementation((id) => !!map[id]);
 	aiConfig.getKey.mockImplementation((id) => map[id] || "");
+};
+
+/** The arguments the CLI really gets from the shell. */
+const argsOf = (cli) => {
+	const script = [
+		`${cli.bin}() { for arg in "$@"; do printf '%s\\n' "$arg"; done; }`,
+		envLines(cli),
+		cli.command("it's fine", false),
+	].join("\n");
+	return execFileSync("sh", ["-c", script], { encoding: "utf8" })
+		.trim()
+		.split("\n");
 };
 
 afterEach(() => {
@@ -48,6 +68,47 @@ describe("agent CLI keys", () => {
 		const env = envLines(byId.qwen);
 		expect(env).toContain("OPENAI_BASE_URL='https://openrouter.ai/api/v1'");
 		expect(env).toContain("OPENAI_API_KEY='sk-or-1'");
+	});
+
+	it("uses a custom provider in Claude Code, Codex and Qwen Code", () => {
+		keys({ custom: "dummy-key" });
+		const claude = envLines(byId.claude);
+		expect(claude).toContain("ANTHROPIC_BASE_URL='https://relay.example'");
+		expect(claude).toContain("ANTHROPIC_AUTH_TOKEN='dummy-key'");
+		expect(claude).toContain("ANTHROPIC_MODEL='relay-model'");
+		expect(envLines(byId.qwen)).toContain(
+			"OPENAI_BASE_URL='https://relay.example/v1'",
+		);
+		expect(argsOf(byId.codex)).toEqual([
+			"-c",
+			"model_provider=kite",
+			"-c",
+			"model_providers.kite.name=Custom",
+			"-c",
+			"model_providers.kite.base_url=https://relay.example/v1",
+			"-c",
+			"model_providers.kite.env_key=OPENAI_API_KEY",
+			"-c",
+			"model_providers.kite.wire_api=responses",
+			"-m",
+			"relay-model",
+			"exec",
+			"--skip-git-repo-check",
+			"--sandbox",
+			"workspace-write",
+			"it's fine",
+		]);
+	});
+
+	it("starts Codex plainly with an OpenAI key, without the removed --full-auto", () => {
+		keys({ openai: "dummy-key" });
+		expect(argsOf(byId.codex)).toEqual([
+			"exec",
+			"--skip-git-repo-check",
+			"--sandbox",
+			"workspace-write",
+			"it's fine",
+		]);
 	});
 
 	it("needs a GitHub token for Copilot", () => {

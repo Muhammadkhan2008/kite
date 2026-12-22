@@ -165,6 +165,9 @@ export default class Agent {
 				role: "assistant",
 				content: reply.text,
 				toolCalls: reply.toolCalls,
+				// What this model wants back with the results (its thoughts).
+				...(reply.carry && { carry: reply.carry }),
+				...(reply.source && { source: reply.source }),
 			});
 			if (reply.text) events.onText(reply.text);
 			if (!reply.toolCalls.length) {

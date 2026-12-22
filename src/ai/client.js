@@ -2,10 +2,16 @@ import {
 	affordableTokens,
 	requestError,
 	retryAfterSeconds,
+	unreachable,
 } from "agent/adapters";
 import cloudRequest, { isFinal } from "./cloudRequest";
 import { modelAwake } from "./cloudWake";
 import aiConfig from "./config";
+import { hiddenFailure, readFailure } from "./failure";
+import { buildRequest, readBody } from "./formats";
+import { readLine } from "./formats/sse";
+import providerFetch from "./providerFetch";
+import learner from "./quirks";
 
 /**
  * @typedef {{role: "user"|"assistant"|"system", content: string}} ChatMessage
@@ -29,38 +35,59 @@ export default async function chat({ messages, onToken, signal }) {
 
 	const extra = cloudRequest(provider, signal);
 	try {
-		const response = await request({ messages, signal, provider, extra });
-		return await read({ response, provider, onToken });
+		const answer = await request({ messages, signal, provider, extra });
+		return await read({ ...answer, provider, onToken });
 	} finally {
 		extra.end();
 	}
 }
 
-/** Sends it, once more after a short rate limit or with fewer tokens. */
+/**
+ * Sends it again after a short rate limit, with fewer tokens, or in the way
+ * the provider asked for.
+ */
 async function request({ messages, signal, provider, extra }) {
-	let maxTokens = aiConfig.value.maxTokens;
+	const model = aiConfig.activeModel();
+	const baseUrl = aiConfig.activeBaseUrl();
+	const { systemPrompt, temperature } = aiConfig.value;
+	const server = learner(provider, baseUrl, model);
+	let { maxTokens } = aiConfig.value;
 	for (let attempt = 0; attempt < 2; attempt++) {
-		const { url, headers, body } = buildRequest(
-			provider.format,
-			messages,
-			maxTokens,
-		);
+		const { url, headers, body, format } = buildRequest({
+			provider,
+			quirks: server.quirks,
+			system: systemPrompt,
+			messages: messages.filter((message) => message.role !== "system"),
+			tools: [],
+			settings: { temperature, maxTokens },
+			model,
+			baseUrl,
+			key: aiConfig.getKey(provider.id),
+			stream: true,
+		});
 		const init = {
 			method: "POST",
 			headers: { ...headers, ...extra.headers },
 			body: JSON.stringify(body),
 			signal,
 		};
-		const response = provider.cloud
-			? await modelAwake(url, init)
-			: await fetch(url, init);
-		if (response.ok) {
+		const response = await send(provider, url, init);
+		const page = /text\/html/i.test(typeOf(response));
+		if (response.ok && (provider.cloud || !page)) {
 			extra.answered(response);
-			return response;
+			return { response, format, server };
 		}
-		const { status, message, code } = await readError(response);
-		if (provider.cloud && isFinal(code)) {
-			throw requestError(status, message, provider, code);
+		const text = await response.text().catch(() => "");
+		const data = readBody(text, format);
+		const failure = page
+			? hiddenFailure(text, data) || readFailure(response.status, text, data)
+			: readFailure(response.status, text, data);
+		const { status, message } = failure;
+		const code = provider.cloud ? data?.error?.code || "" : "";
+		if (isFinal(code)) throw requestError(status, message, provider, code);
+		if (server.adapt(failure)) {
+			attempt--;
+			continue;
 		}
 		const affordable = affordableTokens(status, message);
 		if (attempt === 0 && affordable) {
@@ -73,42 +100,56 @@ async function request({ messages, signal, provider, extra }) {
 			if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 			continue;
 		}
-		throw requestError(status, message, provider, provider.cloud ? code : "");
+		throw requestError(status, message || response.statusText, provider, code);
 	}
 	throw new Error("The model did not answer");
 }
 
+async function send(provider, url, init) {
+	if (provider.cloud) return modelAwake(url, init);
+	try {
+		return await providerFetch(provider, url, init);
+	} catch (error) {
+		if (init.signal?.aborted || error?.name === "AbortError") throw error;
+		throw unreachable(error, provider, url);
+	}
+}
+
 /** The reply, streamed when the server streams it. */
-async function read({ response, provider, onToken }) {
-	const extract = DELTA_EXTRACTORS[provider.format];
+async function read({ response, format, server, provider, onToken }) {
 	// Kite Cloud and some self-hosted servers answer with one JSON object
 	// although a stream was asked for.
-	const whole = /application\/json/i.test(
-		response.headers?.get?.("content-type") || "",
-	);
+	const whole = /application\/json/i.test(typeOf(response));
 	if (whole || !response.body?.getReader) {
-		const body = await response.text();
-		let text = "";
-		try {
-			text = extract(JSON.parse(body), true);
-		} catch {
-			// A stream sent under the wrong content type.
-			for (const line of body.split(/\r?\n/)) {
-				parseLine(line, (data) => (text += extract(data, false)));
-			}
-		}
-		onToken?.(text, text);
-		return text;
+		const text = await response.text();
+		const data = readBody(text, format);
+		const failure = provider.cloud ? null : hiddenFailure(text, data);
+		if (failure) throw requestError(failure.status, failure.message, provider);
+		const reply = data ? format.parse(data).text : "";
+		server.keep();
+		onToken?.(reply, reply);
+		return reply;
 	}
 
 	let full = "";
-	await readSse(response.body, (data) => {
-		const chunk = extract(data, false);
+	let failed = null;
+	await readSse(response.body, (event) => {
+		if (event.error) failed = event;
+		const chunk = format.delta(event);
 		if (!chunk) return;
 		full += chunk;
 		onToken?.(chunk, full);
 	});
+	if (failed && !full) {
+		const { status, message } = hiddenFailure("", failed) || {};
+		throw requestError(status || 502, message || "", provider);
+	}
+	server.keep();
 	return full;
+}
+
+function typeOf(response) {
+	return response.headers?.get?.("content-type") || "";
 }
 
 /**
@@ -128,88 +169,6 @@ export function testConnection() {
 	return ask("Reply with the single word: pong");
 }
 
-function buildRequest(format, messages, maxTokens) {
-	const { systemPrompt, temperature } = aiConfig.value;
-	const provider = aiConfig.activeProvider();
-	const key = aiConfig.getKey(provider.id);
-	const model = aiConfig.activeModel();
-	const baseUrl = aiConfig.activeBaseUrl();
-	const conversation = messages.filter((message) => message.role !== "system");
-
-	if (format === "anthropic") {
-		return {
-			url: `${baseUrl}/messages`,
-			headers: {
-				"content-type": "application/json",
-				"x-api-key": key,
-				"anthropic-version": "2023-06-01",
-				"anthropic-dangerous-direct-browser-access": "true",
-			},
-			body: {
-				model,
-				system: systemPrompt,
-				max_tokens: maxTokens,
-				temperature,
-				stream: true,
-				messages: conversation,
-			},
-		};
-	}
-
-	if (format === "gemini") {
-		return {
-			url: `${baseUrl}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-			headers: {
-				"content-type": "application/json",
-				"x-goog-api-key": key,
-			},
-			body: {
-				systemInstruction: { parts: [{ text: systemPrompt }] },
-				generationConfig: { temperature, maxOutputTokens: maxTokens },
-				contents: conversation.map((message) => ({
-					role: message.role === "assistant" ? "model" : "user",
-					parts: [{ text: message.content }],
-				})),
-			},
-		};
-	}
-
-	const headers = { "content-type": "application/json" };
-	if (key) headers.authorization = `Bearer ${key}`;
-	if (provider.id === "openrouter") {
-		headers["X-Title"] = globalThis.BuildInfo?.displayName || "Code editor";
-	}
-	return {
-		url: `${baseUrl}/chat/completions`,
-		headers,
-		body: {
-			model,
-			temperature,
-			max_tokens: maxTokens,
-			stream: true,
-			messages: [{ role: "system", content: systemPrompt }, ...conversation],
-		},
-	};
-}
-
-const DELTA_EXTRACTORS = {
-	openai(data, whole) {
-		const choice = data?.choices?.[0];
-		return (whole ? choice?.message?.content : choice?.delta?.content) || "";
-	},
-	anthropic(data, whole) {
-		if (whole) {
-			return (data?.content || []).map((part) => part.text || "").join("");
-		}
-		return data?.type === "content_block_delta" ? data.delta?.text || "" : "";
-	},
-	gemini(data) {
-		return (data?.candidates?.[0]?.content?.parts || [])
-			.map((part) => part.text || "")
-			.join("");
-	},
-};
-
 async function readSse(body, onData) {
 	const reader = body.getReader();
 	const decoder = new TextDecoder();
@@ -220,37 +179,7 @@ async function readSse(body, onData) {
 		buffer += decoder.decode(value, { stream: true });
 		const lines = buffer.split(/\r?\n/);
 		buffer = lines.pop();
-		for (const line of lines) parseLine(line, onData);
+		for (const line of lines) readLine(line, onData);
 	}
-	if (buffer) parseLine(buffer, onData);
-}
-
-function parseLine(line, onData) {
-	if (!line.startsWith("data:")) return;
-	const payload = line.slice(5).trim();
-	if (!payload || payload === "[DONE]") return;
-	try {
-		onData(JSON.parse(payload));
-	} catch {
-		// keep-alive comments and partial frames are not JSON
-	}
-}
-
-async function readError(response) {
-	const text = await response.text().catch(() => "");
-	let message = "";
-	let code = "";
-	try {
-		const data = JSON.parse(text);
-		message =
-			data?.error?.message || data?.message || data?.[0]?.error?.message || "";
-		code = data?.error?.code || "";
-	} catch {
-		// not JSON
-	}
-	return {
-		status: response.status,
-		code,
-		message: message || text.slice(0, 200) || response.statusText,
-	};
+	if (buffer) readLine(buffer, onData);
 }

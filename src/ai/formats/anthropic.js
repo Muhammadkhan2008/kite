@@ -1,0 +1,119 @@
+import { parseArgs } from "./toolCalls";
+
+/** Anthropic's Messages API: Claude, and servers made for Claude Code. */
+export default {
+	request({
+		system,
+		messages,
+		tools,
+		model,
+		baseUrl,
+		key,
+		settings,
+		providerId,
+		quirks = {},
+		stream,
+	}) {
+		const headers = {
+			"content-type": "application/json",
+			"x-api-key": key,
+			"anthropic-version": "2023-06-01",
+			"anthropic-dangerous-direct-browser-access": "true",
+		};
+		// Servers of others that speak this API read the key from either.
+		if (providerId !== "anthropic" && key) {
+			headers.authorization = `Bearer ${key}`;
+		}
+		const body = { model, max_tokens: settings.maxTokens };
+		if (system) body.system = system;
+		if (!quirks.noTemperature) body.temperature = settings.temperature;
+		if (stream) body.stream = true;
+		body.messages = toAnthropic(messages);
+		if (tools.length) {
+			body.tools = tools.map((tool) => ({
+				name: tool.name,
+				description: tool.description,
+				input_schema: tool.parameters,
+			}));
+		}
+		return { url: `${baseUrl}/messages`, headers, body };
+	},
+
+	parse(data) {
+		const blocks = Array.isArray(data.content) ? data.content : [];
+		return {
+			truncated: data.stop_reason === "max_tokens",
+			text: blocks
+				.filter((block) => block.type === "text")
+				.map((block) => block.text)
+				.join(""),
+			toolCalls: blocks
+				.filter((block) => block.type === "tool_use")
+				.map((block) => ({
+					id: block.id,
+					name: block.name,
+					args: block.input || {},
+				})),
+		};
+	},
+
+	collect(events) {
+		const content = [];
+		let stop_reason = null;
+		for (const event of events) {
+			if (event.type === "error" || event.error) return { error: event.error };
+			const { index, delta } = event;
+			if (event.type === "content_block_start") {
+				content[index] = { ...event.content_block, json: "" };
+			} else if (event.type === "content_block_delta" && content[index]) {
+				if (delta.text) content[index].text += delta.text;
+				if (delta.partial_json) content[index].json += delta.partial_json;
+			} else if (event.type === "message_delta") {
+				stop_reason = delta?.stop_reason || stop_reason;
+			}
+		}
+		return {
+			stop_reason,
+			content: content
+				.filter(Boolean)
+				.map(({ json, ...block }) =>
+					json ? { ...block, input: parseArgs(json) } : block,
+				),
+		};
+	},
+
+	delta: (event) =>
+		event.type === "content_block_delta" ? event.delta?.text || "" : "",
+};
+
+function toAnthropic(messages) {
+	return messages.map((message) => {
+		if (message.role === "user") {
+			return { role: "user", content: message.content };
+		}
+		if (message.role === "assistant") {
+			const content = [];
+			if (message.content) {
+				content.push({ type: "text", text: message.content });
+			}
+			for (const call of message.toolCalls || []) {
+				content.push({
+					type: "tool_use",
+					id: call.id,
+					name: call.name,
+					input: call.args,
+				});
+			}
+			return { role: "assistant", content };
+		}
+		return {
+			role: "user",
+			content: message.results.map((result) => ({
+				type: "tool_result",
+				tool_use_id: result.id,
+				content: result.content,
+				is_error: !!result.isError,
+			})),
+		};
+	});
+}

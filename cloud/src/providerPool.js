@@ -9,6 +9,8 @@
  * and, for a quick start, from UPSTREAM_URL / UPSTREAM_KEY / MODEL.
  */
 
+import { learn, readAnswer, speak } from "./dialect.js";
+
 const CACHE_MS = 15 * 1000;
 const MINUTE = 60 * 1000;
 const COOL_BUSY = MINUTE;
@@ -122,9 +124,26 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		};
 	}
 
-	/** One call to one provider. Says whether the next provider should be tried. */
+	/**
+	 * One question to one provider, asked again in the way it wants when it
+	 * refuses the usual one. Says whether the next provider should be tried.
+	 */
 	async function ask(provider, body, signal) {
 		const timeout = AbortSignal.timeout(ANSWER_MS);
+		const { dialects } = stateOf(provider.id);
+		let dialect = dialects.get(body.model) || {};
+		const tried = new Set();
+		for (;;) {
+			tried.add(JSON.stringify(dialect));
+			const result = await call(provider, speak(body, dialect), signal, timeout);
+			if (result.data) dialects.set(body.model, dialect);
+			const next = result.refused && learn(result.refused, dialect);
+			if (!next || tried.has(JSON.stringify(next)) || signal?.aborted) return result;
+			dialect = next;
+		}
+	}
+
+	async function call(provider, body, signal, timeout) {
 		let response;
 		let text;
 		try {
@@ -139,21 +158,19 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		} catch {
 			return { retry: COOL_FAILING, reason: timeout.aborted ? "too slow" : "unreachable" };
 		}
-		let data = null;
-		try {
-			data = JSON.parse(text);
-		} catch {
-			// an unreadable answer counts as a failing provider
-		}
+		// An unreadable answer counts as a failing provider.
+		const data = readAnswer(text);
 		if (response.ok && Array.isArray(data?.choices)) return { data };
 		const status = response.status;
+		const refused = String(data?.error?.metadata?.raw || data?.error?.message || data?.message || "");
 		if (status === 429) return { retry: retryAfter(response), reason: "busy" };
 		if (status === 401 || status === 403) return { retry: COOL_REFUSED, reason: "key refused" };
 		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
 		if (status >= 500 || response.ok) {
-			return { retry: COOL_FAILING, reason: `failing (${status})` };
+			return { retry: COOL_FAILING, reason: `failing (${status})`, refused };
 		}
 		return {
+			refused,
 			error: { status, message: redact(data?.error?.message) || `The model provider answered ${status}.` },
 		};
 	}
@@ -188,7 +205,9 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 	}
 
 	function stateOf(id) {
-		if (!live.has(id)) live.set(id, { active: 0, times: [], coolUntil: 0, reason: "" });
+		if (!live.has(id)) {
+			live.set(id, { active: 0, times: [], coolUntil: 0, reason: "", dialects: new Map() });
+		}
 		return live.get(id);
 	}
 }

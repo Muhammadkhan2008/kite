@@ -1,11 +1,13 @@
-import { testConnection } from "ai/client";
 import cloud from "ai/cloud";
 import aiConfig from "ai/config";
-import { openRouterToolModels } from "ai/models";
+import { openRouterToolModels, serverModels } from "ai/models";
 import ollama, { isLocal } from "ai/ollama";
 import providers from "ai/providers";
+import { forgetQuirks } from "ai/quirks";
+import testProvider, { describeTest } from "ai/testProvider";
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
+import alert from "dialogs/alert";
 import loader from "dialogs/loader";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
@@ -96,7 +98,7 @@ export default function aiSettings() {
 		{
 			key: "test",
 			text: "Test connection",
-			info: "Sends a tiny request with your key",
+			info: "Asks the model something tiny and checks that the agent can use tools",
 			chevron: true,
 			category: categories.byok,
 		},
@@ -270,13 +272,18 @@ export default function aiSettings() {
 }
 
 async function runTest() {
-	toast("Testing connection…", 1500);
+	loader.create("Test connection", "Asking the model, then trying a tool…");
+	// Start fresh: the provider may have changed since it was learned.
+	forgetQuirks();
+	let result;
 	try {
-		const reply = await testConnection();
-		toast(`✓ Connected — model replied: ${reply.trim().slice(0, 40)}`, 4000);
+		result = describeTest(await testProvider());
 	} catch (error) {
-		toast(`✗ ${error.message || error}`, 6000);
+		result = `✗ ${error.message || error}`;
+	} finally {
+		loader.destroy();
 	}
+	alert("Test connection", result);
 }
 
 function maskKey(key) {
@@ -345,7 +352,7 @@ async function providerModels(provider) {
 	if (provider.cloud) return cloudModels();
 	const suggested = provider.models.map((id) => ({ id, label: id }));
 	if (provider.id === "ollama") return ollamaModels(suggested);
-	if (provider.id !== "openrouter") return suggested;
+	if (provider.id !== "openrouter") return listedModels(provider, suggested);
 	loader.create("Models", "Loading models that support tools…");
 	try {
 		const models = await openRouterToolModels(aiConfig.activeBaseUrl());
@@ -357,6 +364,31 @@ async function providerModels(provider) {
 				label: `${model.id}${model.free ? " · free" : ""} · tools`,
 			})),
 		];
+	} catch {
+		return suggested;
+	} finally {
+		loader.destroy();
+	}
+}
+
+/** What the provider's own list says, with the suggested models first. */
+async function listedModels(provider, suggested) {
+	if (provider.format === "gemini") return suggested;
+	const key = aiConfig.getKey(provider.id);
+	if (!key && provider.needsKey) return suggested;
+	loader.create("Models", `Loading the models of ${provider.name}…`);
+	try {
+		const ids = await serverModels(provider, aiConfig.activeBaseUrl(), key);
+		const known = suggested.filter((item) => ids.includes(item.id));
+		const names = known.map((item) => item.id);
+		return ids.length
+			? [
+					...known,
+					...ids
+						.filter((id) => !names.includes(id))
+						.map((id) => ({ id, label: id })),
+				]
+			: suggested;
 	} catch {
 		return suggested;
 	} finally {
