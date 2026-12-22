@@ -1,0 +1,187 @@
+// A day of work: editing, a large file, rotation and Git, on the real phone.
+const { closeAll, dismiss, openFolder } = require("../app.cjs");
+const { type, content } = require("../shell.cjs");
+const OPEN =
+	"await acode.require('openFile')(data, { render: true }); await until(() => editorManager.activeFile.uri === data && editorManager.activeFile.loaded, 30000);";
+const TEXT = "editorManager.editor.state.doc.toString()";
+const SAVED =
+	"await acode.exec('save', false); await until(() => !editorManager.activeFile.isUnsaved, 20000);";
+
+module.exports = [
+	{
+		id: "EDIT-1",
+		title: "Edit, undo, redo, replace everywhere and save",
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			sh(`printf 'one = 1\\ntwo = one\\n' > ${dir}/shop/edit.py`);
+			const steps = await js(
+				`${OPEN}
+				const steps = {};
+				const press = (key) => view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key, code: "Key" + key.toUpperCase(), keyCode: key.toUpperCase().charCodeAt(0), ctrlKey: true, bubbles: true, cancelable: true }));
+				const view = editorManager.editor;
+				view.dispatch({ changes: { from: 0, insert: "# é ✓ اردو\\n" }, userEvent: "input.type" });
+				steps.edited = ${TEXT};
+				press("z"); await sleep(200);
+				steps.undone = ${TEXT};
+				press("y"); await sleep(200);
+				steps.redone = ${TEXT};
+				acode.exec("replace");
+				const find = await until(() => $("#search_row1 input")?.offsetParent && $("#search_row1 input"), 10000);
+				const replace = $("#search_row2 input");
+				find.value = "one"; find.dispatchEvent(new Event("input", { bubbles: true }));
+				replace.value = "first"; replace.dispatchEvent(new Event("input", { bubbles: true }));
+				await sleep(500);
+				return steps;`,
+				`${uri}/shop/edit.py`,
+			);
+			// Nothing may stand in the way of typing in a file just opened.
+			steps.question = await dismiss(js);
+			await kite.tap("#search_row2 [data-id=search-replace-all]");
+			steps.replaced = await js(
+				`await sleep(600); const text = ${TEXT}; ${SAVED} return text;`,
+			);
+			const shot = kite.shot("replace");
+			await closeAll(js);
+			const onDisk = `${sh(`cat ${dir}/shop/edit.py`)}\n`;
+			const want = "# é ✓ اردو\nfirst = 1\ntwo = first\n";
+			if (
+				steps.undone !== "one = 1\ntwo = one\n" ||
+				steps.redone !== steps.edited ||
+				steps.question ||
+				onDisk !== want
+			)
+				throw new Error(JSON.stringify({ steps, onDisk }));
+			return { steps, onDisk, shot };
+		},
+	},
+	{
+		id: "BIG-1",
+		title: "A file of 50,000 lines opens, scrolls, changes and saves",
+		seconds: 150,
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			sh(
+				`seq 1 50000 | sed 's/.*/const item& = { id: &, name: "item &" };/' > ${dir}/shop/big.js`,
+			);
+			const before = Number(sh(`stat -c %s ${dir}/shop/big.js`));
+			const times = await js(
+				`const began = performance.now();
+				${OPEN}
+				const openedMs = Math.round(performance.now() - began);
+				const view = editorManager.editor;
+				const end = view.state.doc.length;
+				const typing = performance.now();
+				view.dispatch({ selection: { anchor: end }, scrollIntoView: true, changes: { from: end, insert: "// the end\\n" } });
+				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				const editMs = Math.round(performance.now() - typing);
+				await sleep(500);
+				view.scrollDOM.scrollTop = view.scrollDOM.scrollHeight;
+				await sleep(1200);
+				const last = view.contentDOM.innerText.trim().split("\\n").slice(-3);
+				const shown = last.join().includes("item50000");
+				const saving = performance.now();
+				${SAVED}
+				return { lines: view.state.doc.lines, openedMs, editMs, shown, last, savedMs: Math.round(performance.now() - saving) };`,
+				`${uri}/shop/big.js`,
+			);
+			const after = Number(sh(`stat -c %s ${dir}/shop/big.js`));
+			const shot = kite.shot("big-file");
+			if (!times.shown || after !== before + 11)
+				throw new Error(JSON.stringify({ times, before, after }));
+			return { ...times, before, after, shot };
+		},
+	},
+	{
+		id: "ROT-1",
+		title: "Turning the phone keeps the text and nothing leaves the screen",
+		async run(kite) {
+			const { js, sh, uri } = kite;
+			await js(
+				`${OPEN} editorManager.editor.dispatch({ changes: { from: 0, insert: "# not saved\\n" } }); return 1`,
+				`${uri}/shop/edit.py`,
+			);
+			const look = `({ width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth, header: $("#root header").getBoundingClientRect().width, unsaved: editorManager.activeFile.isUnsaved, first: ${TEXT}.split("\\n")[0], out: $$("#root header .icon").filter((it) => it.offsetParent && it.getBoundingClientRect().right > innerWidth + 1).length })`;
+			sh("settings put system accelerometer_rotation 0");
+			const looks = {};
+			const shots = [];
+			for (const [name, turn] of [
+				["landscape", 1],
+				["portrait", 0],
+			]) {
+				sh(`settings put system user_rotation ${turn}`);
+				await kite.sleep(3500);
+				looks[name] = await js(look);
+				shots.push(kite.shot(name));
+			}
+			await js(
+				"editorManager.editor.dispatch({ changes: { from: 0, to: 12 } }); await acode.exec('save', false); return 1",
+			);
+			const { landscape, portrait } = looks;
+			const bad = Object.values(looks).some(
+				(it) =>
+					it.page > it.width + 1 ||
+					it.out ||
+					!it.unsaved ||
+					it.first !== "# not saved",
+			);
+			if (
+				bad ||
+				landscape.width <= landscape.height ||
+				portrait.width >= portrait.height
+			)
+				throw new Error(JSON.stringify(looks));
+			return { ...looks, shots };
+		},
+	},
+	{
+		id: "GIT-1",
+		title: "Source control shows, stages and commits a change",
+		seconds: 240,
+		async run(kite) {
+			const { js, sh, dir } = kite;
+			await openFolder(kite, "blog");
+			await js(
+				"if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); await sleep(1500); return 1",
+			);
+			await type(
+				kite,
+				`(command -v git || apk add git; cd ${dir}/blog && git init -b main; git config user.name Sam; git config user.email sam@example.com; git add -A; git commit -m First; git log --oneline; echo end) > ${dir}/git.txt 2>&1`,
+			);
+			const setup = await content(kite, `${dir}/git.txt`, 180000);
+			sh(`echo '<p>New</p>' >> ${dir}/blog/index.html`);
+			const seen = await js(
+				`acode.exec("toggle-terminal-panel"); await sleep(500);
+				acode.exec("toggle-sidebar"); await sleep(700);
+				$('.app-icons-container [title="Source control"]').click();
+				await until(() => $(".sc-file .sc-open"), 40000);
+				return $$(".sc-file .sc-open").map((it) => it.title);`,
+			);
+			const shots = [kite.shot("git-changes")];
+			await js(
+				`$('.source-control [title="Stage: all"]').click();
+				await until(() => $$(".sc-group-head").some((it) => /staged/i.test(it.innerText) && !/un/i.test(it.innerText)), 30000);
+				const box = $(".sc-message");
+				box.value = "Add a line"; box.dispatchEvent(new Event("input", { bubbles: true }));
+				await sleep(300);
+				$(".sc-primary").click();
+				await until(() => !$(".sc-file"), 40000);
+				return 1;`,
+			);
+			shots.push(kite.shot("git-committed"));
+			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
+			sh(`rm ${dir}/git.txt`);
+			await js(
+				"acode.exec('toggle-terminal-panel'); await sleep(1200); return 1",
+			);
+			await type(
+				kite,
+				`(cd ${dir}/blog; git log --format=%s; git status --short; echo end) > ${dir}/git.txt 2>&1`,
+			);
+			const log = await content(kite, `${dir}/git.txt`);
+			await openFolder(kite, "shop");
+			if (log[0] !== "Add a line" || log[1] !== "First" || log.length !== 2)
+				throw new Error(JSON.stringify({ setup, seen, log }));
+			return { seen, log, shots };
+		},
+	},
+];

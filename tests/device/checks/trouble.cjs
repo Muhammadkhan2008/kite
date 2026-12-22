@@ -1,0 +1,106 @@
+// What goes wrong on real phones: no internet and no space. Runs last.
+const { dismiss } = require("../app.cjs");
+const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
+const FILL = "/data/local/tmp/kite-fill";
+
+module.exports = [
+	{
+		id: "NET-1",
+		title: "Without internet Kite starts, edits, saves and says what is wrong",
+		seconds: 150,
+		async run(kite) {
+			const { js, sh, dir, uri, APP } = kite;
+			sh("svc wifi disable; svc data disable");
+			try {
+				sh(`am force-stop ${APP}`);
+				await kite.sleep(1500);
+				sh(START);
+				await kite.connect();
+				const started = await js(
+					"const began = performance.now(); await until(() => window.acode && $('#root header'), 60000); return { waitedMs: Math.round(performance.now() - began), online: navigator.onLine }",
+				);
+				const asked = await dismiss(js);
+				await js(
+					`await acode.require("openFile")(data, { render: true });
+					await until(() => editorManager.activeFile.uri === data && editorManager.activeFile.loaded, 20000);
+					editorManager.editor.dispatch({ changes: { from: 0, insert: "// offline\\n" } });
+					await acode.exec("save", false);
+					await until(() => !editorManager.activeFile.isUnsaved, 20000);
+					return 1;`,
+					`${uri}/shop/src/app.js`,
+				);
+				const saved = sh(`head -1 ${dir}/shop/src/app.js`);
+				const cloud = await js(
+					`acode.exec("open", "ai-cloud"); await sleep(9000);
+					return document.body.innerText.match(/[^\\n]*(internet|offline|reach|connect)[^\\n]*/i)?.[0] || "";`,
+				);
+				const shot = kite.shot("offline");
+				if (saved !== "// offline") throw new Error(`on disk: ${saved}`);
+				return { ...started, asked, saved, cloudSays: cloud, shot };
+			} finally {
+				sh("svc wifi enable; svc data enable");
+			}
+		},
+	},
+	{
+		id: "DISK-1",
+		title: "A save on a full phone fails loudly and keeps the old file",
+		seconds: 240,
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			const file = `${dir}/shop/precious.txt`;
+			sh(`seq 1 5000 > ${file}`);
+			const sum = () => sh(`md5sum ${file}`).split(" ")[0];
+			const before = sum();
+			await js(
+				`await acode.require("openFile")(data, { render: true });
+				await until(() => editorManager.activeFile.uri === data && editorManager.activeFile.loaded, 20000);
+				editorManager.editor.dispatch({ changes: { from: 0, insert: "0123456789abcde\\n".repeat(2000000) } });
+				return 1;`,
+				`${uri}/shop/precious.txt`,
+			);
+			let answer;
+			try {
+				fill(sh);
+				answer = await js(
+					`const saving = acode.exec("save");
+					const box = await until(() => $$(".prompt:not(.hide)").find((it) => /space/i.test(it.innerText)), 60000).catch(() => null);
+					return { said: box?.innerText.replace(/\\n+/g, " | ") || "nothing", stillUnsaved: editorManager.activeFile.isUnsaved, textLength: editorManager.editor.state.doc.length };`,
+				);
+				answer.shot = kite.shot("phone-full");
+				answer.free = sh("df -k /data | tail -1");
+				answer.sameFile = sum() === before;
+			} finally {
+				sh(`rm -f ${FILL}*`);
+			}
+			await js(
+				`$$(".prompt:not(.hide) button").at(-1)?.click(); await sleep(800);
+				await acode.exec("save", false);
+				await until(() => !editorManager.activeFile.isUnsaved, 60000);
+				return 1;`,
+			);
+			answer.savedAfterwards = Number(sh(`stat -c %s ${file}`));
+			const good =
+				answer.sameFile &&
+				answer.stillUnsaved &&
+				/space/i.test(answer.said) &&
+				answer.savedAfterwards === answer.textLength;
+			if (!good) throw new Error(JSON.stringify(answer));
+			return answer;
+		},
+	},
+];
+
+/** Leaves no room on the phone's storage. */
+function fill(sh) {
+	const options = { timeout: 150000 };
+	sh(
+		`fallocate -l $(( $(df -k /data | tail -1 | awk '{print $4}') - 2048 ))k ${FILL}1 || true`,
+		options,
+	);
+	for (const n of [2, 3])
+		sh(
+			`dd if=/dev/zero of=${FILL}${n} bs=64k 2>/dev/null || true; sync; sleep 2`,
+			options,
+		);
+}

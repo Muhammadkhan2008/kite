@@ -11,6 +11,7 @@ const FILES = [
 	"start",
 	"files",
 	"terminal",
+	"work",
 	"tabs",
 	"looks",
 	"run",
@@ -18,6 +19,7 @@ const FILES = [
 	"extensions",
 	"pages",
 	"restart",
+	"trouble",
 ];
 const only = process.env.CHECKS?.split(",");
 
