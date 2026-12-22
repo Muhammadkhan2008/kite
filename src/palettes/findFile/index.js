@@ -4,6 +4,7 @@ import files from "lib/fileList";
 import openFile from "lib/openFile";
 import { addedFolder } from "lib/openFolder";
 import recents from "lib/recents";
+import escapeHtml from "utils/escapeHtml";
 import helpers from "utils/helpers";
 
 /**
@@ -125,8 +126,8 @@ function hintItem(name, path, url) {
 	}
 	return {
 		text: `<div style="display: flex; flex-direction: column;">
-        <strong ${recent ? `data-str='${strings["recently used"]}'` : ""} style="font-size: 1rem;">${name}</strong>
-        <span style="font-size: 0.8rem; opacity: 0.8;">${subText}</span>
+        <strong ${recent ? `data-str='${strings["recently used"]}'` : ""} style="font-size: 1rem;">${escapeHtml(name)}</strong>
+        <span style="font-size: 0.8rem; opacity: 0.8;">${escapeHtml(subText)}</span>
       <div>`,
 		value: url,
 	};

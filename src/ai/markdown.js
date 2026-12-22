@@ -1,3 +1,5 @@
+import escapeHtml from "utils/escapeHtml";
+
 /**
  * Small, safe Markdown renderer for chat replies: escapes all HTML first, then
  * formats fenced code, inline code, bold, italics, headings and lists.
@@ -96,12 +98,4 @@ function format(text) {
 		.replace(/^#{1,6} (.+)$/gm, "<strong class='md-heading'>$1</strong>")
 		.replace(/^\s*[-*] (.+)$/gm, "• $1")
 		.replace(/\n/g, "<br>");
-}
-
-function escapeHtml(text) {
-	return text
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
 }

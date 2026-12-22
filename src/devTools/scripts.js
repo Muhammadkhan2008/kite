@@ -73,9 +73,12 @@ export const github = {
 		return "gh repo list --limit 30";
 	},
 	logout() {
-		return "gh auth logout --hostname github.com";
+		return ifThere("gh", "gh auth logout --hostname github.com");
 	},
 };
+
+const FORGET_DOCKER_HOST =
+	"sed -i '/^export DOCKER_HOST=/d' ~/.bashrc ~/.profile 2>/dev/null";
 
 export const docker = {
 	install() {
@@ -98,13 +101,47 @@ export const docker = {
 		return [
 			docker.install(),
 			`mkdir -p ~/.ssh && (ssh-keygen -F ${quote(known)} >/dev/null || ssh-keyscan -p ${port} ${quote(server.host)} >> ~/.ssh/known_hosts)`,
-			`(sed -i '/^export DOCKER_HOST=/d' ~/.profile 2>/dev/null; echo ${quote(`export DOCKER_HOST=${host}`)} >> ~/.profile)`,
+			// Kite's shells read this file, not ~/.profile.
+			`(${FORGET_DOCKER_HOST}; echo ${quote(`export DOCKER_HOST=${host}`)} >> ~/.bashrc)`,
 			`export DOCKER_HOST=${quote(host)}`,
 			"docker ps",
 		].join(" && ");
 	},
 	local() {
-		return "sed -i '/^export DOCKER_HOST=/d' ~/.profile 2>/dev/null; unset DOCKER_HOST; echo 'DOCKER_HOST removed'";
+		return `${FORGET_DOCKER_HOST}; unset DOCKER_HOST; echo 'DOCKER_HOST removed'`;
+	},
+	logout() {
+		return ifThere("docker", "docker logout");
+	},
+};
+
+const FORGET_NPM =
+	"sed -i '/^\\/\\/registry.npmjs.org\\/:_authToken=/d' ~/.npmrc 2>/dev/null";
+
+export const npm = {
+	login(envFile) {
+		const save = `printf '//registry.npmjs.org/:_authToken=%s\\n' "$KITE_TOKEN" >> ~/.npmrc`;
+		return [
+			withToken(envFile, `umask 077; ${FORGET_NPM}; ${save}`),
+			ensurePackages([{ bin: "npm", pkg: "npm" }]),
+			"npm whoami",
+		].join(" && ");
+	},
+	logout() {
+		return `${FORGET_NPM}; echo 'Signed out of npm'`;
+	},
+};
+
+/** Where its Python packages and command line look for the token. */
+const HUGGINGFACE = "~/.cache/huggingface";
+
+export const huggingface = {
+	login(envFile) {
+		const save = `mkdir -p ${HUGGINGFACE} && printf %s "$KITE_TOKEN" > ${HUGGINGFACE}/token`;
+		return `${withToken(envFile, `umask 077; ${save}`)} && echo 'Hugging Face programs use your token now'`;
+	},
+	logout() {
+		return `rm -f ${HUGGINGFACE}/token; echo 'Signed out of Hugging Face'`;
 	},
 };
 
@@ -128,6 +165,10 @@ export const ssh = {
 /** Content of the private env file that carries one token. */
 export function envFileContent(token) {
 	return `KITE_TOKEN=${quote(token)}\n`;
+}
+
+function ifThere(program, command) {
+	return `if command -v ${program} >/dev/null; then ${command}; fi`;
 }
 
 /** Only the command knows the token, not the terminal it runs in. */

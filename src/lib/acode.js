@@ -1131,8 +1131,9 @@ export default acode;
  * rejection), so only forward an actual choice.
  */
 function pluginSelect(title, items, options) {
+	if (typeof options === "boolean") options = { rejectOnCancel: options };
 	return new Promise((resolve, reject) => {
-		select(title, items, options).then((value) => {
+		select(title, items, { ...options, html: true }).then((value) => {
 			if (value !== undefined) resolve(value);
 		}, reject);
 	});

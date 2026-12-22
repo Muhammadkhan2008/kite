@@ -13,6 +13,8 @@ import restoreTheme from "lib/restoreTheme";
  * @property {function():void} [onCancel]
  * @property {function():void} [onHide]
  * @property {string} [className]
+ * @property {boolean} [html] the texts of the items are HTML
+ * @property {boolean} [rejectOnCancel]
  */
 
 /**
@@ -42,14 +44,14 @@ import restoreTheme from "lib/restoreTheme";
  * @returns {Promise<string|undefined>}
  */
 function select(title, items, options = {}) {
-	let rejectOnCancel = false;
-	if (typeof options === "boolean") {
-		rejectOnCancel = options;
-		options = {};
-	}
+	if (typeof options === "boolean") options = { rejectOnCancel: options };
 
 	return new Promise((res, rej) => {
-		const { textTransform = false, hideOnSelect = true } = options;
+		const {
+			textTransform = false,
+			hideOnSelect = true,
+			rejectOnCancel = false,
+		} = options;
 		let $defaultVal;
 
 		// elements
@@ -135,12 +137,9 @@ function select(title, items, options = {}) {
 				});
 			}
 
-			const $text = (
-				<span
-					className="text"
-					innerHTML={DOMPurify.sanitize(itemOptions.text)}
-				></span>
-			);
+			const $text = <span className="text"></span>;
+			if (options.html) $text.innerHTML = DOMPurify.sanitize(itemOptions.text);
+			else $text.textContent = itemOptions.text;
 			if (itemOptions.subText) {
 				$text.classList.add("has-sub-text");
 				$text.append(

@@ -212,6 +212,12 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - `/root` and `/home` open the right folder. They are the same place as `/public`.
 - The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
+### Lists, tokens and references
+- **Lists show code as it is.** A bookmark or TODO on a line such as `<div class="card">`, a commit called `Use <T>` or a file named `<b>.txt` was empty or cut, because the text was read as HTML.
+- "Find references" of names like `name`, `type` or `string` no longer breaks the lines it shows.
+- Dev Tools: the npm and Hugging Face tokens you save now reach npm and the Hugging Face programs. Nothing used them. Removing a token can also sign you out in the terminal.
+- Dev Tools: "Use a server" for Docker stays on for new terminals, and a server on its own port is not added to the known hosts again each time.
+
 ### Easier to read
 - A page you closed cannot stay behind the next one when the phone is busy, and closing twice no longer breaks the Back button.
 - Run notices a port that is taken by a program that does not answer, and a server that could not start is not shown as starting.

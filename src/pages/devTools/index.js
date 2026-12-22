@@ -160,13 +160,17 @@ function serverCard(actions) {
 
 function tokenCard(actions) {
 	return [
-		head("vpn_key", "Tokens", "Used by the CLIs above. Tap to add or change."),
+		head(
+			"vpn_key",
+			"Tokens",
+			"For the programs in the terminal. Tap to add, change or remove.",
+		),
 		<ul className="dt-list">
 			{TOKEN_KINDS.map((kind) => {
 				const token = vault.getToken(kind.id);
 				return (
 					<li>
-						<button type="button" onclick={() => actions.editToken(kind.id)}>
+						<button type="button" onclick={() => actions.changeToken(kind.id)}>
 							<strong>{kind.name}</strong>
 							<small>{token ? vault.mask(token) : "Not set"}</small>
 						</button>

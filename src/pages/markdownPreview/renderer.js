@@ -4,6 +4,7 @@ import { full as markdownItEmoji } from "markdown-it-emoji";
 import markdownItFootnote from "markdown-it-footnote";
 import MarkdownItGitHubAlerts from "markdown-it-github-alerts";
 import markdownItTaskLists from "markdown-it-task-lists";
+import escapeHtml from "utils/escapeHtml";
 import Url from "utils/Url";
 
 const EXTERNAL_LINK_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -26,14 +27,6 @@ function slugify(text) {
 		.replace(/[\u0300-\u036f]/g, "")
 		.replace(/[^\p{L}\p{N}]+/gu, "-")
 		.replace(/^-+|-+$/g, "");
-}
-
-function escapeAttribute(value = "") {
-	return String(value)
-		.replace(/&/g, "&amp;")
-		.replace(/"/g, "&quot;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;");
 }
 
 function splitLinkTarget(target = "") {
@@ -198,9 +191,9 @@ function createMarkdownIt({ katex = null, markdownItTexmath = null } = {}) {
 		}
 
 		const className = language
-			? ` class="language-${escapeAttribute(language)}"`
+			? ` class="language-${escapeHtml(language)}"`
 			: "";
-		const dataLanguage = ` data-language="${escapeAttribute(language)}"`;
+		const dataLanguage = ` data-language="${escapeHtml(language)}"`;
 
 		return `<pre><code${className}${dataLanguage}>${escapedCode}</code></pre>`;
 	};

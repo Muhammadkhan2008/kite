@@ -6,7 +6,9 @@ import select from "dialogs/select";
 import {
 	docker,
 	github,
+	huggingface,
 	installPackages,
+	npm,
 	POPULAR_PACKAGES,
 	parseRepo,
 	parseServer,
@@ -14,6 +16,8 @@ import {
 	ssh,
 } from "./scripts";
 import vault, { TOKEN_KINDS } from "./vault";
+
+const PROGRAMS = { github, docker, npm, huggingface };
 
 /**
  * What the Dev Tools buttons do. Each action builds a script and hands it to
@@ -33,7 +37,7 @@ export default function createActions(run) {
 		sshKey: () => run(ssh.keygen()),
 		addServer,
 		serverMenu,
-		editToken,
+		changeToken,
 		installAnything,
 		searchPackages,
 	};
@@ -174,6 +178,13 @@ export default function createActions(run) {
 		}
 	}
 
+	/** GitHub and Docker have a button of their own to sign in. */
+	async function changeToken(kind) {
+		if (!(await editToken(kind)) || kind === "github" || kind === "docker")
+			return;
+		await run(PROGRAMS[kind].login(await vault.writeTokenFile(kind)));
+	}
+
 	/** @returns {Promise<boolean>} true when a token is saved */
 	async function editToken(kind) {
 		const info = TOKEN_KINDS.find((item) => item.id === kind);
@@ -191,7 +202,13 @@ export default function createActions(run) {
 				(await prompt(`${info.name} username`, user, "text"))?.trim() || "";
 		}
 		vault.setToken(kind, token, user);
-		toast(token.trim() ? `${info.name} token saved on this device` : "Removed");
-		return !!token.trim();
+		if (token.trim()) {
+			toast(`${info.name} token saved on this device`);
+			return true;
+		}
+		toast("Removed");
+		if (await confirm(info.name, "Sign out in the terminal too?"))
+			await run(PROGRAMS[kind].logout());
+		return false;
 	}
 }

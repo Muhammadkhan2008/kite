@@ -175,8 +175,7 @@ async function reportFailures(failures) {
 	const explanation = needsPlugin
 		? strings["document plugin required"]
 		: strings["shared files unavailable"];
-	// The select dialog supports rich text. Build its message as text so
-	// provider filenames cannot introduce markup or links.
+	// Built as text so that names of files cannot add markup or links.
 	const message = document.createElement("p");
 	message.style.cssText =
 		"white-space:pre-wrap;overflow-wrap:anywhere;margin:0";
@@ -190,6 +189,7 @@ async function reportFailures(failures) {
 				{ value: "close", text: needsPlugin ? strings.cancel : strings.ok },
 			],
 			{
+				html: true,
 				default: needsPlugin ? "plugins" : "close",
 				onCancel: () => resolve(null),
 			},

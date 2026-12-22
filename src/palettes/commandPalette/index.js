@@ -1,6 +1,7 @@
 import { executeCommand, getRegisteredCommands } from "cm/commandRegistry";
 import { focusEditorIfEditable } from "cm/editorReadOnly";
 import palette from "components/palette";
+import escapeHtml from "utils/escapeHtml";
 import helpers from "utils/helpers";
 
 export default async function commandPalette() {
@@ -20,7 +21,7 @@ export default async function commandPalette() {
 			const keyLabel = key ? key.split("|")[0] : "";
 			const item = (recentlyUsed) => ({
 				value: name,
-				text: `<span ${recentlyUsed ? `data-str='${strings["recently used"]}'` : ""}>${description ?? name}</span><small>${keyLabel}</small>`,
+				text: `<span ${recentlyUsed ? `data-str='${strings["recently used"]}'` : ""}>${escapeHtml(description ?? name)}</span><small>${keyLabel}</small>`,
 			});
 			if (recentCommands.commands.includes(name)) {
 				hints.unshift(item(true));

@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+	chmodSync,
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,6 +13,8 @@ import {
 	docker,
 	envFileContent,
 	github,
+	huggingface,
+	npm,
 	parseRepo,
 	parseServer,
 	ssh,
@@ -68,6 +76,30 @@ describe("dev tools scripts", () => {
 			expect(output).toBe("got ghp_it's\nleft: []\n");
 			expect(existsSync(envFile)).toBe(false);
 		}
+	});
+
+	it("keeps one token for npm and Hugging Face, and forgets it again", () => {
+		const home = mkdtempSync(join(tmpdir(), "kite-tokens-"));
+		const env = { HOME: home, PATH: `${home}:${process.env.PATH}` };
+		const sh = (command) => execFileSync("sh", ["-c", command], { env });
+		const read = (name) => readFileSync(join(home, name), "utf8");
+		writeFileSync(join(home, "npm"), "#!/bin/sh\n", { mode: 0o755 });
+		writeFileSync(join(home, ".npmrc"), "fund=false\n");
+		for (const token of ["npm_1", "npm_2"]) {
+			const envFile = join(home, "token.env");
+			writeFileSync(envFile, envFileContent(token));
+			sh(npm.login(envFile));
+			writeFileSync(envFile, envFileContent(token));
+			sh(huggingface.login(envFile));
+			expect(read(".npmrc")).toBe(
+				`fund=false\n//registry.npmjs.org/:_authToken=${token}\n`,
+			);
+			expect(read(".cache/huggingface/token")).toBe(token);
+		}
+		sh(npm.logout());
+		sh(huggingface.logout());
+		expect(read(".npmrc")).toBe("fund=false\n");
+		expect(existsSync(join(home, ".cache/huggingface/token"))).toBe(false);
 	});
 
 	it("looks a server with its own port up as ssh saves it", () => {

@@ -2,6 +2,7 @@ import "./styles.scss";
 import { focusEditorIfEditable } from "cm/editorReadOnly";
 import { fetchDocumentSymbols, navigateToSymbol } from "cm/lsp";
 import actionStack from "lib/actionStack";
+import escapeHtml from "utils/escapeHtml";
 
 let currentPanel = null;
 
@@ -33,15 +34,6 @@ const SYMBOL_KIND_ABBREV = {
 	25: "Op",
 	26: "T",
 };
-
-function sanitize(str) {
-	if (!str) return "";
-	return str
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
-}
 
 function flattenSymbolsForDisplay(symbols, depth = 0) {
 	const result = [];
@@ -166,7 +158,7 @@ function createSymbolsPanel() {
 		$title.innerHTML = "";
 		$title.append(
 			<span className="icon document-code" />,
-			<span>{sanitize(text)}</span>,
+			<span>{escapeHtml(text)}</span>,
 		);
 	}
 
@@ -249,17 +241,17 @@ function createSymbolsPanel() {
 	}
 
 	function highlightMatch(text, query) {
-		if (!query) return sanitize(text);
+		if (!query) return escapeHtml(text);
 
 		const lowerText = text.toLowerCase();
 		const lowerQuery = query.toLowerCase();
 		const index = lowerText.indexOf(lowerQuery);
 
-		if (index === -1) return sanitize(text);
+		if (index === -1) return escapeHtml(text);
 
-		const before = sanitize(text.slice(0, index));
-		const match = sanitize(text.slice(index, index + query.length));
-		const after = sanitize(text.slice(index + query.length));
+		const before = escapeHtml(text.slice(0, index));
+		const match = escapeHtml(text.slice(index, index + query.length));
+		const after = escapeHtml(text.slice(index + query.length));
 
 		return `${before}<span class="symbol-match">${match}</span>${after}`;
 	}
@@ -278,7 +270,7 @@ function createSymbolsPanel() {
 				<span className="symbol-info">
 					<span className="symbol-name" />
 					{symbol.detail && (
-						<span className="symbol-detail">{sanitize(symbol.detail)}</span>
+						<span className="symbol-detail">{escapeHtml(symbol.detail)}</span>
 					)}
 				</span>
 				<span className="symbol-line">:{startLine + 1}</span>
@@ -356,7 +348,7 @@ function createSymbolsPanel() {
 			$content.append(
 				<div className="empty-state">
 					<span className="icon error_outline" />
-					<span>{sanitize(error.message || "Failed to load symbols")}</span>
+					<span>{escapeHtml(error.message || "Failed to load symbols")}</span>
 				</div>,
 			);
 		}

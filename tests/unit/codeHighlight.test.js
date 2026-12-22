@@ -81,6 +81,20 @@ describe("codeHighlight", () => {
 		expect(html).toContain("symbol-match");
 	});
 
+	// The names are also in the classes and entities of the HTML.
+	it.each([
+		["const name = a < b && c;", "name"],
+		['if (a < b) return "lt";', "lt"],
+		["let string = 'a' && amp;", "string"],
+		["span.className = 1;", "span"],
+	])("marks a symbol in %s without breaking the line", async (line, symbol) => {
+		const place = document.createElement("div");
+		place.innerHTML = await highlightLine(line, "file:///a.js", symbol);
+		expect(place.textContent).toBe(line);
+		const marks = [...place.querySelectorAll(".symbol-match")];
+		expect(marks.map((it) => it.textContent)).toEqual([symbol]);
+	});
+
 	it("returns empty string for blank input", async () => {
 		expect(await highlightCodeBlock("")).toBe("");
 		expect(await highlightLine("   ", "file.js")).toBe("");

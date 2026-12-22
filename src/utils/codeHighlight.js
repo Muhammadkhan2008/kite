@@ -3,6 +3,7 @@ import { getModeForPath, getModesByName } from "cm/modelist";
 import { getThemeConfig } from "cm/themes";
 import DOMPurify from "dompurify";
 import settings from "lib/settings";
+import escapeHtml from "./escapeHtml";
 
 const highlightCache = new Map();
 const MAX_CACHE_SIZE = 500;
@@ -22,23 +23,20 @@ export function sanitize(text) {
 	return DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
 }
 
-function escapeHtml(text) {
-	return text
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
-}
-
 function escapeRegExp(string) {
 	return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function addSymbolHighlight(html, symbol) {
 	if (!symbol) return html;
-	const escapedSymbol = escapeRegExp(sanitize(symbol));
-	const regex = new RegExp(`(${escapedSymbol})`, "gi");
-	return html.replace(regex, '<span class="symbol-match">$1</span>');
+	// Tags and entities are not text of the user: "name" is also in a class name.
+	const regex = new RegExp(
+		`<[^>]*>|&#?\\w+;|(${escapeRegExp(escapeHtml(symbol))})`,
+		"gi",
+	);
+	return html.replace(regex, (part, found) =>
+		found ? `<span class="symbol-match">${found}</span>` : part,
+	);
 }
 
 function setCache(key, value) {

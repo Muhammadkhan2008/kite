@@ -7,6 +7,7 @@ import DOMPurify from "dompurify";
 import actionStack from "lib/actionStack";
 import openFile from "lib/openFile";
 import { highlightCodeBlock, initHighlighting } from "utils/codeHighlight";
+import escapeHtml from "utils/escapeHtml";
 import {
 	getMarkdownBaseUri,
 	hasMathContent,
@@ -19,14 +20,6 @@ import {
 let previewController = null;
 let peleModulePromise = null;
 let mathStylesPromise = null;
-
-function escapeHtml(text) {
-	return String(text ?? "")
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
-}
 
 function getTargetElement(container, targetId) {
 	const decodedId = decodeURIComponent(targetId || "");
