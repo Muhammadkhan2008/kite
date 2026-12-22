@@ -911,6 +911,7 @@
 	"error-permission-revoked": "Az Kite már nem fér hozzá ehhez a helyhez. Nyissa meg újra a mappát a hozzáférés engedélyezéséhez.",
 	"error-not-found": "Ez a fájl vagy mappa már nem létezik. Lehet, hogy áthelyezték, átnevezték vagy törölték.",
 	"error-no-space": "Ezen az eszközön nincs elegendő szabad tárhely.",
+	"error-storage-access": "Android does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.",
 	"error-network": "Nem sikerült kapcsolódni a kiszolgálóhoz. Ellenőrizze az internetkapcsolatát, majd próbálja újra.",
 	"files saved count": "{count} fájl mentve",
 	"files not saved count": "{count} fájl nem lett mentve",

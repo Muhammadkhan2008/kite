@@ -911,6 +911,7 @@
 	"error-permission-revoked": "Kite tidak lagi memiliki akses ke lokasi ini. Buka kembali folder untuk memberikan izin akses.",
 	"error-not-found": "File atau folder ini sudah tidak ada. Mungkin telah dipindahkan, diganti namanya, atau dihapus.",
 	"error-no-space": "Ruang penyimpanan di perangkat ini tidak mencukupi.",
+	"error-storage-access": "Android does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.",
 	"error-network": "Tidak dapat terhubung ke server. Periksa koneksi internet Anda dan coba lagi.",
 	"files saved count": "File tersimpan: {count}",
 	"files not saved count": "File tidak tersimpan: {count}",

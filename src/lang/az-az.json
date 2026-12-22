@@ -911,6 +911,7 @@
 	"error-permission-revoked": "Kite artıq bu məkana daxil ola bilmir. Giriş icazəsi vermək üçün qovluğu yenidən aç.",
 	"error-not-found": "Bu fayl və ya qovluq artıq mövcud deyil. Yeri dəyişdirilmiş, adı dəyişdirilmiş və ya silinmiş ola bilər.",
 	"error-no-space": "Bu cihazda kifayət qədər boş yaddaş sahəsi qalmayıb.",
+	"error-storage-access": "Android does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.",
 	"error-network": "Serverlə əlaqə qurmaq mümkün olmadı. Əlaqəni yoxla və yenidən cəhd et.",
 	"files saved count": "Files saved: {count}",
 	"files not saved count": "Files not saved: {count}",

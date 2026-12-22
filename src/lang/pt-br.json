@@ -911,6 +911,7 @@
 	"error-permission-revoked": "O Kite não tem mais acesso a este local. Abra a pasta novamente para conceder acesso.",
 	"error-not-found": "Este arquivo ou pasta não existe mais. Ele pode ter sido movido, renomeado ou excluído.",
 	"error-no-space": "Não há espaço de armazenamento suficiente neste dispositivo.",
+	"error-storage-access": "Android does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.",
 	"error-network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
 	"files saved count": "Arquivos salvos: {count}",
 	"files not saved count": "Arquivos não salvos: {count}",

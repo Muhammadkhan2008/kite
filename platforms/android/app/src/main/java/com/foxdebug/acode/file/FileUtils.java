@@ -532,13 +532,13 @@ public class FileUtils extends Service {
     }
 
     private void getReadPermission(String rawArgs, int action, Callback callbackContext) {
-        int requestCode = pendingRequests.createRequest(rawArgs, action, callbackContext);
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            host.requestPermissions(this, requestCode,
-                    new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO});
-        } else {
-            host.requestPermission(this, requestCode, Manifest.permission.READ_EXTERNAL_STORAGE);
+            // Only the user can give "All files access", in Android's settings.
+            callbackContext.sendPayload(new Payload(Payload.Status.ERROR, SECURITY_ERR));
+            return;
         }
+        int requestCode = pendingRequests.createRequest(rawArgs, action, callbackContext);
+        host.requestPermission(this, requestCode, Manifest.permission.READ_EXTERNAL_STORAGE);
     }
 
     private void getWritePermission(String rawArgs, int action, Callback callbackContext) {
@@ -546,32 +546,6 @@ public class FileUtils extends Service {
             int requestCode = pendingRequests.createRequest(rawArgs, action, callbackContext);
             host.requestPermission(this, requestCode, Manifest.permission.WRITE_EXTERNAL_STORAGE);
         }
-    }
-
-    /**
-     * If your app targets Android 13 (SDK 33) or higher and needs to access media files that other apps have created,
-     * you must request one or more of the following granular media permissions READ_MEDIA_*
-     * instead of the READ_EXTERNAL_STORAGE permission:
-     *
-     * Refer to: https://developer.android.com/about/versions/13/behavior-changes-13
-     *
-     * @return
-     */
-    private boolean hasReadPermission() {
-        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return host.hasPermission(Manifest.permission.READ_MEDIA_IMAGES)
-                    && host.hasPermission(Manifest.permission.READ_MEDIA_VIDEO)
-                    && host.hasPermission(Manifest.permission.READ_MEDIA_AUDIO);
-        } else {
-            return host.hasPermission(Manifest.permission.READ_EXTERNAL_STORAGE);
-        }
-    }
-
-    private boolean hasWritePermission() {
-        // Starting with API 33, requesting WRITE_EXTERNAL_STORAGE is an auto permission rejection
-        return android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                ? true
-                : host.hasPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE);
     }
 
     private boolean needPermission(String nativeURL, int permissionType) throws JSONException {
@@ -583,9 +557,9 @@ public class FileUtils extends Service {
             allowedStorageDirectories.add(j.getString("externalApplicationStorageDirectory"));
         }
 
-        if (permissionType == READ && hasReadPermission()) {
+        if (permissionType == READ && StorageAccess.canRead(host)) {
             return false;
-        } else if (permissionType == WRITE && hasWritePermission()) {
+        } else if (permissionType == WRITE && StorageAccess.canWrite(host)) {
             return false;
         }
 

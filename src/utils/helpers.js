@@ -119,7 +119,8 @@ export default {
 
 		if (typeof err === "string" && err) {
 			msg = err;
-		} else if (err instanceof Error) {
+		} else if (typeof err?.message === "string" && err.message) {
+			// A native FileError has a message, but is no Error.
 			msg = err.message;
 		} else {
 			msg = strings["an error occurred"];
@@ -155,6 +156,7 @@ export default {
 		) {
 			return strings["error-permission-revoked"];
 		}
+		if (msg === "Security error") return strings["error-storage-access"];
 		if (/FileNotFoundException|ENOENT|No such file or directory/i.test(msg)) {
 			return strings["error-not-found"];
 		}

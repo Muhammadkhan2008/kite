@@ -914,6 +914,7 @@
 	"error-permission-revoked": "Kite heeft geen toegang meer tot deze locatie. Open de map opnieuw om toegang te verlenen.",
 	"error-not-found": "Dit bestand of deze map bestaat niet meer. Het is mogelijk verplaatst, hernoemd of verwijderd.",
 	"error-no-space": "Er is onvoldoende opslagruimte meer op dit apparaat.",
+	"error-storage-access": "Android does not let Kite read this folder yet. Turn on “All files access” for Kite in Settings › Terminal Settings › All file access.",
 	"error-network": "Kon de server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
 	"files saved count": "Opgeslagen bestanden: {count}",
 	"files not saved count": "Niet-opgeslagen bestanden: {count}",
