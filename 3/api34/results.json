@@ -1,0 +1,341 @@
+{
+	"facts": {},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"status": "FAIL",
+			"evidence": "Error: took longer than 180 s\n    at /home/runner/work/kite/kite/tests/device/run.cjs:70:10\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 180.8
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: \n\t\t\t\tconst frame = document.createElement(\"iframe\");\n\t\t\t\tframe.setAttribute(\"sandbox\", \"al\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processTimers (node:internal/timers:615:9)\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/start.cjs:44:19)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "FILES-1",
+			"title": "Opens a folder and a file in it",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await sleep(500);\n\t\tconst box = $$(\".prompt:not(.hide)\").at(-1);\n\t\tif (!box) return \"\";\n\t\t\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processTimers (node:internal/timers:615:9)\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:21:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.9
+		},
+		{
+			"id": "FILES-2",
+			"title": "The explorer shows files another program adds and removes",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await until(() => $$('[data-url]').some((e) => e.dataset.url.endsWith('from-outside\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processTimers (node:internal/timers:615:9)\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:53:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "FILES-3",
+			"title": "An open file follows the disk, unsaved work is kept",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await until(() => editorManager.activeFile.session.doc.toString().includes(\"price =\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processTimers (node:internal/timers:615:9)\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:71:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "FILES-4",
+			"title": "Asks before overwriting a newer file, then saves the exact bytes",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const v = editorManager.editor;\n\t\t\t\tv.dispatch({ changes: { from: 0, to: v.state.doc.lengt\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processTimers (node:internal/timers:615:9)\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:99:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-04",
+			"title": "Two files of the same name are told apart, and the right one opens",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: acode.exec(\"find-file\");\n\t\tconst input = await until(() => $(\"#palette input\"), 10000);\n\t\t\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/files.cjs:134:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 67.3
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: acode.exec('toggle-terminal-panel'); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:12:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"status": "FAIL",
+			"evidence": "Error: Command failed: adb shell run-as com.kite.editor sh /data/local/tmp/kite-check.sh\ncat: files/axs-key: No such file or directory\n\n    at genericNodeError (node:internal/errors:999:15)\n    at wrappedFn (node:internal/errors:544:14)\n    at checkExecSyncError (node:child_process:999:11)\n    at execFileSync (node:child_process:1035:15)\n    at adb (/home/runner/work/kite/kite/tests/device/device.cjs:30:9)\n    at sh (/home/runner/work/kite/kite/tests/device/device.cjs:41:9)\n    at asApp (/home/runner/work/kite/kite/tests/device/device.cjs:49:9)\n    at run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:48:16)\n    at runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:41)\n    at main (/home/runner/work/kite/kite/tests/device/run.cjs:54:23)",
+			"pageErrors": [],
+			"seconds": 0.8
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await acode.require('terminal').run(data)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async type (/home/runner/work/kite/kite/tests/device/shell.cjs:6:16)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:75:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await acode.require('terminal').run(data)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async type (/home/runner/work/kite/kite/tests/device/shell.cjs:6:16)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:98:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "EDIT-1",
+			"title": "Edit, undo, redo, replace everywhere and save",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await acode.require('openFile')(data, { render: true }); await until(() => editorManager.a\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:17:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "BIG-1",
+			"title": "A file of 50,000 lines opens, scrolls, changes and saves",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const began = performance.now();\n\t\t\t\tawait acode.require('openFile')(data, { render: true \n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:67:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.9
+		},
+		{
+			"id": "ROT-1",
+			"title": "Turning the phone keeps the text and nothing leaves the screen",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await acode.require('openFile')(data, { render: true }); await until(() => editorManager.a\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:99:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "GIT-1",
+			"title": "Source control shows, stages and commits a change",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: for (const it of [...addedFolder]) it.remove?.();\n\t\tawait acode.require(\"openfolder\")(data\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async openFolder (/home/runner/work/kite/kite/tests/device/app.cjs:13:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/work.cjs:142:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C04",
+			"title": "Restart keeps the panel and gives a new shell",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await acode.require('terminal').run(data)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async type (/home/runner/work/kite/kite/tests/device/shell.cjs:6:16)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:15:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C05",
+			"title": "Stops at eight tabs, also with fast taps",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: $$(\".kite-panel-tab\").map((it) => it.textContent)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:35:12)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C06",
+			"title": "The selected tab scrolls fully into view",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: $$(\".kite-panel-tab\")[data].click(); await sleep(700); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:57:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C11",
+			"title": "Hide leaves a closed keyboard closed, and closes the terminal's",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: document.activeElement?.blur(); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:76:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C15",
+			"title": "What is typed stays visible when the keyboard opens and closes",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: acode.exec('toggle-terminal-panel'); await sleep(1500); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:102:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C07",
+			"title": "Running processes tell the shells apart by name and PID",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); awai\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:20:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C09",
+			"title": "The paste question fits and nothing runs before the choice",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); awai\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:43:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-01",
+			"title": "A long line reaches the shell unchanged, also after rotating",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); awai\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:77:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-05",
+			"title": "A full-screen program gets the real size with the keyboard open",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if ($('.kite-terminal-panel')?.hidden !== false) acode.exec('toggle-terminal-panel'); awai\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/looks.cjs:107:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "C01",
+			"title": "Stop frees the port; when it is taken, card and server move together",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: for (const it of [...addedFolder]) it.remove?.();\n\t\tawait acode.require(\"openfolder\")(data\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async openFolder (/home/runner/work/kite/kite/tests/device/app.cjs:13:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:15:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "B01",
+			"title": "Two projects run side by side; stopping one keeps the other",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await acode.require('terminal').run(data)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async type (/home/runner/work/kite/kite/tests/device/shell.cjs:6:16)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:70:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "RUN-1",
+			"title": "Errors of a previewed page show on the Problems page",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const stack = acode.require('actionStack'); for (let i = 0; i < 6 && stack.length; i++) { \n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async closeAll (/home/runner/work/kite/kite/tests/device/app.cjs:6:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/run.cjs:119:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "AI-1",
+			"title": "A custom provider is set up in the settings and answers the test",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: for (const it of [...addedFolder]) it.remove?.();\n\t\tawait acode.require(\"openfolder\")(data\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async openFolder (/home/runner/work/kite/kite/tests/device/app.cjs:13:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:11:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "AI-2",
+			"title": "The agent writes a file, asks before a command, and shows the diff",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if (!$(\".ai-input\")?.offsetParent) { acode.exec(\"ai-chat\"); await until(() => $(\".ai-input\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async ask (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:203:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:40:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "AI-3",
+			"title": "A command that stops everything is marked as dangerous",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if (!$(\".ai-input\")?.offsetParent) { acode.exec(\"ai-chat\"); await until(() => $(\".ai-input\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async ask (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:203:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:67:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "AI-4",
+			"title": "A failing provider is asked again, and the edit is made once",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if (!$(\".ai-input\")?.offsetParent) { acode.exec(\"ai-chat\"); await until(() => $(\".ai-input\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async ask (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:203:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:93:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "AI-5",
+			"title": "A relay without tools, max_tokens and temperature still runs the agent",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const ai = acode.require('settings').value.ai; ai.provider = 'custom'; await acode.require\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async settings (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:173:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:113:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-02",
+			"title": "Wide tables and code in an answer scroll inside the chat",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: if (!$(\".ai-input\")?.offsetParent) { acode.exec(\"ai-chat\"); await until(() => $(\".ai-input\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async ask (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:203:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:144:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "SEC-3",
+			"title": "The API key is not readable in Kite's files",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await sleep(2000); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/agent.cjs:161:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-03a",
+			"title": "Matcha is found, installed and used as the editor's theme",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await sleep(500);\n\t\tconst box = $$(\".prompt:not(.hide)\").at(-1);\n\t\tif (!box) return \"\";\n\t\t\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async openStore (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:76:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:13:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "P2-03b",
+			"title": "File Stats counts 10,000 lines right and can be turned off",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: await sleep(500);\n\t\tconst box = $$(\".prompt:not(.hide)\").at(-1);\n\t\tif (!box) return \"\";\n\t\t\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async openStore (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:76:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/extensions.cjs:36:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.8
+		},
+		{
+			"id": "UI-1",
+			"title": "Every page opens and fits the screen",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: acode.exec('open', data); await sleep(2200); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async visit (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:99:3)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "UI-2",
+			"title": "Every page fits with large text (1.3)",
+			"status": "FAIL",
+			"evidence": "Error: waited 30 s for () => sh(`pidof ${APP} || true`).split(\" \")[0]\n    at Object.until (/home/runner/work/kite/kite/tests/device/page.cjs:124:8)\n    at async Object.connect (/home/runner/work/kite/kite/tests/device/device.cjs:54:14)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:32:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 34.8
+		},
+		{
+			"id": "UI-3",
+			"title": "Rotates and comes back",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const stack = acode.require('actionStack'); for (let i = 0; i < 6 && stack.length; i++) { \n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async closeAll (/home/runner/work/kite/kite/tests/device/app.cjs:6:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:49:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "UI-4",
+			"title": "Kite Cloud page reads the state of the live server",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: acode.exec('open', 'ai-cloud'); return 1\n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:75:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "LIFE-1",
+			"title": "Unsaved text and settings survive a killed app",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: const stack = acode.require('actionStack'); for (let i = 0; i < 6 && stack.length; i++) { \n    at /home/runner/work/kite/kite/tests/device/page.cjs:72:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:74:28)\n    at async closeAll (/home/runner/work/kite/kite/tests/device/app.cjs:6:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/restart.cjs:13:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:72:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:54:17)",
+			"pageErrors": [],
+			"seconds": 60.7
+		},
+		{
+			"id": "LIFE-2",
+			"title": "The API key still works after the restart",
+			"evidence": "skipped: no provider was set up",
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0
+		}
+	]
+}
