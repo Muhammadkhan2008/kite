@@ -72,7 +72,7 @@ class FtpClient {
 		const mimeType = await loadMimeTypes();
 		const list = await this.#call("listDirectory", this.#path);
 		return list.map((entry) => {
-			entry.url = Url.join(this.#origin, entry.url);
+			entry.url = Url.ofServer(this.#origin, entry.url);
 			if (entry.isFile) entry.type = mimeType.lookup(entry.name);
 			return entry;
 		});
@@ -98,14 +98,14 @@ class FtpClient {
 	async createDir(name) {
 		const path = Path.join(this.#path, name);
 		await this.#call("createDirectory", path);
-		return Url.join(this.#origin, path);
+		return Url.ofServer(this.#origin, path);
 	}
 
 	async delete() {
 		const { isDirectory } = await this.stat();
 		const action = isDirectory ? "deleteDirectory" : "deleteFile";
 		await this.#call(action, this.#path);
-		return Url.join(this.#origin, this.#path);
+		return Url.ofServer(this.#origin, this.#path);
 	}
 
 	rename(newName) {
@@ -113,7 +113,8 @@ class FtpClient {
 	}
 
 	moveTo(folder) {
-		return this.#move(Path.join(folder, Path.basename(this.#path)));
+		const name = this.#path.split("/").filter(Boolean).pop();
+		return this.#move(Path.join(folder, name));
 	}
 
 	exists() {
@@ -124,7 +125,7 @@ class FtpClient {
 		if (this.#stat) return this.#stat;
 		const mimeType = await loadMimeTypes();
 		const stat = await this.#call("getStat", this.#path);
-		stat.url = Url.join(this.#origin, this.#path);
+		stat.url = Url.ofServer(this.#origin, this.#path);
 		helpers.defineDeprecatedProperty(
 			stat,
 			"uri",
@@ -152,19 +153,19 @@ class FtpClient {
 		const cacheFile = this.#cacheFile(path);
 		await internalFs.writeFile(cacheFile, content, true, false);
 		await this.#call("uploadFile", cacheFile, path);
-		return Url.join(this.#origin, path);
+		return Url.ofServer(this.#origin, path);
 	}
 
 	async #move(path) {
 		await this.#call("rename", this.#path, path);
 		this.#path = path;
-		return Url.join(this.#origin, path);
+		return Url.ofServer(this.#origin, path);
 	}
 
 	#cacheFile(path) {
 		return Url.join(
 			CACHE_STORAGE,
-			`ftp${Url.join(this.#origin, path).hashCode()}`,
+			`ftp${Url.ofServer(this.#origin, path).hashCode()}`,
 		);
 	}
 
@@ -229,8 +230,7 @@ function createFs(client, url) {
 			return (await copyEntry(url, dest)).url;
 		},
 		moveTo(dest) {
-			dest = Url.pathname(dest);
-			return client.moveTo(dest);
+			return client.moveTo(Url.decodeUrl(dest).pathname);
 		},
 		renameTo(newname) {
 			return client.rename(newname);

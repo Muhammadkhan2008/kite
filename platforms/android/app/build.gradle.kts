@@ -136,6 +136,7 @@ dependencies {
     "storeImplementation"(libs.play.review)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.sshd.sftp)
 }
 
 // Robolectric's own Maven fetcher fails on hosted CI runners; let Gradle resolve the

@@ -64,6 +64,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - New project: with a name that was taken, "Loading..." stayed for good and the Back key was dead. The next free name is now proposed.
 - A new file or folder with a name that is taken says so. A folder tapped twice opens once.
 - Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
+- A file is never copied over another one in a folder whose name has a space.
+- Folders such as `C# Projects` and `50% off` work everywhere: changes from outside show up there, and the terminal and the agent can use them.
 
 ### AI Tab (new)
 - **The AI suggests the next lines while you type**, in grey at the cursor. Tab takes them, on the keyboard or in the row of keys above it, and so does a tap on the grey text. Go on typing and it goes away.
@@ -91,6 +93,15 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Two files made at the same time do not get each other's text, and answers of operations at the same time are not mixed up.
 - After a break Kite connects again by itself. "Active" mode works. An empty port means 21.
 - Copying on an FTP server also works when no folders are excluded.
+- A file with `%`, `?` or `\` in its name opens. Kite failed, or asked the server for another file.
+
+### SFTP servers
+- **Deleting a link deletes only the link.** Kite emptied the folder it leads to, for example the live release behind `current`.
+- **Two servers open at the same time do not mix.** An operation could reach the wrong server, and connecting to one cut the upload to the other.
+- **A pasted file arrives as it is.** Kite wrote its bytes as base64 text.
+- Renaming or creating never replaces another file, and never moves a file into a folder with that name.
+- When the network goes away without a word, Kite says so after 30 seconds. It waited forever.
+- Links show where they lead, also relative and broken ones. Names with `+`, `%`, quotes and backticks work.
 
 ### Extensions and zip files
 - **An update that does not work leaves you the old version.** It deleted the extension before. The old one is put back and runs on.

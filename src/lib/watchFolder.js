@@ -1,6 +1,7 @@
 import fsOperation from "fileSystem";
 import helpers from "utils/helpers";
 import toTerminalPath from "utils/terminalPath";
+import Url from "utils/Url";
 
 const LOOK_AGAIN = 5000;
 
@@ -27,7 +28,7 @@ export default function watchFolder(url, onChange) {
 	}
 	let stopped = false;
 	const watch = sdcard.watchFolder(
-		folder,
+		Url.safe(folder),
 		(names) => {
 			if (!stopped) onChange(Array.isArray(names) ? names : []);
 		},
@@ -52,7 +53,7 @@ export function realFolder(url) {
 	if (url?.startsWith("file://")) return url;
 	// A folder of the Android picker has a real path on phone storage.
 	const path = url?.startsWith("content://") ? toTerminalPath(url) : null;
-	return path ? `file://${encodeURI(path)}` : null;
+	return path ? `file://${path}` : null;
 }
 
 async function lookAgain() {

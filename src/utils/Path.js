@@ -29,7 +29,12 @@ export default {
 		const ar = path.split("/");
 		const last = ar.slice(-1)[0];
 		if (!last) return ar.slice(-2)[0];
-		let res = decodeURI(last.split("?")[0] || "");
+		let res = last.split("?")[0] || "";
+		try {
+			res = decodeURI(res);
+		} catch {
+			// A name such as "100%.txt" is no encoded text.
+		}
 		if (this.extname(res) === ext) res = res.replace(new RegExp(ext + "$"), "");
 		return res;
 	},

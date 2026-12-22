@@ -1,6 +1,7 @@
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 import outsideTools from "mcp/index";
+import decodeText from "utils/decodeText";
 import complete from "./adapters";
 import readArguments from "./arguments";
 import ChangeSet from "./changes";
@@ -374,9 +375,7 @@ function grantKey(tool, workspace) {
 }
 
 function projectName(url) {
-	return decodeURIComponent(
-		String(url).split("/").filter(Boolean).pop() || url,
-	);
+	return decodeText(String(url).split("/").filter(Boolean).pop() || url);
 }
 
 function permissionMode() {

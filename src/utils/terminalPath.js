@@ -1,3 +1,5 @@
+import decodeText from "./decodeText";
+
 /**
  * Path of a `file://` URL as seen inside the Alpine environment, or null when
  * the terminal cannot reach it (storage-access URIs, SFTP, FTP).
@@ -6,10 +8,7 @@
 export default function toTerminalPath(url) {
 	if (url?.startsWith("content://")) return safTerminalPath(url);
 	if (!url?.startsWith("file://")) return null;
-	const path = decodeURIComponent(url.slice("file://".length)).replace(
-		/\/+$/,
-		"",
-	);
+	const path = decodeText(url.slice("file://".length)).replace(/\/+$/, "");
 	const inFiles = /^\/data\/(?:user\/0|data)\/[^/]+\/files(\/.*)?$/.exec(path);
 	if (inFiles) {
 		const rest = inFiles[1] || "";
@@ -34,8 +33,8 @@ function safTerminalPath(url) {
 	if (!match) return null;
 	let docId = url.includes("::")
 		? url.split("::").pop()
-		: decodeURIComponent(match[2] || match[1]);
-	if (!docId.includes(":")) docId = decodeURIComponent(docId);
+		: decodeText(match[2] || match[1]);
+	if (!docId.includes(":")) docId = decodeText(docId);
 	const colon = docId.indexOf(":");
 	if (colon < 0) return null;
 	const volume = docId.slice(0, colon);

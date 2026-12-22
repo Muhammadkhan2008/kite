@@ -1,4 +1,5 @@
 import URLParse from "url-parse";
+import decodeText from "./decodeText";
 import path from "./Path";
 import Uri from "./Uri";
 
@@ -25,7 +26,8 @@ export default {
 			}
 		} else {
 			if (url.endsWith("/")) url = url.slice(0, -1);
-			return this.pathname(url).split("/").pop();
+			const name = this.pathname(url).split("/").pop();
+			return /^s?ftp:$/.test(protocol) ? decodeText(name) : name;
 		}
 	},
 
@@ -325,7 +327,7 @@ export default {
 		);
 
 		if (pathname) {
-			pathname = decodeURIComponent(pathname);
+			pathname = decodeText(pathname);
 			pathname = pathname.replace(new RegExp(uuid, "g"), "#");
 		}
 
@@ -352,6 +354,16 @@ export default {
 		}
 
 		return { username, password, hostname, pathname, port, query };
+	},
+	/**
+	 * The url of a file on a server. Unencoded, these characters would end or
+	 * change its path.
+	 * @param {string} origin such as "ftp://host"
+	 * @param {string} path
+	 * @returns {string}
+	 */
+	ofServer(origin, path) {
+		return this.join(origin, path.replace(/[%?\\]/g, encodeURIComponent));
 	},
 	/**
 	 * Removes trailing slash from url

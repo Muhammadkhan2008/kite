@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-final class SftpSecurityStore {
+class SftpSecurityStore {
 
   static final String PROFILE_PREFIX = "profile-";
   private static final String PROFILE_PREFS = "acode_sftp_profiles_v1";
@@ -18,8 +18,18 @@ final class SftpSecurityStore {
 
   SftpSecurityStore(Context context) {
     // SSH credentials and trusted-host records must never fall back to plaintext.
-    profiles = new EncryptedPreferenceManager(context, PROFILE_PREFS, false);
-    knownHosts = new EncryptedPreferenceManager(context, HOST_PREFS, false);
+    this(
+      new EncryptedPreferenceManager(context, PROFILE_PREFS, false),
+      new EncryptedPreferenceManager(context, HOST_PREFS, false)
+    );
+  }
+
+  SftpSecurityStore(
+    EncryptedPreferenceManager profiles,
+    EncryptedPreferenceManager knownHosts
+  ) {
+    this.profiles = profiles;
+    this.knownHosts = knownHosts;
   }
 
   static boolean isProfileID(String value) {

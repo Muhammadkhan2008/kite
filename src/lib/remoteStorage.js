@@ -249,9 +249,7 @@ export default {
 				connection?.cancelConnection(connectionRequestID);
 			},
 		});
-		connection = Sftp(null, 22, null, {
-			profileID: profile.profileId,
-		});
+		connection = Sftp(profile.profileId);
 
 		try {
 			const [home] = await Promise.all([

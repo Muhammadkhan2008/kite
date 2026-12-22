@@ -297,7 +297,7 @@ const internalFs = {
 						dest,
 						(destEntry) => {
 							window.resolveLocalFileSystemURL(
-								Url.join(destEntry.nativeURL, srcEntry.name),
+								Url.join(dest, srcEntry.name),
 								(res) => {
 									reject({
 										code: 12,

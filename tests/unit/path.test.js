@@ -34,6 +34,10 @@ describe("Path.basename", () => {
 		expect(Path.basename("/foo/bar/")).toBe("bar");
 	});
 
+	it("takes a name with a percent sign as it is", () => {
+		expect(Path.basename("/foo/100%.txt")).toBe("100%.txt");
+	});
+
 	it("handles edge cases", () => {
 		expect(Path.basename("/")).toBe("/");
 		expect(Path.basename("")).toBe("");

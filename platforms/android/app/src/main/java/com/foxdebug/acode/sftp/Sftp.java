@@ -2,28 +2,23 @@ package com.foxdebug.acode.sftp;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
 import android.util.Base64;
 import android.util.Log;
-import androidx.documentfile.provider.DocumentFile;
 import com.sshtools.client.SshClient;
 import com.sshtools.client.SshClient.SshClientBuilder;
 import com.sshtools.client.SshClientContext;
 import com.sshtools.client.SessionChannelNG;
 import com.sshtools.client.sftp.SftpClient;
 import com.sshtools.client.sftp.SftpClient.SftpClientBuilder;
-import com.sshtools.client.sftp.SftpFile;
-import com.sshtools.client.sftp.TransferCancelledException;
 import com.sshtools.common.knownhosts.HostKeyVerification;
 import com.sshtools.common.permissions.PermissionDeniedException;
 import com.sshtools.common.policy.FileSystemPolicy;
 import com.sshtools.common.publickey.InvalidPassphraseException;
 import com.sshtools.common.publickey.SshKeyUtils;
-import com.sshtools.common.sftp.SftpFileAttributes;
-import com.sshtools.common.sftp.SftpStatusException;
 import com.sshtools.common.ssh.SshException;
+import com.sshtools.common.ssh.SshIOException;
 import com.sshtools.common.ssh.Channel;
 import com.sshtools.common.ssh.ChannelEventListener;
 import com.sshtools.common.ssh.RequestFuture;
@@ -36,13 +31,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.lang.SecurityException;
 import java.lang.reflect.Method;
 import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URLDecoder;
-import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.Security;
@@ -54,6 +47,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import com.foxdebug.acode.runtime.BridgeContext;
 import com.foxdebug.acode.runtime.Callback;
@@ -76,6 +72,10 @@ public class Sftp extends Service {
   private static final long MIN_CONNECT_TIMEOUT_MS = 1000L;
   private static final long MAX_CONNECT_TIMEOUT_MS = 30000L;
   private static boolean cryptoProviderConfigured;
+  /** How long a server may say nothing while Kite waits, in milliseconds. */
+  long maxSilence = 30000L;
+  private final ScheduledExecutorService watcher =
+    Executors.newSingleThreadScheduledExecutor();
   private final Object connectionLock = new Object();
   private final Map<String, ConnectionAttempt> connectionAttempts =
     new ConcurrentHashMap<>();
@@ -316,9 +316,13 @@ public class Sftp extends Service {
     super.initialize(bridgeContext);
     context = host.getContext();
     activity = host.getActivity();
-    securityStore = new SftpSecurityStore(context);
+    securityStore = openStore();
     System.setProperty("maverick.log.nothread", "true");
     configureCryptoProvider();
+  }
+
+  SftpSecurityStore openStore() {
+    return new SftpSecurityStore(context);
   }
 
   private static synchronized void configureCryptoProvider() {
@@ -489,6 +493,7 @@ public class Sftp extends Service {
   public void onDestroy() {
     cancelConnectionAttempts();
     closeRemoteShells();
+    watcher.shutdownNow();
     super.onDestroy();
   }
 
@@ -891,7 +896,7 @@ public class Sftp extends Service {
       return false;
     }
     try {
-      Method method = getClass()
+      Method method = Sftp.class
         .getDeclaredMethod(action, JSONArray.class, Callback.class);
 
       if (method != null) {
@@ -1100,201 +1105,125 @@ public class Sftp extends Service {
   }
 
   public void getFile(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String filename = args.optString(0);
-              String localFilename = args.optString(1);
-              if (ssh != null && sftp != null) {
-                URI uri = new URI(localFilename);
-                DocumentFile file = DocumentFile.fromSingleUri(
-                  context,
-                  Uri.parse(localFilename)
-                );
-                Uri fileUri = file.getUri();
-                ContentResolver contentResolver = context.getContentResolver();
-
-                try (
-                  InputStream inputStream = sftp.getInputStream(filename);
-                  java.io.OutputStream outputStream =
-                    contentResolver.openOutputStream(fileUri, "wt")
-                ) {
-                  byte[] buffer = new byte[32768];
-                  int bytesRead;
-
-                  while ((bytesRead = inputStream.read(buffer)) != -1) {
-                    outputStream.write(buffer, 0, bytesRead);
-                  }
-
-                  outputStream.flush();
-                  callback.success();
-                  return;
-                } catch (SftpStatusException e) {
-                  callback.error("SFTP transfer error: " + errMessage(e));
-                  return;
-                }
-              }
-              Log.d("getFile", "ssh or sftp is null");
-              callback.error("Not connected");
-            } catch (
-              IOException
-              | URISyntaxException
-              | RuntimeException
-              | SshException e
-            ) {
-              Log.e("getFile", "Error downloading file", e);
-              callback.error("File transfer error: " + errMessage(e));
-            }
-          }
-        }
-      );
+    run(callback, client -> {
+      Uri copy = Uri.parse(args.optString(1));
+      try (
+        InputStream from = client.getInputStream(args.optString(0));
+        OutputStream to = context.getContentResolver().openOutputStream(copy, "wt")
+      ) {
+        byte[] buffer = new byte[32768];
+        int count;
+        while ((count = from.read(buffer)) != -1) to.write(buffer, 0, count);
+      }
+      return "OK";
+    });
   }
 
   public void putFile(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String remoteFilename = args.optString(0);
-              String localFilename = args.optString(1);
-
-              if (ssh == null || sftp == null) {
-                callback.error("Not connected");
-                return;
-              }
-
-              if (remoteFilename == null || remoteFilename.isEmpty()) {
-                callback.error("Remote filename is required");
-                return;
-              }
-
-              if (localFilename == null || localFilename.isEmpty()) {
-                callback.error("Local filename is required");
-                return;
-              }
-
-              File localFile;
-              try {
-                URI uri = new URI(localFilename);
-                localFile = new File(uri);
-              } catch (URISyntaxException e) {
-                callback.error("Invalid local URI: " + errMessage(e));
-                return;
-              }
-
-              if (!localFile.exists() || !localFile.canRead()) {
-                callback.error("Local file does not exist or is not readable");
-                return;
-              }
-
-              try {
-                sftp.put(localFile.getAbsolutePath(), remoteFilename);
-                callback.success("File uploaded successfully");
-              } catch (IOException e) {
-                callback.error("Error uploading file: " + errMessage(e));
-              }
-            } catch (Exception e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
+    run(callback, client -> {
+      File copy = new File(URI.create(args.optString(1)));
+      client.put(copy.getAbsolutePath(), args.optString(0));
+      return "OK";
+    });
   }
 
   public void lsDir(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            SftpClient activeSftp = null;
-            try {
-              String path = args.optString(0);
-              synchronized (connectionLock) {
-                activeSftp = sftp;
-                if (
-                  ssh == null ||
-                  !ssh.isConnected() ||
-                  activeSftp == null ||
-                  activeSftp.isClosed()
-                ) {
-                  callback.error("Not connected");
-                  return;
-                }
-                JSONArray files = new JSONArray();
-                for (SftpFile file : activeSftp.ls(path)) {
-                  String filename = file.getFilename();
-                  if (filename.equals(".") || filename.equals("..")) {
-                    continue;
-                  }
-                  SftpFileAttributes fileAttributes = file.attributes();
-                  JSONObject fileInfo = new JSONObject();
-                  fileInfo.put("name", filename);
-                  fileInfo.put("exists", true);
+    run(callback, client -> SftpFiles.list(client, args.optString(0)));
+  }
 
-                  if (fileAttributes != null) {
-                    String permissions = fileAttributes.toPermissionsString();
-                    boolean canRead = permissions.charAt(1) == 'r';
-                    boolean canWrite = permissions.charAt(2) == 'w';
-                    fileInfo.put("canRead", canRead);
-                    fileInfo.put("canWrite", canWrite);
-                    fileInfo.put("permissions", permissions);
-                    fileInfo.put("length", fileAttributes.size());
-                    fileInfo.put("url", file.getAbsolutePath());
-                    fileInfo.put(
-                      "lastModified",
-                      fileAttributes.lastModifiedTime()
-                    );
+  public void stat(JSONArray args, Callback callback) {
+    run(callback, client -> SftpFiles.stat(client, args.optString(0)));
+  }
 
-                    if (permissions.charAt(0) == 'l') {
-                      fileInfo.put("isLink", true);
-                      try {
-                        String linkTarget = activeSftp.getSymbolicLinkTarget(
-                          file.getAbsolutePath()
-                        );
-                        fileInfo.put("linkTarget", linkTarget);
-                        SftpFileAttributes linkAttributes = activeSftp.stat(
-                          linkTarget
-                        );
-                        fileInfo.put("isFile", linkAttributes.isFile());
-                        fileInfo.put(
-                          "isDirectory",
-                          linkAttributes.isDirectory()
-                        );
-                      } catch (SftpStatusException | SshException e) {
-                        // Handle broken symlink
-                        fileInfo.put("isFile", false);
-                        fileInfo.put("isDirectory", false);
-                        fileInfo.put("isLink", false);
-                      }
-                    } else {
-                      fileInfo.put("isLink", false);
-                      fileInfo.put("isDirectory", fileAttributes.isDirectory());
-                      fileInfo.put("isFile", fileAttributes.isFile());
-                    }
-                  }
+  public void mkdir(JSONArray args, Callback callback) {
+    run(callback, client -> {
+      client.mkdir(args.optString(0));
+      return "OK";
+    });
+  }
 
-                  files.put(fileInfo);
-                }
-                callback.success(files);
-                return;
-              }
-            } catch (SftpStatusException | JSONException e) {
-              callback.error(errMessage(e));
-            } catch (SshException | RuntimeException e) {
-              invalidateSftpConnection(activeSftp, e);
-              callback.error(
-                "SFTP connection was interrupted. Reconnect and try again."
-              );
-            }
-          }
+  public void rm(JSONArray args, Callback callback) {
+    run(callback, client -> {
+      SftpFiles.delete(client, args.optString(0), args.optBoolean(2, false));
+      return "OK";
+    });
+  }
+
+  public void createFile(JSONArray args, Callback callback) {
+    run(callback, client -> {
+      SftpFiles.create(client, args.optString(0), args.optString(1));
+      return "OK";
+    });
+  }
+
+  public void rename(JSONArray args, Callback callback) {
+    run(callback, client -> {
+      SftpFiles.rename(client, args.optString(0), args.optString(1));
+      return "OK";
+    });
+  }
+
+  public void pwd(JSONArray args, Callback callback) {
+    run(callback, SftpClient::pwd);
+  }
+
+  private interface Work {
+    Object on(SftpClient client) throws Exception;
+  }
+
+  /**
+   * The network can go away without a word, for example when the phone leaves
+   * the Wi-Fi. Then nothing would ever end.
+   */
+  private ScheduledFuture<?> endWhenSilent(SessionChannelNG channel) {
+    long began = System.currentTimeMillis();
+    return watcher.scheduleWithFixedDelay(
+      () -> {
+        long heard = Math.max(began, channel.getLastActivity());
+        if (System.currentTimeMillis() - heard < maxSilence) return;
+        channel.getConnectionProtocol().getTransport().kill();
+      },
+      maxSilence / 10,
+      maxSilence / 10,
+      TimeUnit.MILLISECONDS
+    );
+  }
+
+  /** One after the other: a new connection would cut what is still running. */
+  private void run(Callback callback, Work work) {
+    host.getThreadPool().execute(() -> {
+      synchronized (connectionLock) {
+        SftpClient client = sftp;
+        if (ssh == null || !ssh.isConnected() || client == null || client.isClosed()) {
+          callback.error("Not connected");
+          return;
         }
-      );
+        ScheduledFuture<?> watch = endWhenSilent(client.getSubsystemChannel().getSession());
+        try {
+          answer(callback, work.on(client));
+        } catch (Exception e) {
+          if (isLost(e)) {
+            invalidateSftpConnection(client, e);
+            callback.error("SFTP connection was interrupted. Reconnect and try again.");
+          } else {
+            callback.error(errMessage(e));
+          }
+        } finally {
+          watch.cancel(false);
+        }
+      }
+    });
+  }
+
+  private static void answer(Callback callback, Object value) {
+    if (value instanceof JSONObject) callback.success((JSONObject) value);
+    else if (value instanceof JSONArray) callback.success((JSONArray) value);
+    else callback.success(String.valueOf(value));
+  }
+
+  /** Whether the connection failed, and not only what the server was asked. */
+  private static boolean isLost(Exception e) {
+    return e instanceof SshException || e instanceof SshIOException || e instanceof RuntimeException;
   }
 
   private void invalidateSftpConnection(
@@ -1305,246 +1234,6 @@ public class Sftp extends Service {
       if (failedSftp == null || sftp != failedSftp) return;
       Log.w(TAG, "Invalidating failed SFTP connection", failure);
       closeConnectionQuietly();
-    }
-  }
-
-  public void stat(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String path = sanitizePath(args.optString(0));
-              if (ssh != null && sftp != null) {
-                URI uri = new URI(path);
-                JSONObject fileStat = new JSONObject();
-
-                try {
-                  SftpFileAttributes fileAttributes = sftp.stat(uri.getPath());
-                  if (fileAttributes != null) {
-                    String permissions = fileAttributes.toPermissionsString();
-                    boolean canRead = permissions.charAt(1) == 'r';
-                    boolean canWrite = permissions.charAt(2) == 'w';
-
-                    fileStat.put("exists", true);
-                    fileStat.put("canRead", canRead);
-                    fileStat.put("canWrite", canWrite);
-                    fileStat.put("isLink", fileAttributes.isLink());
-                    fileStat.put("isDirectory", fileAttributes.isDirectory());
-                    fileStat.put("isFile", fileAttributes.isFile());
-                    fileStat.put("length", fileAttributes.size());
-                    fileStat.put(
-                      "permissions",
-                      fileAttributes.toPermissionsString()
-                    );
-                    fileStat.put(
-                      "lastModified",
-                      fileAttributes.lastModifiedTime()
-                    );
-                    String filename = new File(uri.getPath()).getName();
-                    if (filename.isEmpty()) filename = "/";
-
-                    fileStat.put("name", filename);
-                    fileStat.put("url", uri.getPath());
-                    if (permissions.charAt(0) == 'l') {
-                      fileStat.put("isLink", true);
-                      try {
-                        String linkTarget = sftp.getSymbolicLinkTarget(
-                          uri.getPath()
-                        );
-                        fileStat.put("linkTarget", linkTarget);
-                        SftpFileAttributes linkAttributes = sftp.stat(
-                          linkTarget
-                        );
-                        fileStat.put("isFile", linkAttributes.isFile());
-                        fileStat.put(
-                          "isDirectory",
-                          linkAttributes.isDirectory()
-                        );
-                      } catch (SftpStatusException | SshException e) {
-                        // Handle broken symlink
-                        fileStat.put("isFile", false);
-                        fileStat.put("isDirectory", false);
-                        fileStat.put("isLink", false);
-                        fileStat.put("exists", false);
-                      }
-                    } else {
-                      fileStat.put("isLink", false);
-                      fileStat.put("isDirectory", fileAttributes.isDirectory());
-                      fileStat.put("isFile", fileAttributes.isFile());
-                    }
-                  }
-                } catch (SftpStatusException e) {
-                  fileStat.put("exists", false);
-                  fileStat.put("url", uri.getPath());
-                }
-
-                callback.success(fileStat);
-                return;
-              }
-              callback.error("Not connected");
-            } catch (URISyntaxException | JSONException | SshException | RuntimeException e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  public void mkdir(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String path = args.optString(0);
-              if (ssh != null && sftp != null) {
-                sftp.mkdir(path);
-                callback.success();
-                return;
-              }
-              callback.error("Not connected");
-            } catch (SftpStatusException | SshException | RuntimeException e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  public void rm(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String path = args.optString(0);
-              boolean force = args.optBoolean(1, false);
-              boolean recurse = args.optBoolean(2, false);
-
-              if (ssh != null && sftp != null) {
-                sftp.rm(path, force, recurse);
-                callback.success();
-                return;
-              }
-              callback.error("Not connected");
-            } catch (SftpStatusException | SshException | RuntimeException e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  public void createFile(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String path = args.optString(0);
-              String content = args.optString(1, "");
-
-              if (ssh != null && sftp != null) {
-                try {
-                  SftpFileAttributes attrs = sftp.stat(path);
-                  if (attrs != null && attrs.isFile()) {
-                    callback.error("File already exists");
-                    return;
-                  }
-                } catch (SftpStatusException e) {
-                  // File doesn't exist, continue with creation
-                }
-
-                java.io.ByteArrayInputStream inputStream;
-                if (content.isEmpty()) {
-                  inputStream = new java.io.ByteArrayInputStream(new byte[0]);
-                } else {
-                  inputStream = new java.io.ByteArrayInputStream(
-                    content.getBytes(StandardCharsets.UTF_8)
-                  );
-                }
-                sftp.put(inputStream, path);
-                callback.success();
-                return;
-              }
-              callback.error("Not connected");
-            } catch (
-              SftpStatusException | SshException | TransferCancelledException | RuntimeException e
-            ) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  public void rename(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              String oldpath = args.optString(0);
-              String newpath = args.optString(1);
-
-              if (ssh != null && sftp != null) {
-                sftp.rename(oldpath, newpath);
-                callback.success();
-                return;
-              }
-              callback.error("Not connected");
-            } catch (SftpStatusException | SshException | RuntimeException e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  public void pwd(JSONArray args, Callback callback) {
-    host
-      .getThreadPool()
-      .execute(
-        new Runnable() {
-          public void run() {
-            try {
-              if (ssh != null && sftp != null) {
-                String pwd = sftp.pwd();
-                callback.success(pwd);
-                return;
-              }
-              callback.error("Not connected");
-            } catch (SftpStatusException | SshException | RuntimeException e) {
-              callback.error(errMessage(e));
-            }
-          }
-        }
-      );
-  }
-
-  private String sanitizePath(String path) {
-    try {
-      String decodedPath = URLDecoder.decode(
-        path,
-        StandardCharsets.UTF_8.toString()
-      );
-      String encodedPath = URLEncoder.encode(
-        decodedPath,
-        StandardCharsets.UTF_8.toString()
-      )
-        .replace("+", "%20") // Replace + with %20 for spaces
-        .replace("%2F", "/") // Preserve forward slashes
-        .replace("%5C", "\\"); // Preserve backslashes if needed
-
-      return encodedPath;
-    } catch (UnsupportedEncodingException e) {
-      return path; // Return original if encoding fails
     }
   }
 
