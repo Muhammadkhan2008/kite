@@ -13,6 +13,7 @@ import openMarkdownPreview from "pages/markdownPreview";
 import intoHead from "preview/intoHead";
 import previewProblems from "preview/problems";
 import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
+import servedFile from "preview/servedFile";
 import hasTraversalSegment from "utils/hasTraversalSegment";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
@@ -88,7 +89,6 @@ async function run(
 
 	const uuid = helpers.uuid();
 
-	let isLoading = false;
 	let filename, pathName, extension;
 	let port = appSettings.value.serverPort;
 	let shouldExecuteScript = false;
@@ -100,7 +100,6 @@ async function run(
 	const EXECUTING_SCRIPT = uuid + "_script.js";
 	const CONSOLE_THEME_STYLE = uuid + "_console_theme.css";
 	const MARKDOWN_STYLE = uuid + "_md.css";
-	const queue = [];
 
 	if (activeFile) {
 		filename = activeFile.filename;
@@ -497,58 +496,18 @@ async function run(
 	 * @returns
 	 */
 	async function sendFile(path, id) {
-		if (isLoading) {
-			queue.push(() => {
-				sendFile(path, id);
+		try {
+			webServer?.send(id, {
+				status: 200,
+				path: await servedFile(path),
+				headers: {
+					"Content-Type":
+						mimeType.lookup(Url.extname(path)) || "application/octet-stream",
+				},
 			});
-			return;
+		} catch {
+			error(id);
 		}
-
-		isLoading = true;
-		const protocol = Url.getProtocol(path);
-		const ext = Url.extname(path);
-		const mimetype = mimeType.lookup(ext);
-		if (/s?ftp:/.test(protocol)) {
-			const cacheFile = Url.join(
-				CACHE_STORAGE,
-				protocol.slice(0, -1) + path.hashCode(),
-			);
-			const fs = fsOperation(path);
-			try {
-				await fs.readFile(); // Because reading the remote file will create cache file
-				path = cacheFile;
-			} catch (err) {
-				error(id);
-				isLoading = false;
-				return;
-			}
-		} else if (protocol === "content:") {
-			path = await new Promise((resolve, reject) => {
-				sdcard.formatUri(path, resolve, reject);
-			});
-		} else if (!/^file:/.test(protocol)) {
-			const fileContent = await fsOperation(path).readFile();
-			const tempFileName = path.hashCode();
-			const tempFile = Url.join(CACHE_STORAGE, tempFileName);
-			if (!(await fsOperation(tempFile).exists())) {
-				await fsOperation(CACHE_STORAGE).createFile(tempFileName, fileContent);
-			} else {
-				await fsOperation(tempFile).writeFile(fileContent);
-			}
-			path = tempFile;
-		}
-
-		webServer?.send(id, {
-			status: 200,
-			path,
-			headers: {
-				"Content-Type": mimetype,
-			},
-		});
-
-		isLoading = false;
-		const action = queue.splice(-1, 1)[0];
-		if (typeof action === "function") action();
 	}
 
 	/**

@@ -3,6 +3,7 @@ import mimeType from "mime-types";
 import intoHead from "preview/intoHead";
 import problems from "preview/problems";
 import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
+import servedFile from "preview/servedFile";
 import hasTraversalSegment from "utils/hasTraversalSegment";
 import Url from "utils/Url";
 
@@ -74,14 +75,8 @@ export default function startStaticServer(rootUrl, port, onLog) {
 				() => {},
 				() => {},
 			);
-		const raw = String(path || "/").split(/[?#]/)[0];
-		let relative;
-		try {
-			relative = decodeURIComponent(raw).replace(/^\/+/, "");
-		} catch {
-			send({ status: 400, body: "Bad path" });
-			return;
-		}
+		// The phone's server has decoded the path already.
+		const relative = String(path || "/").replace(/^\/+/, "");
 		if (relative === PROBLEM_ROUTE) {
 			problems.report(rootUrl, query);
 			send({ status: 200, body: "" });
@@ -92,42 +87,56 @@ export default function startStaticServer(rootUrl, port, onLog) {
 			return;
 		}
 		try {
-			let url = relative ? Url.join(rootUrl, relative) : rootUrl;
-			const stat = await fsOperation(url).stat();
-			if (stat.isDirectory) {
-				url = Url.join(url, "index.html");
-				relative = Url.join(relative || "", "index.html");
-			}
-			const type = mimeType.lookup(relative) || "application/octet-stream";
-			const header = TEXT.test(type) ? `${type}; charset=utf-8` : type;
-			if (type === "text/html") {
-				problems.pageLoaded(rootUrl, relative);
-				const page = await fsOperation(url).readFile("utf-8");
-				const body = intoHead(page, reporterTag("kite-preview"));
-				send({ status: 200, body, headers: { "Content-Type": header } });
+			const found = await find(relative);
+			if (found.isDirectory && relative && !relative.endsWith("/")) {
+				// Without the slash, the page's own links would start one folder up.
+				const to = `/${relative.split("/").map(encodeURIComponent).join("/")}/`;
+				send({
+					status: 302,
+					body: "",
+					headers: { Location: query ? `${to}?${query}` : to },
+				});
 				return;
 			}
-			if (/^file:/.test(url)) {
-				send({ status: 200, path: url, headers: { "Content-Type": header } });
-				return;
-			}
-			const data = await fsOperation(url).readFile(
-				TEXT.test(type) ? "utf-8" : undefined,
-			);
-			if (typeof data === "string") {
-				send({ status: 200, body: data, headers: { "Content-Type": header } });
-				return;
-			}
-			const name = `kite-static-${Date.now()}-${Url.basename(relative)}`;
-			await fsOperation(CACHE_STORAGE).createFile(name, data);
-			send({
-				status: 200,
-				path: Url.join(CACHE_STORAGE, name),
-				headers: { "Content-Type": header },
-			});
+			const name = found.isDirectory
+				? Url.join(relative, "index.html")
+				: found.name;
+			await sendFile(name, send);
 		} catch {
 			onLog(`404 /${relative}`);
 			send({ status: 404, body: "File not found" });
 		}
+	}
+
+	/** A file, a folder, or "about.html" when a page links to "about". */
+	async function find(relative) {
+		const stat = (name) =>
+			fsOperation(name ? Url.join(rootUrl, name) : rootUrl).stat();
+		try {
+			return {
+				isDirectory: (await stat(relative)).isDirectory,
+				name: relative,
+			};
+		} catch (error) {
+			if (!relative || Url.extname(relative)) throw error;
+			await stat(`${relative}.html`);
+			return { isDirectory: false, name: `${relative}.html` };
+		}
+	}
+
+	async function sendFile(relative, send) {
+		const url = Url.join(rootUrl, relative);
+		const type = mimeType.lookup(relative) || "application/octet-stream";
+		const headers = {
+			"Content-Type": TEXT.test(type) ? `${type}; charset=utf-8` : type,
+		};
+		if (type !== "text/html") {
+			send({ status: 200, path: await servedFile(url), headers });
+			return;
+		}
+		problems.pageLoaded(rootUrl, relative);
+		const page = await fsOperation(url).readFile("utf-8");
+		const body = intoHead(page, reporterTag("kite-preview"));
+		send({ status: 200, body, headers });
 	}
 }

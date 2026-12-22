@@ -183,6 +183,11 @@ async function pull(model, onProgress, signal) {
 	}
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
+	let last = "";
+	const follow = (progress, status) => {
+		last = status;
+		onProgress(progress, status);
+	};
 	let buffer = "";
 	for (;;) {
 		const { done, value } = await reader.read();
@@ -190,9 +195,15 @@ async function pull(model, onProgress, signal) {
 		buffer += decoder.decode(value, { stream: true });
 		const lines = buffer.split("\n");
 		buffer = lines.pop();
-		for (const line of lines) report(line, onProgress);
+		for (const line of lines) report(line, follow);
 	}
-	report(buffer, onProgress);
+	report(buffer, follow);
+	// Android can end Ollama in the middle: then the answer just stops.
+	if (last !== "success") {
+		throw new Error(
+			"The download stopped before it was complete. Start it again: it goes on where it stopped.",
+		);
+	}
 }
 
 function report(line, onProgress) {
