@@ -8,6 +8,28 @@ const APP = "com.kite.editor";
 const ADB = process.env.ADB || "adb";
 const STEPS =
 	"pointerdown,pointerup,touchstart,touchend,mousedown,mouseup,click";
+/** Catches the next touch, so that it does nothing in Kite. */
+const CATCH_TAPS = `window.__tap = null;
+	const names = data.split(",");
+	const stop = (e) => {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		if (e.type === "pointerdown") window.__tap = [e.clientX, e.clientY];
+	};
+	window.__untap = () => names.forEach((t) => removeEventListener(t, stop, true));
+	names.forEach((t) => addEventListener(t, stop, { capture: true, passive: false }));
+	return 1;`;
+/** Lets go of the touches in any case: all later clicks would be lost too. */
+const LANDED = `try {
+		const at = await until(() => window.__tap, 8000);
+		await sleep(400);
+		return at;
+	} catch {
+		return null;
+	} finally {
+		window.__untap();
+	}`;
+const lostTaps = [];
 let offset;
 
 module.exports = {
@@ -19,6 +41,7 @@ module.exports = {
 	pageErrors: page.errors,
 	tap,
 	keyboardShown,
+	lostTaps,
 	screenshot,
 	sleep: page.sleep,
 	until: page.until,
@@ -95,26 +118,37 @@ async function screenOffset() {
 	const wide = await page.js("innerWidth > innerHeight");
 	const x = Math.round((wide ? h : w) / 2);
 	const y = Math.round((wide ? w : h) / 2);
-	await page.js(
-		`window.__tap = null;
-		const names = data.split(",");
-		const stop = (e) => {
-			e.preventDefault();
-			e.stopImmediatePropagation();
-			if (e.type === "pointerdown") window.__tap = [e.clientX, e.clientY];
-		};
-		window.__untap = () => names.forEach((t) => removeEventListener(t, stop, true));
-		names.forEach((t) => addEventListener(t, stop, { capture: true, passive: false }));
-		return 1;`,
-		STEPS,
-	);
-	sh(`input tap ${x} ${y}`);
-	const [cx, cy] = await page.js(
-		"const at = await until(() => window.__tap, 8000); await sleep(400); window.__untap(); return at;",
-	);
+	const landed = await landingPoint(x, y);
 	const scale = await page.js("devicePixelRatio");
-	offset = { scale, left: x - cx * scale, top: y - cy * scale };
+	offset = {
+		scale,
+		left: x - landed[0] * scale,
+		top: y - landed[1] * scale,
+	};
 	return offset;
+}
+
+/** A busy emulator loses a touch now and then. That is noted, not hidden. */
+async function landingPoint(x, y) {
+	for (let attempt = 1; attempt <= 3; attempt++) {
+		await page.js(CATCH_TAPS, STEPS);
+		sh(`input tap ${x} ${y}`);
+		const landed = await page.js(LANDED);
+		if (landed) return landed;
+		lostTaps.push({ attempt, x, y, phone: inputState() });
+	}
+	throw new Error(`3 taps never reached the page: ${lostTaps.at(-1).phone}`);
+}
+
+/** Which window Android gives the touches to. */
+function inputState() {
+	const windows = sh(
+		"dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true",
+	);
+	const input = sh(
+		"dumpsys input | sed -n '/Input Dispatcher State/,$p' | head -n 60 || true",
+	);
+	return `${windows}\n${input}`.slice(0, 5000);
 }
 
 function keyboardShown() {

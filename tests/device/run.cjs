@@ -113,13 +113,16 @@ function finish(results, { facts }, out) {
 	const lines = log
 		.split("\n")
 		.filter((line) =>
-			/FATAL|Fatal signal|ANR in|AndroidRuntime|Kite|kite|chromium/.test(line),
+			/FATAL|Fatal signal|ANR in|AndroidRuntime|Kite|kite|chromium|ActivityManager.*Reason|InputDispatcher/.test(
+				line,
+			),
 		);
 	fs.writeFileSync(path.join(out, "logcat.txt"), lines.slice(-6000).join("\n"));
 	// Kite's own only: with a full disk, other apps on the emulator crash too.
 	facts.crashes = lines.filter((line) =>
 		/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),
 	);
+	facts.lostTaps = device.lostTaps;
 	save(results, { facts }, out);
 	const having = (status) => results.filter((it) => it.status === status);
 	const failed = having("FAIL");
