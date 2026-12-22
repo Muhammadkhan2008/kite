@@ -130,6 +130,16 @@ describe("Kite Cloud with Clerk", () => {
 		expect(refused.headers.get("cache-control")).toBe("no-store");
 	});
 
+	it("answers uptime checks that use HEAD", async () => {
+		const { app } = await setup();
+		for (const path of ["/admin", "/signin", "/v1/health", "/v1/status"]) {
+			const response = await app(new Request(`${ORIGIN}${path}`, { method: "HEAD" }));
+			expect([path, response.status]).toEqual([path, 200]);
+		}
+		const me = await app(new Request(`${ORIGIN}/v1/me`, { method: "HEAD" }));
+		expect(me.status).toBe(401);
+	});
+
 	it("does not call the provider while it has no provider key", async () => {
 		const { call, pair, claims, calls } = await setup({ UPSTREAM_KEY: "" });
 		const start = (await call("POST", "/v1/auth/device")).data;

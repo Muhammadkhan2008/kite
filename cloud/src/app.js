@@ -98,7 +98,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 
 	async function route(request) {
 		const { pathname } = new URL(request.url);
-		const method = request.method;
+		// Uptime monitors ask with HEAD: the same answer without its body.
+		const method = request.method === "HEAD" ? "GET" : request.method;
 		if (method === "GET" && pathname === "/v1/status") return status();
 		if (method === "GET" && pathname === "/v1/health") return health();
 		if (method === "GET" && ["/", "/signin", "/admin"].includes(pathname)) return page(pathname);
