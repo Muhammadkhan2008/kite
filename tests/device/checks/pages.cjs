@@ -1,5 +1,5 @@
 // Every page opens without errors and fits, also with large text and rotated.
-const { closeAll } = require("../app.cjs");
+const { closeAll, started } = require("../app.cjs");
 const PAGES = [
 	"settings",
 	"ai-settings",
@@ -87,10 +87,7 @@ module.exports = [
 ];
 
 async function ready({ js }) {
-	await js(
-		"await until(() => window.acode && $('#root header'), 60000); return 1",
-	);
-	await js("await sleep(1500); return 1");
+	await started(js);
 }
 
 async function visit(kite, prefix) {

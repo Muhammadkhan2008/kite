@@ -30,7 +30,7 @@ module.exports = [
 			}
 			if (gone === "still answers") throw new Error("the old port answers");
 			// Now something else has the port, so Kite offers another one.
-			await type(kite, `nc -lk -p ${first} >/dev/null 2>&1 & BUSY=$!`);
+			await type(kite, `nc -lk -p ${first} -e cat >/dev/null 2>&1 & BUSY=$!`);
 			await kite.sleep(1500);
 			await openPanel(js);
 			await press(js, "Serve static files");

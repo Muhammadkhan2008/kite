@@ -1,5 +1,5 @@
 // What survives when Android ends the app.
-const { closeAll } = require("../app.cjs");
+const { closeAll, started } = require("../app.cjs");
 const { editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 
@@ -25,9 +25,7 @@ module.exports = [
 			await kite.sleep(1500);
 			sh(START);
 			await kite.connect();
-			await js(
-				"await until(() => window.acode && $('#root header'), 60000); return 1",
-			);
+			await started(js);
 			const text = await js(
 				"return await until(() => { const it = editorManager.files.find((f) => f.uri?.endsWith('/blog/index.html')); return it?.session?.doc?.toString(); }, 30000)",
 			);

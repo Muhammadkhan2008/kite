@@ -1,5 +1,24 @@
 // Small things several checks do in the app.
-module.exports = { closeAll, openFolder, dismiss, answer, find };
+module.exports = {
+	started,
+	closeAll,
+	openFolder,
+	dismiss,
+	answer,
+	find,
+	scene,
+};
+
+/** Waits until the start is over: a slow phone shows the splash for a while. */
+async function started(js) {
+	await js(
+		`await until(() => window.acode && $("#root header") && !document.body.matches(".loading, .splash"), 90000);
+		await sleep(2500);
+		return 1;`,
+		null,
+		100,
+	);
+}
 
 /** Closes pages, menus and dialogs, one step back at a time. */
 async function closeAll(js) {
@@ -60,4 +79,14 @@ async function find(js, name) {
 		return $$("#hints li").filter((it) => it.offsetParent).map((it) => it.innerText.replace(/\\n+/g, " | "));`,
 		name,
 	);
+}
+
+/** What is on the screen: it tells why a check failed. */
+async function scene(js) {
+	return js(`return {
+		pages: $$("wc-page:not(#root)").map((it) => it.querySelector("header")?.innerText.trim()),
+		prompts: $$(".prompt, .alert").map((it) => it.innerText.slice(0, 200)),
+		file: editorManager.activeFile?.name,
+		chat: $(".ai-messages")?.innerText.slice(-600),
+	};`);
 }

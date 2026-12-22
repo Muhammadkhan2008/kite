@@ -1,5 +1,6 @@
 // Install, first start, and who may call native code.
 const fs = require("node:fs");
+const { started } = require("../app.cjs");
 
 module.exports = [
 	{
@@ -18,9 +19,7 @@ module.exports = [
 			const began = Date.now();
 			sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
 			await kite.connect();
-			await js(
-				"await until(() => window.acode && $('#root header'), 60000); return 1",
-			);
+			await started(js);
 			facts.startMs = Date.now() - began;
 			facts.android = sh("getprop ro.build.version.release");
 			facts.api = sh("getprop ro.build.version.sdk");

@@ -3,6 +3,7 @@
 // It clears Kite's data on that device. Needs a debug build.
 const fs = require("node:fs");
 const path = require("node:path");
+const { closeAll, scene } = require("./app.cjs");
 const device = require("./device.cjs");
 const fakeProvider = require("./fakeProvider.cjs");
 
@@ -76,6 +77,9 @@ async function runCheck({ id, title, seconds = 90, run }, context, out) {
 		result.evidence = String(error.stack || error).slice(0, 1200);
 		try {
 			device.screenshot(path.join(out, `fail-${id}.png`));
+			result.scene = await scene(context.js);
+			// What it left open must not make the next checks fail too.
+			await closeAll(context.js);
 		} catch {}
 	}
 	result.pageErrors = context.pageErrors.slice(before);

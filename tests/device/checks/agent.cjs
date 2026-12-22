@@ -132,6 +132,36 @@ module.exports = [
 		},
 	},
 	{
+		id: "WEB-1",
+		title: "The hidden browser opens a page, answers and closes",
+		async run({ js }) {
+			return js(
+				`const times = {};
+				const step = async (name, promise) => {
+					const began = performance.now();
+					const late = sleep(12000).then(() => { throw new Error(name + " did not answer: " + JSON.stringify(times)); });
+					const value = await Promise.race([promise, late]);
+					times[name] = Math.round(performance.now() - began);
+					return value;
+				};
+				const page = await step("create", acode.require("webview").create({ mode: "hidden", incognito: true, unattended: true }));
+				try {
+					const loaded = page.waitForLoad(11000);
+					await step("loadURL", page.loadURL(data));
+					await step("loaded", loaded);
+					times.at = await step("evaluate", page.evaluate("location.href"));
+					await sleep(1500);
+					times.text = await step("look", page.evaluate("document.body.innerText"));
+				} finally {
+					await step("destroy", page.destroy());
+				}
+				times.isolated = page.isIsolated;
+				return times;`,
+				`${HOST}/app/`,
+			);
+		},
+	},
+	{
 		id: "AI-6",
 		title: "The agent opens its web app, uses it and reads the result",
 		seconds: 120,
@@ -223,7 +253,7 @@ async function settings({ js }, url) {
 /** Taps the settings row with this name. */
 async function row(js, name) {
 	await js(
-		`const item = await until(() => $$(".list-item").find((it) => it.offsetParent && it.innerText.trim().startsWith(data)), 10000);
+		`const item = await until(() => $$(".list-item").reverse().find((it) => it.offsetParent && it.innerText.trim().startsWith(data)), 10000);
 		item.scrollIntoView({ block: "center" });
 		item.click();
 		await sleep(900);

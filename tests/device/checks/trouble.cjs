@@ -1,5 +1,5 @@
 // What goes wrong on real phones: no internet and no space. Runs last.
-const { dismiss } = require("../app.cjs");
+const { dismiss, started: ready } = require("../app.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 const FILL = "/data/local/tmp/kite-fill";
 
@@ -19,6 +19,7 @@ module.exports = [
 				const started = await js(
 					"const began = performance.now(); await until(() => window.acode && $('#root header'), 60000); return { waitedMs: Math.round(performance.now() - began), online: navigator.onLine }",
 				);
+				await ready(js);
 				const asked = await dismiss(js);
 				await js(
 					`await acode.require("openFile")(data, { render: true });
@@ -57,9 +58,7 @@ module.exports = [
 				await kite.sleep(1500);
 				sh(START);
 				await kite.connect();
-				await js(
-					"await until(() => window.acode && $('#root header'), 60000); return 1",
-				);
+				await ready(js);
 			};
 			let said;
 			let shot;
@@ -108,8 +107,10 @@ module.exports = [
 				fill(sh);
 				answer = await js(
 					`const saving = acode.exec("save");
-					const box = await until(() => $$(".prompt:not(.hide)").find((it) => /space/i.test(it.innerText)), 60000).catch(() => null);
+					const box = await until(() => $$(".prompt:not(.hide)").find((it) => /space/i.test(it.innerText)), 100000).catch(() => null);
 					return { said: box?.innerText.replace(/\\n+/g, " | ") || "nothing", stillUnsaved: editorManager.activeFile.isUnsaved, textLength: editorManager.editor.state.doc.length };`,
+					null,
+					110,
 				);
 				answer.shot = kite.shot("phone-full");
 				answer.free = sh("df -k /data | tail -1");

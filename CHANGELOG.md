@@ -49,6 +49,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.
 - The page opens at its real address, so saved data (`localStorage`), modules from Vite and page addresses work in the check. They used to be reported as errors in apps that were fine.
 - It only does this on your own local pages, never on websites, and the page cannot reach Kite's data.
+- A page that hangs in an endless loop is reported after ten seconds, and Stop works while a page is checked.
 
 ### Agent: safer with your files
 - Files with Windows line breaks can be edited over several lines, keep their line breaks, and are undone without a false "changed after the agent" warning.
@@ -67,6 +68,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Tap it to open the file at that line, or tap **Fix with agent** to hand over the whole list.
 - Works for Run (▶) and for static files started in the Run panel. The list of a page is cleared when it loads again.
 - Pages without a `<head>` keep their layout in the preview: Kite no longer puts its script in front of the DOCTYPE.
+- The preview's console works on phones with an old Android WebView (before version 86). It stayed empty there.
+- A link to a folder without the last `/`, short links such as `/about`, and files with `#` or `%` in their name open in the preview. One missing file in a folder from another app no longer blocks all files after it.
 
 ### Kite Cloud
 - The app now connects to Kite's own server: sign in on the Kite Cloud page and use the agent without your own key. The page says when the service is not open yet.
@@ -94,6 +97,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Saving in the terminal's folders works on phones with an old Android WebView (before version 92).
 - Closing the question Node.js or browser preview runs nothing. It used to open the preview.
 - The first command in a new panel no longer loses the project folder.
+- **Commands keep their line breaks and their last lines.** On a phone the output of Git, of agents in the chat and of the agent's own commands arrived as one long line, and its end could be missing. Source control could not show a repository because of it.
 - If the shell never connects, Kite says that nothing was run instead of losing the command.
 - A tab that is closing says so. A shell the terminal server forgot, but that still runs, is no longer reported as stopped.
 - Closing a tab while its shell starts ends that shell. A stop that is not confirmed offers Check status and Retry.
@@ -104,6 +108,10 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
 ### Easier to read
+
+- A page you closed cannot stay behind the next one when the phone is busy, and closing twice no longer breaks the Back button.
+- Run notices a port that is taken by a program that does not answer, and a server that could not start is not shown as starting.
+- An offline model whose download was cut off is not shown as complete. Starting it again goes on where it stopped.
 - The bars at the top and bottom dim like the page behind a dialog, instead of turning brown.
 - Status colours, faded texts and buttons on the Settings, About, Kite Cloud and Source control pages have enough contrast in light and dark themes.
 
