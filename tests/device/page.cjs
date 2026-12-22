@@ -50,7 +50,9 @@ function onMessage(raw) {
 	const message = JSON.parse(raw);
 	if (message.method === "Runtime.exceptionThrown") {
 		const { exception, text } = message.params.exceptionDetails;
-		errors.push(String(exception?.description || text).slice(0, 400));
+		errors.push(
+			String(exception?.description || exception?.value || text).slice(0, 400),
+		);
 	}
 	waiting.get(message.id)?.(message);
 	waiting.delete(message.id);
@@ -75,7 +77,7 @@ async function js(body, data = null, seconds = 60) {
 	if (error) throw new Error(error.message);
 	if (result.exceptionDetails) {
 		const { exception, text } = result.exceptionDetails;
-		throw new Error(exception?.description || text);
+		throw new Error(exception?.description || exception?.value || text);
 	}
 	return result.result.value;
 }

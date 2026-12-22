@@ -46,7 +46,9 @@ module.exports = [
 				await js(
 					"return await until(() => $('.tool-card.approval .allow'), 40000) && 1",
 				);
-				const asked = await js("return $('.tool-card.approval').innerText");
+				const asked = await js(
+					"return $('.tool-card.approval .allow').closest('.tool-card').innerText",
+				);
 				const shot = kite.shot("outside-approval");
 				await kite.tap(".tool-card.approval .allow");
 				await says(js, "The sum is there.");
@@ -134,7 +136,7 @@ async function open(js, row) {
 /** Waits for the box that lists the server's tools. */
 function alertText(js) {
 	return js(
-		"return await until(() => $('.prompt.alert .message')?.innerText, 50000)",
+		"return await until(() => $('.prompt.alert:not(#__loader) .message')?.innerText, 50000)",
 	);
 }
 

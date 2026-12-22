@@ -176,6 +176,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Native functions answer only Kite's own page. A web page the agent checks can no longer reach them.
 - Documentation from language servers is cleaned before it is shown: code hidden in a project's comments no longer runs in Kite.
 - A link on a web page can no longer install an extension without asking you.
+- **Other apps stay in your files.** An app that you gave one of Kite's folders could reach out of it, to Kite's own files and the installed Linux. Now it gets what is in `public` and nothing else. Deleting a folder from another app works too, and never follows links.
 - Kite's data is left out of Android's cloud backup.
 - Key files that a killed command left behind are removed at the next start. They are no longer written to shared storage, which other apps could read on Android 10 and older.
 - New installs on Android 10 and older keep plugins, settings and unsaved text in private storage.
@@ -186,12 +187,14 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### Terminal
 - **Closing a terminal tab no longer ends the shells of the panel at the bottom.** When it was the last tab, also the one that says "Linux is ready", a server running in the panel stopped with it.
 - Setting up Linux happens once, also when two parts of Kite ask for it at the same time: the second one used to delete the files of the first. You can close its tab; it goes on and says when it is ready.
+- **"Open in Terminal" is there for projects in phone storage**, also when you chose them with the Android folder picker. Only folders inside Kite had it.
 - "Open in Terminal" in the explorer works with every folder name. A folder with `$(...)` in its name could run a command.
 - Closing a full-screen terminal while its shell or SSH connection starts ends that shell. It used to run on without a tab.
 - Programs that use the whole screen, such as Vim and Claude Code, always know its exact width. Lines could break one column too early after a zoom.
 - A terminal keeps its name after a restart of Kite, two opened at once get different numbers, and a pinned SSH tab is no longer looked for on the phone.
 - The round button for the quick tools comes back when a terminal closes.
 - **Restoring a backup of the terminal is safe.** A damaged, incomplete or wrong file used to delete the whole Linux and then show "Loading" for ever. Now the backup is unpacked and checked first, and nothing changes when it is not good.
+- A backup works on Android 11. An older backup in the same folder stays until the new one is complete, the file gets exactly its name, and folders inside a picked storage can be chosen.
 - A backup that could not be saved, for example on a full card, no longer says "successful". It also leaves no second copy inside Kite, which took hundreds of megabytes.
 - Uninstalling Linux works with packages that have write-protected folders, and never ends in "Loading" for ever.
 - **A long press selects the whole word in every language**, for example in Urdu or Russian, and the right one behind wide signs such as ✅. It also works on short names at the start of a line.

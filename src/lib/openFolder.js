@@ -21,6 +21,7 @@ import isTermux from "utils/isTermux";
 import Path from "utils/Path";
 import renameEntry from "utils/renameEntry";
 import { quotePosixShellArg } from "utils/shell";
+import toTerminalPath from "utils/terminalPath";
 import Uri from "utils/Uri";
 import Url from "utils/Url";
 import config from "./config";
@@ -33,73 +34,6 @@ import platform from "./platform";
 import recents from "./recents";
 import appSettings from "./settings";
 import watchFolder from "./watchFolder";
-
-const isKiteTerminalPublicSafUri = (value = "") =>
-	value.startsWith(
-		`content://${globalThis.BuildInfo?.packageName || "com.kite.editor"}.documents/tree/`,
-	);
-
-const getTerminalPaths = () => {
-	const packageName = window.BuildInfo?.packageName || "com.kite.editor";
-	const dataDir = `/data/user/0/${packageName}`;
-	const alpineRoot = `${dataDir}/files/alpine`;
-	const publicDir = `${dataDir}/files/public`;
-	return { alpineRoot, publicDir, dataDir };
-};
-
-const isTerminalAccessiblePath = (url = "") => {
-	// iOS Alpine bind-mounts every app root at its host path.
-	if (platform.isIOS) return /^(file|alpine):\/\//.test(url);
-	if (isKiteTerminalPublicSafUri(url)) return true;
-	const { alpineRoot, publicDir } = getTerminalPaths();
-	const cleanUrl = url.replace(/^file:\/\//, "");
-	if (cleanUrl.startsWith(alpineRoot) || cleanUrl.startsWith(publicDir)) {
-		return true;
-	}
-	return false;
-};
-
-const convertToProotPath = (url = "") => {
-	if (platform.isIOS) return iosGuestPath(url);
-	const { alpineRoot, publicDir } = getTerminalPaths();
-	if (isKiteTerminalPublicSafUri(url)) {
-		try {
-			const { docId } = Uri.parse(url);
-			const cleanDocId = /::/.test(url)
-				? decodeURIComponent(docId || "")
-				: docId || "";
-			if (!cleanDocId) return "/public";
-			if (cleanDocId.startsWith(publicDir)) {
-				return cleanDocId.replace(publicDir, "/public") || "/public";
-			}
-			if (cleanDocId.startsWith("/public")) {
-				return cleanDocId;
-			}
-			if (cleanDocId.startsWith("public:")) {
-				const relativePath = cleanDocId.slice("public:".length);
-				return relativePath ? Path.join("/public", relativePath) : "/public";
-			}
-			const relativePath = cleanDocId
-				.replace(/^\/+/, "")
-				.replace(/^public\//, "");
-			return relativePath ? Path.join("/public", relativePath) : "/public";
-		} catch (error) {
-			console.warn(
-				`Failed to parse public SAF URI for terminal conversion: ${url}`,
-			);
-			return "/public";
-		}
-	}
-	const cleanUrl = url.replace(/^file:\/\//, "");
-	if (cleanUrl.startsWith(publicDir)) {
-		return cleanUrl.replace(publicDir, "/public");
-	}
-	if (cleanUrl.startsWith(alpineRoot)) {
-		return cleanUrl.replace(alpineRoot, "") || "/";
-	}
-	console.warn(`Unrecognized path for terminal conversion: ${url}`);
-	return cleanUrl;
-};
 
 /**
  * @typedef {import('../components/collapsableList').Collapsible} Collapsible
@@ -442,6 +376,13 @@ function handleItems(e) {
 	}
 }
 
+/** The folder as the terminal knows it; nothing when it cannot get there. */
+function terminalPathOf(url) {
+	if (!platform.isIOS) return toTerminalPath(url);
+	// iOS Alpine bind-mounts every app root at its host path.
+	return /^(file|alpine):\/\//.test(url) ? iosGuestPath(url) : null;
+}
+
 /**
  * Handle contextmenu
  * @param {"file"|"dir"|"root"} type
@@ -509,7 +450,7 @@ async function handleContextmenu(type, url, name, $target) {
 
 		options.push(NEW_FILE, NEW_FOLDER, OPEN_FOLDER, INSERT_FILE);
 
-		if (isTerminalAccessiblePath(url)) {
+		if (terminalPathOf(url)) {
 			const OPEN_IN_TERMINAL = [
 				"open-in-terminal",
 				strings["open in terminal"] || "Open in Terminal",
@@ -528,7 +469,7 @@ async function handleContextmenu(type, url, name, $target) {
 
 		options.push(NEW_FILE, NEW_FOLDER, INSERT_FILE);
 
-		if (isTerminalAccessiblePath(url)) {
+		if (terminalPathOf(url)) {
 			const OPEN_IN_TERMINAL = [
 				"open-in-terminal",
 				strings["open in terminal"] || "Open in Terminal",
@@ -662,7 +603,6 @@ function execOperation(type, action, url, $target, name) {
 	async function openInTerminal() {
 		try {
 			const TerminalManager = await loadTerminalManager();
-			const prootPath = convertToProotPath(url);
 			const terminal = await TerminalManager.createTerminal({
 				name: `Terminal - ${name}`,
 				render: true,
@@ -670,7 +610,9 @@ function execOperation(type, action, url, $target, name) {
 			if (!(await waitForConnection(terminal.component))) {
 				throw new Error("it did not connect");
 			}
-			terminal.component.write(`cd -- ${quotePosixShellArg(prootPath)}\r`);
+			terminal.component.write(
+				`cd -- ${quotePosixShellArg(terminalPathOf(url))}\r`,
+			);
 			Sidebar.hide();
 		} catch (error) {
 			console.error("Failed to open terminal:", error);

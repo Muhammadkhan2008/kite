@@ -1,20 +1,26 @@
 import decodeText from "./decodeText";
 
 /**
- * Path of a `file://` URL as seen inside the Alpine environment, or null when
- * the terminal cannot reach it (storage-access URIs, SFTP, FTP).
+ * Path of a folder or file as seen inside the Alpine environment, or null when
+ * the terminal cannot reach it (cloud storage, SFTP, FTP).
  * @param {string} url
  */
 export default function toTerminalPath(url) {
 	if (url?.startsWith("content://")) return safTerminalPath(url);
 	if (!url?.startsWith("file://")) return null;
-	const path = decodeText(url.slice("file://".length)).replace(/\/+$/, "");
-	const inFiles = /^\/data\/(?:user\/0|data)\/[^/]+\/files(\/.*)?$/.exec(path);
+	return phonePath(decodeText(url.slice("file://".length)));
+}
+
+/** @param {string} path a path as Android knows it */
+function phonePath(path) {
+	path = path.replace(/\/+$/, "");
+	const inFiles =
+		/^\/data\/(?:user\/\d+|data)\/[^/]+\/files\/(public|alpine)(\/.*)?$/.exec(
+			path,
+		);
 	if (inFiles) {
-		const rest = inFiles[1] || "";
-		if (rest.startsWith("/public")) return rest;
-		if (rest.startsWith("/alpine/")) return rest.slice("/alpine".length);
-		return null;
+		const [, place, rest = ""] = inFiles;
+		return place === "public" ? `/public${rest}` : rest || "/";
 	}
 	if (/^\/(sdcard|storage)(\/|$)/.test(path)) return path;
 	return null;
@@ -23,17 +29,21 @@ export default function toTerminalPath(url) {
 /**
  * Phone storage opened through the Android folder picker
  * (content://com.android.externalstorage.documents/...) maps to /sdcard
- * (primary) or /storage/<volume> inside Alpine.
+ * (primary) or /storage/<volume> inside Alpine. Kite's own folder is in the
+ * picker too, with the whole path as id.
  */
 function safTerminalPath(url) {
 	const match =
-		/^content:\/\/com\.android\.externalstorage\.documents\/(?:tree|document)\/([^/]+)(?:\/document\/([^/]+))?/.exec(
+		/^content:\/\/([^/]+)\.documents\/(?:tree|document)\/([^/]+)(?:\/document\/([^/]+))?/.exec(
 			url,
 		);
 	if (!match) return null;
 	let docId = url.includes("::")
 		? url.split("::").pop()
-		: decodeText(match[2] || match[1]);
+		: decodeText(match[3] || match[2]);
+	if (match[1] === (globalThis.BuildInfo?.packageName || "com.kite.editor"))
+		return phonePath(docId);
+	if (match[1] !== "com.android.externalstorage") return null;
 	if (!docId.includes(":")) docId = decodeText(docId);
 	const colon = docId.indexOf(":");
 	if (colon < 0) return null;

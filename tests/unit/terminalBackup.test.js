@@ -66,6 +66,33 @@ describe("a backup of Linux", () => {
 		expect([has("restored"), has("replaced")]).toEqual([false, false]);
 	});
 
+	it("does not touch folders of the phone, which Android 11 may not open", async () => {
+		fs.mkdirSync(at("alpine/system"));
+		fs.writeFileSync(at("alpine/.profile"), "hidden");
+		fs.mkdirSync(at("programs"));
+		const real = execFileSync("sh", ["-c", "command -v tar"], {
+			encoding: "utf8",
+		}).trim();
+		// Its tar opens folders before it looks at --exclude.
+		fs.writeFileSync(
+			at("programs/tar"),
+			`#!/bin/sh
+			for name; do
+				[ -d "$name" ] && [ -e "$name/system" ] || continue
+				echo "tar: $name/system: Permission denied" >&2
+				exit 1
+			done
+			exec ${real} "$@"`,
+			{ mode: 0o755 },
+		);
+		vi.stubEnv("PATH", `${at("programs")}:${process.env.PATH}`);
+		await linux.pack();
+		vi.unstubAllEnvs();
+		const packed = await execute('tar -tf "$PREFIX/aterm_backup.tar"');
+		expect(packed).toContain("alpine/.profile");
+		expect(packed).not.toMatch(/alpine\/(system|tmp|proc)/);
+	});
+
 	it.each([
 		["a damaged archive", () => fs.writeFileSync(at("aterm_backup.tar"), "x")],
 		["no archive", () => {}],

@@ -16,6 +16,7 @@ import android.webkit.MimeTypeMap;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.Locale;
@@ -52,10 +53,8 @@ public class AlpineDocumentProvider extends DocumentsProvider {
 
     @Override
     public Cursor queryRoots(String[] projection) {
-        File BASE_DIR = new File(getContext().getFilesDir(),"public");
-        if (!BASE_DIR.exists()) {
-            BASE_DIR.mkdirs();
-        }
+        File home = getHome();
+        home.mkdirs();
 
         MatrixCursor result = new MatrixCursor(
             projection != null ? projection : DEFAULT_ROOT_PROJECTION
@@ -63,8 +62,8 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         String applicationName = getApplicationLabel();
 
         MatrixCursor.RowBuilder row = result.newRow();
-        row.add(DocumentsContract.Root.COLUMN_ROOT_ID, getDocIdForFile(BASE_DIR));
-        row.add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, getDocIdForFile(BASE_DIR));
+        row.add(DocumentsContract.Root.COLUMN_ROOT_ID, getDocIdForFile(home));
+        row.add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, getDocIdForFile(home));
         row.add(DocumentsContract.Root.COLUMN_SUMMARY, null);
         row.add(
             DocumentsContract.Root.COLUMN_FLAGS,
@@ -74,7 +73,7 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         );
         row.add(DocumentsContract.Root.COLUMN_TITLE, applicationName);
         row.add(DocumentsContract.Root.COLUMN_MIME_TYPES, ALL_MIME_TYPES);
-        row.add(DocumentsContract.Root.COLUMN_AVAILABLE_BYTES, BASE_DIR.getFreeSpace());
+        row.add(DocumentsContract.Root.COLUMN_AVAILABLE_BYTES, home.getFreeSpace());
         row.add(DocumentsContract.Root.COLUMN_ICON, resolveLauncherIcon());
         return result;
     }
@@ -143,10 +142,12 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         String displayName
     ) throws FileNotFoundException {
         File parent = getFileForDocId(parentDocumentId);
+        requireName(displayName);
         File newFile = new File(parent, displayName);
-        int noConflictId = 2;
-        while (newFile.exists()) {
-            newFile = new File(parent, displayName + " (" + noConflictId++ + ")");
+        int dot = displayName.lastIndexOf('.');
+        if (dot <= 0) dot = displayName.length();
+        for (int count = 2; newFile.exists(); count++) {
+            newFile = new File(parent, displayName.substring(0, dot) + " (" + count + ")" + displayName.substring(dot));
         }
         try {
             boolean succeeded;
@@ -166,29 +167,19 @@ public class AlpineDocumentProvider extends DocumentsProvider {
 
     @Override
     public void deleteDocument(String documentId) throws FileNotFoundException {
-        File file = getFileForDocId(documentId);
-        if (!file.delete()) {
+        if (!deleteAll(getEntryForDocId(documentId))) {
             throw new FileNotFoundException("Failed to delete document with id " + documentId);
         }
     }
 
     @Override
     public String renameDocument(String documentId, String displayName) throws FileNotFoundException {
-        File file = getFileForDocId(documentId);
+        File file = getEntryForDocId(documentId);
         File parent = file.getParentFile();
-        if (parent == null) {
-            throw new FileNotFoundException("Failed to rename root document with id " + documentId);
-        }
-        if (displayName == null || displayName.trim().isEmpty()) {
-            throw new FileNotFoundException("Failed to rename document with id " + documentId);
-        }
+        requireName(displayName);
         if (displayName.equals(file.getName())) {
             return documentId;
         }
-        if (displayName.contains(File.separator)) {
-            throw new FileNotFoundException("Invalid display name for rename: " + displayName);
-        }
-
         File target = new File(parent, displayName);
         if (target.exists()) {
             throw new FileNotFoundException("Target already exists: " + target.getAbsolutePath());
@@ -211,10 +202,6 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         String query,
         String[] projection
     ) throws FileNotFoundException {
-        File BASE_DIR = new File(getContext().getFilesDir(),"public");
-        if (!BASE_DIR.exists()) {
-            BASE_DIR.mkdirs();
-        }
         MatrixCursor result = new MatrixCursor(
             projection != null ? projection : DEFAULT_DOCUMENT_PROJECTION
         );
@@ -224,31 +211,22 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         // results, so we can stop as soon as we find a sufficient number of matches.  Other
         // implementations might rank results and use other data about files, rather than the file
         // name, to produce a match.
+        String wanted = query.toLowerCase(Locale.ROOT);
         LinkedList<File> pending = new LinkedList<>();
         pending.add(parent);
 
         final int MAX_SEARCH_RESULTS = 50;
         while (!pending.isEmpty() && result.getCount() < MAX_SEARCH_RESULTS) {
             File file = pending.removeFirst();
-            // Avoid directories outside the $HOME directory linked with symlinks (to avoid e.g. search
-            // through the whole SD card).
-            boolean isInsideHome;
-            try {
-                isInsideHome = file.getCanonicalPath().startsWith(BASE_DIR.getCanonicalPath());
-            } catch (IOException e) {
-                isInsideHome = true;
-            }
-            if (isInsideHome) {
-                if (file.isDirectory()) {
-                    File[] files = file.listFiles();
-                    if (files != null) {
-                        Collections.addAll(pending, files);
-                    }
-                } else {
-                    if (file.getName().toLowerCase(Locale.getDefault()).contains(query)) {
-                        includeFile(result, null, file);
-                    }
+            // A link may lead to the whole phone storage, or back to a folder above.
+            if (isLink(file)) continue;
+            if (file.isDirectory()) {
+                File[] files = file.listFiles();
+                if (files != null) {
+                    Collections.addAll(pending, files);
                 }
+            } else if (file.getName().toLowerCase(Locale.ROOT).contains(wanted)) {
+                includeFile(result, null, file);
             }
         }
 
@@ -257,7 +235,7 @@ public class AlpineDocumentProvider extends DocumentsProvider {
 
     @Override
     public boolean isChildDocument(String parentDocumentId, String documentId) {
-        return documentId.startsWith(parentDocumentId);
+        return isInside(new File(parentDocumentId), new File(documentId));
     }
 
     /**
@@ -337,15 +315,67 @@ public class AlpineDocumentProvider extends DocumentsProvider {
         return file.getAbsolutePath();
     }
 
+    /** The user's files, the only ones other apps may reach. */
+    private File getHome() {
+        return new File(getContext().getFilesDir(), "public");
+    }
+
     /**
      * Get the file given a document id (the reverse of {@link #getDocIdForFile}).
+     * The app that asks chooses the id: it can name any file of Kite.
      */
-    private static File getFileForDocId(String docId) throws FileNotFoundException {
-        File f = new File(docId);
-        if (!f.exists()) {
-            throw new FileNotFoundException(f.getAbsolutePath() + " not found");
+    private File getFileForDocId(String docId) throws FileNotFoundException {
+        File file = new File(docId);
+        try {
+            File target = file.getCanonicalFile();
+            if (file.exists() && isInside(getHome(), target)) return file;
+        } catch (IOException ignored) {
+            // Not a file
         }
-        return f;
+        throw new FileNotFoundException(docId + " not found");
+    }
+
+    /** Like getFileForDocId, but a link is the link itself, wherever it leads. */
+    private File getEntryForDocId(String docId) throws FileNotFoundException {
+        File file = new File(docId);
+        boolean exists = file.exists() || isLink(file);
+        boolean holdsHome = !isLink(file) && isInside(file, getHome());
+        if (exists && !holdsHome && isInside(getHome(), file)) return file;
+        throw new FileNotFoundException(docId + " not found");
+    }
+
+    /** Whether the entry is in the folder, or is the folder. */
+    private static boolean isInside(File folder, File entry) {
+        try {
+            String top = folder.getCanonicalPath();
+            File parent = entry.getCanonicalFile();
+            // Where a link is counts, not where it leads.
+            if (isLink(entry)) parent = new File(entry.getParentFile().getCanonicalFile(), entry.getName());
+            return parent.getPath().equals(top) || parent.getPath().startsWith(top + File.separator);
+        } catch (IOException error) {
+            return false;
+        }
+    }
+
+    private static boolean isLink(File file) {
+        return Files.isSymbolicLink(file.toPath());
+    }
+
+    private static boolean deleteAll(File file) {
+        File[] files = isLink(file) ? null : file.listFiles();
+        if (files != null) {
+            for (File child : files) deleteAll(child);
+        }
+        return file.delete();
+    }
+
+    private static void requireName(String name) throws FileNotFoundException {
+        if (
+            name == null || name.trim().isEmpty() || name.contains(File.separator) ||
+            name.equals(".") || name.equals("..")
+        ) {
+            throw new FileNotFoundException("Invalid name: " + name);
+        }
     }
 
     private static String getMimeType(File file) {

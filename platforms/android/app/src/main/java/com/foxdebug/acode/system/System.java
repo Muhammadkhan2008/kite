@@ -39,6 +39,7 @@ import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.documentfile.provider.DocumentFile;
+import com.foxdebug.acode.file.FolderCopy;
 import com.foxdebug.acode.BuildConfig;
 import java.io.BufferedReader;
 import java.io.File;
@@ -444,114 +445,11 @@ public class System extends Service {
               break;
             case "copyToUri":
               try {
-                //srcUri is a file
-                Uri srcUri = Uri.parse(args.getString(0));
-
-                //destUri is a directory
-                Uri destUri = Uri.parse(args.getString(1));
-
-                //create a file named this into the dest Directory and copy the srcUri into it
-                String fileName = args.getString(2);
-
-                InputStream in = null;
-                OutputStream out = null;
-                try {
-                  // Open input stream from the source URI
-                  if ("file".equalsIgnoreCase(srcUri.getScheme())) {
-                    File file = new File(srcUri.getPath());
-                    in = new FileInputStream(file);
-                  } else {
-                    in = context.getContentResolver().openInputStream(srcUri);
-                  }
-
-                  // Create the destination file using DocumentFile for better URI handling
-                  DocumentFile destFile = null;
-
-                  if ("file".equalsIgnoreCase(destUri.getScheme())) {
-                    // Handle file:// scheme using DocumentFile
-                    File destDir = new File(destUri.getPath());
-                    if (!destDir.exists()) {
-                      destDir.mkdirs(); // Create directory if it doesn't exist
-                    }
-                    DocumentFile destDocDir = DocumentFile.fromFile(destDir);
-
-                    // Check if file already exists and delete it
-                    DocumentFile existingFile = destDocDir.findFile(fileName);
-                    if (existingFile != null && existingFile.exists()) {
-                      existingFile.delete();
-                    }
-
-                    // Create new file
-                    String mimeType = getMimeTypeFromExtension(fileName);
-                    destFile = destDocDir.createFile(mimeType, fileName);
-                  } else {
-                    // Handle content:// scheme using DocumentFile
-                    DocumentFile destDocDir = DocumentFile.fromTreeUri(
-                      context,
-                      destUri
-                    );
-
-                    if (
-                      destDocDir == null ||
-                      !destDocDir.exists() ||
-                      !destDocDir.isDirectory()
-                    ) {
-                      callbackContext.error(
-                        "Destination directory does not exist or is not accessible"
-                      );
-                      return;
-                    }
-
-                    // Check if file already exists and delete it
-                    DocumentFile existingFile = destDocDir.findFile(fileName);
-                    if (existingFile != null && existingFile.exists()) {
-                      existingFile.delete();
-                    }
-
-                    // Create new file
-                    String mimeType = getMimeTypeFromExtension(fileName);
-                    destFile = destDocDir.createFile(mimeType, fileName);
-                  }
-
-                  if (destFile == null || !destFile.exists()) {
-                    callbackContext.error("Failed to create destination file");
-                    return;
-                  }
-
-                  // Open output stream to the created file
-                  out = context
-                    .getContentResolver()
-                    .openOutputStream(destFile.getUri());
-
-                  if (in == null || out == null) {
-                    callbackContext.error("uri streams are null");
-                    return;
-                  }
-
-                  // Copy stream
-                  byte[] buffer = new byte[8192];
-                  int len;
-                  while ((len = in.read(buffer)) > 0) {
-                    out.write(buffer, 0, len);
-                  }
-
-                  out.flush();
-                  callbackContext.success();
-                } catch (IOException e) {
-                  e.printStackTrace();
-                  callbackContext.error(e.toString());
-                } finally {
-                  try {
-                    if (in != null) in.close();
-                    if (out != null) out.close();
-                  } catch (IOException e) {
-                    e.printStackTrace();
-                    callbackContext.error(e.toString());
-                  }
-                }
-              } catch (Exception e) {
-                e.printStackTrace();
-                callbackContext.error(e.toString());
+                FolderCopy.copy(context, arg1, arg2, arg3);
+                callbackContext.success();
+              } catch (IOException | RuntimeException error) {
+                error.printStackTrace();
+                callbackContext.error(String.valueOf(error.getMessage()));
               }
               break;
             case "get-webkit-info":

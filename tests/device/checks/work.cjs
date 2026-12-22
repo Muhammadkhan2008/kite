@@ -108,12 +108,15 @@ module.exports = [
 					await sleep(900);
 					long.makeActive();
 					await sleep(wait);
-					const box = editorManager.editor.scrollDOM;
+					const view = editorManager.editor;
+					const box = view.scrollDOM;
+					// The rows of a new tab are measured later: a row can move to another height.
+					const top = () => view.state.doc.lineAt(view.lineBlockAtHeight(box.scrollTop - view.documentPadding.top).from).number;
 					box.dispatchEvent(new Event("touchstart", { bubbles: true }));
 					box.scrollTop += 5000;
-					const put = Math.round(box.scrollTop);
+					const put = top();
 					await sleep(900);
-					rows.push({ wait, put, stays: Math.round(box.scrollTop) });
+					rows.push({ wait, put, stays: top() });
 					box.scrollTop = 0;
 					await sleep(600);
 				}
@@ -121,9 +124,7 @@ module.exports = [
 				await other.remove(true);
 				return rows;`,
 			);
-			if (
-				rows.some(({ put, stays }) => put < 1000 || Math.abs(put - stays) > 2)
-			)
+			if (rows.some(({ put, stays }) => put < 50 || Math.abs(put - stays) > 1))
 				throw new Error(JSON.stringify(rows));
 			return rows;
 		},

@@ -38,10 +38,12 @@ export default function cloudAccount() {
 			status = await cloud.status().finally(() => clearTimeout(slow));
 		} catch (error) {
 			$body.replaceChildren(
-				<p className="cloud-error">{error.message}</p>,
-				<button type="button" onclick={render}>
-					Try again
-				</button>,
+				<section className="plan-card">
+					<p className="cloud-error">{error.message}</p>
+					<button type="button" className="secondary" onclick={render}>
+						Try again
+					</button>
+				</section>,
 			);
 			return;
 		}

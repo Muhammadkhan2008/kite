@@ -1,29 +1,10 @@
 import Executor from "./Executor";
 
-/** Android may add a second ".tar" to the name of the copy. */
 const ARCHIVE = "aterm_backup.tar";
 const PARTS = "alpine .downloaded .extracted .configured axs";
 /** Folders of the phone, and what programs only keep while they run. */
-const LEFT_OUT = [
-	"data",
-	"system",
-	"vendor",
-	"sdcard",
-	"storage",
-	"public",
-	"apex",
-	"odm",
-	"product",
-	"system_ext",
-	"linkerconfig",
-	"proc",
-	"sys",
-	"dev",
-	"run",
-	"tmp",
-]
-	.map((name) => `--exclude=alpine/${name}`)
-	.join(" ");
+const LEFT_OUT =
+	"data system vendor sdcard storage public apex odm product system_ext linkerconfig proc sys dev run tmp";
 
 /**
  * Packs Linux with everything installed in it. The user's own files in
@@ -35,7 +16,13 @@ export async function pack() {
 		set -e
 		cd "$PREFIX"
 		rm -f aterm_backup.*
-		tar -cf ${ARCHIVE} ${LEFT_OUT} ${PARTS} || {
+		# Android 11 also opens what --exclude leaves out, and may not.
+		set -- ${PARTS.replace("alpine ", "")}
+		for entry in alpine/* alpine/.[!.]*; do
+			case " ${LEFT_OUT} " in *" \${entry#alpine/} "*) continue ;; esac
+			if [ -e "$entry" ] || [ -L "$entry" ]; then set -- "$@" "$entry"; fi
+		done
+		tar -cf ${ARCHIVE} "$@" || {
 			rm -f ${ARCHIVE}
 			exit 1
 		}
