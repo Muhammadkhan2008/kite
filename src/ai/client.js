@@ -4,6 +4,7 @@ import {
 	retryAfterSeconds,
 } from "agent/adapters";
 import cloudRequest, { isFinal } from "./cloudRequest";
+import { modelAwake } from "./cloudWake";
 import aiConfig from "./config";
 
 /**
@@ -44,12 +45,15 @@ async function request({ messages, signal, provider, extra }) {
 			messages,
 			maxTokens,
 		);
-		const response = await fetch(url, {
+		const init = {
 			method: "POST",
 			headers: { ...headers, ...extra.headers },
 			body: JSON.stringify(body),
 			signal,
-		});
+		};
+		const response = provider.cloud
+			? await modelAwake(url, init)
+			: await fetch(url, init);
 		if (response.ok) {
 			extra.answered(response);
 			return response;

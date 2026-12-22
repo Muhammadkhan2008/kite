@@ -1,4 +1,5 @@
 import cloud from "ai/cloud";
+import { WAKING } from "ai/cloudWake";
 import aiConfig from "ai/config";
 import { copyText } from "builtins/editorUtils";
 import toast from "components/toast";
@@ -27,10 +28,14 @@ export default function cloudAccount() {
 	return $body;
 
 	async function render() {
-		$body.replaceChildren(<p className="cloud-muted">Loading Kite Cloud…</p>);
+		const $wait = <p className="cloud-muted">Loading Kite Cloud…</p>;
+		$body.replaceChildren($wait);
+		const slow = setTimeout(() => {
+			$wait.textContent = WAKING;
+		}, 4000);
 		let status;
 		try {
-			status = await cloud.status();
+			status = await cloud.status().finally(() => clearTimeout(slow));
 		} catch (error) {
 			$body.replaceChildren(
 				<p className="cloud-error">{error.message}</p>,

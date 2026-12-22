@@ -1,4 +1,5 @@
 import cloudRequest, { isFinal } from "ai/cloudRequest";
+import { isWaking, WAKE_LIMIT, WAKE_WAIT, WAKING } from "ai/cloudWake";
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 
@@ -66,6 +67,8 @@ async function attempts({
 	let maxTokens = aiConfig.value.maxTokens;
 	let fixedTokens = false;
 	let waitedForLimit = false;
+	const wakeUntil = Date.now() + WAKE_LIMIT;
+	let waking = false;
 	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 		const request = adapter.request({
 			system,
@@ -133,6 +136,18 @@ async function attempts({
 			await sleep(wait * 1000, signal);
 			continue;
 		}
+		if (
+			provider.cloud &&
+			isWaking(response.status, data) &&
+			Date.now() < wakeUntil
+		) {
+			// Asked with the same request key, so it still counts once.
+			if (!waking) onRetry?.(attempt, WAKING);
+			waking = true;
+			await sleep(WAKE_WAIT, signal);
+			attempt--;
+			continue;
+		}
 		if (RETRY_STATUS.has(response.status) && attempt < MAX_ATTEMPTS) {
 			onRetry?.(attempt, `${response.status} from the provider`);
 			await sleep(backoff(attempt), signal);
@@ -190,7 +205,9 @@ function sleep(ms, signal) {
 }
 
 /** Turns provider errors into a next step the user can take. */
-export function friendlyError(status, message, provider) {
+export function friendlyError(status, answer, provider) {
+	// A gateway's error page is HTML: its code says more than its markup.
+	const message = /^\s*</.test(answer) ? "" : answer;
 	if (provider?.cloud) {
 		if (status === 401) {
 			return "Your Kite Cloud sign-in expired. Sign in again in Settings › AI Agent › Kite Cloud.";

@@ -1,4 +1,5 @@
 import changesCard from "./changesCard";
+import { WAKING } from "./cloudWake";
 
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
@@ -32,6 +33,10 @@ export function agentEvents(timeline, signal, agent) {
 			timeline.plan(steps);
 		},
 		onRetry(attempt, reason) {
+			if (reason === WAKING) {
+				timeline.notice(reason, false);
+				return;
+			}
 			timeline.notice(
 				`Model request failed (${reason}). Retrying automatically (${attempt + 1}/4)…`,
 				false,

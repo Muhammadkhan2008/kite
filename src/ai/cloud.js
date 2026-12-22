@@ -1,6 +1,7 @@
 import brand from "lib/brand";
 import settings from "lib/settings";
 import store from "./cloudStore";
+import fetchAwake, { isWaking } from "./cloudWake";
 
 /**
  * The Kite Cloud client: sign-in (a code the user approves in the browser),
@@ -131,9 +132,16 @@ export async function finishSignIn(start, signal) {
 	let wait = Math.max(1, start.interval) * 1000;
 	while (Date.now() < until) {
 		await sleep(wait, signal);
-		const data = await call("POST", "/v1/auth/token", {
-			deviceCode: start.deviceCode,
-		});
+		let data;
+		try {
+			const body = { deviceCode: start.deviceCode };
+			data = await call("POST", "/v1/auth/token", body, false, 0);
+		} catch (error) {
+			// The phone is in the browser now: a lost connection or a server
+			// that is starting must not end the sign-in. Ask again.
+			if (error.passing) continue;
+			throw error;
+		}
 		if (data.pending) {
 			if (data.interval) wait = data.interval * 1000;
 			continue;
@@ -168,7 +176,7 @@ export async function deleteAccount() {
 	store.forgetSession();
 }
 
-async function call(method, path, body, auth = false) {
+async function call(method, path, body, auth = false, wakeLimit) {
 	if (!isAvailable()) throw new Error("Kite Cloud is not available yet");
 	const headers = { "Content-Type": "application/json" };
 	if (auth) {
@@ -177,26 +185,34 @@ async function call(method, path, body, auth = false) {
 		headers.Authorization = `Bearer ${current.token}`;
 	}
 	let response;
+	let data;
 	try {
-		response = await fetch(`${url()}${path}`, {
+		const init = {
 			method,
 			headers,
 			body: body ? JSON.stringify(body) : undefined,
-		});
+		};
+		({ response, data } = await fetchAwake(`${url()}${path}`, init, wakeLimit));
 	} catch {
-		throw new Error("Kite Cloud could not be reached. Check your connection.");
-	}
-	const data = await response.json().catch(() => ({}));
-	if (response.status === 401 && auth) store.forgetSession();
-	if (!response.ok) {
 		throw Object.assign(
-			new Error(
-				data?.error?.message || `Kite Cloud answered ${response.status}`,
-			),
-			{ code: data?.error?.code, status: response.status },
+			new Error("Kite Cloud could not be reached. Check your connection."),
+			{ passing: true },
 		);
 	}
-	return data;
+	if (response.status === 401 && auth) store.forgetSession();
+	if (!response.ok) {
+		const passing = isWaking(response.status, data);
+		throw Object.assign(
+			new Error(
+				data?.error?.message ||
+					(passing
+						? "Kite Cloud did not start. Try again in a minute."
+						: `Kite Cloud answered ${response.status}`),
+			),
+			{ code: data?.error?.code, status: response.status, passing },
+		);
+	}
+	return data || {};
 }
 
 function sleep(ms, signal) {
