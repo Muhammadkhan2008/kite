@@ -116,6 +116,20 @@ describe("Kite Cloud with Clerk", () => {
 		expect(html).not.toContain("alert(1)");
 	});
 
+	it("sends browsers the security headers on pages and answers", async () => {
+		const { app } = await setup();
+		for (const path of ["/signin", "/admin"]) {
+			const { headers } = await app(new Request(`${ORIGIN}${path}`));
+			expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+			expect(headers.get("x-content-type-options")).toBe("nosniff");
+			expect(headers.get("strict-transport-security")).toContain("max-age=");
+		}
+		const refused = await app(new Request(`${ORIGIN}/v1/me`));
+		expect(refused.status).toBe(401);
+		expect(refused.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(refused.headers.get("cache-control")).toBe("no-store");
+	});
+
 	it("does not call the provider while it has no provider key", async () => {
 		const { call, pair, claims, calls } = await setup({ UPSTREAM_KEY: "" });
 		const start = (await call("POST", "/v1/auth/device")).data;

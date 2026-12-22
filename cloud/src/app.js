@@ -216,6 +216,9 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				"Cache-Control": "no-store",
 				"X-Frame-Options": "DENY",
 				"Referrer-Policy": "no-referrer",
+				"Content-Security-Policy":
+					"frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+				"Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 			},
 		});
 	}
@@ -440,5 +443,9 @@ function cors(response) {
 	headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
 	headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
 	headers.set("Access-Control-Expose-Headers", "X-Kite-Usage");
+	headers.set("X-Content-Type-Options", "nosniff");
+	headers.set("Strict-Transport-Security", "max-age=31536000");
+	// Accounts, keys' hints and user lists must not stay in any cache.
+	if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
 	return new Response(response.body, { status: response.status, headers });
 }
