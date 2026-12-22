@@ -168,6 +168,7 @@ module.exports = [
 		async run(kite) {
 			const { js, provider } = kite;
 			await settings(kite, `${HOST}/v1`);
+			await closeAll(js);
 			const steps = ["7", "*", "8", "="].map((target) => ({
 				action: "click",
 				target,

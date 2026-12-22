@@ -41,6 +41,8 @@ module.exports = function fakeProvider(port) {
 		if (request.url.startsWith("/app/")) return page(response, request.url);
 		if (request.url.endsWith("/models"))
 			return reply(response, 200, { data: [{ id: "test-model" }] });
+		// The hidden browser also asks for /favicon.ico: that is no question.
+		if (request.method !== "POST") return page(response, request.url);
 		let raw = "";
 		for await (const part of request) raw += part;
 		const body = raw ? JSON.parse(raw) : {};

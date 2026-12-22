@@ -65,7 +65,15 @@ async function tap(selector, text = "") {
 	const at = await page.js(
 		`const el = await until(() => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text))), 15000);
 		el.scrollIntoView({ block: "nearest", inline: "nearest" });
-		await sleep(150);
+		// The keyboard and the panels slide: wait until it stands still.
+		let last = "";
+		let still = 0;
+		await until(() => {
+			const { x, y } = el.getBoundingClientRect();
+			still = last === x + " " + y ? still + 1 : 0;
+			last = x + " " + y;
+			return still > 3;
+		}, 8000);
 		const box = el.getBoundingClientRect();
 		return { x: box.x + box.width / 2, y: box.y + box.height / 2 };`,
 		{ selector, text },

@@ -43,8 +43,8 @@ beforeEach(async () => {
 
 describe("opening a file", () => {
 	it("reads older encodings with their letters", async () => {
-		const { text, encoding } = await read(latin1("caf\xe9 = 5\x80"));
-		expect(text).toBe("café = 5€");
+		const { text, encoding } = await read(latin1("\xe9t\xe9 = 5\x80"));
+		expect(text).toBe("été = 5€");
 		expect(encoding).toBe("windows-1252");
 	});
 
@@ -92,21 +92,21 @@ describe("the agent", () => {
 
 	beforeEach(() => {
 		globalThis.editorManager = { getFile: () => null, activeFile: null };
-		disk.set(URL, latin1('$name = "caf\xe9";\n$n = 1;\n'));
+		disk.set(URL, latin1('$name = "\xe9t\xe9";\n$n = 1;\n'));
 	});
 
 	it("leaves the other letters of an old file as they are", async () => {
-		expect(await run("read_file")).toContain("café");
+		expect(await run("read_file")).toContain("été");
 		await run("edit_file", { old_text: "$n = 1;", new_text: "$n = 2;" });
 		expect(new Uint8Array(disk.get(URL))).toEqual(
-			new Uint8Array(latin1('$name = "caf\xe9";\n$n = 2;\n')),
+			new Uint8Array(latin1('$name = "\xe9t\xe9";\n$n = 2;\n')),
 		);
 	});
 
 	it("changes to UTF-8 when it writes a letter the encoding lacks", async () => {
 		await run("edit_file", { old_text: "$n = 1;", new_text: '$n = "✅";' });
 		expect(new TextDecoder().decode(disk.get(URL))).toBe(
-			'$name = "café";\n$n = "✅";\n',
+			'$name = "été";\n$n = "✅";\n',
 		);
 	});
 });
