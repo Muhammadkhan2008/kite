@@ -218,6 +218,35 @@ describe("Run panel servers", () => {
 		expect(await servers.stop(server.id)).toBe(true);
 	});
 
+	it("sees that a port is taken by a program that says nothing", async () => {
+		fetch.mockImplementation(
+			(_url, { signal }) =>
+				new Promise((_resolve, reject) => {
+					signal.addEventListener("abort", () => reject(signal.reason));
+				}),
+		);
+		await expect(servers.start(options(8300))).rejects.toMatchObject({
+			code: "port-busy",
+		});
+	});
+
+	it("does not leave a card on starting when the port cannot be opened", async () => {
+		let taken = false;
+		vi.stubGlobal("CreateServer", (_port, onStart, onError) => {
+			setTimeout(() => (taken ? onError("EADDRINUSE") : onStart()));
+			return { setOnRequestHandler: () => {}, stop: (ok) => ok() };
+		});
+		const statics = { ...options(8301), kind: "static", cwd: null };
+		const { server } = await servers.start(statics);
+		await servers.stop(server.id);
+		taken = true;
+		await expect(servers.start(statics)).rejects.toMatchObject({
+			code: "port-busy",
+		});
+		expect(server.status).toBe("stopped");
+		expect(server.log.at(-1)).toMatch(/Could not open port 8301/);
+	});
+
 	it("uses the newly picked port when a stopped task runs again", async () => {
 		const { server } = await servers.start(options(8173));
 		await ready(server);

@@ -177,12 +177,12 @@ async function claimed(
 		server,
 		`$ ${kind === "static" ? `static files on :${port}` : command}`,
 	);
-	const handle =
-		kind === "static"
-			? await startStaticServer(projectUrl, port, (line) =>
-					addLog(server, line),
-				)
-			: await startProcess(server);
+	const handle = await startHandle(server).catch((error) => {
+		addLog(server, error.message);
+		server.status = "stopped";
+		emit();
+		throw error;
+	});
 	server.handle = handle;
 	servers.set(server.id, server);
 	handle.done.then((code) => {
@@ -200,6 +200,14 @@ async function claimed(
 		addLog(server, `Ready at ${server.url}`);
 	} else waitUntilReady(server, handle);
 	return { server, reused: false };
+}
+
+function startHandle(server) {
+	return server.kind === "static"
+		? startStaticServer(server.projectUrl, server.port, (line) =>
+				addLog(server, line),
+			)
+		: startProcess(server);
 }
 
 async function startProcess(server) {
@@ -362,7 +370,8 @@ async function respond(port) {
 		});
 		return true;
 	} catch {
-		return false;
+		// A free port refuses at once. One that lets us wait is taken.
+		return controller.signal.aborted;
 	} finally {
 		clearTimeout(timer);
 	}
