@@ -1,18 +1,8 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import memoryStore from "../src/memoryStore.js";
-import pgStore from "../src/pgStore.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import backends from "./backends.js";
 import { ask, setup as setupWith } from "./harness.js";
 
-// The same checks run on the in-memory store and, when
-// KITE_TEST_DATABASE_URL is set, on a real Postgres that is emptied before
-// each test (so run those with --no-file-parallelism, on a test database).
-const url = process.env.KITE_TEST_DATABASE_URL;
-const postgres = url ? (await import("postgres")).default : null;
-const sql = url ? postgres(url, { prepare: false, onnotice: () => {} }) : null;
-const backends = [["memory", () => memoryStore()]];
-if (sql) backends.push(["Postgres", () => pgStore(sql)]);
-afterAll(() => sql?.end());
-let makeStore = backends[0][1];
+let makeStore;
 const setup = (behaviour, extraEnv) => setupWith(behaviour, extraEnv, makeStore());
 
 const ADMIN = "user_adminAAAA0001";
@@ -38,14 +28,10 @@ async function withTeam() {
 	};
 }
 
-describe.each(backends)("Kite Cloud founder console on %s", (name, make) => {
+describe.each(backends())("Kite Cloud founder console on %s", (name, make, empty) => {
 	beforeEach(async () => {
 		makeStore = make;
-		if (name === "Postgres") {
-			await sql`TRUNCATE kite_cloud.users, kite_cloud.sessions, kite_cloud.pending,
-				kite_cloud.usage, kite_cloud.providers, kite_cloud.team, kite_cloud.settings,
-				kite_cloud.audit`;
-		}
+		await empty();
 	});
 
 	it("gives the founder every power and the team only its role's", async () => {

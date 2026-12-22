@@ -13,13 +13,16 @@
  * polling until the user approved.
  */
 
+import accountsOf from "./accounts.js";
 import adminPage from "./adminPage.js";
 import adminRoutes from "./admin.js";
 import chatOf, { dayStart } from "./chat.js";
 import clerkAuth from "./clerk.js";
+import errorLog from "./errorLog.js";
+import limiter from "./limiter.js";
 import providerPool from "./providerPool.js";
 import secretBox from "./secretBox.js";
-import settingsOf from "./settings.js";
+import settingsOf, { planOf } from "./settings.js";
 import signinPage from "./signinPage.js";
 
 const SESSION_DAYS = 90;
@@ -66,15 +69,30 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		: null;
 	const box = secretBox(env.PROVIDER_KEY_SECRET);
 	const pool = providerPool({ store, box, env, fetch: send, now });
-	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings });
-	const { chat, todayUsage } = chatOf({ store, pool, settings, now });
+	const accounts = accountsOf({ store, now, dayStart, sha256 });
+	const errors = errorLog({ now });
+	const limits = limiter({ now });
+	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings, accounts, errors });
+	const { chat, stop, todayUsage } = chatOf({ store, pool, settings, accounts, now });
 
 	return async function handle(request) {
 		if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
 		try {
 			return cors(await route(request));
 		} catch (error) {
-			return cors(json({ error: { message: error?.message || "Server error" } }, 500));
+			// The cause goes to the log and the console; the user gets its id.
+			const id = errors.add(`${request.method} ${routeName(request.url)}`, error);
+			return cors(
+				json(
+					{
+						error: {
+							code: "kite_server",
+							message: `Something went wrong on the Kite Cloud server (error ${id}). Try again in a minute.`,
+						},
+					},
+					500,
+				),
+			);
 		}
 	};
 
@@ -82,8 +100,19 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const { pathname } = new URL(request.url);
 		const method = request.method;
 		if (method === "GET" && pathname === "/v1/status") return status();
+		if (method === "GET" && pathname === "/v1/health") return health();
 		if (method === "GET" && ["/", "/signin", "/admin"].includes(pathname)) return page(pathname);
 		if (pathname.startsWith("/v1/admin/")) return admin(request, pathname);
+		if (pathname.startsWith("/v1/auth/")) {
+			// The phone asks for its token every few seconds; codes are rare.
+			const perMinute = pathname === "/v1/auth/token" ? 240 : 30;
+			if (!limits.allow(request, pathname, perMinute)) {
+				return json(
+					{ error: { code: "kite_slow_down", message: "Too many sign-in attempts. Wait a minute." } },
+					429,
+				);
+			}
+		}
 		if (method === "POST" && pathname === "/v1/auth/approve") return approve(request);
 		if (method === "POST" && pathname === "/v1/auth/device") return startSignIn();
 		if (method === "POST" && pathname === "/v1/auth/token") return finishSignIn(request);
@@ -112,19 +141,22 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		if (method === "POST" && pathname === "/v1/chat/completions") {
 			return chat(request, user);
 		}
+		if (method === "POST" && pathname === "/v1/chat/stop") {
+			return stop(user, String((await readJson(request)).key || ""));
+		}
 		if (method === "POST" && pathname === "/v1/signout") {
 			await store.removeSession(await tokenHash(request));
 			return json({ ok: true });
 		}
 		if (method === "DELETE" && pathname === "/v1/me") {
-			await store.removeUser(user.id);
+			await accounts.forget(user.id);
 			return json({ ok: true, deleted: true });
 		}
 		return json({ error: { message: "Not found" } }, 404);
 	}
 
 	/** The plan everyone gets, from the console's settings. */
-	async function planOf(current) {
+	async function publicPlan(current) {
 		const value = current || (await settings.get());
 		return {
 			name: value.planName,
@@ -141,7 +173,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			ok: Boolean(
 				models.length && !current.maintenance && (clerk ? publicUrl : env.GITHUB_CLIENT_ID),
 			),
-			plan: await planOf(current),
+			plan: await publicPlan(current),
 			announcement: current.announcement,
 			maintenance: current.maintenance,
 			signupsOpen: current.signupsOpen,
@@ -151,6 +183,18 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			retentionDays: Number(env.RETENTION_DAYS || 90),
 			signIn: [clerk ? "clerk" : "github"],
 		});
+	}
+
+	/** For the host and for checking which commit runs; no details inside. */
+	async function health() {
+		const version = String(env.RENDER_GIT_COMMIT || "").slice(0, 40);
+		try {
+			await store.ping?.();
+			return json({ ok: true, database: true, version });
+		} catch (error) {
+			errors.add("GET /v1/health", error);
+			return json({ ok: false, database: false, version }, 503);
+		}
 	}
 
 	/** The providers' names, for the "where your messages go" note. */
@@ -209,7 +253,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const code = String(userCode || "").toUpperCase();
 		const id = `clerk-${identity.userId}`;
 		const known = await store.getUser(id);
-		if (known?.blocked) {
+		if (known?.blocked || (!known && (await accounts.wasBlocked(id)))) {
 			return json({ error: { message: "This Kite Cloud account is blocked." } }, 403);
 		}
 		if (!known && !(await settings.get()).signupsOpen) {
@@ -309,7 +353,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			return json({ error: { message: "Could not read your GitHub account." } }, 502);
 		}
 		const known = await store.getUser(`gh-${account.id}`);
-		if (known?.blocked) {
+		if (known?.blocked || (!known && (await accounts.wasBlocked(`gh-${account.id}`)))) {
 			return json({ error: { message: "This Kite Cloud account is blocked." } }, 403);
 		}
 		if (!known && !(await settings.get()).signupsOpen) {
@@ -325,16 +369,20 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	async function me(user) {
 		const current = await settings.get();
 		const usage = await todayUsage(user, current);
+		const mine = planOf(user, current);
 		const models = await pool.models();
+		const offered = mine.models.length ? models.filter((model) => mine.models.includes(model.id)) : models;
 		return json({
 			user: { login: user.login },
-			plan: await planOf(current),
+			plan: { ...mine, models: undefined },
 			announcement: current.announcement,
-			model: models[0]?.id || "",
-			models,
+			maintenance: current.maintenance,
+			model: offered[0]?.id || "",
+			models: offered,
 			provider: await providerNames(),
 			usage,
-			recent: await store.recentUsage(user.id, 20),
+			// Counts only; which provider key answered stays on the server.
+			recent: (await store.recentUsage(user.id, 20)).map(({ providerId, ...row }) => row),
 		});
 	}
 
@@ -342,6 +390,11 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		const hash = await tokenHash(request);
 		return hash ? store.userForSession(hash) : null;
 	}
+}
+
+/** The route without ids or codes, safe to write to a log. */
+function routeName(url) {
+	return new URL(url).pathname.replace(/\/(clerk-|gh-|user_)[^/]+/g, "/…");
 }
 
 async function tokenHash(request) {
@@ -384,7 +437,7 @@ function json(data, status = 200, headers = {}) {
 function cors(response) {
 	const headers = new Headers(response.headers);
 	headers.set("Access-Control-Allow-Origin", "*");
-	headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+	headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
 	headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
 	headers.set("Access-Control-Expose-Headers", "X-Kite-Usage");
 	return new Response(response.body, { status: response.status, headers });

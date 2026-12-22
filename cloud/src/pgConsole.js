@@ -5,22 +5,56 @@
  */
 export default function pgConsole(sql) {
 	return {
-		async listUsers({ query = "", limit = 50, offset = 0 } = {}) {
+		/**
+		 * One page of users. filter: "" | "blocked" | "limits" | "active" (used
+		 * since `since`); plan: a plan id ("" = the default plan); sort: "new"
+		 * | "active" (last request first).
+		 */
+		async listUsers({ query = "", filter = "", plan, sort = "new", since = 0, limit = 50, offset = 0 } = {}) {
 			const like = `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-			const where = query ? sql`WHERE id ILIKE ${like} OR login ILIKE ${like}` : sql``;
-			const [{ total }] = await sql`SELECT COUNT(*) AS total FROM kite_cloud.users ${where}`;
+			const parts = [sql`TRUE`];
+			if (query) parts.push(sql`(u.id ILIKE ${like} OR u.login ILIKE ${like})`);
+			if (filter === "blocked") parts.push(sql`u.blocked`);
+			if (filter === "limits") parts.push(sql`u.limits <> '{}'::jsonb`);
+			if (filter === "active") {
+				parts.push(sql`EXISTS (SELECT 1 FROM kite_cloud.usage g WHERE g.user_id = u.id AND g.at >= ${since})`);
+			}
+			if (plan !== undefined) parts.push(sql`u.plan = ${plan}`);
+			const where = parts.reduce((all, part) => sql`${all} AND ${part}`);
+			const order =
+				sort === "active"
+					? sql`(SELECT MAX(g.at) FROM kite_cloud.usage g WHERE g.user_id = u.id) DESC NULLS LAST, u.created DESC`
+					: sql`u.created DESC`;
+			const [{ total }] = await sql`SELECT COUNT(*) AS total FROM kite_cloud.users u WHERE ${where}`;
 			const rows = await sql`
-				SELECT id, login, created, blocked, limits FROM kite_cloud.users ${where}
-				ORDER BY created DESC LIMIT ${limit} OFFSET ${offset}`;
+				SELECT u.id, u.login, u.created, u.blocked, u.limits, u.plan FROM kite_cloud.users u
+				WHERE ${where} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`;
 			return { total: Number(total), users: rows.map(user) };
 		},
-		async updateUser(id, { blocked, limits }) {
+		/** A user's answered requests and tokens per model since `since`. */
+		async modelsOf(userId, since) {
+			const rows = await sql`
+				SELECT model, ${totals(sql)} FROM kite_cloud.usage
+				WHERE user_id = ${userId} AND at >= ${since} GROUP BY model ORDER BY requests DESC`;
+			return rows.map((row) => ({ model: row.model, ...numbers(row) }));
+		},
+		async usersByPlan() {
+			const rows = await sql`SELECT plan, COUNT(*) AS users FROM kite_cloud.users GROUP BY plan`;
+			return Object.fromEntries(rows.map((row) => [row.plan, Number(row.users)]));
+		},
+		/** Users of a deleted plan go back to the default plan; how many. */
+		async leavePlan(plan) {
+			const rows = await sql`UPDATE kite_cloud.users SET plan = '' WHERE plan = ${plan} RETURNING id`;
+			return rows.length;
+		},
+		async updateUser(id, { blocked, limits, plan }) {
 			const [row] = await sql`
 				UPDATE kite_cloud.users SET
 					blocked = COALESCE(${blocked ?? null}::boolean, blocked),
-					limits = COALESCE(${limits === undefined ? null : sql.json(limits)}::jsonb, limits)
+					limits = COALESCE(${limits === undefined ? null : sql.json(limits)}::jsonb, limits),
+					plan = COALESCE(${plan ?? null}::text, plan)
 				WHERE id = ${id}
-				RETURNING id, login, created, blocked, limits`;
+				RETURNING id, login, created, blocked, limits, plan`;
 			return row ? user(row) : null;
 		},
 		async removeSessionsOf(userId) {
@@ -93,10 +127,11 @@ export default function pgConsole(sql) {
 			const [row] = await sql`SELECT value FROM kite_cloud.settings WHERE id = 'main'`;
 			return row?.value || {};
 		},
+		/** Merges the changed fields, so two people saving do not undo each other. */
 		async saveSettings(value) {
 			await sql`
 				INSERT INTO kite_cloud.settings (id, value, updated) VALUES ('main', ${sql.json(value)}, ${Date.now()})
-				ON CONFLICT (id) DO UPDATE SET value = EXCLUDED.value, updated = EXCLUDED.updated`;
+				ON CONFLICT (id) DO UPDATE SET value = kite_cloud.settings.value || EXCLUDED.value, updated = EXCLUDED.updated`;
 		},
 		async addAudit({ at, actor, action, target, detail }) {
 			await sql`
@@ -129,6 +164,7 @@ export function user(row) {
 		created: Number(row.created || 0),
 		blocked: Boolean(row.blocked),
 		limits: row.limits || {},
+		plan: row.plan || "",
 	};
 }
 

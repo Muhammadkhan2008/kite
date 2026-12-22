@@ -37,8 +37,9 @@ One page to run Kite Cloud from a phone. Sign in with Clerk.
 
 | Tab | What it does |
 | --- | --- |
-| Overview | Users, today's requests, tokens, failures and active users; the last 7 or 30 days (every day, quiet ones as 0); use by model and by provider key, and requests no key could take; the health of the database, the server and every provider key |
-| Users | Search, usage today and all time, last active; Block (signs out everywhere), Sign out, personal daily limits (empty = the plan's, 0 = none), Delete, Make team member |
+| Overview | Users, today's requests, tokens, failures and active users; the last 7 or 30 days (every day, quiet ones as 0); use by model and by provider key, and requests no key could take; users per plan; the health of the database, the server and every provider key; the server's own errors since it started |
+| Users | Search, filter (active today, own limits, blocked, plan) and sort; usage today and all time; Details (use against the limits, plan, use per model, last 30 requests); Block (signs out everywhere), Sign out, personal daily limits (empty = the plan's, 0 = none), Delete, Make team member |
+| Plans | Named sets of daily limits, longest answer and models, given to users under Details; deleting one puts its users back on the default plan. Nothing is sold |
 | Team | The founder appoints people by their Clerk id (`user_…`, shown to them on `/admin`) as Admin, Support or Viewer, changes or removes them |
 | Providers | Providers, keys, models and per-key limits, with Test |
 | Settings | Plan (requests and tokens per day, longest answer of at least 256 tokens), per-model daily limits (e.g. `opus = 20`; ids no provider offers are flagged), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app. An emptied number box keeps its old value |
@@ -55,6 +56,22 @@ Roles:
 
 Only a founder can block, sign out or delete a founder's own Kite account.
 Daily limits reset at 00:00 UTC.
+
+### How requests are counted
+
+- Only answered requests count. Failed and stopped ones are listed, not
+  counted.
+- Requests still running count toward the limit, so many at once cannot
+  pass it (per server process; run one instance).
+- The app sends an `Idempotency-Key`. A retry after a lost connection gets
+  the first answer, kept in memory for a minute, and counts once.
+- Stop in the app (`POST /v1/chat/stop`) ends the request at the provider.
+- Deleting an account removes the user, sessions and usage. A one-way hash
+  of the account id with that day's counts stays until the next day (for as
+  long as it was blocked), so deleting does not reset a limit or a block.
+
+`GET /v1/health` answers `{ok, database, version}` with the running commit,
+503 when the database is down: use it as the host's health check.
 
 Settings saved on the page win over the env defaults (`PLAN_NAME`,
 `DAILY_REQUESTS`, `DAILY_TOKENS`, `MAX_OUTPUT_TOKENS`) and apply within a few

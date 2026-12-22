@@ -31,16 +31,17 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 		const body = JSON.parse(init.body);
 		sent.push({ host, model: body.model, auth: init.headers.Authorization });
 		const answer = behaviour[host] || (() => reply(host));
-		return answer(body);
+		return answer(body, init);
 	};
 	const app = createApp({ store, env: { ...ENV, ...extraEnv }, fetch, now: () => clock });
-	const call = async (method, path, body, auth) => {
+	const call = async (method, path, body, auth, extra = {}) => {
 		const response = await app(
 			new Request(`${ORIGIN}${path}`, {
 				method,
 				headers: {
 					"Content-Type": "application/json",
 					...(auth ? { Authorization: `Bearer ${auth}` } : {}),
+					...extra,
 				},
 				body: body ? JSON.stringify(body) : undefined,
 			}),

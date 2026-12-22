@@ -1,5 +1,6 @@
 import { body, json } from "./admin.js";
 import { ROLES } from "./roles.js";
+import { planOf } from "./settings.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const STARTED = Date.now();
@@ -7,9 +8,9 @@ const STARTED = Date.now();
 /**
  * The founder's dashboard: health, usage reports, settings and the audit
  * log of changes made on /admin.
- * @param {{store: any, pool: any, env: Record<string, string>, now: () => number, dayStart: (time: number) => number, settings: any, owners: string[]}} deps
+ * @param {{store: any, pool: any, env: Record<string, string>, now: () => number, dayStart: (time: number) => number, settings: any, owners: string[], errors: any}} deps
  */
-export default function adminOverview({ store, pool, env, now, dayStart, settings, owners }) {
+export default function adminOverview({ store, pool, env, now, dayStart, settings, owners, errors }) {
 	return [
 		{ method: "GET", path: /^\/v1\/admin\/overview$/, need: "view", run: overview },
 		{ method: "GET", path: /^\/v1\/admin\/usage$/, need: "view", run: usage },
@@ -19,9 +20,10 @@ export default function adminOverview({ store, pool, env, now, dayStart, setting
 	];
 
 	async function overview({ request }) {
-		const [week, users, providers, database, current, models] = await Promise.all([
+		const [week, users, byPlan, providers, database, current, models] = await Promise.all([
 			report(daysOf(request)),
 			store.countUsers(),
+			store.usersByPlan(),
 			store.listProviders(),
 			checkDatabase(),
 			settings.get(),
@@ -43,8 +45,20 @@ export default function adminOverview({ store, pool, env, now, dayStart, setting
 					health: pool.health(provider.id),
 				})),
 			},
+			errors: errors.list().slice(0, 10),
 			settings: current,
+			plans: planCounts(byPlan, current),
 		});
+	}
+
+	/** Users per plan; users on a deleted plan count on the default plan. */
+	function planCounts(byPlan, current) {
+		const counts = new Map([["", 0], ...current.plans.map((plan) => [plan.id, 0])]);
+		for (const [id, users] of Object.entries(byPlan)) {
+			const real = counts.has(id) ? id : "";
+			counts.set(real, counts.get(real) + users);
+		}
+		return [...counts].map(([id, users]) => ({ id, name: planOf({ plan: id }, current).name, users }));
 	}
 
 	async function usage({ request }) {
@@ -133,6 +147,10 @@ function daysOf(request) {
 function shown(value) {
 	if (value === "" || value === undefined) return "(empty)";
 	if (typeof value === "boolean") return value ? "on" : "off";
+	if (Array.isArray(value)) {
+		const items = value.map((plan) => `${plan.name} (${plan.dailyRequests}/day, ${plan.dailyTokens} tokens)`);
+		return items.length ? items.join("; ") : "(none)";
+	}
 	if (value && typeof value === "object") {
 		const pairs = Object.entries(value).map(([key, item]) => `${key}=${item}`);
 		return pairs.length ? pairs.join(", ") : "(none)";

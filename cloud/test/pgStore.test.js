@@ -74,7 +74,9 @@ describe.skipIf(!url)("Kite Cloud on Postgres", () => {
 		});
 		await store.saveProvider({ ...saved, enabled: false });
 		expect((await store.listProviders()).find((provider) => provider.id === id).enabled).toBe(false);
-		await store.addUsage({ userId: "u", at: now, model: "kimi", input: 3, output: 4, status: 200, providerId: id });
+		const owner = `test-${id}`;
+		await store.upsertUser(owner, "Test");
+		await store.addUsage({ userId: owner, at: now, model: "kimi", input: 3, output: 4, status: 200, providerId: id });
 		expect(await store.providerTokensSince(id, now - 1)).toBe(7);
 		expect((await store.providerUsageSince(now - 1))[id]).toEqual({ requests: 1, tokens: 7 });
 		expect(typeof (await store.countUsers())).toBe("number");

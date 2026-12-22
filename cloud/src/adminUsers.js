@@ -1,18 +1,20 @@
 import { bad, body, json } from "./admin.js";
-import { count } from "./settings.js";
+import { count, planOf } from "./settings.js";
 
 const PAGE = 50;
 
 /**
- * Kite Cloud's users: search, usage, block, personal limits, sign out and
- * delete. Blocking also signs the user out everywhere. Only a founder can
+ * Kite Cloud's users: search and filters, usage, details, plan, block,
+ * personal limits, sign out and delete. Blocking also signs the user out everywhere. Only a founder can
  * block, sign out or delete a founder's own Kite account.
- * @param {{store: any, now: () => number, dayStart: (time: number) => number, owners: string[]}} deps
+ * @param {{store: any, settings: any, accounts: any, now: () => number, dayStart: (time: number) => number, owners: string[]}} deps
  */
-export default function adminUsers({ store, now, dayStart, owners }) {
+export default function adminUsers({ store, settings, accounts, now, dayStart, owners }) {
 	const one = (tail = "") => new RegExp(`^/v1/admin/users/([\\w-]+)${tail}$`);
 	return [
 		{ method: "GET", path: /^\/v1\/admin\/users$/, need: "view", run: list },
+		{ method: "GET", path: one(), need: "view", run: detail },
+		{ method: "POST", path: one("/plan"), need: "users.limits", run: setPlan },
 		{ method: "POST", path: one("/block"), need: "users.block", run: block },
 		{ method: "POST", path: one("/limits"), need: "users.limits", run: limits },
 		{ method: "POST", path: one("/signout"), need: "users.signout", run: signOut },
@@ -21,13 +23,26 @@ export default function adminUsers({ store, now, dayStart, owners }) {
 
 	async function list({ request }) {
 		const url = new URL(request.url);
-		const query = String(url.searchParams.get("q") || "").trim().slice(0, 80);
-		const page = Math.max(0, count(url.searchParams.get("page")));
-		const { total, users } = await store.listUsers({ query, limit: PAGE, offset: page * PAGE });
-		const stats = await store.userStats(
-			users.map((user) => user.id),
-			dayStart(now()),
-		);
+		const param = (name) => String(url.searchParams.get(name) || "").trim();
+		const page = Math.max(0, count(param("page")));
+		const plan = url.searchParams.has("plan") ? param("plan") : undefined;
+		const since = dayStart(now());
+		const { total, users } = await store.listUsers({
+			query: param("q").slice(0, 80),
+			filter: ["blocked", "limits", "active"].includes(param("filter")) ? param("filter") : "",
+			plan,
+			sort: param("sort") === "active" ? "active" : "new",
+			since,
+			limit: PAGE,
+			offset: page * PAGE,
+		});
+		const [stats, current] = await Promise.all([
+			store.userStats(
+				users.map((user) => user.id),
+				since,
+			),
+			settings.get(),
+		]);
 		return json({
 			total,
 			page,
@@ -35,11 +50,54 @@ export default function adminUsers({ store, now, dayStart, owners }) {
 			users: users.map((user) => ({
 				...user,
 				...stats[user.id],
+				planName: planOf(user, current).name,
 				// The Clerk id, for appointing this user to the team.
 				clerkId: clerkIdOf(user.id),
 				founder: owners.includes(clerkIdOf(user.id)),
 			})),
 		});
+	}
+
+	/** One user: plan, limits in force, today's use per model, recent requests. */
+	async function detail({ match }) {
+		const user = await store.getUser(match[1]);
+		if (!user) return bad("User not found.", 404);
+		const since = dayStart(now());
+		const [stats, current, recent, providers, todayByModel] = await Promise.all([
+			store.userStats([user.id], since),
+			settings.get(),
+			store.recentUsage(user.id, 30),
+			store.listProviders(),
+			store.modelsOf(user.id, since),
+		]);
+		const names = Object.fromEntries(providers.map((provider) => [provider.id, provider.name]));
+		const plan = planOf(user, current);
+		const own = user.limits || {};
+		return json({
+			user: { ...user, ...stats[user.id], founder: owners.includes(clerkIdOf(user.id)) },
+			plan,
+			limits: {
+				dailyRequests: own.dailyRequests ?? plan.dailyRequests,
+				dailyTokens: own.dailyTokens ?? plan.dailyTokens,
+				own: Object.keys(own).length > 0,
+			},
+			todayByModel,
+			recent: recent.map(({ providerId, ...row }) => ({
+				...row,
+				provider: providerId ? names[providerId] || "(removed provider)" : "",
+			})),
+		});
+	}
+
+	async function setPlan({ request, match, audit }) {
+		const input = await body(request);
+		const id = String(input.plan || "");
+		const current = await settings.get();
+		if (id && !current.plans.some((plan) => plan.id === id)) return bad("There is no such plan.");
+		const user = await store.updateUser(match[1], { plan: id });
+		if (!user) return bad("User not found.", 404);
+		await audit("user.plan", user.id, { login: user.login, plan: planOf(user, current).name });
+		return json({ user });
 	}
 
 	async function block({ request, match, actor, audit }) {
@@ -83,7 +141,7 @@ export default function adminUsers({ store, now, dayStart, owners }) {
 		const refused = await guard(match[1], actor);
 		if (refused) return refused;
 		const user = await store.getUser(match[1]);
-		await store.removeUser(user.id);
+		await accounts.forget(user.id);
 		await audit("user.delete", user.id, { login: user.login });
 		return json({ ok: true });
 	}

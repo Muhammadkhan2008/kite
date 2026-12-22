@@ -8,18 +8,47 @@ export default function memoryConsole({ users, sessions, ledger }) {
 	const audit = [];
 	let settings = {};
 	return {
-		async listUsers({ query = "", limit = 50, offset = 0 } = {}) {
+		async listUsers({ query = "", filter = "", plan, sort = "new", since = 0, limit = 50, offset = 0 } = {}) {
 			const q = query.toLowerCase();
+			const last = new Map();
+			for (const entry of ledger()) last.set(entry.userId, Math.max(last.get(entry.userId) || 0, entry.at));
 			const all = [...users.values()]
 				.filter((user) => !q || `${user.id} ${user.login}`.toLowerCase().includes(q))
-				.sort((a, b) => b.created - a.created);
+				.filter((user) => filter !== "blocked" || user.blocked)
+				.filter((user) => filter !== "limits" || Object.keys(user.limits || {}).length)
+				.filter((user) => filter !== "active" || (last.get(user.id) || 0) >= since)
+				.filter((user) => plan === undefined || (user.plan || "") === plan)
+				.sort((a, b) =>
+					sort === "active"
+						? (last.get(b.id) || 0) - (last.get(a.id) || 0) || b.created - a.created
+						: b.created - a.created,
+				);
 			return { total: all.length, users: all.slice(offset, offset + limit).map(copy) };
 		},
-		async updateUser(id, { blocked, limits }) {
+		async modelsOf(userId, since) {
+			const models = new Map();
+			for (const entry of ledger()) {
+				if (entry.userId !== userId || entry.at < since) continue;
+				count(group(models, "model", entry.model), entry);
+			}
+			return [...models.values()].sort((a, b) => b.requests - a.requests);
+		},
+		async usersByPlan() {
+			const counts = {};
+			for (const user of users.values()) counts[user.plan || ""] = (counts[user.plan || ""] || 0) + 1;
+			return counts;
+		},
+		async leavePlan(plan) {
+			const mine = [...users.values()].filter((user) => user.plan === plan);
+			for (const user of mine) user.plan = "";
+			return mine.length;
+		},
+		async updateUser(id, { blocked, limits, plan }) {
 			const user = users.get(id);
 			if (!user) return null;
 			if (blocked !== undefined) user.blocked = blocked;
 			if (limits !== undefined) user.limits = limits;
+			if (plan !== undefined) user.plan = plan;
 			return copy(user);
 		},
 		async removeSessionsOf(userId) {
@@ -75,7 +104,7 @@ export default function memoryConsole({ users, sessions, ledger }) {
 			return structuredClone(settings);
 		},
 		async saveSettings(value) {
-			settings = structuredClone(value);
+			settings = { ...settings, ...structuredClone(value) };
 		},
 		async addAudit(entry) {
 			audit.push({ id: audit.length + 1, ...entry });
@@ -96,6 +125,7 @@ function copy(user) {
 		created: user.created || 0,
 		blocked: Boolean(user.blocked),
 		limits: user.limits || {},
+		plan: user.plan || "",
 	};
 }
 

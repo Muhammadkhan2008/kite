@@ -6,6 +6,7 @@
  */
 
 import adminOverview from "./adminOverview.js";
+import adminPlans from "./adminPlans.js";
 import adminProviders from "./adminProviders.js";
 import adminTeam from "./adminTeam.js";
 import adminUsers from "./adminUsers.js";
@@ -21,6 +22,7 @@ export default function adminRoutes(deps) {
 	const routes = [
 		...adminOverview({ ...deps, owners }),
 		...adminProviders(deps),
+		...adminPlans(deps),
 		...adminUsers({ ...deps, owners }),
 		...adminTeam({ ...deps, owners }),
 	];

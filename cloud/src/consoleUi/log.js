@@ -9,7 +9,8 @@ export default function logTab(ui) {
 		"provider.add": "added provider", "provider.update": "changed provider", "provider.delete": "deleted provider",
 		"user.block": "blocked", "user.unblock": "unblocked", "user.limits": "set daily limits for", "user.signout": "signed out",
 		"user.delete": "deleted user", "team.appoint": "appointed", "team.change": "changed the role of", "team.remove": "removed from the team",
-		"settings.change": "changed settings",
+		"settings.change": "changed settings", "user.plan": "changed the plan of",
+		"plan.add": "added the plan", "plan.update": "changed the plan", "plan.delete": "deleted the plan",
 	};
 	// Detail keys that only name the target; the sentence already shows them.
 	const NAMES = ["login", "name"];
@@ -17,7 +18,7 @@ export default function logTab(ui) {
 		planName: "Plan name", dailyRequests: "Requests per day", dailyTokens: "Tokens per day",
 		maxOutputTokens: "Longest answer", modelLimits: "Per-model limits", signupsOpen: "Sign-ups",
 		maintenance: "Maintenance", announcement: "Announcement", requests: "Requests per day",
-		tokens: "Tokens per day", role: "Role", enabled: "On", keyChanged: "New key",
+		tokens: "Tokens per day", role: "Role", plan: "Plan", models: "Models", movedUsers: "Users moved to the default plan", planNote: "Plan note", plans: "Plans", enabled: "On", keyChanged: "New key",
 	};
 	const value = (item) => (item === true ? "yes" : item === false ? "no" : item === "plan" ? "the plan's" : Array.isArray(item) ? item.join(", ") : String(item));
 	return async function render($root) {

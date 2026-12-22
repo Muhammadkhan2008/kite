@@ -12,6 +12,7 @@ export default function settingsTab(ui) {
 			el("div", {}, el("label", { textContent: label }), input, note ? el("p", { className: "mut small", textContent: note }) : "");
 		const number = (value) => el("input", { type: "number", min: "0", required: true, value: String(value), disabled: !edit });
 		const $plan = el("input", { value: s.planName, maxLength: 30, disabled: !edit });
+		const $note = el("input", { value: s.planNote, maxLength: 120, disabled: !edit });
 		const $requests = number(s.dailyRequests);
 		const $tokens = number(s.dailyTokens);
 		const $output = number(s.maxOutputTokens);
@@ -27,7 +28,7 @@ export default function settingsTab(ui) {
 				if ($maintenance.value.trim() && !s.maintenance && !confirm("Turn on maintenance? Users cannot chat until you clear it.")) return;
 				try {
 					const saved = await api("POST", "/v1/admin/settings", {
-						planName: $plan.value, dailyRequests: $requests.value, dailyTokens: $tokens.value,
+						planName: $plan.value, planNote: $note.value, dailyRequests: $requests.value, dailyTokens: $tokens.value,
 						maxOutputTokens: $output.value, modelLimits: $models.value, signupsOpen: $signups.checked,
 						maintenance: $maintenance.value, announcement: $announcement.value,
 					});
@@ -38,8 +39,10 @@ export default function settingsTab(ui) {
 					say(error.message);
 				}
 			} },
-			el("h2", { textContent: "Plan for every user" }),
+			el("h2", { textContent: "Default plan" }),
+			el("p", { className: "mut small", textContent: "For every user without a plan of their own. Other plans are on the Plans tab." }),
 			field("Plan name", $plan),
+			field("Plan note", $note, "Shown to the user in the app."),
 			el("div", { className: "grid" }, field("Requests per day", $requests), field("Tokens per day", $tokens)),
 			el("p", { className: "mut small", textContent: "Per user, reset at 00:00 UTC. 0 = nobody can use Kite Cloud (own API keys still work). A user's own limits on the Users tab replace these." }),
 			field("Longest answer (tokens)", $output, "The most tokens one answer may use. At least 256."),

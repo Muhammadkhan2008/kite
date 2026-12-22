@@ -1,38 +1,55 @@
 /**
- * The Users tab: search, usage, block, personal limits, sign out, delete,
- * and "Make team member" for the founder.
+ * The Users tab: search, filters and sorting, usage, plan, details, block,
+ * personal limits, sign out, delete, and "Make team member" for the founder.
  * @param {any} ui
  */
 export default function usersTab(ui) {
 	const { api, el, fmt, say, me, ago, plural } = ui;
-	let query = "";
-	let page = 0;
+	const details = ui.parts.userDetail(ui);
+	const view = { q: "", show: "", sort: "new", page: 0 };
+	let plans = [];
 	return render;
 
-	async function render($root) {
-		const data = await api("GET", `/v1/admin/users?q=${encodeURIComponent(query)}&page=${page}`);
-		const $search = el("input", { type: "search", placeholder: "Search name or id", value: query });
-		$search.onchange = () => {
-			query = $search.value.trim();
-			page = 0;
-			render($root);
+	async function render($root, options) {
+		if (options?.show !== undefined) Object.assign(view, { q: "", page: 0, show: options.show });
+		// "show" is a filter, or "plan:<id>" for the users of one plan.
+		const params = new URLSearchParams({ q: view.q, page: view.page, sort: view.sort });
+		if (view.show.startsWith("plan:")) params.set("plan", view.show.slice(5));
+		else params.set("filter", view.show);
+		const [data, planData] = await Promise.all([api("GET", `/v1/admin/users?${params}`), api("GET", "/v1/admin/plans")]);
+		plans = planData.plans;
+		const change = (next) => {
+			Object.assign(view, { page: 0 }, next);
+			render($root).catch((error) => say(error.message));
 		};
+		const $search = el("input", { type: "search", placeholder: "Search name or id", value: view.q, onchange: () => change({ q: $search.value.trim() }) });
+		const $show = select(
+			[["", "All users"], ["active", "Active today"], ["limits", "Own limits"], ["blocked", "Blocked"], ...plans.map((plan) => [`plan:${plan.id}`, `Plan: ${plan.name}`])],
+			view.show,
+			(value) => change({ show: value }),
+		);
+		const $sort = select([["new", "Newest first"], ["active", "Last active first"]], view.sort, (value) => change({ sort: value }));
 		const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
 		$root.replaceChildren(
 			el("div", { className: "row" }, $search),
-			el("p", { className: "mut", textContent: `${data.total} users · page ${page + 1} of ${pages}` }),
-			...(data.users.length ? data.users.map((user) => row(user, $root)) : [el("p", { textContent: "No users found." })]),
+			el("div", { className: "grid row2" }, $show, $sort),
+			el("p", { className: "mut", textContent: `${plural(data.total, "user")}${pages > 1 ? ` · page ${view.page + 1} of ${pages}` : ""}` }),
+			...(data.users.length ? data.users.map((user) => row(user, $root)) : [el("p", { textContent: view.q || view.show ? "No users match." : "No users yet." })]),
 			pages > 1
 				? el(
 						"div",
 						{ className: "row" },
-						button("Previous", page > 0, () => { page--; render($root); }),
-						button("Next", page + 1 < pages, () => { page++; render($root); }),
+						button("Previous", view.page > 0, () => change({ page: view.page - 1 })),
+						button("Next", view.page + 1 < pages, () => change({ page: view.page + 1 })),
 					)
 				: "",
 		);
 	}
 
+	function select(items, value, onpick) {
+		const $select = el("select", { onchange: () => onpick($select.value) }, ...items.map(([id, text]) => el("option", { value: id, textContent: text, selected: id === value })));
+		return $select;
+	}
 
 	function row(user, $root) {
 		const limits = user.limits || {};
@@ -48,7 +65,21 @@ export default function usersTab(ui) {
 			}
 		};
 		const id = encodeURIComponent(user.id);
-		const actions = [];
+		const $details = el("div", { hidden: true });
+		const actions = [
+			button("Details", true, async () => {
+				if (!$details.hidden) {
+					$details.hidden = true;
+					return;
+				}
+				try {
+					$details.replaceChildren(await details(user, plans, act));
+					$details.hidden = false;
+				} catch (error) {
+					say(error.message);
+				}
+			}),
+		];
 		// Only a founder may block, sign out or delete a founder's account.
 		const locked = user.founder && me.role !== "owner";
 		if (me.can.includes("users.block") && !locked) {
@@ -82,7 +113,8 @@ export default function usersTab(ui) {
 				"div",
 				{ className: "row" },
 				el("h2", { textContent: user.login }),
-				user.blocked ? el("span", { className: "pill bad", textContent: "blocked" }) : el("span", { className: "pill ok", textContent: "active" }),
+				user.blocked ? el("span", { className: "pill bad", textContent: "blocked" }) : "",
+				el("span", { className: "pill", textContent: user.planName }),
 				user.founder ? el("span", { className: "pill", textContent: "founder" }) : "",
 			),
 			el("p", { className: "mut small", textContent: user.id }),
@@ -90,6 +122,7 @@ export default function usersTab(ui) {
 			el("p", { className: "mut", textContent: `Joined ${user.created ? new Date(user.created).toLocaleDateString() : "?"} · last active ${user.lastActive ? `${ago(Date.now() - user.lastActive)} ago` : "never"}${own ? ` · own limits: ${own}` : ""}` }),
 			el("div", { className: "row" }, ...actions),
 			$limits,
+			$details,
 		);
 	}
 

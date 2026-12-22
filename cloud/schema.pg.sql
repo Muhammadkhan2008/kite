@@ -1,6 +1,6 @@
 -- Kite Cloud storage for Postgres (Supabase). Holds accounts, sign-in
 -- sessions (hashed), sign-ins waiting for approval and a usage ledger of
--- counts. No prompts, code or provider keys are stored.
+-- counts. No prompts or code are stored; provider keys only encrypted.
 --
 -- The server connects as its own role (kite_cloud_server) that can only
 -- read and write these tables. Supabase's Data API never exposes this
@@ -62,6 +62,8 @@ CREATE INDEX IF NOT EXISTS usage_at ON kite_cloud.usage (at);
 ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS blocked boolean NOT NULL DEFAULT false;
 ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS limits jsonb NOT NULL DEFAULT '{}'::jsonb;
 CREATE INDEX IF NOT EXISTS users_created ON kite_cloud.users (created);
+-- The user's plan id; '' is the default plan from the settings.
+ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS plan text NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS kite_cloud.team (
   user_id text PRIMARY KEY,
   role text NOT NULL,
@@ -83,6 +85,31 @@ CREATE TABLE IF NOT EXISTS kite_cloud.audit (
   detail jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 CREATE INDEX IF NOT EXISTS audit_at ON kite_cloud.audit (at);
+-- A user's sessions and usage go with the account, whatever deletes it.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sessions_user_fk') THEN
+    ALTER TABLE kite_cloud.sessions ADD CONSTRAINT sessions_user_fk
+      FOREIGN KEY (user_id) REFERENCES kite_cloud.users (id) ON DELETE CASCADE;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usage_user_fk') THEN
+    ALTER TABLE kite_cloud.usage ADD CONSTRAINT usage_user_fk
+      FOREIGN KEY (user_id) REFERENCES kite_cloud.users (id) ON DELETE CASCADE;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usage_counts') THEN
+    ALTER TABLE kite_cloud.usage ADD CONSTRAINT usage_counts CHECK (input >= 0 AND output >= 0);
+  END IF;
+END $$;
+-- Deleted accounts: only a one-way hash of the id with that day's counts
+-- and whether it was blocked, so deleting an account does not reset the
+-- daily limit or lift a block. Dropped the next day unless blocked.
+CREATE TABLE IF NOT EXISTS kite_cloud.departed (
+  hash text PRIMARY KEY,
+  day bigint NOT NULL,
+  requests integer NOT NULL DEFAULT 0,
+  tokens bigint NOT NULL DEFAULT 0,
+  blocked boolean NOT NULL DEFAULT false
+);
 
 ALTER TABLE kite_cloud.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.sessions ENABLE ROW LEVEL SECURITY;
@@ -92,6 +119,7 @@ ALTER TABLE kite_cloud.providers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.team ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.departed ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
@@ -115,6 +143,7 @@ DROP POLICY IF EXISTS server_only ON kite_cloud.providers;
 DROP POLICY IF EXISTS server_only ON kite_cloud.team;
 DROP POLICY IF EXISTS server_only ON kite_cloud.settings;
 DROP POLICY IF EXISTS server_only ON kite_cloud.audit;
+DROP POLICY IF EXISTS server_only ON kite_cloud.departed;
 CREATE POLICY server_only ON kite_cloud.users TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.sessions TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.pending TO kite_cloud_server USING (true) WITH CHECK (true);
@@ -123,3 +152,4 @@ CREATE POLICY server_only ON kite_cloud.providers TO kite_cloud_server USING (tr
 CREATE POLICY server_only ON kite_cloud.team TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.settings TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.audit TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.departed TO kite_cloud_server USING (true) WITH CHECK (true);

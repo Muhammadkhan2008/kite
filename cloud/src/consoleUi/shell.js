@@ -18,7 +18,8 @@ export default async function consoleShell(makers) {
 		node.append(...kids);
 		return node;
 	};
-	const fmt = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+	const short = (n) => String(Math.round(n * 10) / 10);
+	const fmt = (n) => (n >= 1e9 ? `${short(n / 1e9)}B` : n >= 1e6 ? `${short(n / 1e6)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 	const ago = (ms) => {
 		const minutes = Math.round(ms / 60000);
 		if (minutes < 60) return `${minutes} min`;
@@ -45,12 +46,12 @@ export default async function consoleShell(makers) {
 		return data;
 	};
 	const TABS = [
-		["overview", "Overview"], ["users", "Users"], ["team", "Team"],
+		["overview", "Overview"], ["users", "Users"], ["plans", "Plans"], ["team", "Team"],
 		["providers", "Providers"], ["settings", "Settings"], ["log", "Log"],
 	];
 	let shown = null;
 	let current = "overview";
-	const ui = { api, el, say, fmt, ago, card, plural, me: null, go };
+	const ui = { api, el, say, fmt, ago, card, plural, me: null, go, parts: makers };
 	const tabs = {};
 	clerk.addListener(show);
 	show();

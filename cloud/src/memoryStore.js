@@ -9,6 +9,7 @@ export default function memoryStore() {
 	const users = new Map();
 	const sessions = new Map();
 	const pending = new Map();
+	const gone = new Map();
 	const providers = new Map();
 	let ledger = [];
 	return {
@@ -42,7 +43,7 @@ export default function memoryStore() {
 		},
 		async upsertUser(id, login) {
 			const old = users.get(id);
-			users.set(id, { blocked: false, limits: {}, created: Date.now(), ...old, id, login });
+			users.set(id, { blocked: false, limits: {}, plan: "", created: Date.now(), ...old, id, login });
 			return { id, login };
 		},
 		async getUser(id) {
@@ -72,6 +73,7 @@ export default function memoryStore() {
 			ledger = ledger.filter((entry) => entry.at >= usageBefore);
 			for (const [hash, session] of sessions) if (session.expires < now) sessions.delete(hash);
 			for (const [hash, entry] of pending) if (entry.expires < now) pending.delete(hash);
+			for (const [hash, row] of gone) if (!row.blocked && row.day < now - 86400000) gone.delete(hash);
 		},
 		async addSession(hash, userId, expires) {
 			sessions.set(hash, { userId, expires });
@@ -86,7 +88,7 @@ export default function memoryStore() {
 			sessions.delete(hash);
 		},
 		async addUsage(entry) {
-			ledger.push(entry);
+			if (users.has(entry.userId)) ledger.push(entry);
 		},
 		async usageSince(userId, since, model) {
 			const mine = ledger.filter(
@@ -106,7 +108,21 @@ export default function memoryStore() {
 				.filter((entry) => entry.userId === userId)
 				.slice(-limit)
 				.reverse()
-				.map(({ at, model, input, output, status }) => ({ at, model, input, output, status }));
+				.map(({ at, model, input, output, status, providerId }) => ({
+					at,
+					model,
+					input,
+					output,
+					status,
+					providerId: providerId ?? null,
+				}));
+		},
+		async addDeparted({ hash, ...row }) {
+			gone.set(hash, row);
+		},
+		async departed(hash) {
+			const row = gone.get(hash);
+			return row ? { ...row } : null;
 		},
 		async removeUser(userId) {
 			users.delete(userId);

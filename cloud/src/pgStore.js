@@ -66,7 +66,7 @@ export default function pgStore(sql) {
 		},
 		async getUser(id) {
 			const [row] = await sql`
-				SELECT id, login, created, blocked, limits FROM kite_cloud.users WHERE id = ${id}`;
+				SELECT id, login, created, blocked, limits, plan FROM kite_cloud.users WHERE id = ${id}`;
 			return row ? user(row) : null;
 		},
 		async addPending({ hash, userCode, expires }) {
@@ -96,7 +96,7 @@ export default function pgStore(sql) {
 		},
 		async userForSession(hash) {
 			const [row] = await sql`
-				SELECT u.id, u.login, u.created, u.blocked, u.limits FROM kite_cloud.sessions s
+				SELECT u.id, u.login, u.created, u.blocked, u.limits, u.plan FROM kite_cloud.sessions s
 				JOIN kite_cloud.users u ON u.id = s.user_id
 				WHERE s.hash = ${hash} AND s.expires > ${Date.now()}`;
 			return row ? user(row) : null;
@@ -104,10 +104,12 @@ export default function pgStore(sql) {
 		async removeSession(hash) {
 			await sql`DELETE FROM kite_cloud.sessions WHERE hash = ${hash}`;
 		},
+		/** Does nothing when the account was deleted while it was answered. */
 		async addUsage({ userId, at, model, input, output, status, providerId = null }) {
 			await sql`
 				INSERT INTO kite_cloud.usage (user_id, at, model, input, output, status, provider_id)
-				VALUES (${userId}, ${at}, ${model}, ${input}, ${output}, ${status}, ${providerId})`;
+				SELECT id, ${at}, ${model}, ${input}, ${output}, ${status}, ${providerId}
+				FROM kite_cloud.users WHERE id = ${userId}`;
 		},
 		async usageSince(userId, since, model) {
 			const [row] = await sql`
@@ -118,15 +120,33 @@ export default function pgStore(sql) {
 		},
 		async recentUsage(userId, limit) {
 			const rows = await sql`
-				SELECT at, model, input, output, status FROM kite_cloud.usage
-				WHERE user_id = ${userId} ORDER BY at DESC LIMIT ${limit}`;
+				SELECT at, model, input, output, status, provider_id FROM kite_cloud.usage
+				WHERE user_id = ${userId} ORDER BY at DESC, id DESC LIMIT ${limit}`;
 			return rows.map((row) => ({
 				at: Number(row.at),
 				model: row.model,
 				input: Number(row.input),
 				output: Number(row.output),
 				status: Number(row.status),
+				providerId: row.provider_id || null,
 			}));
+		},
+		async addDeparted({ hash, day, requests, tokens, blocked }) {
+			await sql`
+				INSERT INTO kite_cloud.departed (hash, day, requests, tokens, blocked)
+				VALUES (${hash}, ${day}, ${requests}, ${tokens}, ${blocked})
+				ON CONFLICT (hash) DO UPDATE SET day = EXCLUDED.day, requests = EXCLUDED.requests,
+					tokens = EXCLUDED.tokens, blocked = EXCLUDED.blocked`;
+		},
+		async departed(hash) {
+			const [row] = await sql`SELECT * FROM kite_cloud.departed WHERE hash = ${hash}`;
+			if (!row) return null;
+			return {
+				day: Number(row.day),
+				requests: Number(row.requests),
+				tokens: Number(row.tokens),
+				blocked: row.blocked,
+			};
 		},
 		async removeUser(userId) {
 			await sql.begin((tx) => [
@@ -140,6 +160,7 @@ export default function pgStore(sql) {
 			await sql`DELETE FROM kite_cloud.usage WHERE at < ${usageBefore}`;
 			await sql`DELETE FROM kite_cloud.sessions WHERE expires < ${now}`;
 			await sql`DELETE FROM kite_cloud.pending WHERE expires < ${now}`;
+			await sql`DELETE FROM kite_cloud.departed WHERE NOT blocked AND day < ${now - 86400000}`;
 		},
 	};
 }

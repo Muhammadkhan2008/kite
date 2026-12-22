@@ -27,7 +27,7 @@ const sql = postgres(env.DATABASE_URL, {
 });
 const store = pgStore(sql);
 const port = Number(env.PORT || 10000);
-await serve(createApp({ store, env }), { port, host: "0.0.0.0" });
+const server = await serve(createApp({ store, env }), { port, host: "0.0.0.0" });
 console.log(`Kite Cloud listening on ${port}`);
 
 if (await cleanup()) console.log("Database connected");
@@ -46,8 +46,14 @@ async function cleanup() {
 }
 
 for (const signal of ["SIGTERM", "SIGINT"]) {
-	process.on(signal, async () => {
-		await sql.end({ timeout: 5 });
-		process.exit(0);
+	process.on(signal, () => {
+		// A new version takes over: finish the answers in progress first.
+		const quit = async () => {
+			await sql.end({ timeout: 5 });
+			process.exit(0);
+		};
+		server.close(quit);
+		server.closeIdleConnections();
+		setTimeout(quit, 25_000).unref();
 	});
 }

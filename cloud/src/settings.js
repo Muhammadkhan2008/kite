@@ -14,6 +14,8 @@ export const FIELDS = {
 	// Never 0: providers refuse an answer of 0 tokens.
 	maxOutputTokens: { env: "MAX_OUTPUT_TOKENS", fallback: 8192, clean: (value) => Math.max(256, count(value)) },
 	modelLimits: { fallback: {}, clean: modelLimits },
+	planNote: { fallback: "", clean: text(120) },
+	plans: { fallback: [], clean: plans },
 	signupsOpen: { fallback: true, clean: (value) => value !== false },
 	maintenance: { fallback: "", clean: text(300) },
 	announcement: { fallback: "", clean: text(500) },
@@ -40,15 +42,15 @@ export default function settingsOf({ store, env, now }) {
 	 * @param {Record<string, unknown>} input
 	 */
 	async function save(input) {
-		const stored = (await store.getSettings?.()) || {};
+		const changed = {};
 		for (const [key, field] of Object.entries(FIELDS)) {
 			if (!(key in input)) continue;
 			// An emptied number box keeps the old value; it never means 0.
 			const blank = input[key] === "" || input[key] === null;
 			if (blank && typeof field.fallback === "number") continue;
-			stored[key] = field.clean(input[key]);
+			changed[key] = field.clean(input[key]);
 		}
-		await store.saveSettings(stored);
+		await store.saveSettings(changed);
 		cached = null;
 		return get();
 	}
@@ -76,6 +78,61 @@ function text(max) {
 export function count(value) {
 	const number = Math.floor(Number(value) || 0);
 	return Math.max(0, Math.min(number, 1e12));
+}
+
+/**
+ * Extra plans the founder gives to users (no payments: a plan is only a
+ * set of limits). The default plan is the top-level fields, id "".
+ * @returns {Array<{id: string, name: string, dailyRequests: number, dailyTokens: number, maxOutputTokens: number, models: string[], note: string}>}
+ */
+function plans(value) {
+	const list = Array.isArray(value) ? value : [];
+	const seen = new Set();
+	const result = [];
+	for (const item of list.slice(0, 20)) {
+		const id = String(item?.id || "")
+			.trim()
+			.toLowerCase()
+			.replace(/[^a-z0-9-]+/g, "-")
+			.replace(/^-+|-+$/g, "")
+			.slice(0, 30);
+		if (!id || seen.has(id)) continue;
+		seen.add(id);
+		const models = (Array.isArray(item.models) ? item.models : String(item.models || "").split(/[\s,]+/))
+			.map((model) => String(model).trim())
+			.filter((model) => /^[\w.:/@+-]{1,120}$/.test(model));
+		result.push({
+			id,
+			name: text(30)(item.name) || id,
+			dailyRequests: count(item.dailyRequests),
+			dailyTokens: count(item.dailyTokens),
+			maxOutputTokens: Math.max(256, count(item.maxOutputTokens)),
+			models: [...new Set(models)].slice(0, 50),
+			note: text(120)(item.note),
+		});
+	}
+	return result;
+}
+
+/**
+ * The plan a user is on: their own plan when it still exists, else the
+ * default plan from the settings. `models` empty means every model.
+ * @param {{plan?: string}} user
+ * @param {Record<string, any>} current
+ */
+export function planOf(user, current) {
+	const own = user?.plan ? current.plans.find((plan) => plan.id === user.plan) : null;
+	return (
+		own || {
+			id: "",
+			name: current.planName,
+			dailyRequests: current.dailyRequests,
+			dailyTokens: current.dailyTokens,
+			maxOutputTokens: current.maxOutputTokens,
+			models: [],
+			note: current.planNote,
+		}
+	);
 }
 
 /** {"model-id": requestsPerUserPerDay}; 0 or blank removes the limit. */

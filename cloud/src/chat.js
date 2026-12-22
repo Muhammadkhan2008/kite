@@ -1,108 +1,153 @@
 /**
  * Kite Cloud's chat: an OpenAI-compatible request checked against
- * maintenance, the user's daily limits and per-model limits, then sent on
- * to a provider from the pool. Only counts are written to the ledger,
- * never prompts or code.
+ * maintenance, the user's plan, daily limits and per-model limits, then
+ * sent on to a provider from the pool. Only counts are written to the
+ * ledger, never prompts or code.
  */
+
+import inflight from "./inflight.js";
+import { count, planOf } from "./settings.js";
 
 const MAX_BODY = 1024 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
+const CANCELLED = 499;
 
 /**
- * @param {{store: any, pool: any, settings: any, now: () => number}} deps
+ * @param {{store: any, pool: any, settings: any, accounts: any, now: () => number}} deps
  */
-export default function chatOf({ store, pool, settings, now }) {
-	return { chat, todayUsage };
+export default function chatOf({ store, pool, settings, accounts, now }) {
+	const jobs = inflight({ now });
+	return { chat, stop, todayUsage };
 
-	/** Today's use against the plan, or the user's own limits when set. */
+	/** Today's use against the user's plan, or their own limits when set. */
 	async function todayUsage(user, current) {
 		const start = dayStart(now());
-		const used = await store.usageSince(user.id, start);
+		const [used, earlier] = await Promise.all([
+			store.usageSince(user.id, start),
+			accounts.carried(user),
+		]);
 		const own = user.limits || {};
+		const plan = planOf(user, current);
 		return {
-			requests: used.requests,
-			tokens: used.tokens,
-			limitRequests: own.dailyRequests ?? current.dailyRequests,
-			limitTokens: own.dailyTokens ?? current.dailyTokens,
+			requests: used.requests + earlier.requests,
+			tokens: used.tokens + earlier.tokens,
+			limitRequests: own.dailyRequests ?? plan.dailyRequests,
+			limitTokens: own.dailyTokens ?? plan.dailyTokens,
 			resetAt: new Date(start + DAY).toISOString(),
 		};
 	}
 
-	/** OpenAI-compatible chat, sent on to a provider from the pool. */
-	async function chat(request, user) {
+	/** One chat request; sent twice with the same key it runs and counts once. */
+	function chat(request, user) {
+		const key = request.headers.get("idempotency-key");
+		return jobs.once(user.id, key, (signal) => answer(request, user, signal));
+	}
+
+	/** Stop in the app: ends the running request at the provider too. */
+	function stop(user, key) {
+		return json({ stopped: jobs.cancel(user.id, key) });
+	}
+
+	async function answer(request, user, signal) {
 		const length = Number(request.headers.get("content-length") || 0);
-		if (length > MAX_BODY) {
-			return json({ error: { message: "The request is too large for Kite Cloud." } }, 413);
-		}
+		if (length > MAX_BODY) return refuse(413, "", "The request is too large for Kite Cloud.");
 		const current = await settings.get();
-		if (current.maintenance) {
-			return json({ error: { code: "kite_maintenance", message: current.maintenance } }, 503);
-		}
+		if (current.maintenance) return refuse(503, "kite_maintenance", current.maintenance);
 		const models = await pool.models();
 		if (!models.length) {
-			return json(
-				{ error: { message: "Kite Cloud is being set up and cannot answer yet." } },
-				503,
-			);
+			return refuse(503, "kite_setup", "Kite Cloud is being set up and cannot answer yet.");
 		}
 		const body = await readJson(request);
-		const modelId = body.model || models[0].id;
+		if (!Array.isArray(body.messages) || !body.messages.length) {
+			return refuse(400, "kite_request", "The request has no messages.");
+		}
+		const plan = planOf(user, current);
+		const mine = plan.models.length
+			? models.filter((item) => plan.models.includes(item.id))
+			: models;
+		const modelId = String(body.model || (mine[0] || models[0]).id);
 		if (!models.some((item) => item.id === modelId)) {
 			// Never swap the model silently: the user sees what they asked for.
-			return json(
-				{
-					error: {
-						code: "kite_model",
-						message: `Kite Cloud has no model "${modelId}". Pick one of: ${models.map((item) => item.id).join(", ")}.`,
-					},
-				},
-				400,
+			const names = mine.map((item) => item.id).join(", ");
+			return refuse(400, "kite_model", `Kite Cloud has no model "${modelId}". Pick one of: ${names}.`);
+		}
+		if (!mine.some((item) => item.id === modelId)) {
+			return refuse(
+				403,
+				"kite_plan",
+				`Your plan (${plan.name}) does not include ${modelId}. Models on your plan: ${mine.map((item) => item.id).join(", ") || "none right now"}.`,
 			);
 		}
-		const usage = await todayUsage(user, current);
-		if (usage.requests >= usage.limitRequests || usage.tokens >= usage.limitTokens) {
-			return json(
-				{
-					error: {
-						code: "kite_quota",
-						message: `Today's Kite Cloud limit is used up (${usage.requests}/${usage.limitRequests} requests, ${usage.tokens}/${usage.limitTokens} tokens). It resets at ${usage.resetAt}. You can add your own API key to keep going.`,
-						resetAt: usage.resetAt,
-					},
-				},
-				429,
-			);
+		const ticket = jobs.begin(user.id, modelId);
+		try {
+			const { refusal, usage } = await checkLimits(user, current, ticket);
+			if (refusal) return refusal;
+			return await complete({ body, plan, modelId, user, usage, signal });
+		} finally {
+			jobs.end(ticket);
 		}
-		const modelLimit = current.modelLimits[modelId];
-		if (modelLimit) {
-			const usedModel = await store.usageSince(user.id, dayStart(now()), modelId);
-			if (usedModel.requests >= modelLimit) {
-				return json(
-					{
-						error: {
-							code: "kite_quota",
-							message: `Today's limit for ${modelId} is used up (${usedModel.requests}/${modelLimit} requests). Pick another model or try again after ${usage.resetAt}.`,
-							resetAt: usage.resetAt,
-						},
-					},
+	}
+
+	/** The daily limits, counting the user's requests that still run. */
+	async function checkLimits(user, current, ticket) {
+		const limit = current.modelLimits[ticket.model];
+		let running;
+		let usage;
+		let ofModel;
+		do {
+			running = jobs.before(ticket);
+			[usage, ofModel] = await Promise.all([
+				todayUsage(user, current),
+				limit ? store.usageSince(user.id, dayStart(now()), ticket.model) : null,
+			]);
+			// One of them reached the ledger meanwhile: count again.
+		} while (running.some((other) => other.done));
+		if (
+			usage.requests + running.length >= usage.limitRequests ||
+			usage.tokens >= usage.limitTokens
+		) {
+			return {
+				refusal: refuse(
 					429,
-				);
-			}
+					"kite_quota",
+					`Today's Kite Cloud limit is used up (${usage.requests}/${usage.limitRequests} requests, ${usage.tokens}/${usage.limitTokens} tokens). It resets at ${usage.resetAt}. You can add your own API key to keep going.`,
+					{ resetAt: usage.resetAt },
+				),
+			};
 		}
+		const sameModel = running.filter((other) => other.model === ticket.model).length;
+		if (limit && ofModel.requests + sameModel >= limit) {
+			return {
+				refusal: refuse(
+					429,
+					"kite_quota",
+					`Today's limit for ${ticket.model} is used up (${ofModel.requests}/${limit} requests). Pick another model or try again after ${usage.resetAt}.`,
+					{ resetAt: usage.resetAt },
+				),
+			};
+		}
+		return { usage };
+	}
+
+	async function complete({ body, plan, modelId, user, usage, signal }) {
 		const { model: asked, ...rest } = body;
-		const cap = current.maxOutputTokens;
-		const forwarded = {
-			...rest,
-			stream: false,
-			max_tokens: Math.min(Number(body.max_tokens) || cap, cap),
-		};
-		const result = await pool.complete(forwarded, modelId, dayStart(now()));
+		const cap = plan.maxOutputTokens;
+		const wanted = count(body.max_tokens) || cap;
+		const forwarded = { ...rest, stream: false, max_tokens: Math.min(wanted, cap) };
+		const result = await pool.complete(forwarded, modelId, dayStart(now()), signal);
+		if (signal.aborted) {
+			await record(user, modelId, 0, 0, CANCELLED, result.providerId);
+			return refuse(CANCELLED, "kite_cancelled", "Stopped.");
+		}
 		if (result.error) {
 			await record(user, modelId, 0, 0, result.error.status, result.providerId);
-			return json({ error: { message: result.error.message } }, result.error.status);
+			return refuse(result.error.status, "kite_provider", result.error.message);
 		}
-		const data = result.data;
-		const input = Number(data.usage?.prompt_tokens || 0);
-		const output = Number(data.usage?.completion_tokens || 0);
+		const { data } = result;
+		// A provider that reports no usage is counted by length (about 4
+		// characters a token), so its answers are not free of the limit.
+		const input = data.usage ? count(data.usage.prompt_tokens) : estimate(body.messages);
+		const output = data.usage ? count(data.usage.completion_tokens) : estimate(data.choices);
 		await record(user, modelId, input, output, 200, result.providerId);
 		return json(data, 200, {
 			"X-Kite-Usage": `${usage.requests + 1}/${usage.limitRequests}`,
@@ -126,6 +171,14 @@ export default function chatOf({ store, pool, settings, now }) {
 export function dayStart(time) {
 	const date = new Date(time);
 	return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function estimate(value) {
+	return Math.ceil(JSON.stringify(value ?? "").length / 4);
+}
+
+function refuse(status, code, message, extra = {}) {
+	return json({ error: { ...(code ? { code } : {}), message, ...extra } }, status);
 }
 
 async function readJson(request) {

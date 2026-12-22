@@ -57,6 +57,17 @@ export default function overviewTab(ui) {
 				week.unanswered ? el("p", { className: "warn", textContent: `${plural(week.unanswered, "request")} failed because no key could take it (all paused, busy or failing).` }) : "",
 			),
 			card(
+				"Plans",
+				...data.plans.map((plan) =>
+					el(
+						"p",
+						{ className: "split" },
+						el("span", { textContent: plan.name }),
+						el("button", { type: "button", className: "plain", textContent: plural(plan.users, "user"), onclick: () => ui.go("users", { show: `plan:${plan.id}` }) }),
+					),
+				),
+			),
+			card(
 				"Health",
 				line(h.database.ok ? "ok" : "bad", `Database ${h.database.ok ? `answers in ${h.database.ms} ms` : `down: ${h.database.message}`}`),
 				line("ok", `Server up ${ui.ago(h.uptimeSeconds * 1000)}${h.version ? ` · version ${h.version}` : ""}`),
@@ -65,6 +76,14 @@ export default function overviewTab(ui) {
 					const state = !p.enabled ? "off" : p.health?.pausedFor ? `paused ${p.health.pausedFor}s: ${p.health.reason}` : "ready";
 					return line(state === "ready" ? "ok" : "bad", `${p.name}: ${state}`);
 				}),
+			),
+			card(
+				"Server errors",
+				...(data.errors.length
+					? data.errors.map((entry) =>
+							el("p", { className: "small", textContent: `${new Date(entry.at).toLocaleString()} · ${entry.id} · ${entry.route} · ${entry.message}` }),
+						)
+					: [line("ok", "None since the server started.")]),
 			),
 		);
 	}

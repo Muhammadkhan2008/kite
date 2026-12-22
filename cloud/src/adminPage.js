@@ -1,9 +1,11 @@
 import logTab from "./consoleUi/log.js";
 import overviewTab from "./consoleUi/overview.js";
+import plansTab from "./consoleUi/plans.js";
 import providersTab from "./consoleUi/providers.js";
 import settingsTab from "./consoleUi/settings.js";
 import consoleShell from "./consoleUi/shell.js";
 import teamTab from "./consoleUi/team.js";
+import userDetailPart from "./consoleUi/userDetail.js";
 import usersTab from "./consoleUi/users.js";
 
 /**
@@ -15,9 +17,9 @@ import usersTab from "./consoleUi/users.js";
  */
 export default function adminPage({ frontendApi, publishableKey }) {
 	const base = `https://${frontendApi}/npm`;
-	const makers = { overviewTab, usersTab, teamTab, providersTab, settingsTab, logTab };
+	const makers = { overviewTab, usersTab, plansTab, teamTab, providersTab, settingsTab, logTab, userDetailPart };
 	const script = `(${consoleShell})({ ${Object.entries(makers)
-		.map(([name, make]) => `${name.replace("Tab", "")}: ${make}`)
+		.map(([name, make]) => `${name.replace(/Tab$|Part$/, "")}: ${make}`)
 		.join(", ")} });`;
 	return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -55,10 +57,12 @@ textarea{min-height:90px;font-family:ui-monospace,monospace}
 .bar span{font-size:11px;color:var(--mut);min-height:16px}
 h3{font-size:14px;margin:12px 0 4px;color:var(--mut)}.split{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
 .split span:first-child{overflow-wrap:anywhere}.split span:last-child{text-align:right;flex:none;max-width:60%}
-.limits{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.limits{overflow:hidden;border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
 #status{position:fixed;left:12px;right:12px;bottom:12px;max-width:736px;margin:0 auto;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--acc);color:var(--ink);z-index:5}#status:empty{display:none}body{padding-bottom:72px}
 [hidden]{display:none!important}
+.row2{margin:0 0 10px}.meter{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--acc)}.meter.full i{background:var(--bad)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}.checks label{margin:0;display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ink)}.checks input{width:auto}
 </style></head><body><main>
 <h1>Kite Cloud console</h1>
 <p id="lead">Loading…</p>

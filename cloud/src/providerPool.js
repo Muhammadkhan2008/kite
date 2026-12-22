@@ -14,6 +14,8 @@ const MINUTE = 60 * 1000;
 const COOL_BUSY = MINUTE;
 const COOL_FAILING = 30 * 1000;
 const COOL_REFUSED = 10 * MINUTE;
+/** Longer than any normal answer; then the key counts as failing. */
+const ANSWER_MS = 3 * MINUTE;
 
 /**
  * @typedef {object} Provider
@@ -80,9 +82,10 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 	 * @param {object} body the chat request, without model
 	 * @param {string} modelId
 	 * @param {number} dayStart
+	 * @param {AbortSignal} [signal] ends the request when the user stops it
 	 * @returns {Promise<{data?: any, error?: {status: number, message: string}, providerId?: string}>}
 	 */
-	async function complete(body, modelId, dayStart) {
+	async function complete(body, modelId, dayStart, signal) {
 		let busy = false;
 		for (const provider of await all()) {
 			const model = provider.models.find((item) => item.id === modelId);
@@ -95,7 +98,8 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 			state.active++;
 			state.times.push(now());
 			try {
-				const result = await ask(provider, { ...body, model: model.upstream });
+				const result = await ask(provider, { ...body, model: model.upstream }, signal);
+				if (signal?.aborted) return { providerId: provider.id };
 				if (result.data) return { data: { ...result.data, model: modelId }, providerId: provider.id };
 				if (result.retry) {
 					state.coolUntil = now() + result.retry;
@@ -119,19 +123,22 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 	}
 
 	/** One call to one provider. Says whether the next provider should be tried. */
-	async function ask(provider, body) {
+	async function ask(provider, body, signal) {
+		const timeout = AbortSignal.timeout(ANSWER_MS);
 		let response;
+		let text;
 		try {
 			const key = provider.key ?? (await box.open(provider.keyEnc));
 			response = await send(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
 				method: "POST",
 				headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
 				body: JSON.stringify(body),
+				signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
 			});
+			text = await response.text();
 		} catch {
-			return { retry: COOL_FAILING, reason: "unreachable" };
+			return { retry: COOL_FAILING, reason: timeout.aborted ? "too slow" : "unreachable" };
 		}
-		const text = await response.text().catch(() => "");
 		let data = null;
 		try {
 			data = JSON.parse(text);
@@ -147,7 +154,7 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 			return { retry: COOL_FAILING, reason: `failing (${status})` };
 		}
 		return {
-			error: { status, message: data?.error?.message || `The model provider answered ${status}.` },
+			error: { status, message: redact(data?.error?.message) || `The model provider answered ${status}.` },
 		};
 	}
 
@@ -184,6 +191,13 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		if (!live.has(id)) live.set(id, { active: 0, times: [], coolUntil: 0, reason: "" });
 		return live.get(id);
 	}
+}
+
+/** A provider's error text without key or account ids. */
+function redact(message) {
+	return String(message || "")
+		.replace(/\b(sk|key|org|proj|acct|user)[-_][\w-]{6,}/gi, "…")
+		.slice(0, 500);
 }
 
 function retryAfter(response) {
