@@ -73,7 +73,7 @@ module.exports = [
 		async run(kite) {
 			const { js, dir, uri } = kite;
 			await closeAll(js);
-			const name = "$(touch hacked) it's";
+			const name = "50% off $(touch hacked) it's";
 			await type(kite, `sleep 900 & (echo $!; echo end) > ${dir}/panel.txt`);
 			const [sleeper] = await content(kite, `${dir}/panel.txt`);
 			// The menu of the project in the explorer › Open in Terminal.

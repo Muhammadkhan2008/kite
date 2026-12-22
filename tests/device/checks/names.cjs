@@ -1,6 +1,7 @@
 // Renaming, copying and pasting in the file browser, next to files that must
 // stay what they are.
-const { answer, closeAll } = require("../app.cjs");
+const { answer, closeAll, openFolder } = require("../app.cjs");
+const TEXT = "editorManager.activeFile.session.doc.toString()";
 
 // `data` is the folder of the test projects.
 const TOOLS = `
@@ -145,7 +146,51 @@ module.exports = [
 			return { way, shot };
 		},
 	},
+	{
+		id: "FILES-9",
+		title:
+			"A folder and files with #, % and spaces open, save and follow the disk",
+		async run(kite) {
+			const { js, sh, dir } = kite;
+			await closeAll(js);
+			const name = "C# 50% off";
+			const file = `'${dir}/${name}/My%20File.js'`;
+			sh(`mkdir -p '${dir}/${name}'; echo 'let a = 1;' > ${file}`);
+			await openFolder(kite, name);
+			await js("acode.exec('toggle-sidebar'); await sleep(700); return 1");
+			await js(
+				`(await until(() => ${listed("My%20File.js")}, 10000)).click();
+				await until(() => editorManager.activeFile.filename === "My%20File.js" && ${TEXT}.includes("a = 1"), 10000);
+				editorManager.editor.dispatch({ changes: { from: 0, insert: "// Kite " } });
+				await editorManager.activeFile.save();
+				await sleep(1000);
+				return 1;`,
+			);
+			const saved = sh(`cat ${file}`);
+			sh(`echo 'let a = 2;' > ${file}; echo hi > '${dir}/${name}/new #1.txt'`);
+			const began = Date.now();
+			await js(
+				`return await until(() => ${TEXT}.startsWith("let a = 2;"), 15000)`,
+			);
+			const textAfterMs = Date.now() - began;
+			await js(
+				`if (!$("#sidebar")?.offsetParent) acode.exec("toggle-sidebar");
+				await until(() => ${listed("new #1.txt")}, 15000);
+				return 1;`,
+			);
+			const listAfterMs = Date.now() - began;
+			const shot = kite.shot("unusual-names");
+			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
+			await openFolder(kite, "shop");
+			if (saved !== "// Kite let a = 1;") throw new Error(`saved: ${saved}`);
+			return { saved, textAfterMs, listAfterMs, shot };
+		},
+	},
 ];
+
+function listed(name) {
+	return `$$("#sidebar [data-url]").find((it) => it.offsetParent && it.dataset.name === "${name}")`;
+}
 
 async function rename({ js, uri }, from, to) {
 	await js(

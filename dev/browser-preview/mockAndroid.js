@@ -115,7 +115,7 @@
 		return {
 			name: path === "/" ? "" : path.split("/").pop(),
 			fullPath: node?.dir && path !== "/" ? `${path}/` : path,
-			nativeURL: `file://${path}${node?.dir && path !== "/" ? "/" : ""}`,
+			nativeURL: `file://${path.split("/").map(encodeURIComponent).join("/")}${node?.dir && path !== "/" ? "/" : ""}`,
 			isDirectory: !!node?.dir,
 			isFile: !node?.dir,
 			filesystemName: "root",
@@ -146,9 +146,9 @@
 			}
 			case "getFile":
 			case "getDirectory": {
-				const base = norm(args[0]);
-				const rel = String(args[1] || "");
-				const path = norm(rel.startsWith("/") ? rel : `${base}/${rel}`);
+				const rel = String(args[1] || "").replace(/\/+$/, "");
+				// As on Android: a name is no address, "%20" stays in it.
+				const path = rel.startsWith("/") ? rel : `${norm(args[0])}/${rel}`;
 				const options = args[2] || {};
 				if (!fs.has(path)) {
 					if (!options.create) return fail(1);
