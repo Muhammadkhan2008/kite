@@ -33,6 +33,7 @@ vi.mock("ai/config", () => ({
 		value: mocks.values,
 		activeProvider: () => ({ id: "custom", name: "Custom", baseUrl: "" }),
 		activeModel: () => "model-name",
+		tabModel: () => "small-model",
 		activeBaseUrl: () => mocks.values.baseUrls.custom || "",
 		hasKey: (id) => !!mocks.keys[id],
 		getKey: (id) => mocks.keys[id],

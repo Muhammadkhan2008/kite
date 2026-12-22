@@ -6,6 +6,7 @@ import {
 	replaceRange,
 	selectionOrDocument,
 } from "builtins/editorUtils";
+import { suggestHere } from "cm/aiTab";
 import toast from "components/toast";
 import loader from "dialogs/loader";
 import prompt from "dialogs/prompt";
@@ -58,6 +59,13 @@ export const aiChatCommands = [
 ];
 
 export const aiEditCommands = [
+	{
+		name: "ai-suggest",
+		description: "AI: Suggest code at cursor",
+		bindKey: { win: "Alt-\\", mac: "Alt-\\" },
+		requiresView: true,
+		exec: (view) => suggestHere(view || activeView()),
+	},
 	...Object.entries(EDIT_ACTIONS).map(([id, instruction]) => ({
 		name: `ai-${id}`,
 		description: `AI: ${capitalize(id)} selection`,

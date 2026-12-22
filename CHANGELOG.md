@@ -52,6 +52,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Internal storage is in the file browser on Android 11 and newer** and opens with one tap, without Android's folder picker. SD cards too. Without "All files access", a tap asks for it.
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 - A swipe right after opening a file is kept. The text jumped back to where you were last time.
+- **Save works again right after a save that failed.** After "no space left", Kite was still busy with its own copy and ignored the next Save without a word. What you type during a slow save is saved too when you press Save again.
+- **Kite no longer keeps the processor busy while it waits.** The turning circle of a "Loading" box kept a processor core more than half busy, and one of them went on turning, unseen, for as long as Kite was open.
 - Saving a large file no longer warns that somebody else changed it: Kite took its own save for a change.
 
 ### Renaming, copying and moving
@@ -62,6 +64,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - New project: with a name that was taken, "Loading..." stayed for good and the Back key was dead. The next free name is now proposed.
 - A new file or folder with a name that is taken says so. A folder tapped twice opens once.
 - Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
+
+### AI Tab (new)
+- **The AI suggests the next lines while you type**, in grey at the cursor. Tab takes them, on the keyboard or in the row of keys above it, and so does a tap on the grey text. Go on typing and it goes away.
+- It is off at first: turn it on in **Settings › AI Agent › AI Tab**, where you can also pick a small, fast model for it. It works with your own provider. On Kite Cloud it only answers when you ask, with **AI: Suggest code at cursor**, so typing does not use up your limit.
+- Files with secrets, such as `.env`, are never sent.
 
 ### Project rules
 - **The agent follows your project's own rules.** Put them in `AGENTS.md` in the project's folder, and the agent and Ask read them before every task. `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` and `.cursor/rules` work too, so a project from Cursor or Claude Code keeps its rules.

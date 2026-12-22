@@ -33,6 +33,7 @@ export default function aiSettings() {
 	const categories = {
 		byok: "Bring your own key",
 		agent: "Agent",
+		tab: "AI Tab",
 		generation: "Generation",
 		cloud: "Cloud",
 	};
@@ -133,6 +134,23 @@ export default function aiSettings() {
 		},
 		...bridgeItems(categories.agent),
 		{
+			key: "tabComplete",
+			text: "Suggest code while typing (AI Tab)",
+			info: provider.cloud
+				? 'With Kite Cloud only on request, so your daily limit lasts: use "AI: Suggest code at cursor" or Alt+\\'
+				: "Grey text at the cursor: take it with Tab or a tap. Sends the open file to your provider when you pause, and each suggestion costs one request",
+			checkbox: values.tabComplete,
+			category: categories.tab,
+		},
+		{
+			key: "tabModel",
+			text: "Model for suggestions",
+			value: aiConfig.tabModel(),
+			info: "A small, fast model works best",
+			chevron: true,
+			category: categories.tab,
+		},
+		{
 			key: "includeFileContext",
 			text: "Send open file / selection as context",
 			checkbox: values.includeFileContext,
@@ -212,6 +230,7 @@ export default function aiSettings() {
 			case "enabled":
 			case "includeFileContext":
 			case "projectRules":
+			case "tabComplete":
 			case "systemPrompt":
 			case "permissionMode":
 			case "agentInstructions":
@@ -248,6 +267,10 @@ export default function aiSettings() {
 
 			case "model":
 				if (await pickModel()) reopen();
+				break;
+
+			case "tabModel":
+				if (await pickModel("tabModels", aiConfig.tabModel())) reopen();
 				break;
 
 			case "baseUrl": {
@@ -319,9 +342,14 @@ const CUSTOM = "__custom__";
 /**
  * Lets the user pick a model for the active provider. Long lists get a
  * search entry and, on OpenRouter, a "free only" filter.
+ * @param {"models"|"tabModels"} [field] what the model is for
+ * @param {string} [current]
  * @returns {Promise<boolean>} true when the model changed
  */
-export async function pickModel() {
+export async function pickModel(
+	field = "models",
+	current = aiConfig.activeModel(),
+) {
 	const provider = aiConfig.activeProvider();
 	const all = await providerModels(provider);
 	let shown = all;
@@ -338,7 +366,7 @@ export async function pickModel() {
 			return false;
 		}
 		let model = await select("Model", options, {
-			default: aiConfig.activeModel(),
+			default: current,
 		});
 		if (model === SEARCH) {
 			const query = (await prompt("Search models", "", "text"))?.trim();
@@ -358,11 +386,11 @@ export async function pickModel() {
 			continue;
 		}
 		if (model === CUSTOM) {
-			model = await prompt("Model id", aiConfig.activeModel(), "text");
+			model = await prompt("Model id", current, "text");
 		}
 		if (!model?.trim()) return false;
 		await aiConfig.update({
-			models: { ...aiConfig.value.models, [provider.id]: model.trim() },
+			[field]: { ...aiConfig.value[field], [provider.id]: model.trim() },
 		});
 		toast(`Model: ${model.trim()}`);
 		return true;

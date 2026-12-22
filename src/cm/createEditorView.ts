@@ -1,6 +1,7 @@
 import { CanvasView, type CanvasViewConfig } from "@acode.app/canvas-view";
 import type { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import dropMovedWidgets from "./dropMovedWidgets";
 
 /**
  * The editor renderers Kite can create. "dom" is CodeMirror's own
@@ -53,11 +54,9 @@ export default function createEditorView({
 }: CreateEditorViewOptions): EditorView {
 	if (canvas) {
 		// `view instanceof EditorView` holds for canvas views too.
-		return new CanvasView({
-			...canvas,
-			state,
-			parent,
-		}) as unknown as EditorView;
+		const view = new CanvasView({ ...canvas, state, parent });
+		dropMovedWidgets(view);
+		return view as unknown as EditorView;
 	}
 	return new EditorView({ state, parent });
 }

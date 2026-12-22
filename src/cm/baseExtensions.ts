@@ -28,6 +28,7 @@ import {
 	rectangularSelection,
 	tooltips,
 } from "@codemirror/view";
+import aiTab from "./aiTab";
 import indentationFolding from "./indentationFolding";
 import { canvasSyntaxWorker } from "./syntaxWorkerClient";
 
@@ -125,6 +126,7 @@ export default function createBaseExtensions(
 	}
 	extensions.push(
 		Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
+		aiTab(),
 	);
 	extensions.push(
 		keymap.of([

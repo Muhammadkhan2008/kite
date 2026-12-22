@@ -24,11 +24,14 @@ import learner from "./quirks";
  * @param {object} options
  * @param {ChatMessage[]} options.messages
  * @param {string} [options.rules] of the project, added to the system prompt
+ * @param {string} [options.system] instead of the user's system prompt
+ * @param {string} [options.model] instead of the active model
+ * @param {{temperature?: number, maxTokens?: number}} [options.settings]
  * @param {(chunk: string, full: string) => void} [options.onToken]
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<string>} the full reply
  */
-export default async function chat({ messages, rules, onToken, signal }) {
+export default async function chat({ onToken, signal, ...question }) {
 	const provider = aiConfig.activeProvider();
 	if (!aiConfig.isReady()) {
 		throw new Error(
@@ -38,7 +41,7 @@ export default async function chat({ messages, rules, onToken, signal }) {
 
 	const extra = cloudRequest(provider, signal);
 	try {
-		const answer = await request({ messages, rules, signal, provider, extra });
+		const answer = await request({ ...question, signal, provider, extra });
 		return await read({ ...answer, provider, onToken });
 	} finally {
 		extra.end();
@@ -49,17 +52,25 @@ export default async function chat({ messages, rules, onToken, signal }) {
  * Sends it again after a short rate limit, with fewer tokens, or in the way
  * the provider asked for.
  */
-async function request({ messages, rules, signal, provider, extra }) {
-	const model = aiConfig.activeModel();
+async function request({
+	messages,
+	rules,
+	system = aiConfig.value.systemPrompt,
+	model = aiConfig.activeModel(),
+	settings,
+	signal,
+	provider,
+	extra,
+}) {
 	const baseUrl = aiConfig.activeBaseUrl();
-	const { systemPrompt, temperature } = aiConfig.value;
+	const { temperature, ...limits } = { ...aiConfig.value, ...settings };
 	const server = learner(provider, baseUrl, model, hasPictures(messages));
-	let { maxTokens } = aiConfig.value;
+	let { maxTokens } = limits;
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const { url, headers, body, format } = buildRequest({
 			provider,
 			quirks: server.quirks,
-			system: [systemPrompt, rules].filter(Boolean).join("\n\n"),
+			system: [system, rules].filter(Boolean).join("\n\n"),
 			messages: messages.filter((message) => message.role !== "system"),
 			tools: [],
 			settings: { temperature, maxTokens },

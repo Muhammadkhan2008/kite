@@ -155,6 +155,50 @@ module.exports = [
 		},
 	},
 	{
+		id: "TAB-1",
+		title: "The AI suggests code in the editor and a tap takes it",
+		async run(kite) {
+			const { js, uri, provider } = kite;
+			await settings(kite, `${HOST}/v1`);
+			await closeAll(js);
+			await js(
+				`acode.require("settings").value.ai.tabComplete = true;
+				await acode.require("fs")(data).createFile("tab.js", "function total(list) {\\n  let\\n}\\n");
+				await acode.require("openFile")(data + "/tab.js", { render: true });
+				await until(() => editorManager.activeFile.name === "tab.js" && editorManager.activeFile.loaded, 20000);
+				return 1`,
+				`${uri}/shop`,
+			);
+			provider.play([
+				{ text: "<insert>sum = 0;\n  return sum;</insert>" },
+				{ text: "<insert></insert>" },
+			]);
+			try {
+				await js(
+					`const view = editorManager.editor;
+					view.focus();
+					const at = view.state.doc.line(2).to;
+					view.dispatch({ changes: { from: at, insert: " " }, selection: { anchor: at + 1 }, userEvent: "input.type" });
+					await until(() => $(".cm-ai-ghost"), 20000);
+					return 1`,
+				);
+				const shot = kite.shot("ai-tab");
+				const before = await js("editorManager.editor.state.doc.toString()");
+				await kite.tap(".cm-ai-ghost");
+				const after = await js("editorManager.editor.state.doc.toString()");
+				const want =
+					"function total(list) {\n  let sum = 0;\n  return sum;\n}\n";
+				if (before.includes("sum") || after !== want)
+					throw new Error(JSON.stringify({ before, after }));
+				return { after, shot };
+			} finally {
+				await js(
+					'acode.require("settings").value.ai.tabComplete = false; await acode.exec("save"); return 1',
+				);
+			}
+		},
+	},
+	{
 		id: "WEB-1",
 		title: "The hidden browser opens a page, answers and closes",
 		async run({ js }) {

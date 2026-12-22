@@ -2,6 +2,9 @@ export const DEFAULT_AI_SETTINGS = {
 	enabled: true,
 	provider: "openai",
 	models: {},
+	/** Suggestions while typing: off, because every one costs a request. */
+	tabComplete: false,
+	tabModels: {},
 	baseUrls: {},
 	temperature: 0.2,
 	maxTokens: 4096,

@@ -20,6 +20,7 @@ export default {
 	hasKey,
 	activeProvider,
 	activeModel,
+	tabModel,
 	activeBaseUrl,
 	baseUrlOf,
 	isReady,
@@ -85,6 +86,11 @@ function activeModel() {
 	if (provider.cloud)
 		return cloud.chosenModel(getAiSettings().models[provider.id]);
 	return getAiSettings().models[provider.id] || provider.defaultModel;
+}
+
+/** The model that suggests code while typing. */
+function tabModel() {
+	return getAiSettings().tabModels[activeProvider().id] || activeModel();
 }
 
 function activeBaseUrl() {
