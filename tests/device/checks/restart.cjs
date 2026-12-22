@@ -1,5 +1,6 @@
 // What survives when Android ends the app.
 const { closeAll } = require("../app.cjs");
+const { editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 
 module.exports = [
@@ -60,6 +61,18 @@ module.exports = [
 			const signedIn = provider.requests.at(-1).key;
 			if (!signedIn) throw new Error("the request had no key");
 			return { requestHadTheKey: true };
+		},
+	},
+	{
+		id: "LIFE-3",
+		title: "An installed theme is still used after the restart",
+		async run(kite) {
+			const { js } = kite;
+			const theme = await js("acode.require('settings').value.editorTheme");
+			const background = await editorColor(js);
+			if (theme !== "kite-matcha" || background !== "rgb(26, 32, 27)")
+				throw new Error(JSON.stringify({ theme, background }));
+			return { theme, background, shot: kite.shot("matcha-after-restart") };
 		},
 	},
 ];

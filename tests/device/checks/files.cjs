@@ -129,11 +129,11 @@ module.exports = [
 			for (const folder of ["one", "two"])
 				sh(`echo '// in ${folder}' > ${dir}/shop/${folder}/file-24.js`);
 			await kite.sleep(1500);
-			// The index of names is made when the folder is opened.
-			await js(
-				"const { url } = addedFolder[0]; addedFolder[0].remove(); await acode.require('openfolder')(url, { name: 'shop' }); await sleep(3000); return 1",
-			);
-			const rows = await find(js, "file-24");
+			// Kite did not make them, and their folders were never opened in it.
+			await kite.sleep(5000);
+			await find(js, "file-24");
+			await kite.sleep(2500);
+			const rows = await js("$$('#hints li').map((it) => it.innerText)");
 			const shot = kite.shot("same-names");
 			const opened = await js(
 				`const row = $$("#hints li").find((it) => it.innerText.includes("two"));
