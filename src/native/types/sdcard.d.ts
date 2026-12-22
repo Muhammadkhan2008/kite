@@ -311,6 +311,18 @@ interface SDcard {
 	): {
 		unwatch: () => void;
 	};
+	/**
+	 * Listens for entries added, removed or written in a folder
+	 * @param folder Folder url
+	 * @param listener Gets the names that changed
+	 */
+	watchFolder(
+		folder: string,
+		listener: (names: string[]) => void,
+		onFail: (error: string) => void,
+	): {
+		unwatch: () => void;
+	};
 	workspaceScan(
 		options: any,
 		onEvent: (event: WorkspaceEvent) => void,

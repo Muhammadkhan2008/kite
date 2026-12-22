@@ -16,13 +16,20 @@ Object.defineProperty(checkFiles, "check", {
 	},
 });
 
-export default async function checkFiles() {
+/** Looks at some files only and reloads the ones without unsaved edits. */
+checkFiles.quietly = (files) => checkFiles({ only: files, quiet: true });
+
+/**
+ * @param {{only?: EditorFile[], quiet?: boolean}} [options] `quiet` reloads
+ * changed files without asking; used while an agent or a command works.
+ */
+export default async function checkFiles({ only, quiet } = {}) {
 	if (!window.editorManager) return;
 	if (checkFileEnabled === false) {
 		checkFileEnabled = true;
 		return;
 	}
-	const files = editorManager.files;
+	const files = only || editorManager.files;
 	// @ts-check
 	/** @type {{ editor: import('@codemirror/view').EditorView }} */
 	const { editor } = editorManager;
@@ -54,6 +61,8 @@ export default async function checkFiles() {
 			const exists = fs.exists ? await fs.exists() : true;
 			if (!file.tab) return;
 
+			// Git and editors replace a file by removing it first.
+			if (!exists && quiet) return;
 			if (!exists && !file.readOnly) {
 				file.isUnsaved = true;
 				file.uri = null;
@@ -124,15 +133,18 @@ export default async function checkFiles() {
 
 			if (!currentDoc?.eq?.(diskDoc)) {
 				try {
-					const confirmation = await confirm(
-						strings.warning,
-						file.filename + strings["file changed"],
-					);
+					const confirmation =
+						quiet ||
+						(await confirm(
+							strings.warning,
+							file.filename + strings["file changed"],
+						));
 
 					if (!confirmation || !file.tab) return;
 
+					const shown = editorManager.activeFile === file;
 					const cursorPos = editor.getCursorPosition();
-					editorManager.getFile(file.id, "id")?.makeActive();
+					if (!quiet) editorManager.getFile(file.id, "id")?.makeActive();
 
 					file.markChanged = false;
 					try {
@@ -142,7 +154,9 @@ export default async function checkFiles() {
 						file.markChanged = true;
 					}
 					await file.flushCacheWrite();
-					editor.gotoLine(cursorPos.row, cursorPos.column);
+					if (shown || !quiet) {
+						editor.gotoLine(cursorPos.row, cursorPos.column);
+					}
 				} catch (error) {
 					// ignore
 				}
@@ -152,7 +166,7 @@ export default async function checkFiles() {
 		}
 	}
 
-	if (!editorManager.activeFile) {
+	if (!quiet && !editorManager.activeFile) {
 		app.focus();
 	}
 }

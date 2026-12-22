@@ -31,6 +31,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -60,6 +62,7 @@ public class SDcard extends Service {
   private DocumentFile originalRootFile;
   private Callback activityResultCallback;
   private HashMap<String, MyFileObserver> fileObservers = new HashMap();
+  private final Map<String, FolderObserver> folderObservers = new ConcurrentHashMap<>();
   private WorkspaceIndex workspaceIndex;
 
   public void initialize(BridgeContext bridgeContext) {
@@ -161,6 +164,12 @@ public class SDcard extends Service {
       case "watch file":
         watchFile(arg1, arg2, callback);
         break;
+      case "watch folder":
+        watchFolder(arg1, arg2, callback);
+        break;
+      case "unwatch folder":
+        unwatchFolder(arg1);
+        break;
       case "unwatch file":
         unwatchFile(arg1);
         break;
@@ -250,6 +259,22 @@ public class SDcard extends Service {
         }
       }
     );
+  }
+
+  private void watchFolder(String folderUri, String id, Callback listener) {
+    File folder = new File(Uri.parse(folderUri).getPath());
+    if (!folder.isDirectory()) {
+      listener.error("Folder not found");
+      return;
+    }
+    FolderObserver observer = new FolderObserver(folder, listener);
+    folderObservers.put(id, observer);
+    observer.startWatching();
+  }
+
+  private void unwatchFolder(String id) {
+    FolderObserver observer = folderObservers.remove(id);
+    if (observer != null) observer.stop();
   }
 
   private void unwatchFile(String id) {

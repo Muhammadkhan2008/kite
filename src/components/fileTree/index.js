@@ -38,6 +38,7 @@ export default class FileTree {
 		// Bumped on every load and on destroy so a slow load that finishes
 		// late can tell it's stale and skip rendering.
 		this.generation = 0;
+		this.unwatch = null;
 	}
 
 	/**
@@ -66,8 +67,41 @@ export default class FileTree {
 			} else {
 				this.renderWithFragment();
 			}
+			this.unwatch?.();
+			this.unwatch = this.options.watch?.(url, () => this.sync()) || null;
 		} finally {
 			this.isLoading = false;
+		}
+	}
+
+	/**
+	 * Shows what was added to or removed from the folder on disk. Nothing else
+	 * moves: open folders stay open and the scroll position stays.
+	 */
+	async sync() {
+		if (this.isLoading || !this.currentUrl) return;
+		const { generation } = this;
+		const found = await this.options
+			.getEntries(this.currentUrl)
+			.catch(() => null);
+		if (!found || this.isLoading || generation !== this.generation) return;
+		const kinds = new Map(
+			found.map((entry) => [entry.url, Boolean(entry.isDirectory)]),
+		);
+		const known = new Set(this.entries.map((entry) => entry.url));
+		const removed = this.entries.filter(
+			(entry) => kinds.get(entry.url) !== Boolean(entry.isDirectory),
+		);
+		for (const { url } of removed) {
+			this.removeEntry(url);
+			known.delete(url);
+		}
+		const added = found.filter((entry) => !known.has(entry.url));
+		for (const { name, url, isDirectory } of added) {
+			this.appendEntry(name, url, isDirectory);
+		}
+		if (added.length || removed.length) {
+			this.options.onSync?.(this.currentUrl, added, removed);
 		}
 	}
 
@@ -348,6 +382,8 @@ export default class FileTree {
 	 */
 	destroy() {
 		this.generation++;
+		this.unwatch?.();
+		this.unwatch = null;
 		this.clear();
 		this.container.classList.remove("file-tree");
 	}

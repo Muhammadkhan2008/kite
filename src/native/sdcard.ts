@@ -156,6 +156,20 @@ const api = {
 			},
 		};
 	},
+	/** Calls `listener` with the names that changed in the folder. */
+	watchFolder(
+		folder: string,
+		listener: (names: string[]) => void,
+		onFail: NativeCallback,
+	) {
+		const id = `${Date.now()}-${Math.random()}`;
+		exec(listener, onFail, "watch folder", [folder, id]);
+		return {
+			unwatch() {
+				exec(null, null, "unwatch folder", [id]);
+			},
+		};
+	},
 	listEncodings(onSuccess: NativeCallback, onFail: NativeCallback) {
 		exec(onSuccess, onFail, "list encodings", []);
 	},

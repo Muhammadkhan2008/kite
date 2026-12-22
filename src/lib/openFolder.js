@@ -29,6 +29,7 @@ import openFile from "./openFile";
 import platform from "./platform";
 import recents from "./recents";
 import appSettings from "./settings";
+import watchFolder from "./watchFolder";
 
 const isTermuxSafUri = (value = "") =>
 	value.startsWith("content://com.termux.documents/tree/");
@@ -379,6 +380,12 @@ async function expandList($list) {
 
 		fileTree = new FileTree($ul, {
 			getEntries: (dirUrl) => fsOperation(dirUrl).lsDir(),
+			watch: watchFolder,
+			onSync(folderUrl, added, removed) {
+				if (!openFolder.find(url)?.listFiles) return;
+				for (const entry of removed) FileList.remove(entry.url);
+				for (const entry of added) FileList.append(folderUrl, entry.url);
+			},
 			expandedState: listState,
 			onExpandedChange: (folderUrl, isExpanded) => {
 				if (saveState) listState[folderUrl] = isExpanded;
