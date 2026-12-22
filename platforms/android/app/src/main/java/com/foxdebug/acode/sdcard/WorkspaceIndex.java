@@ -2029,6 +2029,8 @@ class WorkspaceIndex {
   private static class DB extends SQLiteOpenHelper {
     DB(Context context) {
       super(context, "acode_workspace_index.db", null, DB_VERSION);
+      // Find file and search keep answering while a folder is scanned.
+      setWriteAheadLoggingEnabled(true);
     }
 
     @Override

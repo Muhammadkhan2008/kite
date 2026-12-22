@@ -28,6 +28,12 @@ export default async function findFile() {
 	files.on("add-file", onAddFile);
 	files.on("remove-file", onRemoveFile);
 
+	const $input = document.querySelector("#palette input");
+	void fileIndex.refreshStale(nativeRoots()).then((changed) => {
+		if (changed && $input?.isConnected)
+			$input.dispatchEvent(new Event("input"));
+	});
+
 	/**
 	 * Generates hint for inputhints
 	 * @param {HintModification} hints Hint modification object
@@ -57,14 +63,11 @@ export default async function findFile() {
 			list.push(hintItem(file));
 		});
 
-		const nativeRoots = addedFolder
-			.filter(({ listFiles }) => listFiles)
-			.map(({ url }) => url)
-			.filter((url) => fileIndex.supports(url));
-		if (nativeRoots.length) {
+		const roots = nativeRoots();
+		if (roots.length) {
 			try {
 				const { entries = [] } = await fileIndex.query({
-					roots: nativeRoots,
+					roots,
 					text: query,
 					limit: 300,
 				});
@@ -84,6 +87,14 @@ export default async function findFile() {
 		if (!value) return;
 		openFile(value);
 	}
+}
+
+/** The open folders whose file names the phone keeps in an index. */
+function nativeRoots() {
+	return addedFolder
+		.filter(({ listFiles }) => listFiles)
+		.map(({ url }) => url)
+		.filter((url) => fileIndex.supports(url));
 }
 
 function matchesQuery(query, ...values) {

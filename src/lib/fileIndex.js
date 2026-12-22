@@ -4,6 +4,9 @@ import settings from "./settings";
 const pendingScans = new Map();
 const scanIdsByRoot = new Map();
 const listeners = new Set();
+/** How and when each root was last scanned, and how long that took. */
+const lastScans = new Map();
+const STALE_AFTER = 5000;
 
 /**
  * Whether a URL can be indexed by the platform native workspace index.
@@ -37,6 +40,7 @@ export function scan(root, options = {}) {
 	}
 
 	cancelRootScan(rootUrl);
+	const began = Date.now();
 	const id = `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 	scanIdsByRoot.set(rootUrl, id);
 
@@ -60,6 +64,11 @@ export function scan(root, options = {}) {
 				switch (event?.type || event?.action) {
 					case "done":
 						clearScanId(rootUrl, id);
+						lastScans.set(rootUrl, {
+							root: { url: rootUrl, title },
+							at: Date.now(),
+							took: Date.now() - began,
+						});
 						resolve(event);
 						break;
 					case "cancelled":
@@ -87,6 +96,24 @@ export function scan(root, options = {}) {
 	promise.id = id;
 	promise.cancel = () => cancel(id);
 	return promise;
+}
+
+/**
+ * Scans again the roots whose index may miss what a terminal, an agent or
+ * another app created since. A folder that takes long is scanned less often.
+ * @param {string[]} roots
+ * @returns {Promise<boolean>} whether something was scanned again
+ */
+export async function refreshStale(roots = []) {
+	const stale = roots.filter((url) => {
+		const last = lastScans.get(url);
+		if (!last || pendingScans.has(url)) return false;
+		return Date.now() - last.at > Math.max(STALE_AFTER, last.took * 20);
+	});
+	const done = await Promise.allSettled(
+		stale.map((url) => scan(lastScans.get(url).root)),
+	);
+	return done.some(({ value }) => (value?.type || value?.action) === "done");
 }
 
 /**
@@ -221,7 +248,10 @@ export function markDirty(urls) {
  * @param {string[]} roots
  */
 export function clear(roots = []) {
-	roots.forEach(cancelRootScan);
+	for (const root of roots) {
+		cancelRootScan(root);
+		lastScans.delete(root);
+	}
 	return callNative("workspaceClear", [roots]);
 }
 
@@ -284,6 +314,7 @@ function normalizeError(error) {
 const fileIndex = {
 	supports,
 	scan,
+	refreshStale,
 	update,
 	query,
 	search,

@@ -22,6 +22,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Files and folders that a terminal, an agent or Git adds, renames or removes show up by themselves.
 - An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.
 - A folder you open shows its files at once. After a restart it is open or closed as you left it.
+- Find file and Search in files know files that a terminal or an agent just made, also in folders you never opened.
 
 ### Works with nearly any AI provider
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
@@ -61,6 +62,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - About has a **Privacy** page and the **open-source licences**.
 
 ### Terminal
+- Closing the question Node.js or browser preview runs nothing. It used to open the preview.
 - The first command in a new panel no longer loses the project folder.
 - If the shell never connects, Kite says that nothing was run instead of losing the command.
 - A tab that is closing says so. A shell the terminal server forgot, but that still runs, is no longer reported as stopped.

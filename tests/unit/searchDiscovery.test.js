@@ -22,11 +22,12 @@ function setup() {
 		toRegex: () => /needle/g,
 		searchVersion: 1,
 		pendingDiscoveryVersion: null,
-		waitForFileList: () => ready,
+		waitForFileList: vi.fn(() => ready),
+		fileIndex: { refreshStale: vi.fn(async () => false) },
 		addEvents: vi.fn(),
 		files: vi.fn(() => [{ url: "github://test/a.js" }]),
 		helpers: { isBinary: () => false },
-		addedFolder: [],
+		addedFolder: [{ url: "file:///sdcard/shop" }],
 		editorManager: { files: [] },
 		searchResult: { setGhostText() {} },
 		strings: {},
@@ -66,6 +67,12 @@ it("waits for discovery before subscribing or taking the search snapshot", async
 	expect(context.addEvents).not.toHaveBeenCalled();
 	expect(context.files).not.toHaveBeenCalled();
 	expect(context.$indexStatus.value).toBe("Scanning project files...");
+	// An old index is scanned again first, so the wait covers that scan too.
+	const { refreshStale } = context.fileIndex;
+	expect([...refreshStale.mock.calls[0][0]]).toEqual(["file:///sdcard/shop"]);
+	expect(refreshStale.mock.invocationCallOrder[0]).toBeLessThan(
+		context.waitForFileList.mock.invocationCallOrder[0],
+	);
 	resolve();
 	await pending;
 	expect(context.addEvents).toHaveBeenCalledTimes(1);

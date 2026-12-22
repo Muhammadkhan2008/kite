@@ -703,6 +703,7 @@ async function searchAll() {
 	}
 
 	const version = searchVersion;
+	void fileIndex.refreshStale(addedFolder.map(({ url }) => url));
 	await waitForFileListIfReady(version);
 	if (version !== searchVersion) return;
 
