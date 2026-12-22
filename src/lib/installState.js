@@ -64,30 +64,20 @@ export default class InstallState {
 			return state;
 		} catch (e) {
 			console.error(e);
+			throw e;
 		}
 	}
 
 	/**
-	 *
+	 * Notes a file of the version that is being installed.
 	 * @param {string} url
 	 * @param {ArrayBuffer | string} content
-	 * @param {boolean} isString
-	 * @returns
 	 */
-	async isUpdated(url, content) {
-		url = url.toLowerCase();
-		const current = this.store[url];
-		const update =
+	async record(url, content) {
+		this.updatedStore[url.toLowerCase()] =
 			typeof content === "string"
 				? await checksumText(content)
 				: await checksum(content);
-		this.updatedStore[url] = update;
-
-		if (current === update) {
-			return false;
-		} else {
-			return true;
-		}
 	}
 
 	/**

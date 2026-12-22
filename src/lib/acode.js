@@ -679,19 +679,11 @@ class Kite {
 													});
 											}
 										})
-										.then(() => {
-											import("lib/installPlugin").then(
-												({ default: installPlugin }) => {
-													installPlugin(
-														pluginId,
-														remotePlugin.name,
-														purchaseToken,
-													).then(() => {
-														resolve();
-													});
-												},
-											);
-										});
+										.then(() => import("lib/installPlugin"))
+										.then(({ default: installPlugin }) =>
+											installPlugin(pluginId, remotePlugin.name, purchaseToken),
+										)
+										.then(() => resolve(), reject);
 
 									async function onpurchase(e) {
 										const purchase = await getPurchase(product.productId);

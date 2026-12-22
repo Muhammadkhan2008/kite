@@ -140,13 +140,20 @@ async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 			"./installState": {
 				new: async () => ({
 					exists: () => false,
-					isUpdated: async () => true,
+					record: async () => {},
 					save: async () => {},
 					clear: async () => {},
 				}),
 			},
-			"./loadPlugins": { loadPluginWithTimeout: loaded },
+			"./loadPlugins": {
+				loadPluginWithTimeout: loaded,
+				LOADED_PLUGINS: new Set(),
+			},
 			"./platform": platform,
+			"./unzip": loadSourceModule("src/lib/unzip.js", {
+				fileSystem: fsOperation,
+				"utils/Url": { join },
+			}),
 		},
 		{
 			PLUGIN_DIR: "file:///plugins",
