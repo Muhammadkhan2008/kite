@@ -75,6 +75,7 @@ module.exports = [
 				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 				const editMs = Math.round(performance.now() - typing);
 				await sleep(500);
+				view.scrollDOM.dispatchEvent(new Event("touchstart", { bubbles: true }));
 				view.scrollDOM.scrollTop = view.scrollDOM.scrollHeight;
 				await sleep(1200);
 				const last = view.contentDOM.innerText.trim().split("\\n").slice(-3);
@@ -89,6 +90,42 @@ module.exports = [
 			if (!times.shown || after !== before + 11)
 				throw new Error(JSON.stringify({ times, before, after }));
 			return { ...times, before, after, shot };
+		},
+	},
+	{
+		id: "SCROLL-1",
+		title: "A swipe right after opening a file is not undone",
+		async run({ js }) {
+			const rows = await js(
+				`const Tab = acode.require("editorFile");
+				const text = Array.from({ length: 5000 }, (it, i) => "const item" + i + " = 1;").join("\\n");
+				const long = new Tab("long.js", { text, render: true });
+				await sleep(800);
+				const other = new Tab("other.js", { text: "1", render: true });
+				const rows = [];
+				for (const wait of [0, 60, 100]) {
+					other.makeActive();
+					await sleep(900);
+					long.makeActive();
+					await sleep(wait);
+					const box = editorManager.editor.scrollDOM;
+					box.dispatchEvent(new Event("touchstart", { bubbles: true }));
+					box.scrollTop += 5000;
+					const put = Math.round(box.scrollTop);
+					await sleep(900);
+					rows.push({ wait, put, stays: Math.round(box.scrollTop) });
+					box.scrollTop = 0;
+					await sleep(600);
+				}
+				await long.remove(true);
+				await other.remove(true);
+				return rows;`,
+			);
+			if (
+				rows.some(({ put, stays }) => put < 1000 || Math.abs(put - stays) > 2)
+			)
+				throw new Error(JSON.stringify(rows));
+			return rows;
 		},
 	},
 	{
@@ -185,16 +222,16 @@ module.exports = [
 				return $$(".sc-file .sc-open").map((it) => it.title);`,
 			);
 			const shots = [kite.shot("git-changes")];
-			await js(
+			const committed = await js(
 				`$('.source-control [title="Stage: all"]').click();
 				await until(() => $$(".sc-group-head").some((it) => /staged/i.test(it.innerText) && !/un/i.test(it.innerText)), 30000);
 				const box = $(".sc-message");
 				box.value = "Add a line"; box.dispatchEvent(new Event("input", { bubbles: true }));
 				await sleep(300);
 				$(".sc-primary").click();
-				await until(() => !$(".sc-file"), 40000);
-				return 1;`,
+				return await until(() => !$(".sc-file"), 40000).then(() => true, () => false);`,
 			);
+			if (!committed) throw new Error(`no commit: ${setup.join(" | ")}`);
 			shots.push(kite.shot("git-committed"));
 			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
 			sh(`rm ${dir}/git.txt`);

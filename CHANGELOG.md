@@ -51,6 +51,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Android 13 and newer: folders in the phone's storage open in the explorer again.** "All files access" was not looked at, so the folder stayed empty with "An error occurred". When access is missing, Kite now says which switch to turn on.
 - **Internal storage is in the file browser on Android 11 and newer** and opens with one tap, without Android's folder picker. SD cards too. Without "All files access", a tap asks for it.
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
+- A swipe right after opening a file is kept. The text jumped back to where you were last time.
 
 ### Works with nearly any AI provider
 - **Claude costs less in long tasks.** Kite marks what Claude already read, so with your own Anthropic key each further step reads it from Claude's cache instead of paying for it in full again. A server that does not know the marks is asked without them.

@@ -2166,7 +2166,7 @@ async function EditorManager($header, $body) {
 			if (!scroller) return false;
 
 			if (row === Number.POSITIVE_INFINITY) {
-				clearScrollbarScrollLock();
+				forgetSavedScroll();
 				scroller.scrollTop = Math.max(
 					scroller.scrollHeight - scroller.clientHeight,
 					0,
@@ -2486,7 +2486,7 @@ async function EditorManager($header, $body) {
 						if (!scroller) return false;
 
 						if (row === Number.POSITIVE_INFINITY) {
-							clearScrollbarScrollLock();
+							forgetSavedScroll();
 							scroller.scrollTop = Math.max(
 								scroller.scrollHeight - scroller.clientHeight,
 								0,
@@ -3769,8 +3769,7 @@ async function EditorManager($header, $body) {
 			const head = Math.max(0, Math.min(Number(to) || 0, length));
 
 			if (targetEditor === editor) {
-				cancelPendingScrollRestore();
-				clearScrollbarScrollLock();
+				forgetSavedScroll();
 			}
 
 			targetEditor.dispatch({
@@ -4656,13 +4655,13 @@ async function EditorManager($header, $body) {
 		}
 
 		scroller?.addEventListener("scroll", handleEditorScroll, { passive: true });
-		scroller?.addEventListener("pointerdown", clearScrollbarScrollLock, {
+		scroller?.addEventListener("pointerdown", forgetSavedScroll, {
 			passive: true,
 		});
-		scroller?.addEventListener("touchstart", clearScrollbarScrollLock, {
+		scroller?.addEventListener("touchstart", forgetSavedScroll, {
 			passive: true,
 		});
-		scroller?.addEventListener("wheel", clearScrollbarScrollLock, {
+		scroller?.addEventListener("wheel", forgetSavedScroll, {
 			passive: true,
 		});
 		syncScrollUi();
@@ -4802,9 +4801,9 @@ async function EditorManager($header, $body) {
 
 		pane.cleanupEditorListeners = () => {
 			scroller?.removeEventListener("scroll", handleEditorScroll);
-			scroller?.removeEventListener("pointerdown", clearScrollbarScrollLock);
-			scroller?.removeEventListener("touchstart", clearScrollbarScrollLock);
-			scroller?.removeEventListener("wheel", clearScrollbarScrollLock);
+			scroller?.removeEventListener("pointerdown", forgetSavedScroll);
+			scroller?.removeEventListener("touchstart", forgetSavedScroll);
+			scroller?.removeEventListener("wheel", forgetSavedScroll);
 			contentDOM.removeEventListener("focus", handleContentFocus);
 			contentDOM.removeEventListener("blur", handleContentBlur);
 			contentDOM.removeEventListener("keydown", handleContentKeydown);
@@ -4891,6 +4890,12 @@ async function EditorManager($header, $body) {
 		scrollbarScrollLockUntil = Date.now() + duration;
 		if (typeof top === "number") scrollbarScrollLockTop = top;
 		if (typeof left === "number") scrollbarScrollLockLeft = left;
+	}
+
+	/** Someone scrolls: the position from the last visit must not come back. */
+	function forgetSavedScroll() {
+		cancelPendingScrollRestore();
+		clearScrollbarScrollLock();
 	}
 
 	function clearScrollbarScrollLock() {
