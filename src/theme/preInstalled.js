@@ -231,7 +231,6 @@ light.preferredEditorTheme = getSystemEditorTheme(false);
 light.preferredTerminalTheme = "light";
 
 const KITE_DARK = {
-	darkenedPrimaryColor: "rgb(30, 35, 46)",
 	primaryColor: "rgb(35, 41, 54)",
 	primaryTextColor: "rgb(231, 234, 240)",
 	secondaryColor: "rgb(42, 49, 64)",
@@ -256,7 +255,6 @@ const KITE_DARK = {
 };
 
 const KITE_LIGHT = {
-	darkenedPrimaryColor: "rgb(238, 235, 229)",
 	primaryColor: "rgb(246, 244, 240)",
 	primaryTextColor: "rgb(34, 38, 46)",
 	secondaryColor: "rgb(238, 235, 229)",

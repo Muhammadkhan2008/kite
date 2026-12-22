@@ -34,6 +34,16 @@ class Color {
 		return this;
 	}
 
+	/**
+	 * What this color looks like under a black mask, e.g. behind a dialog.
+	 * Unlike `darken`, this doesn't make a pale color more colorful.
+	 * @param {number} opacity Opacity of the mask, from 0 to 1
+	 */
+	dim(opacity) {
+		this.rgb = this.rgb.dim(opacity);
+		return this;
+	}
+
 	lighten(ratio) {
 		const hsl = Hsl.fromRgb(this.rgb);
 		hsl.l = Math.min(1, hsl.l + ratio * hsl.l);

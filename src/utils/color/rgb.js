@@ -12,6 +12,17 @@ export default class Rgb {
 	}
 
 	/**
+	 * Get the color as seen under a black mask
+	 * @param {number} opacity Opacity of the mask, from 0 to 1
+	 */
+	dim(opacity) {
+		const [r, g, b] = [this.r, this.g, this.b].map((value) =>
+			Math.round(value * (1 - opacity)),
+		);
+		return new Rgb(r, g, b, this.a);
+	}
+
+	/**
 	 * Get the color as a string
 	 * @param {boolean} alpha Whether to include alpha channel
 	 * @returns

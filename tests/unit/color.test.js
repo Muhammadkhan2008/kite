@@ -14,6 +14,13 @@ describe("Rgb", () => {
 		expect(new Rgb(255, 0, 0, 0.5).toString()).toBe("rgba(255, 0, 0, 0.5)");
 	});
 
+	it("dims like the mask behind a dialog, without adding color", () => {
+		expect(new Rgb(246, 244, 240).dim(0.4).toString()).toBe(
+			"rgb(148, 146, 144)",
+		);
+		expect(new Rgb(35, 41, 54).dim(0.4).toString()).toBe("rgb(21, 25, 32)");
+	});
+
 	it("can force the alpha channel on or off", () => {
 		expect(new Rgb(255, 0, 0).toString(true)).toBe("rgba(255, 0, 0, 1)");
 		expect(new Rgb(255, 0, 0, 0.5).toString(false)).toBe("rgb(255, 0, 0)");
