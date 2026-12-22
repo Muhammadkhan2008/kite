@@ -11,6 +11,7 @@ import {
 } from "./context";
 import riskyCommand from "./riskyCommand";
 import tools, { getTool } from "./tools";
+import withoutSecrets from "./withoutSecrets";
 import { getWorkspace } from "./workspace";
 
 const MAX_STEPS = 60;
@@ -156,9 +157,12 @@ export default class Agent {
 		for (let step = 1; step <= MAX_STEPS; step++) {
 			throwIfAborted(signal);
 			events.onStep?.(step);
+			const messages = compactHistory(this.messages);
 			const reply = await complete({
 				system,
-				messages: compactHistory(this.messages),
+				messages: onKiteCloud()
+					? await withoutSecrets(messages, workspace)
+					: messages,
 				tools: specs,
 				signal,
 				onRetry: events.onRetry,

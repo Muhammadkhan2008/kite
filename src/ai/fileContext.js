@@ -3,6 +3,7 @@ import { activeLanguage, selectedText } from "builtins/editorUtils";
 import aiConfig from "./config";
 
 const MOST = 12000;
+const PART = /\n\n(?:Selected code|Current file) \((.+?)\):\n```[\s\S]*$/;
 
 /**
  * The question with the selected code or the current file below it. A secret
@@ -23,4 +24,20 @@ export default function withFile(question) {
 	if (!code.trim()) return question;
 	const label = selection ? "Selected code" : "Current file";
 	return `${question}\n\n${label} (${filename}):\n\`\`\`\n${code.slice(0, MOST)}\n\`\`\``;
+}
+
+/**
+ * The conversation for the provider in use. A question asked before with
+ * another provider can hold a secret file, which Kite Cloud does not get.
+ * @param {import("./client").ChatMessage[]} messages
+ */
+export function sendable(messages) {
+	const { cloud } = aiConfig.activeProvider();
+	return messages.map(({ role, content }) => ({
+		role,
+		content:
+			cloud && isSecretPath(PART.exec(content)?.[1])
+				? content.replace(PART, "")
+				: content,
+	}));
 }

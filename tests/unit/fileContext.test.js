@@ -14,7 +14,7 @@ vi.mock("builtins/editorUtils", () => ({
 	selectedText: () => "",
 }));
 
-const { default: withFile } = await import("ai/fileContext");
+const { default: withFile, sendable } = await import("ai/fileContext");
 
 function open(filename, text) {
 	globalThis.editorManager = {
@@ -37,4 +37,19 @@ it("sends it to the user's own provider, and nothing when that is off", () => {
 	expect(withFile("Why?")).toContain("1234");
 	ai.include = false;
 	expect(withFile("Why?")).toBe("Why?");
+});
+
+it("leaves a secret file out of older questions when Kite Cloud takes over", () => {
+	ai.cloud = false;
+	ai.include = true;
+	open("api/.env", "TOKEN=1234\n```\nMORE=5678");
+	const history = [{ role: "user", content: withFile("Why?"), extra: 1 }];
+	open("app.js", "let a = 1;");
+	history.push({ role: "user", content: withFile("And this?") });
+	expect(sendable(history)[0].content).toContain("1234");
+	ai.cloud = true;
+	expect(sendable(history)).toEqual([
+		{ role: "user", content: "Why?" },
+		{ role: "user", content: expect.stringContaining("let a = 1;") },
+	]);
 });

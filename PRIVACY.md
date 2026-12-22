@@ -20,7 +20,9 @@ no usage data to its maker. This page says what leaves the phone, and when.
   provider you chose. That provider's own terms apply.
 - **Kite Cloud**, only if you sign in to it. The same data goes through Kite's
   server to an AI provider named on the Kite Cloud page. Files that look like
-  secrets (.env, keys, keystores, credentials) are not sent.
+  secrets (.env, keys, keystores, credentials) are not sent, also when another
+  provider read them earlier in the same chat. When a command prints the values
+  of the project's `.env` files, they are blanked out.
 - **Web search and pages** the agent opens: the search words and addresses go
   to the search service and those websites.
 - **Extensions, updates and packages.** Kite asks GitHub for the extension

@@ -14,7 +14,7 @@ import cloud from "./cloud";
 import cloudNotice from "./cloudNotice";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
-import withFile from "./fileContext";
+import withFile, { sendable } from "./fileContext";
 import ollama, { isLocal } from "./ollama";
 import Timeline from "./timeline";
 
@@ -415,7 +415,7 @@ async function runAsk(timeline, text, signal) {
 	let $reply = null;
 	try {
 		const reply = await chat({
-			messages: askHistory,
+			messages: sendable(askHistory),
 			signal,
 			onToken(_, full) {
 				timeline.hideThinking();

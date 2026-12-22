@@ -83,11 +83,12 @@ export function boundary(status) {
 				answer.
 			</p>
 			<p>
-				Secret files (.env, keys, keystores, credentials) are never sent with
-				Kite Cloud. Kite Cloud saves your account name and a usage list (time,
-				model, token counts) for {status.retentionDays} days, never your prompts
-				or code. An answer stays in the server's memory for up to a minute, so a
-				lost connection does not use up a second request.
+				Secret files (.env, keys, keystores, credentials) are not sent with Kite
+				Cloud, and values from the project's .env files are blanked out when a
+				command prints them. Kite Cloud saves your account name and a usage list
+				(time, model, token counts) for {status.retentionDays} days, never your
+				prompts or code. An answer stays in the server's memory for up to a
+				minute, so a lost connection does not use up a second request.
 			</p>
 			<p>
 				You can delete your account below at any time. Only a one-way code of

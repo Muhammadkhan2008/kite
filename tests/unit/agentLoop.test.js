@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
 	ran: [],
 	project: "file:///w",
 	onRun: null,
+	cloud: false,
 }));
 
 vi.mock("ai/config", () => ({
@@ -17,7 +18,11 @@ vi.mock("ai/config", () => ({
 		get modeChanges() {
 			return state.modeChanges;
 		},
+		activeProvider: () => ({ cloud: state.cloud }),
 	},
+}));
+vi.mock("agent/withoutSecrets", () => ({
+	default: vi.fn(async () => [{ role: "user", content: "clean" }]),
 }));
 vi.mock("agent/adapters", () => ({
 	default: vi.fn(async () => state.replies.shift()),
@@ -54,6 +59,7 @@ vi.mock("agent/tools", () => {
 });
 
 const { default: Agent } = await import("agent/agent");
+const { default: complete } = await import("agent/adapters");
 
 function events(decision = "allow") {
 	return {
@@ -81,6 +87,19 @@ describe("agent loop", () => {
 		state.permissionMode = "edits";
 		state.project = "file:///w";
 		state.onRun = null;
+	});
+
+	it("sends a copy without secrets to Kite Cloud, and all to the own provider", async () => {
+		const agent = new Agent();
+		for (const cloud of [false, true]) {
+			state.cloud = cloud;
+			state.replies = [{ text: "Done", toolCalls: [] }];
+			await agent.run("task", events());
+			const { messages } = complete.mock.lastCall[0];
+			expect(messages.at(-1).content).toBe(cloud ? "clean" : "task");
+		}
+		state.cloud = false;
+		expect(agent.messages.at(-2).content).toBe("task");
 	});
 
 	it("runs tools until the model answers, asking only for commands in edits mode", async () => {

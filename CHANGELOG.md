@@ -57,6 +57,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - When a file could not be saved, the agent hears so. It used to report "Wrote".
 - A file a command just changed is read again before the agent edits it.
 - With Kite Cloud, text you selected in a secret file such as `.env` is not sent, in Agent and in Ask mode.
+- **Secrets do not follow you to Kite Cloud.** After switching from your own key to Kite Cloud in the middle of a chat, a `.env` file read earlier was sent along. What a command prints of `.env` values and private keys is blanked out too.
 
 ### Your choices stay
 - **An editor theme you choose is kept when the app theme is System**, also after a restart. System is the default, so an installed theme was lost each time Kite started, and Settings refused to change it.
@@ -108,7 +109,6 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
 ### Easier to read
-
 - A page you closed cannot stay behind the next one when the phone is busy, and closing twice no longer breaks the Back button.
 - Run notices a port that is taken by a program that does not answer, and a server that could not start is not shown as starting.
 - An offline model whose download was cut off is not shown as complete. Starting it again goes on where it stopped.
