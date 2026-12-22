@@ -14,6 +14,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 class ProcessServer extends WebSocketServer {
 
+    /** Marks a connection that had the wrong address. */
+    private static final Object REFUSED = new Object();
+
     private final String[] cmd;
     /** Only the caller knows it; other apps can reach the port too. */
     private final String path = "/" + TerminalKey.random();
@@ -65,6 +68,7 @@ class ProcessServer extends WebSocketServer {
     @Override
     public void onOpen(WebSocket conn, ClientHandshake handshake) {
         if (!path.equals(handshake.getResourceDescriptor())) {
+            conn.setAttachment(REFUSED);
             conn.close(1008, "Wrong address");
             return;
         }
@@ -111,9 +115,11 @@ class ProcessServer extends WebSocketServer {
 
     @Override
     public void onClose(WebSocket conn, int code, String reason, boolean remote) {
+        // Another app that guesses must not end the stream Kite is waiting for.
+        Object attached = conn.getAttachment();
+        if (attached == REFUSED) return;
         try {
-            ConnState state = conn.getAttachment();
-            if (state != null) state.process.destroy();
+            if (attached != null) ((ConnState) attached).process.destroy();
         } catch (Exception ignored) {}
 
         // stop() calls w.join() on every worker thread. If called directly from

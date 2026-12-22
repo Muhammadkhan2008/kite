@@ -34,6 +34,7 @@ public class TerminalKeyTest {
     @Test
     public void everyProcessKiteStartsKnowsWhereTheKeyIs() {
         Context context = RuntimeEnvironment.getApplication();
+        context.getApplicationInfo().nativeLibraryDir = "/data/app/lib";
         ProcessBuilder builder = new ProcessManager(context).createProcessBuilder("true", false);
         assertEquals(TerminalKey.file(context).getAbsolutePath(), builder.environment().get("AXS_KEY_FILE"));
     }
