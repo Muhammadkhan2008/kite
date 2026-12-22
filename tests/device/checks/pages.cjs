@@ -1,5 +1,5 @@
 // Every page opens without errors and fits, also with large text and rotated.
-const { closeAll } = require("./agent.cjs");
+const { closeAll } = require("../app.cjs");
 const PAGES = [
 	"settings",
 	"ai-settings",

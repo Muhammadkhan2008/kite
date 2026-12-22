@@ -1,13 +1,14 @@
 // Run panel, previews and their errors (Review 6: P1-01, P1-02, C01, B01-B04).
 const http = require("node:http");
-const { closeAll, openFolder } = require("./agent.cjs");
+const { answer, closeAll, openFolder } = require("../app.cjs");
 const { type, content } = require("../shell.cjs");
 const CARDS = `$$(".rp-card").map((it) => it.innerText.replace(/\\n+/g, " | "))`;
 
 module.exports = [
 	{
 		id: "C01",
-		title: "Stop, choose another port, Run: card and server use the new port",
+		title:
+			"Stop frees the port; when it is taken, card and server move together",
 		seconds: 150,
 		async run(kite) {
 			const { js } = kite;
@@ -28,14 +29,36 @@ module.exports = [
 				gone = error.message;
 			}
 			if (gone === "still answers") throw new Error("the old port answers");
-			return {
+			// Now something else has the port, so Kite offers another one.
+			await type(kite, `nc -lk -p ${first} >/dev/null 2>&1 & BUSY=$!`);
+			await kite.sleep(1500);
+			await openPanel(js);
+			await press(js, "Serve static files");
+			const question = await js(
+				"return await until(() => $$('.prompt:not(.hide)').at(-1)?.innerText, 10000)",
+			);
+			const questionShot = kite.shot("port-in-use");
+			await js(
+				"$$('.prompt:not(.hide) button').at(-1).click(); await sleep(1500); return 1",
+			);
+			const second = await port(js);
+			const moved = await get(kite, second, "/index.html");
+			const movedShot = kite.shot("server-on-new-port");
+			await press(js, "Stop");
+			await type(kite, "kill $BUSY");
+			const answer = {
 				first,
-				status: page.status,
 				type: page.type,
 				utf8: page.body.includes("café ✓"),
 				afterStop: gone,
-				shot,
+				question,
+				second,
+				statusOnNewPort: moved.status,
+				shots: [shot, questionShot, movedShot],
 			};
+			if (second === first || moved.status !== 200 || !answer.utf8)
+				throw new Error(JSON.stringify(answer));
+			return answer;
 		},
 	},
 	{
@@ -136,18 +159,7 @@ async function press(js, name) {
 /** Starts a server with "Custom command". */
 async function custom(js, command, at) {
 	await press(js, "Custom command");
-	for (const value of [command, at]) {
-		await js(
-			`const input = await until(() => $$(".prompt input, .prompt textarea").at(-1), 10000);
-			input.value = data;
-			input.dispatchEvent(new Event("input", { bubbles: true }));
-			await sleep(200);
-			$$(".prompt button[type=submit]").at(-1).click();
-			await sleep(900);
-			return 1;`,
-			value,
-		);
-	}
+	for (const value of [command, at]) await answer(js, value);
 }
 
 /** The port on the newest card. */

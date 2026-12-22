@@ -1,6 +1,6 @@
 // The real terminal: Alpine, its server's key, and the kite command.
 const { type, content } = require("../shell.cjs");
-const SERVER = "http://127.0.0.1:8767/execute-command";
+const SERVER = "http://127.0.0.1:28767/execute-command";
 
 module.exports = [
 	{
@@ -31,24 +31,30 @@ module.exports = [
 	{
 		id: "SEC-2",
 		title: "Another app cannot use the terminal server",
-		async run({ sh, asApp }) {
-			const post = (query) =>
-				sh(
-					`curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d '{"command":"id"}' '${SERVER}${query}'`,
-				);
+		async run({ adb, sh, asApp }) {
+			// Comes in as the shell user, so as another app for Kite.
+			adb(["forward", "tcp:28767", "tcp:8767"]);
+			const post = async (query) => {
+				const response = await fetch(`${SERVER}${query}`, {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: '{"command":"id"}',
+				});
+				return response.status;
+			};
 			const key = asApp("cat files/axs-key");
 			const answer = {
-				withoutKey: post(""),
-				wrongKey: post(`?key=${"0".repeat(48)}`),
-				withKitesKey: post(`?key=${key}`),
+				withoutKey: await post(""),
+				wrongKey: await post(`?key=${"0".repeat(48)}`),
+				withKitesKey: await post(`?key=${key}`),
 				otherAppReadsTheKeyFile: sh(
 					"cat /data/data/com.kite.editor/files/axs-key 2>&1 || true",
 				).replace(key, "THE KEY"),
 			};
 			if (
-				answer.withoutKey !== "401" ||
-				answer.wrongKey !== "401" ||
-				answer.withKitesKey !== "200" ||
+				answer.withoutKey !== 401 ||
+				answer.wrongKey !== 401 ||
+				answer.withKitesKey !== 200 ||
 				answer.otherAppReadsTheKeyFile.includes("THE KEY")
 			)
 				throw new Error(JSON.stringify(answer));

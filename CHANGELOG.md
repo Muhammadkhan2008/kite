@@ -21,6 +21,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### The explorer and the editor follow the disk (new)
 - Files and folders that a terminal, an agent or Git adds, renames or removes show up by themselves.
 - An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.
+- A folder you open shows its files at once. After a restart it is open or closed as you left it.
 
 ### Works with nearly any AI provider
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".
@@ -68,8 +69,10 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The paste dialog names the target, shows the text and never presses Enter.
 - Hiding the panel does not open the keyboard.
 - `/root` and `/home` open the right folder. They are the same place as `/public`.
+- The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
 ### Easier to read
+- The bars at the top and bottom dim like the page behind a dialog, instead of turning brown.
 - Status colours, faded texts and buttons on the Settings, About, Kite Cloud and Source control pages have enough contrast in light and dark themes.
 
 ## v1.7.0

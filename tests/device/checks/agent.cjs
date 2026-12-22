@@ -1,4 +1,5 @@
 // The agent with an OpenAI-compatible provider, set up through the settings.
+const { answer, closeAll, openFolder } = require("../app.cjs");
 const KEY = "device-check-key-0123456789";
 const HOST = process.env.PROVIDER_HOST || "http://10.0.2.2:8791";
 
@@ -9,14 +10,16 @@ module.exports = [
 		async run(kite) {
 			await openFolder(kite, "shop");
 			await settings(kite, `${HOST}/v1`);
-			const { js } = kite;
+			const { js, provider } = kite;
+			provider.play([{ text: "OK" }, { tool: "ping", args: { word: "pong" } }]);
 			await row(js, "Test connection");
 			const said = await js(
 				"return await until(() => { const box = $$('.prompt, .alert').at(-1); return box && !/Testing|Asking/i.test(box.innerText) && box.innerText; }, 40000)",
 			);
 			const shot = kite.shot("provider-test");
 			await closeAll(js);
-			return { said, shot, agent: kite.provider.requests[0]?.agent };
+			if (!said.includes("can use its tools")) throw new Error(said);
+			return { said, shot, agent: provider.requests[0]?.agent };
 		},
 	},
 	{
@@ -129,6 +132,29 @@ module.exports = [
 		},
 	},
 	{
+		id: "P2-02",
+		title: "Wide tables and code in an answer scroll inside the chat",
+		async run(kite) {
+			const { js, provider } = kite;
+			provider.play([
+				{
+					text: `Here:\n\n| Option | What it does | Default | Since | Notes for phones |\n|---|---|---|---|---|\n| --max-old-space-size | Memory limit of node | 4096 | v12 | keep it below the memory |\n\n\`\`\`js\nconst aVeryLongLineOfCode = [1, 2, 3].map((value) => value * 1000).filter(Boolean).join("-");\n\`\`\`\nDone here.`,
+				},
+			]);
+			await ask(js, "Show a table");
+			await js(
+				"await until(() => $('.ai-messages').innerText.includes('Done here.'), 40000); await sleep(800); return 1",
+			);
+			const wider = await js(
+				"const box = $('.ai-messages'); return { page: document.documentElement.scrollWidth - innerWidth, messages: box.scrollWidth - box.clientWidth, right: Math.round(box.getBoundingClientRect().right - innerWidth) };",
+			);
+			const shot = kite.shot("agent-table");
+			if (wider.page > 1 || wider.messages > 1 || wider.right > 1)
+				throw new Error(JSON.stringify(wider));
+			return { wider, shot };
+		},
+	},
+	{
 		id: "SEC-3",
 		title: "The API key is not readable in Kite's files",
 		async run({ asApp, js }) {
@@ -141,17 +167,6 @@ module.exports = [
 		},
 	},
 ];
-module.exports.openFolder = openFolder;
-
-async function openFolder({ js, uri }, name) {
-	await js(
-		`for (const it of [...addedFolder]) it.remove?.();
-		await acode.require("openfolder")(data.uri, { name: data.name });
-		await sleep(1200);
-		return 1;`,
-		{ uri: `${uri}/${name}`, name },
-	);
-}
 
 /** Sets the custom provider the way a user does, row by row. */
 async function settings({ js }, url) {
@@ -172,20 +187,6 @@ async function settings({ js }, url) {
 	if (url.includes("strict")) await closeAll(js);
 }
 
-/** Fills in the open prompt and confirms it. */
-async function answer(js, value) {
-	await js(
-		`const input = await until(() => $$(".prompt input, .prompt textarea").at(-1), 10000);
-		input.value = data;
-		input.dispatchEvent(new Event("input", { bubbles: true }));
-		await sleep(200);
-		$$(".prompt button[type=submit]").at(-1).click();
-		await sleep(900);
-		return 1;`,
-		value,
-	);
-}
-
 /** Taps the settings row with this name. */
 async function row(js, name) {
 	await js(
@@ -195,12 +196,6 @@ async function row(js, name) {
 		await sleep(900);
 		return 1;`,
 		name,
-	);
-}
-
-async function closeAll(js) {
-	await js(
-		"const stack = acode.require('actionStack'); for (let i = 0; i < 6 && stack.length; i++) { stack.pop(); await sleep(350); } return 1",
 	);
 }
 

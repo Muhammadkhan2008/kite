@@ -12,6 +12,7 @@ const FILES = [
 	"files",
 	"terminal",
 	"tabs",
+	"looks",
 	"run",
 	"agent",
 	"pages",

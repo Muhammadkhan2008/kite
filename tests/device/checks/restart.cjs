@@ -1,5 +1,5 @@
 // What survives when Android ends the app.
-const { closeAll } = require("./agent.cjs");
+const { closeAll } = require("../app.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 
 module.exports = [
