@@ -202,7 +202,7 @@ function isEmpty({ text, toolCalls }) {
 /** @returns {Error} the provider took the request and never answered it */
 export function silent(provider, model) {
 	return new Error(
-		`${provider.name} took the request but did not answer. "${model}" may be busy or down there. Try again later, or pick another model.`,
+		`${provider.name} took the request but did not answer. "${model}" may be busy or unavailable there. Try again later, or pick another model.`,
 	);
 }
 
