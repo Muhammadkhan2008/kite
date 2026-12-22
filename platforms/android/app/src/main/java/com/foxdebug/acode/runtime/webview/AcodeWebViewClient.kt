@@ -51,9 +51,10 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         request: WebResourceRequest
     ): Boolean {
         val uri = request.getUrl()
-        if ("https" == uri.getScheme() || "http" == uri.getScheme()
-        ) return false
         if (!request.isForMainFrame()) return false
+        // This view is the app itself. Web pages belong in a browser.
+        if ("https" == uri.getScheme() && "localhost" == uri.getHost() && uri.getPort() == -1
+        ) return false
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (ignored: ActivityNotFoundException) {
@@ -81,6 +82,7 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
             path.indexOf('\u0000') != -1
         ) return missing()
         try {
+            if (path == "/index.html" && request.isForMainFrame()) return appPage()
             val stream = activity.getAssets().open("bundle" + path)
             var mime = if (path.endsWith(".js"))
                 "application/javascript"
@@ -103,7 +105,21 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         }
     }
 
+    /** The app's document, with the secret its native calls need. */
+    private fun appPage(): WebResourceResponse {
+        val html = activity.getAssets().open("bundle/index.html")
+            .use { stream -> stream.readBytes().toString(Charsets.UTF_8) }
+        return WebResourceResponse(
+            "text/html", "UTF-8", withSecret(html, bridge.secret).byteInputStream()
+        )
+    }
+
     companion object {
+        /** src/platforms/android/index.ts takes it out again. */
+        @JvmStatic
+        fun withSecret(html: String, secret: String): String =
+            html.replaceFirst("<head>", "<head><meta name=\"kite-bridge\" content=\"$secret\">")
+
         private fun missing(): WebResourceResponse {
             return WebResourceResponse(
                 "text/plain",

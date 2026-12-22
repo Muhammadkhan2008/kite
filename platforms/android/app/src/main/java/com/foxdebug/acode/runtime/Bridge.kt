@@ -7,6 +7,8 @@ import android.util.Log
 import android.webkit.JavascriptInterface
 import androidx.core.os.HandlerCompat
 import com.foxdebug.acode.runtime.webview.AppWebView
+import java.security.MessageDigest
+import java.security.SecureRandom
 import kotlin.collections.LinkedHashMap
 
 data class BridgeContext(val webView: AppWebView,val webActivity: BaseWebActivity)
@@ -23,6 +25,15 @@ class Bridge(private val webView: AppWebView, private val webActivity: BaseWebAc
     // Asynchronous messages skip the sync barrier a pending frame posts, so
     // bridge calls don't wait for the next draw while the page is busy.
     private val mainHandler: Handler = HandlerCompat.createAsync(Looper.getMainLooper())
+
+    /**
+     * Android gives every frame the bridge object, also a web page the agent
+     * checks in an iframe. Only the app's own document is told this secret, so
+     * only the app can call native code.
+     */
+    val secret: String = ByteArray(24)
+        .also { bytes -> SecureRandom().nextBytes(bytes) }
+        .joinToString("") { byte -> "%02x".format(byte) }
 
     @Volatile
     var generation: Long = 0
@@ -54,7 +65,11 @@ class Bridge(private val webView: AppWebView, private val webActivity: BaseWebAc
     }
 
     @JavascriptInterface
-    fun exec(name: String?, action: String, args: String, id: Long): Boolean {
+    fun exec(key: String?, name: String?, action: String, args: String, id: Long): Boolean {
+        if (!isApp(key)) {
+            Log.w(TAG, "Refused a native call that did not come from the app")
+            return false
+        }
         val callback = Callback(id, webView)
         val definition = name?.let { definitionsByKey[it] }
         if (definition == null) {
@@ -86,6 +101,10 @@ class Bridge(private val webView: AppWebView, private val webActivity: BaseWebAc
             }
         }
         return true
+    }
+
+    private fun isApp(key: String?): Boolean {
+        return key != null && MessageDigest.isEqual(key.toByteArray(), secret.toByteArray())
     }
 
     fun postToMain(task: Runnable) {

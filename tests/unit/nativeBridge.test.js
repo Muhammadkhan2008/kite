@@ -72,6 +72,14 @@ afterEach(() => {
 });
 
 describe("Kite bridge", () => {
+	test("takes the secret of native calls out of the page", async () => {
+		const { window, pending } = await createBridge();
+		expect(pending.length).toBeGreaterThan(0);
+		expect(window.document.querySelector('meta[name="kite-bridge"]')).toBe(
+			null,
+		);
+	});
+
 	test.each([
 		"android",
 		"ios",
@@ -205,7 +213,7 @@ describe("Kite bridge", () => {
 	test("registers synchronous callbacks first and retains streaming callbacks until completion", async () => {
 		const { window } = await createBridge();
 		const received = [];
-		window.Android.exec = (service, action, args, id) => {
+		window.Android.exec = (secret, service, action, args, id) => {
 			window.Android.callback({ id, status: 1, keep: true, data: "chunk" });
 			window.Android.callback({ id, status: 1, keep: false, data: "done" });
 			window.Android.callback({ id, status: 1, keep: false, data: "stale" });
@@ -1088,9 +1096,12 @@ async function createBridge(
 		"deviceready",
 		() => window.earlyReadyCount++,
 	);
+	window.document.head.innerHTML = '<meta name="kite-bridge" content="app">';
 	if (platform === "android")
 		window.Android = {
-			exec(service, action, args, id) {
+			exec(secret, service, action, args, id) {
+				// Like Bridge.kt: only the app's own page knows the secret.
+				if (secret !== "app") return false;
 				pending.push({ service, action, args, id });
 				return true;
 			},

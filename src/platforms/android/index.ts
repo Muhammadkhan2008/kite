@@ -6,6 +6,7 @@ import {
 
 export interface AndroidHost {
 	exec(
+		secret: string,
 		service: string,
 		action: string,
 		args: string,
@@ -15,7 +16,22 @@ export interface AndroidHost {
 }
 
 export default function setup(): NativeTransport {
-	const transport = createTransport((...args) => window.Android.exec(...args));
+	const secret = takeSecret();
+	const transport = createTransport((...args) =>
+		window.Android.exec(secret, ...args),
+	);
 	window.Android.callback = transport.receive;
 	return transport;
+}
+
+/**
+ * AcodeWebViewClient.kt puts the secret of the native bridge into the app's own
+ * document. It is taken out so it does not stay readable in the page.
+ */
+function takeSecret() {
+	const $meta = document.querySelector<HTMLMetaElement>(
+		'meta[name="kite-bridge"]',
+	);
+	$meta?.remove();
+	return $meta?.content || "";
 }
