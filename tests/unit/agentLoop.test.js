@@ -64,8 +64,10 @@ function events(decision = "allow") {
 		},
 		onToolStart() {},
 		onToolEnd() {},
-		async onApproval(call) {
+		dangers: [],
+		async onApproval(call, tool, workspace, danger) {
 			this.approvals.push(call.name);
+			if (danger) this.dangers.push(danger);
 			return decision;
 		},
 	};
@@ -290,5 +292,35 @@ describe("agent loop", () => {
 		expect(
 			agent.messages[agent.messages.length - 2].results[0].content,
 		).toMatch(/cut off/);
+	});
+
+	it("asks about a broad kill every time, even in Auto and after Always", async () => {
+		const kill = (id) => ({
+			id,
+			name: "run_command",
+			args: { command: "pkill node" },
+		});
+		state.permissionMode = "auto";
+		const agent = new Agent();
+		const e = events("always");
+		state.replies = [
+			{ text: "", toolCalls: [call("1", "run_command")] },
+			{ text: "", toolCalls: [kill("2")] },
+			{ text: "", toolCalls: [kill("3")] },
+			{ text: "done", toolCalls: [] },
+		];
+		await agent.run("restart it", e);
+		expect(e.approvals).toEqual(["run_command", "run_command"]);
+		expect(e.dangers).toHaveLength(2);
+		expect(e.dangers[0]).toContain("other projects");
+
+		const no = events("deny");
+		state.ran = [];
+		state.replies = [
+			{ text: "", toolCalls: [kill("4")] },
+			{ text: "ok", toolCalls: [] },
+		];
+		await agent.run("again", no);
+		expect(state.ran).toEqual([]);
 	});
 });

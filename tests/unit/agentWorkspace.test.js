@@ -1,9 +1,13 @@
+// @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("fileSystem", () => ({ default: vi.fn() }));
-vi.mock("lib/openFolder", () => ({ addedFolder: [] }));
+const addedFolder = vi.hoisted(() => []);
+vi.mock("lib/openFolder", () => ({ addedFolder }));
 
-const { resolvePath, toTerminalPath } = await import("agent/workspace");
+const { getWorkspace, resolvePath, setProject, toTerminalPath } = await import(
+	"agent/workspace"
+);
 const workspace = { url: "file:///storage/emulated/0/proj" };
 
 describe("agent workspace", () => {
@@ -19,6 +23,22 @@ describe("agent workspace", () => {
 	it("refuses paths that leave the workspace", () => {
 		expect(() => resolvePath(workspace, "../secret")).toThrow(/escapes/);
 		expect(() => resolvePath(workspace, "a/../../x")).toThrow(/escapes/);
+	});
+
+	it("never falls back to another open project when the chosen one closes", async () => {
+		const a = { url: "file:///sdcard/a", title: "a" };
+		const b = { url: "file:///sdcard/b", title: "b" };
+		addedFolder.push(a, b);
+		setProject(a.url);
+		expect((await getWorkspace()).name).toBe("a");
+		addedFolder.shift();
+		await expect(getWorkspace()).rejects.toMatchObject({
+			code: "project-missing",
+			message: expect.stringContaining("Nothing was run"),
+		});
+		setProject(b.url);
+		expect((await getWorkspace()).name).toBe("b");
+		addedFolder.length = 0;
 	});
 
 	it("maps file URLs to paths inside Alpine", () => {

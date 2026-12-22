@@ -172,7 +172,7 @@ export default class Timeline {
 	 * Shows an approval card and resolves with the user's decision.
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */
-	approval(call, tool, signal, workspace) {
+	approval(call, tool, signal, workspace, danger = "") {
 		const approved = this.#approved;
 		const where = workspace?.terminalPath || workspace?.name || "";
 		return new Promise((resolve) => {
@@ -184,14 +184,16 @@ export default class Timeline {
 					<button type="button" className="deny" onclick={() => decide("deny")}>
 						Deny
 					</button>
-					<button
-						type="button"
-						className="always"
-						title="Allow this kind of action without asking, only in this project"
-						onclick={() => decide("always")}
-					>
-						{workspace?.name ? `Always in ${workspace.name}` : "Always"}
-					</button>
+					{!danger && (
+						<button
+							type="button"
+							className="always"
+							title="Allow this kind of action without asking, only in this project"
+							onclick={() => decide("always")}
+						>
+							{workspace?.name ? `Always in ${workspace.name}` : "Always"}
+						</button>
+					)}
 					<button
 						type="button"
 						className="allow"
@@ -208,6 +210,7 @@ export default class Timeline {
 					{argumentPreview(call) && (
 						<pre className="tool-details">{argumentPreview(call)}</pre>
 					)}
+					{danger && <p className="approval-danger">{danger}</p>}
 					{where && call.name !== "start_in_terminal" && (
 						<span className="approval-where">
 							<span className="icon folder-outline"></span>

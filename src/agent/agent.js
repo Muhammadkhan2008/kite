@@ -8,6 +8,7 @@ import {
 	projectSnapshot,
 	RepeatGuard,
 } from "./context";
+import riskyCommand from "./riskyCommand";
 import tools, { getTool } from "./tools";
 import { getWorkspace } from "./workspace";
 
@@ -26,7 +27,7 @@ const MAX_CONTINUES = 2;
  * @property {(text: string) => void} onText model wrote text
  * @property {(call: object, tool: object) => void} onToolStart
  * @property {(call: object, result: {content: string, isError: boolean}) => void} onToolEnd
- * @property {(call: object, tool: object, workspace: object) => Promise<"allow"|"always"|"deny">} onApproval
+ * @property {(call: object, tool: object, workspace: object, danger: string) => Promise<"allow"|"always"|"deny">} onApproval
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
  * @property {(step: number) => void} [onStep]
  * @property {(steps: Array<{text: string, status: string}>) => void} [onPlan]
@@ -221,14 +222,20 @@ export default class Agent {
 		if (!tool) {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
 		}
-		if (this.#needsApproval(tool, workspace)) {
+		// Broad kills and deletes ask every time, whatever was allowed before.
+		const danger =
+			tool.risk === "command"
+				? riskyCommand(call.args?.command, workspace.terminalPath)
+				: "";
+		if (danger || this.#needsApproval(tool, workspace)) {
 			const asked = grantKey(tool, workspace);
 			const epoch = aiConfig.modeChanges;
-			const decision = await events.onApproval(call, tool, workspace);
+			const decision = await events.onApproval(call, tool, workspace, danger);
 			throwIfAborted(signal);
 			// A decision made while the mode changed (even and back) is not kept.
 			if (
 				decision === "always" &&
+				!danger &&
 				epoch === aiConfig.modeChanges &&
 				asked === grantKey(tool, workspace)
 			) {

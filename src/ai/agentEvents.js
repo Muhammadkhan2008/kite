@@ -24,9 +24,9 @@ export function agentEvents(timeline, signal, agent) {
 			const $card = cards.get(call.id) || timeline.toolCard(call, null);
 			timeline.finishToolCard($card, result);
 		},
-		onApproval(call, tool, workspace) {
+		onApproval(call, tool, workspace, danger) {
 			timeline.hideThinking();
-			return timeline.approval(call, tool, signal, workspace);
+			return timeline.approval(call, tool, signal, workspace, danger);
 		},
 		onPlan(steps) {
 			timeline.plan(steps);

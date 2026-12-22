@@ -197,6 +197,31 @@ describe("agent tools", () => {
 		expect(result).toMatch(/TRUNCATED: showing the first 100 matches/);
 	});
 
+	it.each([
+		[99, false],
+		[100, false],
+		[101, true],
+	])("with %i matches, says the list is cut off: %s", async (count, cut) => {
+		listing.set("file:///w", [
+			{ name: "a.txt", url: "file:///w/a.txt", isDirectory: false },
+			{ name: "z.txt", url: "file:///w/z.txt", isDirectory: false },
+		]);
+		disk.set(
+			"file:///w/a.txt",
+			Array(count - 1)
+				.fill("needle")
+				.join("\n"),
+		);
+		disk.set("file:///w/z.txt", "needle");
+		const result = await getTool("search_text").run({ query: "needle" }, ctx);
+		const lines = result.split("\n").filter((line) => /^[az]\.txt:/.test(line));
+		expect(lines).toHaveLength(Math.min(count, 100));
+		expect(/TRUNCATED/.test(result)).toBe(cut);
+		// The file that was not opened is named, never counted as searched.
+		expect(result).toContain(`Searched ${cut ? 1 : 2} of 2 files`);
+		expect(result.includes("before z.txt")).toBe(cut);
+	});
+
 	it("does not answer 'No matches' when no file could be read", async () => {
 		listing.set("file:///w", [
 			{ name: "gone.js", url: "file:///w/gone.js", isDirectory: false },
