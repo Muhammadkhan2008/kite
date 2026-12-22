@@ -29,6 +29,7 @@ vi.stubGlobal("tag", (await import("html-tag-js")).default);
 const { default: FileTree } = await import("components/fileTree");
 const { default: confirm } = await import("dialogs/confirm");
 const { default: followDisk } = await import("lib/followDisk");
+const { default: watchFolder } = await import("lib/watchFolder");
 const { Text } = await import("@codemirror/state");
 
 const watchers = new Map();
@@ -106,6 +107,26 @@ describe("the explorer follows the disk", () => {
 
 		tree.destroy();
 		expect([...watchers.values()].every((calls) => !calls.size)).toBe(true);
+	});
+
+	it("also finds a new file that Android did not report", async () => {
+		vi.useFakeTimers();
+		try {
+			disk.set("file:///p", { time: 1 });
+			const onChange = vi.fn();
+			const stop = watchFolder("file:///p", onChange);
+			await vi.advanceTimersByTimeAsync(11000);
+			expect(onChange).not.toHaveBeenCalled();
+			disk.set("file:///p", { time: 2 });
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+			stop();
+			disk.set("file:///p", { time: 3 });
+			await vi.advanceTimersByTimeAsync(11000);
+			expect(onChange).toHaveBeenCalledOnce();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("stays as it is while a folder cannot be read", async () => {
@@ -189,6 +210,21 @@ describe("open files follow the disk", () => {
 		expect(b.makeActive).not.toHaveBeenCalled();
 		// Only the file on screen moves the cursor back to its place.
 		expect(editorManager.editor.gotoLine.mock.calls).toEqual([[5, 2]]);
+	});
+
+	it("also finds a write that Android did not report", async () => {
+		vi.useFakeTimers();
+		try {
+			const file = openEditorFile("a.js", "one");
+			start([file]);
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(file.session.setValue).not.toHaveBeenCalled();
+			disk.set(file.uri, { text: "one new", time: 2 });
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(file.session.doc.toString()).toBe("one new");
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("never replaces unsaved work", async () => {

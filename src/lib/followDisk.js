@@ -1,9 +1,10 @@
 import Url from "utils/Url";
 import checkFiles from "./checkFiles";
 import appSettings from "./settings";
-import watchFolder from "./watchFolder";
+import watchFolder, { realFolder } from "./watchFolder";
 
 const SETTLE = 300;
+const LOOK_AGAIN = 4000;
 
 /**
  * Keeps open files the same as on disk while the app is used: when an agent
@@ -19,6 +20,7 @@ export default function followDisk() {
 		timer = setTimeout(update, SETTLE);
 	});
 	update();
+	setInterval(checkShown, LOOK_AGAIN);
 
 	function update() {
 		const folders = new Set(
@@ -39,6 +41,18 @@ export default function followDisk() {
 			);
 		}
 	}
+}
+
+/**
+ * Android does not report every write of another app, so the file on screen is
+ * also looked at now and then. Only its time is read, unless that changed.
+ */
+function checkShown() {
+	const file = editorManager.activeFile;
+	if (document.visibilityState === "hidden" || !appSettings.value.checkFiles)
+		return;
+	if (file?.savedMtime == null || !realFolder(file.uri)) return;
+	void checkFiles.quietly([file]);
 }
 
 function reload(folder, names) {
