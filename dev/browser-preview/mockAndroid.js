@@ -227,9 +227,8 @@
 					: enc.encode(String(args[1] ?? ""));
 				const node = fs.get(path) || { data: new Uint8Array() };
 				const position = args[2] || 0;
-				const merged = new Uint8Array(
-					Math.max(node.data.length, position + bytes.length),
-				);
+				// As on Android: what was behind the new bytes is gone.
+				const merged = new Uint8Array(position + bytes.length);
 				merged.set(node.data.slice(0, position));
 				merged.set(bytes, position);
 				fs.set(path, { data: merged, mtime: Date.now() });

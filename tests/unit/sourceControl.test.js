@@ -19,6 +19,7 @@ const phone = vi.hoisted(() => ({
 	answers: [],
 	alerts: [],
 	terminal: [],
+	closedProject: "",
 }));
 vi.mock("lib/alpine", () => ({
 	quote: (value) => `'${String(value).replaceAll("'", `'"'"'`)}'`,
@@ -36,11 +37,23 @@ vi.mock("lib/alpine", () => ({
 }));
 vi.mock("agent/workspace", () => ({
 	onProjectChange: () => {},
-	getWorkspace: async () => ({
-		url: `file://${phone.folder}`,
-		name: "shop",
-		terminalPath: phone.folder,
-	}),
+	chooseProject: async () => {
+		phone.closedProject = "";
+		await refresh();
+	},
+	getWorkspace: async () => {
+		if (phone.closedProject) {
+			throw Object.assign(
+				new Error(`The project "${phone.closedProject}" is closed.`),
+				{ code: "project-missing" },
+			);
+		}
+		return {
+			url: `file://${phone.folder}`,
+			name: "shop",
+			terminalPath: phone.folder,
+		};
+	},
 }));
 vi.mock("components/sidebar", () => ({ default: { on: () => {} } }));
 vi.mock("components/toast", () => ({ default: vi.fn() }));
@@ -122,6 +135,16 @@ beforeEach(async () => {
 afterEach(() => rmSync(base, { recursive: true, force: true }));
 
 describe("the source control panel", () => {
+	it("lets the user choose another project when the last one was closed", async () => {
+		phone.closedProject = "old";
+		await refresh();
+		expect($panel.textContent).toContain('The project "old" is closed.');
+		button("Choose project").click();
+		await until(() =>
+			expect($panel.textContent).toContain('"shop" is not a Git repository'),
+		);
+	});
+
 	it("creates a repository, stages, asks who you are and commits", async () => {
 		write("index.html", "<h1>hi</h1>\n");
 		write("notes.txt", "later\n");

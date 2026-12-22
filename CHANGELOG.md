@@ -42,12 +42,22 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Long tasks go on with small models.** When a conversation gets too long for the model, Kite leaves out old steps or asks for a shorter answer and carries on. What you asked first and last always stays. It used to stop with an error.
 - After a stopped or failed task you can write again with models that want strict turns, such as Gemma and Mistral.
 
+### The agent uses your app (new)
+- After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.
+- The page opens at its real address, so saved data (`localStorage`), modules from Vite and page addresses work in the check. They used to be reported as errors in apps that were fine.
+- It only does this on your own local pages, never on websites, and the page cannot reach Kite's data.
+
 ### Agent: safer with your files
 - Files with Windows line breaks can be edited over several lines, keep their line breaks, and are undone without a false "changed after the agent" warning.
 - A call without the file's content no longer empties the file; the model is asked to send it again. JSON sent as an object is written as JSON.
 - When a file could not be saved, the agent hears so. It used to report "Wrote".
 - A file a command just changed is read again before the agent edits it.
 - With Kite Cloud, text you selected in a secret file such as `.env` is not sent, in Agent and in Ask mode.
+
+### Your choices stay
+- **An editor theme you choose is kept when the app theme is System**, also after a restart. System is the default, so an installed theme was lost each time Kite started, and Settings refused to change it.
+- When the chosen project was closed, Source control and Run ask which one to use. Source control had only "Try again", which could not help.
+- A mistake in a hand-edited `settings.json` no longer costs you every setting: your file is kept as `settings.broken.json`, and Kite says so.
 
 ### Preview errors (new)
 - When a previewed page throws an error, rejects a promise or cannot load a file, it shows on the **Problems** page with file and line.

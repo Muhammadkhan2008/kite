@@ -1,6 +1,10 @@
 import appSettings from "lib/settings";
 import { createBuiltInTheme } from "./builder";
 import { apply } from "./list";
+import getSystemEditorTheme, {
+	followsSystem,
+	rememberEditorTheme,
+} from "./systemEditorTheme";
 
 const WHITE = "rgb(255, 255, 255)";
 
@@ -287,10 +291,6 @@ applyKitePalette(kite, true);
 const kiteLight = createBuiltInTheme("Kite Light", "light", "free");
 applyKitePalette(kiteLight, false);
 
-export function getSystemEditorTheme(darkTheme) {
-	return darkTheme ? "kiteDark" : "githubLight";
-}
-
 /**
  * Update the system theme based on the user's preference. System follows the
  * device and uses the Kite palette.
@@ -303,6 +303,8 @@ export function updateSystemTheme(darkTheme, applyTheme = true) {
 
 	if (applyTheme && appSettings?.value?.appTheme === "system") {
 		apply(system.id);
+		if (!followsSystem(appSettings.value.editorTheme)) return;
+		rememberEditorTheme(system.preferredEditorTheme);
 		appSettings.update({ editorTheme: system.preferredEditorTheme }, false);
 	}
 }

@@ -1,6 +1,6 @@
 import "./panel.scss";
 import vault from "devTools/vault";
-import { getWorkspace } from "agent/workspace";
+import { askWorkspace, getWorkspace } from "agent/workspace";
 import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
 import terminalPanel from "components/terminalPanel";
@@ -117,7 +117,7 @@ export default function createPanel(cli) {
 			if (runner.missingKey(cli)) return;
 		}
 		try {
-			const workspace = await getWorkspace();
+			const workspace = await askWorkspace();
 			const command = await runner.terminalCommand(
 				cli,
 				runner.projectPath(workspace),
@@ -195,7 +195,7 @@ export default function createPanel(cli) {
 		scroll();
 		setBusy(true);
 		try {
-			const workspace = await getWorkspace();
+			const workspace = await askWorkspace();
 			const {
 				id,
 				done,

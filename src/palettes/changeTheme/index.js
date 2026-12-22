@@ -2,7 +2,7 @@ import "./style.scss";
 import palette from "components/palette";
 import config from "lib/config";
 import appSettings from "lib/settings";
-import themes, { updateSystemThemeWatcher } from "theme/list";
+import themes from "theme/list";
 import changeEditorTheme from "../changeEditorTheme";
 
 export default function changeTheme(type = "editor") {
@@ -43,8 +43,6 @@ function onselect(value) {
 	if (!value) return;
 
 	const selection = JSON.parse(value);
-
-	updateSystemThemeWatcher(selection.theme);
 
 	if (selection.type === "editor") {
 		editorManager.editor.setTheme(selection.theme);

@@ -5,9 +5,11 @@ vi.mock("fileSystem", () => ({ default: vi.fn() }));
 const addedFolder = vi.hoisted(() => []);
 vi.mock("lib/openFolder", () => ({ addedFolder }));
 
-const { getWorkspace, resolvePath, setProject, toTerminalPath } = await import(
-	"agent/workspace"
-);
+const select = vi.hoisted(() => vi.fn());
+vi.mock("dialogs/select", () => ({ default: select }));
+
+const { askWorkspace, getWorkspace, resolvePath, setProject, toTerminalPath } =
+	await import("agent/workspace");
 const workspace = { url: "file:///storage/emulated/0/proj" };
 
 describe("agent workspace", () => {
@@ -38,6 +40,21 @@ describe("agent workspace", () => {
 		});
 		setProject(b.url);
 		expect((await getWorkspace()).name).toBe("b");
+		addedFolder.length = 0;
+	});
+
+	it("asks where to work when the user starts something and the chosen one was closed", async () => {
+		addedFolder.push({ url: "file:///sdcard/b", title: "b" });
+		setProject("file:///sdcard/a");
+		select.mockRejectedValueOnce(new Error("cancelled"));
+		await expect(askWorkspace()).rejects.toMatchObject({
+			code: "project-missing",
+		});
+		select.mockResolvedValueOnce("file:///sdcard/b");
+		expect((await askWorkspace()).name).toBe("b");
+		expect(select.mock.lastCall[0]).toBe('"a" is closed. Work in:');
+		expect((await askWorkspace()).name).toBe("b");
+		expect(select).toHaveBeenCalledTimes(2);
 		addedFolder.length = 0;
 	});
 

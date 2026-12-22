@@ -61,8 +61,15 @@ export function onProjectChange(listener) {
 	return () => listeners.delete(listener);
 }
 
+/** The workspace for something the user started: asks when it was closed. */
+export async function askWorkspace() {
+	const missing = missingProject();
+	if (missing) await chooseProject(`"${missing.name}" is closed. Work in:`);
+	return getWorkspace();
+}
+
 /** Lets the user pick the project from the open folders or /public. */
-export async function chooseProject() {
+export async function chooseProject(title = "Project") {
 	const folders = openFolders();
 	const current = projectFolder()
 		? trimUrl(projectFolder().url)
@@ -71,7 +78,7 @@ export async function chooseProject() {
 			: PUBLIC;
 	const { default: select } = await import("dialogs/select");
 	const url = await select(
-		"Project",
+		title,
 		[
 			...folders.map((folder) => ({
 				value: trimUrl(folder.url),
@@ -104,7 +111,7 @@ export async function getWorkspace() {
 	if (missing) {
 		throw Object.assign(
 			new Error(
-				`The project "${missing.name}" is closed. Open it again or pick another project (folder chip under the prompt). Nothing was run.`,
+				`The project "${missing.name}" is closed. Open it again or choose another project. Nothing was run.`,
 			),
 			{ code: "project-missing" },
 		);

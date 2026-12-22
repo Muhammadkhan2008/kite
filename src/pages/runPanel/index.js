@@ -1,7 +1,7 @@
 import "./style.scss";
 import servers from "runPanel/servers";
 import detectTasks from "runPanel/tasks";
-import { getWorkspace } from "agent/workspace";
+import { askWorkspace } from "agent/workspace";
 import Page from "components/page";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
@@ -252,7 +252,7 @@ export default function runPanel({ task } = {}) {
 
 async function currentWorkspace(needsTerminal = true) {
 	try {
-		const workspace = await getWorkspace();
+		const workspace = await askWorkspace();
 		if (needsTerminal && !workspace.terminalPath) {
 			toast(`"${workspace.name}" is not reachable from the terminal.`);
 			return null;

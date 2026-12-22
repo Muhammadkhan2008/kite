@@ -339,13 +339,6 @@ export default function () {
 	 * @param {string} param0.theme
 	 */
 	function setEditorTheme({ caption, theme }) {
-		if (appSettings.value.appTheme.toLowerCase() === "system") {
-			alert(
-				"Info",
-				"App theme is set to 'System'. Changing the editor theme will not affect the editor appearance.",
-			);
-			return;
-		}
 		const ok = editorManager.editor.setTheme(theme);
 		if (!ok) {
 			alert(

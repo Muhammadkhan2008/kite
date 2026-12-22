@@ -1,5 +1,5 @@
 import "./style.scss";
-import { getWorkspace, onProjectChange } from "agent/workspace";
+import { chooseProject, getWorkspace, onProjectChange } from "agent/workspace";
 import runInTerminal from "builtins/terminalRunner";
 import Sidebar from "components/sidebar";
 import * as repo from "git/repo";
@@ -88,6 +88,9 @@ async function load() {
 				"Install Git",
 				() => runInTerminal("apk add git openssh-client", { name: "apk" }),
 			);
+		}
+		if (error.code === "project-missing") {
+			return notice(error.message, "Choose project", () => chooseProject());
 		}
 		notice(error.message || String(error), "Try again", refresh);
 	} finally {

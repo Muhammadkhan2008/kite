@@ -5,6 +5,7 @@ import { updateActiveTerminals } from "settings/terminalSettings";
 import color from "utils/color";
 import ThemeBuilder from "./builder";
 import themes, { updateSystemTheme } from "./preInstalled";
+import { rememberEditorTheme } from "./systemEditorTheme";
 
 /** @type {Map<string, ThemeBuilder>} */
 const appThemes = new Map();
@@ -109,6 +110,7 @@ export async function apply(id, init) {
 
 	if (init && theme.preferredEditorTheme) {
 		update.editorTheme = theme.preferredEditorTheme;
+		rememberEditorTheme(theme.preferredEditorTheme);
 		if (editorManager != null && editorManager.editor != null) {
 			editorManager.editor.setTheme(theme.preferredEditorTheme);
 		}

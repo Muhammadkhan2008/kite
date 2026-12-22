@@ -2,7 +2,7 @@ import fsOperation from "fileSystem";
 import { DEFAULT_AI_SETTINGS } from "ai/defaults";
 import ThemeBuilder from "theme/builder";
 import themes from "theme/list";
-import { getSystemEditorTheme } from "theme/preInstalled";
+import getSystemEditorTheme from "theme/systemEditorTheme";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
 import config from "./config";
@@ -261,7 +261,8 @@ class Settings {
 			return;
 		}
 
-		const settings = helpers.parseJSON(await fs.readFile("utf8"));
+		const text = await fs.readFile("utf8");
+		const settings = helpers.parseJSON(text);
 		if (settings) {
 			// The old default line height (2) never reached the editor's lines
 			// (CodeMirror's 1.4 won), so nobody saw it. Now that it applies,
@@ -297,7 +298,24 @@ class Settings {
 			return;
 		}
 
+		await this.#keepUnreadable(text);
 		await this.reset();
+	}
+
+	/** One comma too many in a hand-edited file must not cost every setting. */
+	async #keepUnreadable(text) {
+		const name = "settings.broken.json";
+		try {
+			const copy = fsOperation(DATA_STORAGE, name);
+			if (await copy.exists()) await copy.writeFile(text);
+			else await fsOperation(DATA_STORAGE).createFile(name, text);
+			toast(
+				`settings.json has a mistake in it, so Kite started with its default settings. Your file is kept as ${name}.`,
+				10000,
+			);
+		} catch (error) {
+			console.error("Could not keep the unreadable settings:", error);
+		}
 	}
 
 	async #save() {

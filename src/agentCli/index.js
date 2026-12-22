@@ -1,5 +1,5 @@
 import sidebarApps from "sidebarApps";
-import { getWorkspace } from "agent/workspace";
+import { askWorkspace } from "agent/workspace";
 import { getProvider } from "ai/providers";
 import terminalPanel from "components/terminalPanel";
 import toast from "components/toast";
@@ -40,9 +40,9 @@ async function openTerminal(cli) {
 		);
 		return;
 	}
-	const workspace = await getWorkspace();
 	let command;
 	try {
+		const workspace = await askWorkspace();
 		command = await runner.terminalCommand(cli, runner.projectPath(workspace));
 	} catch (error) {
 		toast(error?.message || String(error));
