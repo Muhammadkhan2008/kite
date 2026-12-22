@@ -5,6 +5,7 @@ import getSystemEditorTheme, {
 	followsSystem,
 	rememberEditorTheme,
 } from "./systemEditorTheme";
+import setTerminalTheme, { terminalFollowsSystem } from "./terminalTheme";
 
 const WHITE = "rgb(255, 255, 255)";
 
@@ -303,6 +304,9 @@ export function updateSystemTheme(darkTheme, applyTheme = true) {
 
 	if (applyTheme && appSettings?.value?.appTheme === "system") {
 		apply(system.id);
+		if (terminalFollowsSystem()) {
+			setTerminalTheme(system.preferredTerminalTheme, true);
+		}
 		if (!followsSystem(appSettings.value.editorTheme)) return;
 		rememberEditorTheme(system.preferredEditorTheme);
 		appSettings.update({ editorTheme: system.preferredEditorTheme }, false);

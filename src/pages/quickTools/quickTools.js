@@ -230,6 +230,7 @@ class QuickToolsManager {
 
 	handleTouchEnd(e) {
 		clearTimeout(this.longPressTimer);
+		this.longPressTimer = null;
 
 		if (this.dragState) {
 			this.endDrag();

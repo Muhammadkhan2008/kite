@@ -1,4 +1,3 @@
-import openTerminals from "components/terminal/openTerminals";
 import fonts from "lib/fonts";
 import settings from "lib/settings";
 import { isDeviceDarkTheme } from "lib/systemConfiguration";
@@ -6,6 +5,7 @@ import color from "utils/color";
 import ThemeBuilder from "./builder";
 import themes, { updateSystemTheme } from "./preInstalled";
 import { rememberEditorTheme } from "./systemEditorTheme";
+import setTerminalTheme from "./terminalTheme";
 
 /** @type {Map<string, ThemeBuilder>} */
 const appThemes = new Map();
@@ -121,19 +121,9 @@ export async function apply(id, init) {
 		fonts.setFont(theme.preferredFont);
 	}
 
-	if (init && firstTime && theme.preferredTerminalTheme) {
-		update.terminalSettings = {
-			...settings.value.terminalSettings,
-			theme: theme.preferredTerminalTheme,
-		};
-	}
-
 	settings.update(update, false);
-
-	if (init && firstTime && theme.preferredTerminalTheme) {
-		if (editorManager != null) {
-			openTerminals.applySetting("theme", theme.preferredTerminalTheme);
-		}
+	if (init && theme.preferredTerminalTheme) {
+		setTerminalTheme(theme.preferredTerminalTheme, id === "system");
 	}
 
 	localStorage.__primary_color = theme.primaryColor;

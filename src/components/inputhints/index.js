@@ -39,7 +39,6 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 
 	let opened = false;
 	let loading = false;
-	let preventUpdate = false;
 	let updateUlTimeout;
 	let pages = 0;
 	let currentHints = [];
@@ -69,15 +68,13 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	}
 
 	/**
-	 * Retain the focus on the input field
+	 * Keeps the focus in the field while its list is tapped. Without this the
+	 * field loses it, and a list that closes with its field is gone before the
+	 * tap arrives.
+	 * @param {MouseEvent} e
 	 */
-	function handleMouseDown() {
-		preventUpdate = true;
-	}
-
-	function handleMouseUp() {
-		$input.focus();
-		preventUpdate = false;
+	function handleMouseDown(e) {
+		e.preventDefault();
 	}
 
 	/**
@@ -95,7 +92,6 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		}
 		$input.value = $el.textContent;
 		if (onSelect) onSelect(value);
-		preventUpdate = false;
 		onblur();
 	}
 
@@ -185,7 +181,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	}
 
 	function onfocus() {
-		if (!preventUpdate) open();
+		open();
 	}
 
 	function open() {
@@ -206,7 +202,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 * @returns
 	 */
 	function onblur() {
-		if (!preventUpdate) close();
+		close();
 	}
 
 	/** Takes the list away, also when its hints are still on their way. */
@@ -300,9 +296,6 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		window.addEventListener("resize", position);
 		$ul.addEventListener("click", handleClick);
 		$ul.addEventListener("mousedown", handleMouseDown);
-		$ul.addEventListener("mouseup", handleMouseUp);
-		$ul.addEventListener("touchstart", handleMouseDown);
-		$ul.addEventListener("touchend", handleMouseUp);
 		$ul.addEventListener("scroll", updatePage);
 	}
 
@@ -310,9 +303,6 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		window.removeEventListener("resize", position);
 		$ul.removeEventListener("click", handleClick);
 		$ul.removeEventListener("mousedown", handleMouseDown);
-		$ul.removeEventListener("mouseup", handleMouseUp);
-		$ul.removeEventListener("touchstart", handleMouseDown);
-		$ul.removeEventListener("touchend", handleMouseUp);
 		$ul.removeEventListener("scroll", updatePage);
 	}
 

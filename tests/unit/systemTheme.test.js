@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("lib/settings", () => ({ default: { value: {} } }));
 vi.mock("theme/list", () => ({ apply: vi.fn() }));
+vi.mock("components/terminal/openTerminals", () => ({ default: {} }));
 vi.mock("utils/color", () => ({ default: vi.fn() }));
 
 import themes, { updateSystemTheme } from "theme/preInstalled";

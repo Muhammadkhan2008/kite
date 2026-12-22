@@ -204,12 +204,10 @@ module.exports = [
 			await kite.sleep(2500);
 			const rows = await js("$$('#hints li').map((it) => it.innerText)");
 			const shot = kite.shot("same-names");
-			const opened = await js(
-				`const row = $$("#hints li").find((it) => it.innerText.includes("two"));
-				row?.click();
-				await sleep(1500);
-				return editorManager.activeFile.uri;`,
-			);
+			// By finger: a click from a script reached rows that no tap could.
+			await kite.tap("#hints li", "two");
+			await kite.sleep(1500);
+			const opened = await js("editorManager.activeFile.uri");
 			await closeAll(js);
 			if (rows.length !== 2 || !opened?.endsWith("/two/file-24.js"))
 				throw new Error(JSON.stringify({ rows, opened }));

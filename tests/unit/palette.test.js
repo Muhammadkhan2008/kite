@@ -72,6 +72,27 @@ describe("the list under a search field", () => {
 		await vi.waitFor(() => expect(rows()).toEqual(["two.js"]));
 	});
 
+	it("keeps the focus in its field while a row is tapped", async () => {
+		const picked = vi.fn();
+		palette(
+			() => ["one.js"],
+			picked,
+			"Type a name",
+			() => {},
+		);
+		await vi.waitFor(() => expect(rows()).toEqual(["one.js"]));
+		const row = document.querySelector("#hints li");
+		const press = new MouseEvent("mousedown", {
+			bubbles: true,
+			cancelable: true,
+		});
+		row.dispatchEvent(press);
+		// Otherwise the field blurs, and the list is gone before the click.
+		expect(press.defaultPrevented).toBe(true);
+		row.click();
+		expect(picked).toHaveBeenCalledWith("one.js");
+	});
+
 	it("tells its owner once that it closed", () => {
 		const closed = vi.fn();
 		palette(

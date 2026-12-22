@@ -77,7 +77,7 @@ module.exports = [
 				"ls files/alpine/etc/added-later 2>/dev/null || echo gone",
 			);
 			const works = await js(
-				"Executor.BackgroundExecutor.execute('. /etc/os-release; echo $ID; ls /public | head -1', true)",
+				`Executor.BackgroundExecutor.execute("sh -c '. /etc/os-release; echo $ID'", true)`,
 			);
 			sh(`rm ${archive} ${dir}/half.tar`);
 			const seen = { saved, refused, kept, restored, added, works };

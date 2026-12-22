@@ -227,6 +227,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - "Restore default settings" really brings the defaults back, also the second time, and keeps your language.
 - Two fonts of your own with names in Urdu or Arabic of the same length no longer replace each other. A font name may start with a digit.
 - "Custom" in the quick list of app themes opens the custom theme page. Nothing happened before.
+- **A tap on a row of a quick list picks it** (commands, find file, themes, encodings). The list closed under the finger and nothing was picked. This came with an earlier fix for that list.
+- The terminal theme can be changed while the app theme is "System", which is how Kite starts. An app theme you pick also brings its terminal theme, and with "System" the terminal follows light and dark mode.
+- Shortcut buttons can be dragged every time. Every second drag did nothing.
 
 ### Easier to read
 - A page you closed cannot stay behind the next one when the phone is busy, and closing twice no longer breaks the Back button.

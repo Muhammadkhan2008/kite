@@ -203,24 +203,10 @@ export default function () {
 	}
 
 	function setTerminalTheme(name) {
-		if (appSettings.value.appTheme?.toLowerCase() === "system") {
-			alert(
-				strings.info,
-				"Terminal theme cannot be changed while the app theme is set to 'System'.",
-			);
-			return;
-		}
-
-		const currentSettings = appSettings.value.terminalSettings || {};
 		appSettings.update({
-			terminalSettings: {
-				...currentSettings,
-				theme: name,
-			},
+			terminalSettings: { ...appSettings.value.terminalSettings, theme: name },
 		});
-		if (editorManager != null) {
-			openTerminals.applySetting("theme", name);
-		}
+		openTerminals.applySetting("theme", name);
 		if ($themePreview.parentElement) {
 			createTerminalPreview(name);
 		}
@@ -267,7 +253,7 @@ export default function () {
 				<div className="terminal-line terminal-prompt">
 					<span style={`color:${theme.green};`}>user</span>
 					<span style={`color:${theme.foreground};`}>@</span>
-					<span style={`color:${theme.blue};`}>acode</span>
+					<span style={`color:${theme.blue};`}>kite</span>
 					<span style={`color:${theme.foreground};`}>:~$ </span>
 					<span>echo "Hello, Kite!"</span>
 				</div>
@@ -275,7 +261,7 @@ export default function () {
 				<div className="terminal-line terminal-prompt">
 					<span style={`color:${theme.green};`}>user</span>
 					<span style={`color:${theme.foreground};`}>@</span>
-					<span style={`color:${theme.blue};`}>acode</span>
+					<span style={`color:${theme.blue};`}>kite</span>
 					<span style={`color:${theme.foreground};`}>:~$ </span>
 					<span
 						className="terminal-cursor"
