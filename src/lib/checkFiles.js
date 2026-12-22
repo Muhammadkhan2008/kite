@@ -7,6 +7,15 @@ import helpers from "utils/helpers";
 
 let checkFileEnabled = true;
 
+/** Memory cards tell a file's time only every two seconds. */
+const YOUNG = 3000;
+/**
+ * Files that were read right after they were written. More text can follow
+ * with the same time, so their time alone does not say that nothing changed.
+ * @type {WeakSet<EditorFile>}
+ */
+const young = new WeakSet();
+
 Object.defineProperty(checkFiles, "check", {
 	set(value) {
 		checkFileEnabled = value;
@@ -84,7 +93,7 @@ export default async function checkFiles({ only, quiet } = {}) {
 				if (!file.tab) return;
 				mtime = helpers.getStatMtime(stat);
 				if (mtime != null) {
-					if (mtime === file.savedMtime) return;
+					if (mtime === file.savedMtime && !young.has(file)) return;
 					const alreadyWarnedConflict =
 						file.hasDiskConflict && file.diskMtime === mtime;
 					file.markDiskChanged({ mtime });
@@ -115,6 +124,8 @@ export default async function checkFiles({ only, quiet } = {}) {
 			const savedEol = file.savedEol;
 			const eolOverridden = file.eolOverridden;
 			const uri = file.uri;
+			if (Date.now() - mtime < YOUNG) young.add(file);
+			else young.delete(file);
 			const text = await fs.readFile(file.encoding);
 			if (
 				!file.tab ||

@@ -248,7 +248,7 @@ public class LocalFilesystem extends Filesystem {
             metadata.put("type", resourceApi.getMimeType(Uri.fromFile(file)));
             metadata.put("name", file.getName());
             metadata.put("fullPath", inputURL.path);
-            metadata.put("lastModifiedDate", file.lastModified());
+            metadata.put("lastModifiedDate", ModifiedTime.of(file));
         } catch (JSONException e) {
             return null;
         }

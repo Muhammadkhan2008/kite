@@ -33,6 +33,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import com.foxdebug.acode.file.ModifiedTime;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import org.json.JSONArray;
@@ -558,7 +559,7 @@ class WorkspaceIndex {
         : normalizeMime(name, guessMime(name)),
       isDirectory,
       file.length(),
-      file.lastModified()
+      ModifiedTime.of(file)
     );
   }
 
@@ -706,7 +707,7 @@ class WorkspaceIndex {
         mime,
         isDir,
         child.length(),
-        child.lastModified()
+        ModifiedTime.of(child)
       );
 
       addEntry(callback, job.id, batch, entry, stats, emitEntries);

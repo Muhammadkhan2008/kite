@@ -36,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 
+import com.foxdebug.acode.file.ModifiedTime;
 import com.foxdebug.acode.file.SafeWrite;
 import com.foxdebug.acode.runtime.BridgeContext;
 import com.foxdebug.acode.runtime.Callback;
@@ -1084,7 +1085,7 @@ public class SDcard extends Service {
               result.put("isFile", file.isFile());
               result.put("isDirectory", file.isDirectory());
               result.put("isVirtual", file.isVirtual());
-              result.put("lastModified", file.lastModified());
+              result.put("lastModified", ModifiedTime.of(file));
               result.put("url", file.getUri().toString());
 
               callback.success(result);

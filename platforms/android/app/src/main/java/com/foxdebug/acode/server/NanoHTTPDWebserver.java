@@ -19,6 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import com.foxdebug.acode.file.ModifiedTime;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import org.json.JSONException;
@@ -120,7 +121,7 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
       long fileLen = file.length();
       String path = file.getUri().toString();
       String etag = Integer.toHexString(
-        (path + file.lastModified() + "" + fileLen).hashCode()
+        (path + ModifiedTime.of(file) + "" + fileLen).hashCode()
       );
 
       ByteRange range = ByteRange.parse(header.get("range"), fileLen);

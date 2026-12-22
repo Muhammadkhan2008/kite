@@ -227,6 +227,30 @@ describe("open files follow the disk", () => {
 		}
 	});
 
+	it("looks again at a file it read while it was being written", async () => {
+		vi.useFakeTimers({ now: 1_700_000_000_400 });
+		try {
+			const file = openEditorFile("a.js", "one");
+			start([file]);
+			// Older phones and memory cards tell the time in whole seconds.
+			const time = 1_700_000_000_000;
+			disk.set(file.uri, { text: "", time });
+			changed("file:///p", ["a.js"]);
+			await vi.advanceTimersByTimeAsync(500);
+			expect(file.session.doc.toString()).toBe("");
+			disk.set(file.uri, { text: "all of it", time });
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(file.session.doc.toString()).toBe("all of it");
+			// Once the time is old enough, it is only the time that is read.
+			await vi.advanceTimersByTimeAsync(4000);
+			disk.get(file.uri).text = "not read";
+			await vi.advanceTimersByTimeAsync(9000);
+			expect(file.session.doc.toString()).toBe("all of it");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("never replaces unsaved work", async () => {
 		const file = openEditorFile("a.js", "mine");
 		file.isUnsaved = true;
