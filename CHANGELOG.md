@@ -8,6 +8,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A Git panel in the sidebar: changed files, branch, how far you are ahead or behind, commit, pull and push.
 - Tap a file to see its changes, and stage, unstage or discard **one part** of it.
 - Conflicts are listed, and a file cannot be marked as resolved while the conflict marks are still in it.
+- **Git works in the phone's storage.** `git add` and `git commit` failed there with "unable to write file", because that storage has no links and the terminal had already moved the file away. The same happened to a file you made a link of with `ln`: it seemed to be gone. It now stays where it is.
 - The last discard can be undone. Creating a repository, branches and history are there too.
 - Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
 
@@ -35,6 +36,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.
 - A folder you open shows its files at once. After a restart it is open or closed as you left it.
 - Find file and Search in files know files that a terminal or an agent just made, also in folders you never opened.
+- A file that is read while a program still writes it is read again. On Android 11 it could stay empty in the editor, because older phones tell a file's time only in whole seconds.
 - **A full phone no longer costs you a file.** When there is no room to save, the file on disk keeps its old content, your text stays open, and Kite says that space is missing.
 - Opening a Python or TypeScript file before the terminal is set up shows a short note once, not an error to click away.
 - **Android 13 and newer: folders in the phone's storage open in the explorer again.** "All files access" was not looked at, so the folder stayed empty with "An error occurred". When access is missing, Kite now says which switch to turn on.
@@ -54,11 +56,13 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - After a stopped or failed task you can write again with models that want strict turns, such as Gemma and Mistral.
 - **A provider that does not answer no longer looks like a hang.** The chat counts the wait and says who is silent. The agent waited up to 40 minutes before; now it stops after the first long silence, and offers another model.
 - When a gateway gives up on a slow model (504, 524), Kite asks for a stream, which such gateways let through.
+- The AI settings no longer stay open twice when you tap the next row while a slow phone still saves the last change.
 - **Test connection** ends after a minute, and Stop works at once while Kite waits for a rate limit.
 
 ### The agent uses your app (new)
 - After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.
 - The page opens at its real address, so saved data (`localStorage`), modules from Vite and page addresses work in the check. They used to be reported as errors in apps that were fine.
+- Checking a page works on phones: the agent got "Cannot read property 'replace' of undefined" there for every page that opened fine.
 - It only does this on your own local pages, never on websites, and the page cannot reach Kite's data.
 - A page that hangs in an endless loop is reported after ten seconds, and Stop works while a page is checked.
 
@@ -84,6 +88,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A link to a folder without the last `/`, short links such as `/about`, and files with `#` or `%` in their name open in the preview. One missing file in a folder from another app no longer blocks all files after it.
 
 ### Kite Cloud
+- The server passes on only what a plan pays for. A request that asked for fifty answers at once, a longer answer under another name, or a paid web search went to the provider as it was.
 - The app now connects to Kite's own server: sign in on the Kite Cloud page and use the agent without your own key. The page says when the service is not open yet.
 - Announcements and planned maintenance show above the chat. You can close an announcement; it does not come back.
 - Shows your plan, what is left today and when it resets. Each problem has its own clear message.
