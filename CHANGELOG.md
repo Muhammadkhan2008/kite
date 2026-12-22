@@ -62,6 +62,15 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - New project: with a name that was taken, "Loading..." stayed for good and the Back key was dead. The next free name is now proposed.
 - A new file or folder with a name that is taken says so. A folder tapped twice opens once.
 - Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
+
+### FTP servers
+- **FTPS really encrypts now.** You could choose it, but Kite connected without encryption, so your password and files could be read on the way. Commands, lists and files are encrypted now, or Kite does not connect.
+- A certificate that Android does not know is shown to you once, with its fingerprint. When it changes, you are asked again. The same goes for an SSH server with a new key, which was locked out for good before.
+- **Kite says when the server refuses.** Deleting, renaming or making a folder was called a success although nothing had happened.
+- Deleting a link deletes the link, not what it leads to.
+- An empty folder can be renamed, folders such as "[id]" open, and names in Urdu, Hindi and other scripts stay whole.
+- Two files made at the same time do not get each other's text, and answers of operations at the same time are not mixed up.
+- After a break Kite connects again by itself. "Active" mode works. An empty port means 21.
 - Copying on an FTP server also works when no folders are excluded.
 
 ### Extensions and zip files

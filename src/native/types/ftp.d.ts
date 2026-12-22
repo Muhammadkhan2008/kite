@@ -1,7 +1,6 @@
 interface FtpOptions {
 	connectionMode: "passive" | "active";
 	securityType: "ftp" | "ftps";
-	encoding: "utf8" | "binary";
 }
 
 type SuccessCallback = (res: any) => void;

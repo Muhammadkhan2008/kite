@@ -49,7 +49,6 @@ import java.security.Security;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -59,6 +58,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.foxdebug.acode.runtime.BridgeContext;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Service;
+import com.foxdebug.acode.security.TrustDialog;
 import com.foxdebug.acode.runtime.Payload;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -158,43 +158,38 @@ public class Sftp extends Service {
               );
               String endpoint = hostname + ":" + port;
               JSONObject trusted = securityStore.getKnownHost(endpoint);
-              if (trusted == null) {
-                if (
-                  confirmUnknownHost(endpoint, algorithm, fingerprint)
-                ) {
-                  securityStore.trustHost(
-                    endpoint,
-                    algorithm,
-                    fingerprint,
-                    encodedKey
-                  );
-                  return true;
-                }
-                failure = hostKeyFailure(
-                  "HOST_KEY_REJECTED",
-                  endpoint,
-                  fingerprint,
-                  null
-                );
-                return false;
-              }
-
-              String expected = trusted.optString("fingerprint");
-              String expectedKey = trusted.optString("publicKey");
+              String expected = trusted == null
+                ? null
+                : trusted.optString("fingerprint");
+              String expectedKey = trusted == null
+                ? ""
+                : trusted.optString("publicKey");
+              boolean isKnown = expectedKey.isEmpty()
+                ? fingerprint.equals(expected)
+                : encodedKey.equals(expectedKey);
+              if (isKnown) return true;
               if (
-                (!expectedKey.isEmpty() && !encodedKey.equals(expectedKey)) ||
-                (expectedKey.isEmpty() && !fingerprint.equals(expected))
+                TrustDialog.ask(
+                  activity,
+                  trusted == null ? "Unknown SSH host" : "SSH host key changed",
+                  hostKeyQuestion(endpoint, algorithm, expected, fingerprint)
+                )
               ) {
-                failure = hostKeyFailure(
-                  "HOST_KEY_CHANGED",
+                securityStore.trustHost(
                   endpoint,
+                  algorithm,
                   fingerprint,
-                  expected
+                  encodedKey
                 );
-                showChangedHostKey(endpoint, expected, fingerprint);
-                return false;
+                return true;
               }
-              return true;
+              failure = hostKeyFailure(
+                trusted == null ? "HOST_KEY_REJECTED" : "HOST_KEY_CHANGED",
+                endpoint,
+                fingerprint,
+                expected
+              );
+              return false;
             } catch (JSONException | InterruptedException e) {
               if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -446,65 +441,26 @@ public class Sftp extends Service {
     return error;
   }
 
-  private boolean confirmUnknownHost(
+  private static String hostKeyQuestion(
     String endpoint,
     String algorithm,
+    String expected,
     String fingerprint
-  ) throws InterruptedException {
-    if (activity == null || activity.isFinishing()) return false;
-
-    CountDownLatch decision = new CountDownLatch(1);
-    AtomicBoolean trusted = new AtomicBoolean(false);
-    activity.runOnUiThread(
-      () -> {
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-          .setTitle("Unknown SSH host")
-          .setMessage(
-            "This is the first connection to " +
-            endpoint +
-            ".\n\nKey type: " +
-            algorithm +
-            "\nFingerprint: " +
-            fingerprint +
-            "\n\nVerify this fingerprint before trusting the host."
-          )
-          .setNegativeButton("Cancel", (ignored, which) -> decision.countDown())
-          .setPositiveButton(
-            "Trust and connect",
-            (ignored, which) -> {
-              trusted.set(true);
-              decision.countDown();
-            }
-          )
-          .create();
-        dialog.setOnCancelListener(ignored -> decision.countDown());
-        dialog.show();
-      }
-    );
-    decision.await();
-    return trusted.get();
-  }
-
-  private void showChangedHostKey(
-    String endpoint,
-    String expectedFingerprint,
-    String receivedFingerprint
   ) {
-    if (activity == null || activity.isFinishing()) return;
-    activity.runOnUiThread(
-      () ->
-        new AlertDialog.Builder(activity)
-          .setTitle("SSH host key changed")
-          .setMessage(
-            "The identity of " +
-            endpoint +
-            " has changed. The connection was blocked.\n\nExpected: " +
-            expectedFingerprint +
-            "\nReceived: " +
-            receivedFingerprint
-          )
-          .setPositiveButton("Close", null)
-          .show()
+    String why = expected == null
+      ? "This is the first connection to " + endpoint + "."
+      : "The identity of " +
+      endpoint +
+      " has changed. The server may be set up again, or somebody is " +
+      "listening in between.\n\nBefore: " +
+      expected;
+    return (
+      why +
+      "\n\nKey type: " +
+      algorithm +
+      "\nFingerprint: " +
+      fingerprint +
+      "\n\nVerify this fingerprint before trusting the host."
     );
   }
 

@@ -19,7 +19,6 @@ const api = {
 		port = Math.trunc(port);
 		let connectionMode = "passive";
 		let securityType = "ftp";
-		let encoding = "utf8";
 		if (typeof options === "function") {
 			onFail = onSuccess;
 			onSuccess = options;
@@ -32,9 +31,6 @@ const api = {
 			if (options.securityType) {
 				securityType = options.securityType;
 			}
-			if (options.encoding) {
-				encoding = options.encoding;
-			}
 		}
 		exec(onSuccess, onFail, "connect", [
 			host,
@@ -43,7 +39,6 @@ const api = {
 			password,
 			connectionMode,
 			securityType,
-			encoding,
 		]);
 	},
 	listDirectory(

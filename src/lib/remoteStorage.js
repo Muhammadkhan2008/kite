@@ -16,19 +16,18 @@ import { interstitialAd } from "./startAd";
 export default {
 	/**
 	 *
-	 * @param  {...any} args [username, password, hostname, port, ftps, active, name]
+	 * @param  {...any} args [username, password, hostname, alias, port, security, mode]
 	 */
 	async addFtp(...args) {
 		let stopConnection = false;
-		const {
-			username, //
-			password,
-			hostname,
-			port,
-			ftps,
-			active,
-			alias,
-		} = await prompt(...args);
+		let values;
+		try {
+			values = await prompt(...args);
+		} catch {
+			return null;
+		}
+		const { username, password, hostname, ftps, active, alias } = values;
+		const port = Number(values.port) || 21;
 		const security = ftps ? "ftps" : "ftp";
 		const mode = active ? "active" : "passive";
 		const ftp = Ftp(hostname, username, password, port, security, mode);
@@ -127,7 +126,7 @@ export default {
 					`${strings["security type"]}: `,
 					{
 						id: "ftp",
-						placeholder: "FTP",
+						placeholder: "FTP (not encrypted)",
 						name: "type",
 						type: "radio",
 						value: security === "ftp" ? true : false,

@@ -264,7 +264,7 @@ export default {
 		let string = `${protocol}//`;
 
 		if (username && password) string += `${enc(username)}:${enc(password)}@`;
-		else if (username) string += `${username}@`;
+		else if (username) string += `${enc(username)}@`;
 
 		string += hostname;
 

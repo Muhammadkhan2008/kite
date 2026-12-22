@@ -7,8 +7,9 @@ import Path from "utils/Path";
 import Url from "utils/Url";
 import internalFs from "./internalFs";
 
+const MAX_TRY = 4;
+
 class FtpClient {
-	#MAX_TRY = 3;
 	#path = "/";
 	#host;
 	#username;
@@ -19,27 +20,17 @@ class FtpClient {
 	#conId;
 	#stat;
 	#origin;
-	#try = 0;
 
-	constructor(
-		host,
-		username = "anonymous",
-		password = "",
-		port = 21,
-		security = "ftp",
-		mode = "passive",
-		path = "/",
-	) {
+	constructor(host, username, password, port, security, mode) {
 		if (!host) {
 			throw new Error("host is required");
 		}
 		this.#host = host;
-		this.#username = username;
-		this.#password = password;
-		this.#port = port;
-		this.#security = security;
-		this.#mode = mode;
-		this.#path = path;
+		this.#username = username || "";
+		this.#password = password || "";
+		this.#port = Number(port) || 21;
+		this.#security = security || "ftp";
+		this.#mode = mode || "passive";
 
 		this.#origin = Url.formate({
 			protocol: "ftp:",
@@ -54,36 +45,23 @@ class FtpClient {
 		});
 	}
 
-	connect() {
-		return new Promise((resolve, reject) => {
-			ftp.connect(
-				this.#host,
-				+this.#port,
-				this.#username,
-				this.#password,
-				{
-					securityType: this.#security,
-					connectionMode: this.#mode,
-					encoding: settings.value.defaultFileEncoding,
-				},
-				(conId) => {
-					this.#conId = conId;
-					resolve();
-				},
-				(err) => {
-					if (settings.value.retryRemoteFsAfterFail) {
-						if (++this.#try > this.#MAX_TRY) {
-							this.#try = 0;
-							reject(err);
-							return;
-						}
-						this.connect().then(resolve).catch(reject);
-					} else {
-						reject(err);
-					}
-				},
-			);
-		});
+	async connect() {
+		const attempts = settings.value.retryRemoteFsAfterFail ? MAX_TRY : 1;
+		for (let attempt = 1; ; attempt++) {
+			try {
+				this.#conId = await native(
+					"connect",
+					this.#host,
+					this.#port,
+					this.#username || "anonymous",
+					this.#password,
+					{ securityType: this.#security, connectionMode: this.#mode },
+				);
+				return;
+			} catch (error) {
+				if (error.nonRetryable || attempt === attempts) throw error;
+			}
+		}
 	}
 
 	setPath(val) {
@@ -91,300 +69,141 @@ class FtpClient {
 	}
 
 	async listDir() {
-		await this.#connectIfNotConnected();
 		const mimeType = await loadMimeTypes();
-		return new Promise((resolve, reject) => {
-			ftp.listDirectory(
-				this.#conId,
-				this.#path,
-				(list) => {
-					resolve(
-						list.map((i) => {
-							i.url = Url.join(this.#origin, i.url);
-							if (i.isFile) {
-								i.type = mimeType.lookup(i.name);
-							}
-							return i;
-						}),
-					);
-				},
-				reject,
-			);
+		const list = await this.#call("listDirectory", this.#path);
+		return list.map((entry) => {
+			entry.url = Url.join(this.#origin, entry.url);
+			if (entry.isFile) entry.type = mimeType.lookup(entry.name);
+			return entry;
 		});
 	}
 
-	/**
-	 * Read file from ftp server
-	 * @returns
-	 */
 	async readFile() {
-		await this.#connectIfNotConnected();
-		return new Promise((resolve, reject) => {
-			ftp.downloadFile(
-				this.#conId,
-				this.#path,
-				this.#cacheFile,
-				async () => {
-					const data = await internalFs.readFile(this.#cacheFile);
-					resolve(data);
-				},
-				(error) => {
-					reject(error);
-					console.error("FTP readFile: ", error);
-				},
-			);
-		});
+		await this.#call("downloadFile", this.#path, this.localName);
+		return internalFs.readFile(this.localName);
 	}
 
 	/**
-	 * Write file to ftp server
 	 * @param {string|ArrayBuffer} content
-	 * @returns
+	 * @returns {Promise<string>} url of the file
 	 */
-	async writeFile(content = "") {
-		await this.#connectIfNotConnected();
-		const localFile = this.#cacheFile;
-		await internalFs.writeFile(localFile, content, true, false);
-
-		return new Promise((resolve, reject) => {
-			ftp.uploadFile(
-				this.#conId,
-				this.#cacheFile,
-				this.#path,
-				() => {
-					resolve(Url.join(this.#origin, this.#path));
-				},
-				reject,
-			);
-		});
+	writeFile(content = "") {
+		return this.#upload(this.#path, content);
 	}
 
-	async createFile(name, content = "") {
-		await this.#connectIfNotConnected();
-		const localFile = this.#cacheFile;
-		await internalFs.writeFile(localFile, content, true, false);
-
-		return new Promise((resolve, reject) => {
-			ftp.uploadFile(
-				this.#conId,
-				this.#cacheFile,
-				Path.join(this.#path, name),
-				async () => {
-					resolve(Url.join(this.#origin, this.#path, name));
-				},
-				reject,
-			);
-		});
+	createFile(name, content = "") {
+		return this.#upload(Path.join(this.#path, name), content);
 	}
 
 	async createDir(name) {
-		await this.#connectIfNotConnected();
-		return new Promise((resolve, reject) => {
-			ftp.createDirectory(
-				this.#conId,
-				Path.join(this.#path, name),
-				async () => {
-					resolve(Url.join(this.#origin, this.#path, name));
-				},
-				reject,
-			);
-		});
+		const path = Path.join(this.#path, name);
+		await this.#call("createDirectory", path);
+		return Url.join(this.#origin, path);
 	}
 
 	async delete() {
-		await this.#connectIfNotConnected();
-		if (!this.#stat) {
-			await this.#getStat();
-		}
-		return new Promise((resolve, reject) => {
-			let deleteOperation;
-
-			if (this.#stat.isDirectory) {
-				deleteOperation = ftp.deleteDirectory;
-			} else {
-				deleteOperation = ftp.deleteFile;
-			}
-
-			deleteOperation(
-				this.#conId,
-				this.#path,
-				() => {
-					resolve(Url.join(this.#origin, this.#path));
-				},
-				reject,
-			);
-		});
+		const { isDirectory } = await this.stat();
+		const action = isDirectory ? "deleteDirectory" : "deleteFile";
+		await this.#call(action, this.#path);
+		return Url.join(this.#origin, this.#path);
 	}
 
-	async rename(newName) {
-		await this.#connectIfNotConnected();
-		const path = Path.dirname(this.#path);
-		const newPath = Path.join(path, newName);
-		return new Promise((resolve, reject) => {
-			ftp.rename(
-				this.#conId,
-				this.#path,
-				newPath,
-				async () => {
-					this.#path = newPath;
-					resolve(Url.join(this.#origin, newPath));
-				},
-				reject,
-			);
-		});
+	rename(newName) {
+		return this.#move(Path.join(Path.dirname(this.#path), newName));
 	}
 
-	async moveTo(newPath) {
-		newPath = Path.join(newPath, Path.basename(this.#path));
-		await this.#connectIfNotConnected();
-		return new Promise((resolve, reject) => {
-			ftp.rename(
-				this.#conId,
-				this.#path,
-				newPath,
-				async () => {
-					this.#path = newPath;
-					resolve(Url.join(this.#origin, newPath));
-				},
-				reject,
-			);
-		});
+	moveTo(folder) {
+		return this.#move(Path.join(folder, Path.basename(this.#path)));
 	}
 
-	async exists() {
-		await this.#connectIfNotConnected();
-		return new Promise((resolve, reject) => {
-			ftp.exists(this.#conId, this.#path, resolve, (error) => {
-				reject(error);
-				console.error("FTP error: ", error);
-			});
-		});
+	exists() {
+		return this.#call("exists", this.#path);
 	}
 
 	async stat() {
 		if (this.#stat) return this.#stat;
-		await this.#connectIfNotConnected();
-		await this.#getStat();
-		return this.#stat;
+		const mimeType = await loadMimeTypes();
+		const stat = await this.#call("getStat", this.#path);
+		stat.url = Url.join(this.#origin, this.#path);
+		helpers.defineDeprecatedProperty(
+			stat,
+			"uri",
+			function () {
+				return this.url;
+			},
+			function (val) {
+				this.url = val;
+			},
+		);
+		if (stat.isFile) stat.type = mimeType.lookup(stat.name);
+		this.#stat = stat;
+		return stat;
 	}
 
-	async getWorkingDirectory() {
-		await this.#connectIfNotConnected();
-		return new Promise((resolve, reject) => {
-			ftp.getWorkingDirectory(this.#conId, resolve, reject);
-		});
+	getWorkingDirectory() {
+		return this.#call("getWorkingDirectory");
 	}
 
 	get localName() {
-		return this.#cacheFile;
+		return this.#cacheFile(this.#path);
 	}
 
-	async #getStat(url = this.#path) {
-		const mimeType = await loadMimeTypes();
-		return new Promise((resolve, reject) => {
-			ftp.getStat(
-				this.#conId,
-				url,
-				(stat) => {
-					this.#stat = stat;
-					this.#stat.url = Url.join(this.#origin, url);
-					helpers.defineDeprecatedProperty(
-						this.#stat,
-						"uri",
-						function () {
-							return this.url;
-						},
-						function (val) {
-							this.url = val;
-						},
-					);
-					if (this.#stat.isFile) {
-						this.#stat.type = mimeType.lookup(this.#stat.name);
-					}
-					resolve(this.#stat);
-				},
-				(err) => {
-					console.error("Error while getting stat", err);
-					reject(err);
-				},
-			);
-		});
+	async #upload(path, content) {
+		const cacheFile = this.#cacheFile(path);
+		await internalFs.writeFile(cacheFile, content, true, false);
+		await this.#call("uploadFile", cacheFile, path);
+		return Url.join(this.#origin, path);
 	}
 
-	get #cacheFile() {
+	async #move(path) {
+		await this.#call("rename", this.#path, path);
+		this.#path = path;
+		return Url.join(this.#origin, path);
+	}
+
+	#cacheFile(path) {
 		return Url.join(
 			CACHE_STORAGE,
-			"ftp" + Url.join(this.#origin, this.#path).hashCode(),
+			`ftp${Url.join(this.#origin, path).hashCode()}`,
 		);
 	}
 
-	async #isConnected() {
-		if (!this.#conId) return false;
-		return new Promise((resolve, reject) => {
-			ftp.isConnected(
-				this.#conId,
-				(isConnected) => {
-					resolve(isConnected);
-				},
-				(error) => {
-					reject(error);
-					console.error("FTP isConnected: ", error);
-				},
-			);
-		});
-	}
-
-	async #connectIfNotConnected() {
-		const isConnected = await this.#isConnected();
-		if (!isConnected) {
+	async #call(action, ...args) {
+		if (!this.#conId || !(await native("isConnected", this.#conId))) {
 			await this.connect();
 		}
+		return native(action, this.#conId, ...args);
 	}
 }
 
-export default function Ftp(
-	path,
-	host,
-	port,
-	username,
-	password,
-	security,
-	mode,
-) {
-	return new FtpClient(path, host, port, username, password, security, mode);
+export default function Ftp(host, username, password, port, security, mode) {
+	return new FtpClient(host, username, password, port, security, mode);
 }
 
 Ftp.fromUrl = (url) => {
 	const { username, password, hostname, pathname, port, query } =
 		Url.decodeUrl(url);
 	const { security, mode } = query;
-	const ftp = new FtpClient(
-		hostname,
-		username,
-		password,
-		port || 21,
-		security,
-		mode,
-	);
-	ftp.setPath(pathname);
+	const client = Ftp(hostname, username, password, port, security, mode);
+	client.setPath(pathname);
 
-	return createFs(ftp);
+	return createFs(client, url);
 };
 
 Ftp.test = (url) => /^ftp:/.test(url);
 
 /**
  * Create a fs like interface for the ftp client
- * @param {FtpClient} ftp
- * @returns
+ * @param {FtpClient} client
+ * @param {string} url
  */
-function createFs(ftp) {
+function createFs(client, url) {
 	return {
 		lsDir() {
-			return ftp.listDir();
+			return client.listDir();
 		},
 		async readFile(encoding) {
-			const { data } = await ftp.readFile();
+			const { data } = await client.readFile();
 			if (encoding) {
 				return decode(data, encoding);
 			}
@@ -395,35 +214,47 @@ function createFs(ftp) {
 				content = await encode(content, encoding);
 			}
 
-			return ftp.writeFile(content);
+			return client.writeFile(content);
 		},
 		createFile(name, data = "") {
-			return ftp.createFile(name, data);
+			return client.createFile(name, data);
 		},
 		createDirectory(name) {
-			return ftp.createDir(name);
+			return client.createDir(name);
 		},
 		delete() {
-			return ftp.delete();
+			return client.delete();
 		},
 		async copyTo(dest) {
 			return (await copyEntry(url, dest)).url;
 		},
 		moveTo(dest) {
 			dest = Url.pathname(dest);
-			return ftp.moveTo(dest);
+			return client.moveTo(dest);
 		},
 		renameTo(newname) {
-			return ftp.rename(newname);
+			return client.rename(newname);
 		},
 		exists() {
-			return ftp.exists();
+			return client.exists();
 		},
 		stat() {
-			return ftp.stat();
+			return client.stat();
 		},
 		get localName() {
-			return ftp.localName;
+			return client.localName;
 		},
 	};
+}
+
+/** Asks the phone. It answers with a text, or with {message, nonRetryable}. */
+function native(action, ...args) {
+	return new Promise((resolve, reject) => {
+		ftp[action](...args, resolve, (error) => {
+			const { nonRetryable } = error || {};
+			reject(
+				Object.assign(new Error(error?.message || error), { nonRetryable }),
+			);
+		});
+	});
 }
