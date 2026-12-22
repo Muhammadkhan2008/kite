@@ -34,6 +34,7 @@ export const TOKEN_KINDS = [
 ];
 
 const listeners = new Set();
+secrets.onLate(() => notify());
 
 /**
  * Tokens and servers for the Dev Tools page. Like the AI keys, tokens are

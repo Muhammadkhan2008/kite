@@ -5,6 +5,7 @@ import { DEFAULT_AI_SETTINGS } from "./defaults";
 import { getProvider } from "./providers";
 
 const listeners = new Set();
+secrets.onLate(() => notify());
 /** Goes up on every permission-mode change, even A → B → A. */
 let modeChanges = 0;
 

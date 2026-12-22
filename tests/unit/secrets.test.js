@@ -2,10 +2,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** The phone's encrypted storage. */
-const phone = vi.hoisted(() => ({ data: {}, broken: false, silent: false }));
+const phone = vi.hoisted(() => ({
+	data: {},
+	broken: false,
+	silent: false,
+	slow: 0,
+}));
 vi.mock("native/secretStore", () => {
 	const answer = async (run) => {
 		if (phone.silent) return new Promise(() => {});
+		if (phone.slow) await new Promise((done) => setTimeout(done, phone.slow));
 		if (phone.broken) throw "The phone's secure storage is not available";
 		return run();
 	};
@@ -52,7 +58,12 @@ beforeEach(() => {
 	localStorage.clear();
 	vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.spyOn(console, "error").mockImplementation(() => {});
-	Object.assign(phone, { data: {}, broken: false, silent: false });
+	Object.assign(phone, {
+		data: {},
+		broken: false,
+		silent: false,
+		slow: 0,
+	});
 	Object.assign(files, { list: [], deleted: [] });
 });
 
@@ -109,6 +120,49 @@ describe("secrets", () => {
 		await ready;
 		expect(secrets.encrypted).toBe(false);
 		vi.useRealTimers();
+	});
+
+	it("finds the keys of a slow phone later, and tells the app", async () => {
+		vi.useFakeTimers();
+		phone.data[KEYS] = '{"openai":"dummy-5"}';
+		phone.slow = 6000;
+		vi.resetModules();
+		const { default: secrets } = await import("lib/secrets");
+		const late = vi.fn();
+		secrets.onLate(late);
+		const ready = secrets.init();
+		await vi.advanceTimersByTimeAsync(4500);
+		await ready;
+		expect(secrets.get(KEYS)).toBe(null);
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(secrets.get(KEYS)).toBe('{"openai":"dummy-5"}');
+		expect(late).toHaveBeenCalledTimes(1);
+		vi.useRealTimers();
+	});
+
+	it("adds a key saved meanwhile to the others instead of replacing them", async () => {
+		phone.broken = true;
+		phone.data[KEYS] = '{"openai":"dummy-6"}';
+		const secrets = await start();
+		await secrets.set(KEYS, '{"groq":"dummy-7"}');
+		phone.broken = false;
+		expect(JSON.parse((await start()).get(KEYS))).toEqual({
+			openai: "dummy-6",
+			groq: "dummy-7",
+		});
+		expect(localStorage.getItem(KEYS)).toBe(null);
+	});
+
+	it("stays signed out when it signed out while the storage was away", async () => {
+		const SESSION = "kite.cloud.session";
+		phone.broken = true;
+		phone.data[SESSION] = '{"token":"dummy-8"}';
+		const secrets = await start();
+		await secrets.set(SESSION, null);
+		expect(secrets.get(SESSION)).toBe(null);
+		phone.broken = false;
+		expect((await start()).get(SESSION)).toBe(null);
+		expect(SESSION in phone.data).toBe(false);
 	});
 
 	it("is what the AI keys, developer tokens and cloud session use", async () => {

@@ -5,6 +5,7 @@ const ACCOUNT = "kite.cloud.account";
 const SEEN = "kite.cloud.announcement.seen";
 
 const listeners = new Set();
+secrets.onLate(() => notify());
 
 /**
  * What the app remembers about Kite Cloud on this device: the session

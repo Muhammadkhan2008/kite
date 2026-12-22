@@ -7,10 +7,15 @@ export const SECRETS = {
 	cloudSession: "kite.cloud.session",
 };
 const NAMES = Object.values(SECRETS);
+/** These hold one entry per provider or service, as a JSON object. */
+const TABLES = new Set([SECRETS.providerKeys, SECRETS.devTokens]);
 const PATIENCE_MS = 4000;
+/** Kept in plain storage for a secret forgotten while it could not be erased. */
+const GONE = "";
 
 /** The decrypted values, once the phone's secure storage answered. */
 let values = null;
+const lateListeners = new Set();
 
 /**
  * API keys, tokens and the Kite Cloud session. They are encrypted by the
@@ -22,6 +27,7 @@ export default {
 	init,
 	get,
 	set,
+	onLate,
 	/** True when secrets on this phone are encrypted. */
 	get encrypted() {
 		return !!values;
@@ -33,25 +39,56 @@ export default {
  * Never throws and never blocks the start for long.
  */
 export async function init() {
-	let stored;
+	const opening = native.read(NAMES).then(adopt);
 	try {
-		stored = await withTimeout(native.read(NAMES));
+		await withTimeout(opening);
 	} catch (error) {
-		console.warn("Secrets are not encrypted on this phone:", error);
-		return;
+		console.warn("The phone's secure storage did not open:", error);
+		// A slow phone may still answer: then the keys appear by themselves.
+		opening.then(
+			() => {
+				for (const callback of lateListeners) callback();
+			},
+			() => {},
+		);
 	}
+}
+
+async function adopt(stored) {
 	values = new Map(Object.entries(stored || {}));
 	for (const name of NAMES) {
-		// Plain text is either from an older version or from a start when the
+		// Plain text is either from an older version or from a time when the
 		// secure storage did not answer, so it is always the newer one.
 		const plain = localStorage.getItem(name);
-		if (plain !== null) await save(name, plain);
+		if (plain !== null) await save(name, merged(name, plain));
 	}
+}
+
+/** A key added while the others could not be read joins them. */
+function merged(name, plain) {
+	if (plain === GONE) return null;
+	const before = TABLES.has(name) && table(values.get(name));
+	const added = before && table(plain);
+	return added ? JSON.stringify({ ...before, ...added }) : plain;
+}
+
+function table(text) {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return null;
+	}
+}
+
+/** Calls back when the secrets became readable only after the start. */
+export function onLate(callback) {
+	lateListeners.add(callback);
 }
 
 /** @returns {string|null} */
 export function get(name) {
-	return values ? (values.get(name) ?? null) : localStorage.getItem(name);
+	if (values) return values.get(name) ?? null;
+	return localStorage.getItem(name) || null;
 }
 
 /**
@@ -80,8 +117,7 @@ async function save(name, value) {
 }
 
 function keepPlain(name, value) {
-	if (value) localStorage.setItem(name, value);
-	else localStorage.removeItem(name);
+	localStorage.setItem(name, value || GONE);
 }
 
 function withTimeout(promise) {
