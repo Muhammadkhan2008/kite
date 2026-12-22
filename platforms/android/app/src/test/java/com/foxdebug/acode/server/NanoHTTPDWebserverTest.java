@@ -16,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -122,9 +121,7 @@ public class NanoHTTPDWebserverTest {
     public void letsAWaitingRequestGoWhenItStops() throws Exception {
         CompletableFuture<String> arrived = new CompletableFuture<>();
         server.onRequestCallbackContext = callback(request -> arrived.complete("yes"));
-        CompletableFuture<Thread> client = new CompletableFuture<>();
         CompletableFuture<Object> result = CompletableFuture.supplyAsync(() -> {
-            client.complete(Thread.currentThread());
             try {
                 return post("{}").getResponseCode();
             } catch (Exception closed) {
@@ -133,13 +130,7 @@ public class NanoHTTPDWebserverTest {
         });
         arrived.get(5, TimeUnit.SECONDS);
         server.stop();
-        try {
-            assertNotNull(result.get(5, TimeUnit.SECONDS));
-        } catch (TimeoutException stuck) {
-            // Happened once on a build server: this says where it waited.
-            stuck.setStackTrace(client.get().getStackTrace());
-            throw stuck;
-        }
+        assertNotNull(result.get(5, TimeUnit.SECONDS));
     }
 
     private interface Handler<T> {

@@ -961,7 +961,8 @@ class WorkspaceIndex {
     JSONObject overlays = options.optJSONObject("overlays");
     if (overlays == null) overlays = new JSONObject();
     String defaultEncoding = options.optString("defaultEncoding", "UTF-8");
-    boolean useIndex = options.optBoolean("useIndex", false);
+    // What is replaced gets saved, so it must be the text that is in the file now.
+    boolean useIndex = options.optBoolean("useIndex", false) && !"replace".equals(mode);
     boolean batchResults = options.optBoolean("batchResults", false);
 
     Pattern pattern = compileSearchPattern(search, searchOptions);
@@ -1259,6 +1260,7 @@ class WorkspaceIndex {
   ) throws Exception {
     String url = file.optString("url");
     if (overlays.has(url)) return overlays.optString(url, "");
+    refresh(file);
 
     long size = file.optLong("size", 0);
     long modified = normalizeModified(file);
@@ -1300,6 +1302,15 @@ class WorkspaceIndex {
       allowLargeFile ? EXPLICIT_INCLUDE_READ_LIMIT_BYTES : DIRECT_SEARCH_READ_LIMIT_BYTES,
       allowLargeFile ? EXPLICIT_INCLUDE_READ_LIMIT_BYTES : DIRECT_SEARCH_READ_LIMIT_BYTES
     );
+  }
+
+  /** Programs change files after the explorer listed them. */
+  private void refresh(JSONObject file) throws JSONException {
+    String url = file.optString("url");
+    if (isSafUrl(url)) return;
+    File current = fileFromUrl(url);
+    file.put("size", current.length());
+    file.put("modifiedDate", ModifiedTime.of(current));
   }
 
   private String indexFile(FileEntry entry, String defaultEncoding) {
