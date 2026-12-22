@@ -1,0 +1,237 @@
+// @vitest-environment happy-dom
+import { execFileSync, spawn } from "node:child_process";
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+/** The panel and Git are real; the phone around them is not. */
+const phone = vi.hoisted(() => ({
+	folder: "",
+	home: "",
+	env: {},
+	answers: [],
+	alerts: [],
+	terminal: [],
+}));
+vi.mock("lib/alpine", () => ({
+	quote: (value) => `'${String(value).replaceAll("'", `'"'"'`)}'`,
+	ensureAlpine: async () => {},
+	capture: (script) =>
+		new Promise((resolve) => {
+			const env = { ...process.env, HOME: phone.home, ...phone.env };
+			const child = spawn("/bin/sh", ["-c", script], { env });
+			let output = "";
+			child.stdout.on("data", (data) => {
+				output += data;
+			});
+			child.on("close", (code) => resolve({ code, output }));
+		}),
+}));
+vi.mock("agent/workspace", () => ({
+	onProjectChange: () => {},
+	getWorkspace: async () => ({
+		url: `file://${phone.folder}`,
+		name: "shop",
+		terminalPath: phone.folder,
+	}),
+}));
+vi.mock("components/sidebar", () => ({ default: { on: () => {} } }));
+vi.mock("components/toast", () => ({ default: vi.fn() }));
+vi.mock("builtins/terminalRunner", () => ({
+	default: (command) => phone.terminal.push(command),
+}));
+vi.mock("lib/checkFiles", () => ({ default: async () => {} }));
+vi.mock("lib/openFile", () => ({ default: vi.fn() }));
+vi.mock("lib/actionStack", () => ({ default: { push() {}, remove() {} } }));
+vi.mock("dialogs/alert", () => ({
+	default: (title, message) => phone.alerts.push(message),
+}));
+const answer = () => async () => phone.answers.shift();
+vi.mock("dialogs/confirm", () => ({ default: answer() }));
+vi.mock("dialogs/prompt", () => ({ default: answer() }));
+vi.mock("dialogs/select", () => ({ default: answer() }));
+vi.mock("components/page", () => ({
+	default: () => {
+		const page = document.createElement("div");
+		page.className = "test-page";
+		page.hide = () => page.remove();
+		Object.defineProperty(page, "body", {
+			set: ($body) => page.replaceChildren($body),
+		});
+		return page;
+	},
+}));
+
+let base;
+let $panel;
+let refresh;
+const write = (name, text) =>
+	writeFileSync(path.join(phone.folder, name), text);
+const git = (...args) =>
+	execFileSync("git", args, {
+		cwd: phone.folder,
+		encoding: "utf8",
+		env: { ...process.env, HOME: base },
+	});
+const button = (label, $in = $panel) =>
+	[...$in.querySelectorAll("button")].find(
+		($button) =>
+			$button.textContent.trim() === label ||
+			$button.getAttribute("aria-label") === label,
+	);
+const files = (title) =>
+	[...$panel.querySelectorAll(".sc-group")]
+		.filter(($group) => $group.textContent.trim().startsWith(title))
+		.flatMap(($group) =>
+			[...$group.querySelectorAll(".sc-name")].map(
+				($name) => $name.textContent,
+			),
+		);
+const until = (check) => vi.waitFor(check, { timeout: 5000, interval: 20 });
+
+beforeEach(async () => {
+	base = mkdtempSync(path.join(tmpdir(), "kite-sc-"));
+	Object.assign(phone, {
+		folder: path.join(base, "shop"),
+		home: base,
+		env: {},
+		answers: [],
+		alerts: [],
+		terminal: [],
+	});
+	execFileSync("mkdir", [phone.folder]);
+	globalThis.tag = (await import("html-tag-js")).default;
+	globalThis.app = document.body;
+	document.body.replaceChildren();
+	window.editorManager = { files: [], on() {} };
+	vi.resetModules();
+	const { default: entry } = await import("sidebarApps/git");
+	const [, , , initApp, , onSelected] = entry;
+	refresh = onSelected;
+	$panel = document.createElement("div");
+	document.body.append($panel);
+	initApp($panel);
+});
+afterEach(() => rmSync(base, { recursive: true, force: true }));
+
+describe("the source control panel", () => {
+	it("creates a repository, stages, asks who you are and commits", async () => {
+		write("index.html", "<h1>hi</h1>\n");
+		write("notes.txt", "later\n");
+		git("config", "--global", "user.useConfigOnly", "true");
+		await refresh();
+		expect($panel.textContent).toContain("not a Git repository yet");
+		button("Create a repository").click();
+		await until(() => expect(files("Changes")).toHaveLength(2));
+
+		button("Stage: index.html").click();
+		await until(() => expect(files("Staged")).toEqual(["index.html"]));
+		const $commit = button("Commit 1 staged file");
+		expect($commit.disabled).toBe(true);
+		const $message = $panel.querySelector("textarea");
+		$message.value = "First page";
+		$message.dispatchEvent(new Event("input"));
+		expect($commit.disabled).toBe(false);
+
+		phone.answers = ["Sam", "sam@example.com"];
+		$commit.click();
+		await until(() => expect(files("Staged")).toEqual([]));
+		expect(git("log", "--format=%an %s").trim()).toBe("Sam First page");
+		expect(files("Changes")).toEqual(["notes.txt"]);
+		await until(() => expect($message.value).toBe(""));
+		expect(phone.alerts).toEqual([]);
+	});
+
+	it("stages one part of a file from its diff", async () => {
+		const lines = Array.from({ length: 40 }, (_, index) => `line ${index}`);
+		git("init", "-q", "-b", "main");
+		git("config", "user.name", "T");
+		git("config", "user.email", "t@example.com");
+		write("app.js", lines.join("\n"));
+		git("add", "-A");
+		git("commit", "-qm", "start");
+		lines[1] = "first <b>change</b>";
+		lines[38] = "second change";
+		write("app.js", lines.join("\n"));
+		await refresh();
+		$panel.querySelector(".sc-open").click();
+		await until(() =>
+			expect(document.querySelectorAll(".gd-part")).toHaveLength(2),
+		);
+		// Code is shown as text, never as HTML.
+		expect(document.querySelector(".gd-code b")).toBe(null);
+		expect(document.querySelector(".gd-code").textContent).toContain("<b>");
+		button("Stage", document.querySelectorAll(".gd-part")[1]).click();
+		await until(() => expect(files("Staged")).toEqual(["app.js"]));
+		expect(git("show", ":app.js")).toContain("second change");
+		expect(git("show", ":app.js")).not.toContain("first");
+	});
+
+	it("deletes nothing when Discard is not confirmed, and can undo it", async () => {
+		git("init", "-q");
+		write("draft.txt", "my text");
+		await refresh();
+		phone.answers = [false];
+		button("Discard changes: draft.txt").click();
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		const draft = path.join(phone.folder, "draft.txt");
+		expect(existsSync(draft)).toBe(true);
+		phone.answers = [true];
+		button("Discard changes: draft.txt").click();
+		await until(() => expect(button("Undo the last discard")).toBeTruthy());
+		expect(existsSync(draft)).toBe(false);
+		button("Undo the last discard").click();
+		await until(() => expect(files("Changes")).toEqual(["draft.txt"]));
+		expect(readFileSync(draft, "utf8")).toBe("my text");
+	});
+
+	it("does not call a conflict resolved while its marks are there", async () => {
+		git("init", "-q", "-b", "main");
+		git("config", "user.name", "T");
+		git("config", "user.email", "t@example.com");
+		const commit = (text) => {
+			write("a.txt", text);
+			git("add", "-A");
+			git("commit", "-qm", "x");
+		};
+		commit("one\n");
+		git("switch", "-qc", "other");
+		commit("two\n");
+		git("switch", "-q", "main");
+		commit("three\n");
+		expect(() => git("merge", "other")).toThrow();
+		await refresh();
+		expect(files("Conflicts")).toEqual(["a.txt"]);
+		expect($panel.textContent).toContain("A merge is not finished");
+		button("Mark as resolved: a.txt").click();
+		await until(() => expect(phone.alerts[0]).toContain("a.txt"));
+		expect(files("Conflicts")).toEqual(["a.txt"]);
+		write("a.txt", "both\n");
+		button("Mark as resolved: a.txt").click();
+		await until(() => expect(files("Staged")).toEqual(["a.txt"]));
+	});
+
+	it("offers to install Git and counts files that are not saved", async () => {
+		const tools = path.join(base, "bin");
+		execFileSync("mkdir", [tools]);
+		phone.env = { PATH: tools };
+		await refresh();
+		button("Install Git").click();
+		expect(phone.terminal[0]).toContain("apk add git");
+		phone.env = {};
+		git("init", "-q");
+		window.editorManager.files = [
+			{ isUnsaved: true, uri: `file://${phone.folder}/a.js` },
+			{ isUnsaved: true, uri: "file:///elsewhere/b.js" },
+		];
+		await refresh();
+		expect($panel.textContent).toContain("1 open file is not saved");
+	});
+});

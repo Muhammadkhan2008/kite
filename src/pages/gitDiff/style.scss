@@ -1,0 +1,92 @@
+.git-diff {
+  color: var(--primary-text-color);
+
+  .gd-list {
+    padding-bottom: 32px;
+  }
+
+  .gd-head,
+  .gd-part-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+
+  .gd-path {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
+  .gd-add {
+    color: #3fb950;
+  }
+
+  .gd-del {
+    color: #f85149;
+  }
+
+  button {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
+
+  .gd-part {
+    margin: 8px 0 16px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .gd-part-head span {
+    flex: 1;
+    font-family: monospace;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .gd-code {
+    margin: 0;
+    overflow-x: auto;
+    font-family: monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    white-space: pre;
+    user-select: text;
+  }
+
+  .gd-line {
+    width: max-content;
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 0 12px;
+
+    &.add {
+      background: rgba(63, 185, 80, 0.16);
+    }
+
+    &.del {
+      background: rgba(248, 81, 73, 0.16);
+    }
+
+    &.meta {
+      opacity: 0.6;
+    }
+  }
+
+  .gd-note {
+    margin: 8px 12px;
+    opacity: 0.75;
+    line-height: 1.45;
+  }
+}

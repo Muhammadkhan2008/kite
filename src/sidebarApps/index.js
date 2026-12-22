@@ -84,6 +84,7 @@ async function loadApps() {
 	const appModules = [
 		import("./files"),
 		import("./searchInFiles"),
+		import("./git"),
 		import("./extensions"),
 		import("./notification"),
 	];

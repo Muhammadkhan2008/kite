@@ -1,0 +1,272 @@
+import "./style.scss";
+import { getWorkspace, onProjectChange } from "agent/workspace";
+import runInTerminal from "builtins/terminalRunner";
+import Sidebar from "components/sidebar";
+import * as repo from "git/repo";
+import * as alpine from "lib/alpine";
+import actions from "./actions";
+import fileGroup from "./fileGroup";
+
+/** @type {HTMLElement} */
+let $container;
+let $body;
+let $message;
+/** The last look at the repository; null before the first one. */
+let current = null;
+let loading = null;
+
+export default [
+	"git", // icon
+	"source-control", // id
+	"Source control", // title
+	initApp,
+	false, // prepend
+	refresh, // onSelected
+];
+
+function initApp(el) {
+	$container = el;
+	$container.classList.add("source-control");
+	$body = <div className="sc-body scroll"></div>;
+	$message = (
+		<textarea
+			className="sc-message"
+			rows={2}
+			placeholder="What did you change?"
+			aria-label="Commit message"
+			oninput={updateCommitButton}
+		></textarea>
+	);
+	$container.append($body);
+	Sidebar.on("show", refreshIfShown);
+	onProjectChange(refreshIfShown);
+	window.editorManager?.on?.("save-file", refreshIfShown);
+}
+
+function refreshIfShown() {
+	if ($container.isConnected) refresh();
+}
+
+/** Reads the repository again; a call while one runs joins it. */
+function refresh() {
+	loading ??= load().finally(() => {
+		loading = null;
+	});
+	return loading;
+}
+
+async function load() {
+	$container.classList.add("loading");
+	try {
+		const workspace = await getWorkspace();
+		if (!workspace.terminalPath) {
+			return notice(
+				`"${workspace.name}" was opened with the Android folder picker or over a network, so Git cannot reach it. Open it from phone storage to use source control.`,
+			);
+		}
+		if (globalThis.Terminal?.isInstalled && !(await Terminal.isInstalled())) {
+			return notice(
+				"Source control uses Git in the Alpine terminal, which is not set up yet.",
+				"Set up the terminal",
+				() => alpine.ensureAlpine().then(refresh),
+			);
+		}
+		const state = await repo.overview(workspace.terminalPath);
+		if (!state) {
+			return notice(
+				`"${workspace.name}" is not a Git repository yet.`,
+				"Create a repository",
+				() => repo.init(workspace.terminalPath).then(refresh),
+			);
+		}
+		current = { ...state, workspace };
+		render();
+	} catch (error) {
+		if (error.code === "git-missing") {
+			return notice(
+				"Git is not installed in the Alpine terminal. It needs about 15 MB.",
+				"Install Git",
+				() => runInTerminal("apk add git openssh-client", { name: "apk" }),
+			);
+		}
+		notice(error.message || String(error), "Try again", refresh);
+	} finally {
+		$container.classList.remove("loading");
+	}
+}
+
+function notice(text, label, onclick) {
+	current = null;
+	$body.replaceChildren(
+		<div className="sc-notice">
+			<p>{text}</p>
+			{label && (
+				<button
+					type="button"
+					className="sc-primary"
+					onclick={(event) => busy(event.target, onclick)}
+				>
+					{label}
+				</button>
+			)}
+		</div>,
+	);
+}
+
+function render() {
+	const { staged, changes, conflicts } = current;
+	const act = actions(current, refresh);
+	const clean = !staged.length && !changes.length && !conflicts.length;
+	$body.replaceChildren(
+		...[
+			branchBar(act),
+			current.busy && busyBar(act),
+			unsavedNote(),
+			<div className="sc-commit">
+				{$message}
+				<button type="button" className="sc-primary" onclick={commit} />
+			</div>,
+			fileGroup("Conflicts", conflicts, [
+				["check", "Mark as resolved", act.resolve],
+			]),
+			fileGroup(
+				"Staged",
+				staged,
+				[["remove", "Unstage", act.unstage]],
+				(file) => act.openDiff(file, true),
+			),
+			fileGroup(
+				"Changes",
+				changes,
+				[
+					["undo", "Discard changes", act.discard],
+					["add", "Stage", act.stage],
+				],
+				(file) => act.openDiff(file, false),
+			),
+			clean && <p className="sc-empty">No changes. Everything is committed.</p>,
+			current.discarded && (
+				<button type="button" className="sc-link" onclick={act.undoDiscard}>
+					Undo the last discard
+				</button>
+			),
+		].filter(Boolean),
+	);
+	updateCommitButton();
+}
+
+function branchBar(act) {
+	const { branch, commit: id, ahead, behind, upstream } = current;
+	return (
+		<div className="sc-bar">
+			<button
+				type="button"
+				className="sc-branch"
+				title="Switch branch"
+				onclick={act.chooseBranch}
+			>
+				<span className="icon git"></span>
+				<span>{branch || `Detached at ${id}`}</span>
+			</button>
+			<button
+				type="button"
+				className="sc-sync"
+				title={upstream ? `Pull from ${upstream}` : "This branch is not pushed"}
+				disabled={!upstream}
+				onclick={(event) => busy(event.currentTarget, act.pull)}
+			>
+				↓{behind}
+			</button>
+			<button
+				type="button"
+				className="sc-sync"
+				title={upstream ? `Push to ${upstream}` : "Push this branch"}
+				disabled={!id || !branch}
+				onclick={(event) => busy(event.currentTarget, act.push)}
+			>
+				↑{upstream ? ahead : "new"}
+			</button>
+			<button
+				type="button"
+				className="icon historyrestore"
+				title="History"
+				aria-label="History"
+				onclick={act.history}
+			></button>
+			<button
+				type="button"
+				className="icon replay"
+				title="Refresh"
+				aria-label="Refresh"
+				onclick={refresh}
+			></button>
+		</div>
+	);
+}
+
+function busyBar(act) {
+	return (
+		<div className="sc-warning">
+			<span>
+				A {current.busy} is not finished. Fix the conflicts, mark them as
+				resolved, then commit.
+			</span>
+			<button type="button" onclick={act.abort}>
+				Abort {current.busy}
+			</button>
+		</div>
+	);
+}
+
+/** Git reads files from storage, so text that is not saved is not in it. */
+function unsavedNote() {
+	const base = current.workspace.url;
+	const count = (window.editorManager?.files || []).filter(
+		(file) => file.isUnsaved && file.uri?.startsWith(`${base}/`),
+	).length;
+	if (!count) return null;
+	return (
+		<p className="sc-note">
+			{count === 1 ? "1 open file is" : `${count} open files are`} not saved.
+			Git sees the last saved text.
+		</p>
+	);
+}
+
+function updateCommitButton() {
+	const $button = $message.nextElementSibling;
+	if (!$button || !current) return;
+	const { staged, changes, conflicts } = current;
+	const count = staged.length || changes.length;
+	$button.textContent = staged.length
+		? `Commit ${count} staged ${count === 1 ? "file" : "files"}`
+		: `Commit all (${count})`;
+	$button.disabled =
+		conflicts.length > 0 ||
+		!$message.value.trim() ||
+		(!count && current.busy !== "merge");
+}
+
+async function commit(event) {
+	const done = await busy(event.target, () =>
+		actions(current, refresh).commit($message.value.trim()),
+	);
+	if (done) $message.value = "";
+	updateCommitButton();
+}
+
+/** Keeps a button from being tapped twice while its work runs. */
+async function busy($button, work) {
+	$button.disabled = true;
+	$container.classList.add("loading");
+	try {
+		return await work();
+	} catch (error) {
+		const { default: alert } = await import("dialogs/alert");
+		alert("Source control", error.message || String(error));
+		return false;
+	} finally {
+		$button.disabled = false;
+		$container.classList.remove("loading");
+	}
+}
