@@ -20,6 +20,9 @@ const PERMISSION_LABELS = {
 	auto: "Full auto (no questions)",
 };
 
+/** The page on the screen. A change opens it again with the new values. */
+let shown;
+
 /**
  * AI Assistant settings: bring-your-own-key providers, model, generation
  * options and the upcoming cloud subscription.
@@ -181,10 +184,17 @@ export default function aiSettings() {
 		},
 	];
 
+	// Not the page the change was made on: that one can be an older one when a
+	// slow phone was still saving the change before.
+	shown?.hide();
 	const page = settingsPage("AI Agent", items, callback, undefined, {
 		preserveOrder: true,
 		pageClassName: "detail-settings-page",
 		listClassName: "detail-settings-list",
+	});
+	shown = page;
+	page.onClose(() => {
+		if (shown === page) shown = null;
 	});
 	page.show();
 	return page;
@@ -267,11 +277,11 @@ export default function aiSettings() {
 				break;
 		}
 	}
+}
 
-	function reopen() {
-		page.hide();
-		aiSettings();
-	}
+/** Not when the user left while the change was still being saved. */
+function reopen() {
+	if (shown) aiSettings();
 }
 
 async function runTest() {

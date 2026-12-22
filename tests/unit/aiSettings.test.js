@@ -1,0 +1,110 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+	pages: [],
+	answers: [],
+	values: { provider: "custom", baseUrls: {} },
+	keys: {},
+}));
+
+vi.mock("components/settingsPage", () => ({
+	default: (title, items, callback) => {
+		const page = { title, items, callback, open: false };
+		page.show = () => {
+			page.open = true;
+		};
+		page.onClose = (listener) => {
+			page.closed = listener;
+		};
+		page.hide = () => {
+			page.open = false;
+			page.closed();
+		};
+		mocks.pages.push(page);
+		return page;
+	},
+}));
+vi.mock("dialogs/prompt", () => ({
+	default: () => new Promise((resolve) => mocks.answers.push(resolve)),
+}));
+vi.mock("ai/config", () => ({
+	default: {
+		value: mocks.values,
+		activeProvider: () => ({ id: "custom", name: "Custom", baseUrl: "" }),
+		activeModel: () => "model-name",
+		activeBaseUrl: () => mocks.values.baseUrls.custom || "",
+		hasKey: (id) => !!mocks.keys[id],
+		getKey: (id) => mocks.keys[id],
+		setKey: (id, key) => {
+			mocks.keys[id] = key;
+		},
+		// A slow phone needs a while to write its settings.
+		update: async (changes) => {
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			Object.assign(mocks.values, changes);
+		},
+	},
+}));
+vi.mock("ai/cloud", () => ({
+	default: { isAvailable: () => false, session: () => null },
+}));
+vi.mock("ai/models", () => ({}));
+vi.mock("ai/ollama", () => ({ default: {}, isLocal: () => false }));
+vi.mock("ai/quirks", () => ({ forgetQuirks: vi.fn() }));
+vi.mock("ai/testProvider", () => ({ default: vi.fn(), describeTest: vi.fn() }));
+vi.mock("bridge/settings", () => ({
+	bridgeItems: () => [],
+	onBridgeItem: async () => false,
+}));
+vi.mock("components/toast", () => ({ default: vi.fn() }));
+vi.mock("dialogs/alert", () => ({ default: vi.fn() }));
+vi.mock("dialogs/loader", () => ({ default: {} }));
+vi.mock("dialogs/select", () => ({ default: vi.fn() }));
+vi.mock("pages/cloudPlans", () => ({ default: vi.fn() }));
+
+import aiSettings from "settings/aiSettings";
+
+const open = () => mocks.pages.filter((page) => page.open);
+const info = (page, key) => page.items.find((item) => item.key === key).info;
+
+describe("AI settings", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		mocks.pages.length = 0;
+		mocks.answers.length = 0;
+	});
+
+	it("stays one page when the next row is tapped before a change is saved", async () => {
+		aiSettings();
+		const [first] = mocks.pages;
+		first.callback("baseUrl");
+		await vi.advanceTimersByTimeAsync(0);
+		mocks.answers.shift()("http://127.0.0.1:8791/v1");
+		await vi.advanceTimersByTimeAsync(900);
+		// The address is still being written; the page is the old one.
+		first.callback("apiKey");
+		await vi.advanceTimersByTimeAsync(2000);
+		mocks.answers.shift()("secret-key-0123456789");
+		await vi.advanceTimersByTimeAsync(2000);
+
+		expect(open()).toHaveLength(1);
+		expect(info(open()[0], "baseUrl")).toBe("http://127.0.0.1:8791/v1");
+		expect(info(open()[0], "apiKey")).toMatch(/^Saved/);
+	});
+
+	it("stays closed when the user leaves before a change is saved", async () => {
+		aiSettings();
+		const [first] = mocks.pages;
+		first.callback("provider", "openai");
+		first.hide();
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(open()).toHaveLength(0);
+	});
+
+	it("is not there twice when it is opened again", () => {
+		aiSettings();
+		aiSettings();
+		expect(open()).toHaveLength(1);
+	});
+});
