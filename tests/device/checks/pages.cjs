@@ -8,9 +8,11 @@ const PAGES = [
 	"about",
 	"help",
 	"problems",
-	"plugins",
 	"file_browser",
+	"dev-tools",
+	"builtin-extensions",
 ];
+const TITLES = `return $$("wc-page:not(#root)").map((it) => it.querySelector("header")?.innerText.trim() || "?");`;
 const WIDER = `
 	const wide = $$("body *").filter((it) => it.offsetParent && it.getBoundingClientRect().right > innerWidth + 2 && !it.closest(".kite-panel-tabs, .open-file-list, .cm-editor, pre, .xterm, #quick-tools, footer, .scroll-x"));
 	return wide.slice(0, 5).map((it) => it.tagName + "." + it.className);`;
@@ -94,14 +96,22 @@ async function ready({ js }) {
 async function visit(kite, prefix) {
 	const { js } = kite;
 	const tooWide = {};
+	const opened = {};
 	const shots = [];
 	for (const page of PAGES) {
-		await js("acode.exec('open', data); await sleep(2200); return 1", page);
+		await js(
+			"acode.exec('open', data); await until(() => $('wc-page:not(#root)'), 15000).catch(() => 0); await sleep(1500); return 1",
+			page,
+		);
+		const titles = await js(TITLES);
+		if (titles.length !== 1)
+			throw new Error(`${page}: ${titles.length} pages are open: ${titles}`);
+		opened[page] = titles[0];
 		const wide = await js(WIDER);
 		if (wide.length) tooWide[page] = wide;
 		shots.push(kite.shot(`${prefix}${page}`));
 		await closeAll(js);
 	}
 	if (Object.keys(tooWide).length) throw new Error(JSON.stringify(tooWide));
-	return { pages: PAGES.length, shots };
+	return { opened, shots };
 }

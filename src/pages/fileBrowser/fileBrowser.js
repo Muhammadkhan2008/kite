@@ -35,6 +35,11 @@ import _addMenu from "./add-menu.hbs";
 import _addMenuHome from "./add-menu-home.hbs";
 import _template from "./fileBrowser.hbs";
 import _list from "./list.hbs";
+import {
+	addPhoneStorage,
+	askForPhoneStorage,
+	PHONE_STORAGE,
+} from "./phoneStorage";
 import util from "./util";
 
 /**
@@ -1252,6 +1257,11 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				return;
 			}
 
+			if (!url && uuid === PHONE_STORAGE) {
+				askForPhoneStorage(reload).catch(helpers.error);
+				return;
+			}
+
 			if (!url && action === "open" && isDir && !isOpenDoc && !isContextMenu) {
 				loader.hide();
 				util
@@ -1570,11 +1580,12 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 					"Internal storage",
 					Bridge.file.externalRootDirectory,
 					{
-						uuid: "internal-storage",
+						uuid: PHONE_STORAGE,
 						notRemovable: true,
 					},
 				);
 			}
+			const byPath = await addPhoneStorage(allStorages);
 
 			if (platform.localExecution) {
 				try {
@@ -1616,7 +1627,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				res.forEach((storage) => {
 					if (storageList.find((s) => s.uuid === storage.uuid)) return;
 					let path;
-					if (storage.path && (platform.isIOS || globalThis.isStorageManager)) {
+					if (storage.path && (platform.isIOS || byPath)) {
 						path = "file://" + storage.path;
 					}
 					util.pushFolder(allStorages, storage.name, path || "", {

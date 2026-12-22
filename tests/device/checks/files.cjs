@@ -121,6 +121,31 @@ module.exports = [
 		},
 	},
 	{
+		id: "FILES-5",
+		title: "The file browser opens the phone's storage with one tap",
+		async run(kite) {
+			const { js } = kite;
+			await closeAll(js);
+			await js(
+				"acode.exec('open', 'file_browser'); await sleep(2500); return 1",
+			);
+			const rows = "$$('wc-page li.tile').map((it) => it.dataset.name)";
+			const storages = await js(rows);
+			const shot = kite.shot("storages");
+			await js(
+				"$('wc-page li.tile[data-uuid=internal-storage]').click(); await sleep(2500); return 1",
+			);
+			const inside = await js(rows);
+			const second = kite.shot("phone-storage");
+			await js("localStorage.removeItem('fileBrowserState'); return 1");
+			await closeAll(js);
+			await closeAll(js);
+			if (!inside.includes("Kite-check"))
+				throw new Error(JSON.stringify({ storages, inside }));
+			return { storages, inside: inside.length, shots: [shot, second] };
+		},
+	},
+	{
 		id: "P2-04",
 		title: "Two files of the same name are told apart, and the right one opens",
 		async run(kite) {

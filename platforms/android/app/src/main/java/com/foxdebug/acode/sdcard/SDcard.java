@@ -324,8 +324,8 @@ public class SDcard extends Service {
 
             if (SDK_INT >= 30) {
               File file = volume.getDirectory();
-              String path = file.getAbsolutePath();
-              volumeData.put("path", path);
+              // No directory: the card is in the phone, but not ready.
+              if (file != null) volumeData.put("path", file.getAbsolutePath());
             }
 
             result.put(volumeData);

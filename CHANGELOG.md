@@ -28,6 +28,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **A full phone no longer costs you a file.** When there is no room to save, the file on disk keeps its old content, your text stays open, and Kite says that space is missing.
 - Opening a Python or TypeScript file before the terminal is set up shows a short note once, not an error to click away.
 - **Android 13 and newer: folders in the phone's storage open in the explorer again.** "All files access" was not looked at, so the folder stayed empty with "An error occurred". When access is missing, Kite now says which switch to turn on.
+- **Internal storage is in the file browser on Android 11 and newer** and opens with one tap, without Android's folder picker. SD cards too. Without "All files access", a tap asks for it.
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 
 ### Works with nearly any AI provider
