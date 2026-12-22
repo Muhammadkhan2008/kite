@@ -170,8 +170,8 @@ export default class Agent {
 		if (this.project && this.project !== workspace.url) {
 			// A new project starts a new conversation; an unfinished request from
 			// the old project is dropped, not carried over.
-			this.reset();
 			events.onProjectChange?.(workspace);
+			this.reset();
 		}
 		this.project = workspace.url;
 		return workspace;

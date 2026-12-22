@@ -9,10 +9,10 @@ import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import actionStack from "lib/actionStack";
 import platform from "lib/platform";
-import appSettings from "lib/settings";
-import browser from "native/browser";
 import helpers from "utils/helpers";
+import createCard from "./card";
 
+/** Servers whose output is shown. */
 const expanded = new Set();
 
 /**
@@ -24,6 +24,7 @@ const expanded = new Set();
 export default function runPanel({ task } = {}) {
 	const page = Page("Run");
 	const $list = <section className="rp-list" />;
+	const cards = new Map();
 	let frame = 0;
 
 	page.body = (
@@ -75,94 +76,31 @@ export default function runPanel({ task } = {}) {
 			);
 			return;
 		}
-		$list.replaceChildren(...list.map(card));
+		// Output arrives line by line: only a card whose buttons change is new.
+		const shown = list.map((server) => {
+			const open = expanded.has(server.id);
+			const state = `${server.status}|${server.startedAt}|${server.url}|${open}`;
+			let card = cards.get(server.id);
+			if (card?.state !== state) {
+				const actions = { restart, stop, toggle };
+				card = { state, ...createCard(server, open, actions) };
+				cards.set(server.id, card);
+			}
+			return card;
+		});
+		for (const $child of [...$list.children]) {
+			if (!shown.some(({ $el }) => $el === $child)) $child.remove();
+		}
+		shown.forEach(({ $el, showOutput }, index) => {
+			if ($list.children[index] !== $el)
+				$list.insertBefore($el, $list.children[index] || null);
+			showOutput();
+		});
 	}
 
-	function card(server) {
-		const live = server.status === "starting" || server.status === "ready";
-		const unconfirmed = server.status === "stop-unconfirmed";
-		const open = expanded.has(server.id);
-		return (
-			<article className={`rp-card ${server.status}`}>
-				<header>
-					<span className="rp-dot" />
-					<div className="rp-title">
-						<strong>
-							{server.kind === "static" ? "Static files" : server.command}
-						</strong>
-						<small>
-							{server.project} · {server.cwd || "built-in server"}
-						</small>
-					</div>
-					<span className="rp-status">{statusText(server)}</span>
-				</header>
-				<div className="rp-meta">
-					<code>{server.url}</code>
-					<small>
-						started {new Date(server.startedAt).toLocaleTimeString()}
-					</small>
-				</div>
-				<div className="rp-buttons">
-					<button
-						type="button"
-						disabled={!live}
-						onclick={() => openUrl(server)}
-					>
-						Open
-					</button>
-					<button type="button" onclick={() => copy(server.url)}>
-						Copy URL
-					</button>
-					<button
-						type="button"
-						disabled={unconfirmed}
-						onclick={() => restart(server)}
-					>
-						Restart
-					</button>
-					{unconfirmed ? (
-						<button
-							type="button"
-							className="danger"
-							onclick={() => stop(server)}
-						>
-							Retry stop
-						</button>
-					) : (
-						""
-					)}
-					{unconfirmed ? (
-						<button type="button" onclick={() => servers.check(server.id)}>
-							Check status
-						</button>
-					) : live ? (
-						<button
-							type="button"
-							className="danger"
-							onclick={() => stop(server)}
-						>
-							Stop
-						</button>
-					) : (
-						<button type="button" onclick={() => servers.remove(server.id)}>
-							Remove
-						</button>
-					)}
-					<button
-						type="button"
-						className="rp-log-toggle"
-						onclick={() => {
-							if (open) expanded.delete(server.id);
-							else expanded.add(server.id);
-							render();
-						}}
-					>
-						{open ? "Hide output" : "Output"}
-					</button>
-				</div>
-				{open ? <pre className="rp-log">{server.log.join("\n")}</pre> : ""}
-			</article>
-		);
+	function toggle(server) {
+		if (!expanded.delete(server.id)) expanded.add(server.id);
+		render();
 	}
 
 	async function runProjectTask() {
@@ -193,7 +131,9 @@ export default function runPanel({ task } = {}) {
 	async function runCustom() {
 		const command = await prompt("Command", "npm run dev", "text");
 		if (!command) return;
-		const port = Number(await prompt("Port it listens on", "3000", "number"));
+		const port = await prompt("Port it listens on", "3000", "number", {
+			test: (value) => Number.isInteger(+value) && value > 0 && value < 65_536,
+		});
 		if (!port) return;
 		launch({ command, label: command, port, kind: "server" });
 	}
@@ -262,25 +202,4 @@ async function currentWorkspace(needsTerminal = true) {
 		toast(helpers.errorMessage(error));
 		return null;
 	}
-}
-
-function statusText(server) {
-	return {
-		starting: "Starting…",
-		ready: "Running",
-		exited: `Exited (${server.exitCode})`,
-		stopped: "Stopped",
-		"stop-unconfirmed": "Stop not confirmed",
-	}[server.status];
-}
-
-function openUrl(server) {
-	if (appSettings.value.previewMode === "browser")
-		system.openInBrowser(server.url);
-	else browser.open(server.url);
-}
-
-function copy(text) {
-	Bridge.clipboard.copy(text);
-	toast("Copied");
 }
