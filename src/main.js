@@ -69,6 +69,7 @@ import Logger from "lib/logger";
 import notificationManager from "lib/notificationManager";
 import openFolder, { addedFolder } from "lib/openFolder";
 import platform from "lib/platform";
+import usesPrivateStorage from "lib/privateStorage";
 import { registerPrettierFormatter } from "lib/registerPrettierFormatter";
 import requestStoragePermissions from "lib/requestStoragePermissions";
 import restoreFiles from "lib/restoreFiles";
@@ -411,17 +412,6 @@ async function getAndroidSdkInt() {
 	} catch (error) {
 		return Number.parseInt(device.version);
 	}
-}
-
-/**
- * Android 10 and older let other apps read and change what is on shared
- * storage: settings, plugins, unsaved text. A new install there keeps it all
- * in Kite's private folder; an existing one stays where its files are.
- */
-function usesPrivateStorage(sdkInt) {
-	const KEY = "kite.privateStorage";
-	if (!localStorage.versionCode && sdkInt < 30) localStorage.setItem(KEY, "1");
-	return localStorage.getItem(KEY) === "1";
 }
 
 /**
