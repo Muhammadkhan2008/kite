@@ -192,7 +192,7 @@ export default class TerminalTouchSelection {
 		this.protectionTimeout = null;
 
 		// Scroll tracking
-		this.terminalScrollDisposable = null;
+		this.terminalListeners = [];
 		this.isTerminalScrolling = false;
 		this.scrollEndTimeout = null;
 		this.scrollEndDelay = 100;
@@ -290,6 +290,12 @@ export default class TerminalTouchSelection {
 			{ passive: false },
 		);
 
+		// Android takes a touch over for its back gesture or a call.
+		this.boundHandlers.touchCancel = this.onTouchCancel.bind(this);
+		for (const target of this.touchTargets) {
+			target.addEventListener("touchcancel", this.boundHandlers.touchCancel);
+		}
+
 		// Handle touch events
 		this.boundHandlers.handleTouchStart = this.onHandleTouchStart.bind(this);
 		this.boundHandlers.handleTouchMove = this.onHandleTouchMove.bind(this);
@@ -329,7 +335,6 @@ export default class TerminalTouchSelection {
 
 		// Selection change listener
 		this.boundHandlers.selectionChange = this.onSelectionChange.bind(this);
-		this.terminal.onSelectionChange(this.boundHandlers.selectionChange);
 
 		// Orientation change
 		this.boundHandlers.orientationChange = this.onOrientationChange.bind(this);
@@ -341,13 +346,14 @@ export default class TerminalTouchSelection {
 
 		// Terminal scroll listener
 		this.boundHandlers.terminalScroll = this.onTerminalScroll.bind(this);
-		this.terminalScrollDisposable = this.terminal.onScroll(
-			this.boundHandlers.terminalScroll,
-		);
 
 		// Terminal resize listener (for keyboard events)
 		this.boundHandlers.terminalResize = this.onTerminalResize.bind(this);
-		this.terminal.onResize(this.boundHandlers.terminalResize);
+		this.terminalListeners = [
+			this.terminal.onSelectionChange(this.boundHandlers.selectionChange),
+			this.terminal.onScroll(this.boundHandlers.terminalScroll),
+			this.terminal.onResize(this.boundHandlers.terminalResize),
+		];
 
 		// Chromium's native long-press (~500 ms) lands after our tap-hold timer and
 		// blurs the terminal, closing the keyboard and resizing the grid under the
@@ -357,6 +363,10 @@ export default class TerminalTouchSelection {
 			"blur",
 			this.boundHandlers.textareaBlur,
 		);
+	}
+
+	get touchTargets() {
+		return [this.terminal.element, this.startHandle, this.endHandle];
 	}
 
 	onTerminalTouchStart(event) {
@@ -385,11 +395,6 @@ export default class TerminalTouchSelection {
 			};
 			// Hide menu while user scrolls or repositions, then restore on touch end.
 			this.hideContextMenu(true);
-			return;
-		}
-
-		// Check if touch is near screen edge (likely Android back gesture)
-		if (this.isEdgeGesture(touch)) {
 			return;
 		}
 
@@ -646,6 +651,21 @@ export default class TerminalTouchSelection {
 		event.preventDefault();
 		event.stopPropagation();
 
+		this.releaseHandles();
+		this.finalizeSelection();
+	}
+
+	onTouchCancel() {
+		clearTimeout(this.tapHoldTimeout);
+		this.tapHoldTimeout = null;
+		this.pendingSelectionClearTouch = null;
+		this.isSelectionTouchActive = false;
+		if (this.isPinching) this.endPinchZoom();
+		this.releaseHandles();
+		if (this.isSelecting) this.finalizeSelection();
+	}
+
+	releaseHandles() {
 		this.isHandleDragging = false;
 		this.dragHandle = null;
 
@@ -659,8 +679,6 @@ export default class TerminalTouchSelection {
 				.replace(/\s*scale\([^)]*\)/g, "")
 				.trim();
 		});
-
-		this.finalizeSelection();
 	}
 
 	onSelectionChange() {
@@ -1434,23 +1452,20 @@ export default class TerminalTouchSelection {
 			const line = buffer.getLine(coords.row);
 			if (!line) return null;
 
-			const lineText = line.translateToString(false);
-			if (!lineText || coords.col >= lineText.length) return null;
-
-			const char = lineText[coords.col];
-			if (!this.isWordCharacter(char)) return null;
+			const letters = this.lettersByColumn(line);
+			if (!this.isWordCharacter(letters[coords.col])) return null;
 
 			// Find word start
 			let startCol = coords.col;
-			while (startCol > 0 && this.isWordCharacter(lineText[startCol - 1])) {
+			while (startCol > 0 && this.isWordCharacter(letters[startCol - 1])) {
 				startCol--;
 			}
 
 			// Find word end
 			let endCol = coords.col;
 			while (
-				endCol < lineText.length - 1 &&
-				this.isWordCharacter(lineText[endCol + 1])
+				endCol < letters.length - 1 &&
+				this.isWordCharacter(letters[endCol + 1])
 			) {
 				endCol++;
 			}
@@ -1470,13 +1485,24 @@ export default class TerminalTouchSelection {
 		}
 	}
 
+	/** What each column shows; a wide letter fills two of them. */
+	lettersByColumn(line) {
+		const letters = [];
+		for (let column = 0; column < line.length; column++) {
+			const cell = line.getCell(column);
+			const isSecondHalf = cell?.getWidth() === 0;
+			letters.push(isSecondHalf ? letters.at(-1) : cell?.getChars() || " ");
+		}
+		return letters;
+	}
+
 	/**
 	 * Check if a character is part of a word
 	 */
 	isWordCharacter(char) {
 		if (!char) return false;
-		// Word characters: letters, numbers, underscore, hyphen, dot
-		return /[a-zA-Z0-9_\-.]/.test(char);
+		// Letters and numbers of every script, underscore, hyphen, dot
+		return /[\p{L}\p{M}\p{N}_\-.]/u.test(char);
 	}
 
 	/**
@@ -1588,6 +1614,10 @@ export default class TerminalTouchSelection {
 			this.boundHandlers.terminalTouchEnd,
 		);
 
+		for (const target of this.touchTargets) {
+			target.removeEventListener("touchcancel", this.boundHandlers.touchCancel);
+		}
+
 		this.startHandle.removeEventListener(
 			"touchstart",
 			this.boundHandlers.handleTouchStart,
@@ -1614,8 +1644,8 @@ export default class TerminalTouchSelection {
 			this.boundHandlers.handleTouchEnd,
 		);
 
-		this.terminalScrollDisposable?.dispose();
-		this.terminalScrollDisposable = null;
+		for (const listener of this.terminalListeners) listener?.dispose();
+		this.terminalListeners = [];
 		this.terminal.textarea?.removeEventListener(
 			"blur",
 			this.boundHandlers.textareaBlur,
@@ -1629,11 +1659,6 @@ export default class TerminalTouchSelection {
 		if (this.scrollEndTimeout) {
 			clearTimeout(this.scrollEndTimeout);
 			this.scrollEndTimeout = null;
-		}
-
-		// Remove selection change listener
-		if (this.terminal.onSelectionChange) {
-			this.terminal.onSelectionChange(null);
 		}
 
 		// Remove DOM elements

@@ -178,6 +178,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Programs that use the whole screen, such as Vim and Claude Code, always know its exact width. Lines could break one column too early after a zoom.
 - A terminal keeps its name after a restart of Kite, two opened at once get different numbers, and a pinned SSH tab is no longer looked for on the phone.
 - The round button for the quick tools comes back when a terminal closes.
+- **A long press selects the whole word in every language**, for example in Urdu or Russian, and the right one behind wide signs such as ✅. It also works on short names at the start of a line.
+- When a call or the back gesture interrupts you while you select text, the handles no longer get stuck.
 - Saving in the terminal's folders works on phones with an old Android WebView (before version 92).
 - Closing the question Node.js or browser preview runs nothing. It used to open the preview.
 - The first command in a new panel no longer loses the project folder.
