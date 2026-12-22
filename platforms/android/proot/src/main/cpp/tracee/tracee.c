@@ -39,6 +39,7 @@
 #include "path/binding.h"
 #include "syscall/sysnum.h"
 #include "tracee/event.h"
+#include "tracee/seccomp.h"
 #include "ptrace/ptrace.h"
 #include "ptrace/wait.h"
 #include "extension/extension.h"
@@ -597,12 +598,20 @@ int new_child(Tracee *parent, word_t clone_flags)
 
 	inherit_extensions(child, parent, clone_flags);
 
+	/* No other call that PRoot restarts makes a child.  */
+	if (parent->restore_original_regs_after_seccomp_event) {
+		child->restore_fork_args = true;
+		child->fork_args[0] = peek_reg(parent, ORIGINAL_SECCOMP_REWRITE, SYSARG_1);
+		child->fork_args[1] = peek_reg(parent, ORIGINAL_SECCOMP_REWRITE, SYSARG_2);
+	}
+
 	/* Restart the child tracee if it was already alive but
 	 * stopped until that moment.  */
 	if (child->sigstop == SIGSTOP_PENDING) {
 		bool keep_stopped = false;
 
 		child->sigstop = SIGSTOP_ALLOWED;
+		restore_fork_args(child);
 
 		/* Notify its ptracer if it is ready to be traced.  */
 		if (child->as_ptracee.ptracer != NULL) {

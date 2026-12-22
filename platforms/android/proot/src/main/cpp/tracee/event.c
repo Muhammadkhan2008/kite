@@ -681,6 +681,7 @@ int handle_tracee_event(Tracee *tracee, int tracee_status)
 			if (tracee->sigstop == SIGSTOP_IGNORED) {
 				tracee->sigstop = SIGSTOP_ALLOWED;
 				signal = 0;
+				restore_fork_args(tracee);
 			}
 			break;
 

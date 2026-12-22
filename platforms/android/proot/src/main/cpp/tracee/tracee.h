@@ -109,6 +109,13 @@ typedef struct tracee {
 	 * stay scoped to the would-be namespace.  Reset once consumed.  */
 	bool clone_stripped_newns;
 
+	/* Set for the child of a fork(2)/vfork(2) that was replaced by
+	 * clone(2) after SIGSYS: the argument registers the caller had
+	 * before the replacement.  fork(2) has no arguments, so the
+	 * caller expects its child to find them untouched.  */
+	bool restore_fork_args;
+	word_t fork_args[2];
+
 	/* Emulation of AF_NETLINK / NETLINK_ROUTE sockets for
 	 * sandbox helpers like bubblewrap that try to bring up the
 	 * loopback interface inside their would-be net namespace.

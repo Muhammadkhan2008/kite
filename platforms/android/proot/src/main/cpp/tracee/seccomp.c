@@ -1,4 +1,5 @@
 #include <errno.h>     /* E*, */
+#include <sched.h>     /* CLONE_*, */
 #include <signal.h>    /* SIGSYS, */
 #include <unistd.h>    /* getpgid, */
 #include <utime.h>     /* utimbuf, */
@@ -51,6 +52,26 @@ void restart_syscall_after_seccomp(Tracee* tracee) {
 	/* Write registers. (Omiting special sysnum logic as we're not during syscall
 	 * execution, but we're queueing new syscall to be called) */
 	push_specific_regs(tracee, false);
+}
+
+/**
+ * Give the stopped @child of a replaced fork(2) the registers its caller had.
+ * The parent gets them back at the end of the replaced call.
+ */
+void restore_fork_args(Tracee *child)
+{
+	if (!child->restore_fork_args)
+		return;
+	child->restore_fork_args = false;
+
+	if (fetch_regs(child) < 0)
+		return;
+	/* Elsewhere the first argument shares its register with the result.  */
+#if defined(ARCH_X86_64) || defined(ARCH_X86)
+	poke_reg(child, SYSARG_1, child->fork_args[0]);
+#endif
+	poke_reg(child, SYSARG_2, child->fork_args[1]);
+	(void) push_specific_regs(child, false);
 }
 
 /**
@@ -447,6 +468,18 @@ static int handle_seccomp_event_common(Tracee *tracee)
 		poke_reg(tracee, SYSARG_3, peek_reg(tracee, CURRENT, SYSARG_2));
 		poke_reg(tracee, SYSARG_2, peek_reg(tracee, CURRENT, SYSARG_1));
 		poke_reg(tracee, SYSARG_1, AT_FDCWD);
+		restart_syscall_after_seccomp(tracee);
+		break;
+
+	/* Android's filter for apps refuses fork(2) and vfork(2) on x86_64,
+	 * where musl still uses them; clone(2) with these flags is the same.
+	 * The other arguments are only read with flags that are not set.  */
+	case PR_fork:
+	case PR_vfork:
+		set_sysnum(tracee, PR_clone);
+		poke_reg(tracee, SYSARG_1, sysnum == PR_vfork
+			 ? CLONE_VM | CLONE_VFORK | SIGCHLD : SIGCHLD);
+		poke_reg(tracee, SYSARG_2, 0);
 		restart_syscall_after_seccomp(tracee);
 		break;
 
