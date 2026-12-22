@@ -143,20 +143,33 @@ static int move_and_symlink_path(Tracee *tracee, Reg sysarg, Reg link_target_sys
 
 		strcpy(final, intermediate);
 		strcat(final, ".0002");
-		status = rename(original, final);
-		if (status < 0)
-			return status;
-		status = notify_extensions(tracee, LINK2SYMLINK_RENAME, (intptr_t) original, (intptr_t) final);
-		if (status < 0)
-			return status;
 
-		/* Symlink the intermediate to the final file.  */
+		/* Symlink the intermediate to the final file.  This comes first:
+		 * storage without symlinks (a phone's shared storage) refuses it,
+		 * and then the original must still be where it was.  EPERM tells
+		 * the caller that this storage has no links; git and others then
+		 * rename or copy instead.  */
 		status = symlink(final, intermediate);
 		if (status < 0)
+			return errno == ENOSYS ? -EPERM : -errno;
+
+		status = rename(original, final);
+		if (status < 0) {
+			status = -errno;
+			(void) unlink(intermediate);
 			return status;
+		}
 
 		/* Symlink the original path to the intermediate one.  */
 		status = symlink(intermediate, original);
+		if (status < 0) {
+			status = -errno;
+			(void) rename(final, original);
+			(void) unlink(intermediate);
+			return status;
+		}
+
+		status = notify_extensions(tracee, LINK2SYMLINK_RENAME, (intptr_t) original, (intptr_t) final);
 		if (status < 0)
 			return status;
 	} else {
