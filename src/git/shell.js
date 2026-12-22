@@ -7,7 +7,8 @@ const MAX_OUTPUT = 4_000_000;
 
 /**
  * Settings for every call: the phone's shared storage has no Unix owner or
- * mode bits, names stay readable, and nothing waits for a password.
+ * mode bits, names stay readable, and nothing waits for a password. A folder
+ * someone sent can name a program for git to start on every look at it.
  */
 const GIT = [
 	"git",
@@ -15,6 +16,7 @@ const GIT = [
 	"-c safe.directory='*'",
 	"-c core.quotePath=false",
 	"-c core.fileMode=false",
+	"-c core.fsmonitor=false",
 	"-c color.ui=false",
 	"-c core.editor=true",
 ].join(" ");

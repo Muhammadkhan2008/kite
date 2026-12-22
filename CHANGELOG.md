@@ -9,6 +9,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Tap a file to see its changes, and stage, unstage or discard **one part** of it.
 - Conflicts are listed, and a file cannot be marked as resolved while the conflict marks are still in it.
 - **Git works in the phone's storage.** `git add` and `git commit` failed there with "unable to write file", because that storage has no links and the terminal had already moved the file away. The same happened to a file you made a link of with `ln`: it seemed to be gone. It now stays where it is.
+- **Git in the terminal also works there.** It refused such a project with "dubious ownership", for you and for agents like Claude Code.
+- A folder's own Git settings cannot start a program when you open the panel.
 - The last discard can be undone. Creating a repository, branches and history are there too.
 - Works for projects in phone storage or in the terminal's folders, and offers to install Git the first time.
 

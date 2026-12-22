@@ -25,8 +25,37 @@ const setup = source.slice(
 	0,
 	source.indexOf("if [ ! -f /linkerconfig/ld.config.txt ]; then"),
 );
+const gitSettings = source.slice(
+	source.indexOf("# Android names another owner"),
+	source.indexOf("cat <<'PROFILE'"),
+);
 const commonPackages = "bash command-not-found tzdata wget curl libstdc++";
 const iosPackages = `${commonPackages} procps-ng tar gzip`;
+
+test("git works in phone storage, and the user's own settings stay", () => {
+	const root = mkdtempSync(join(tmpdir(), "kite-gitconfig-"));
+	const file = join(root, "etc/gitconfig");
+	const start = () =>
+		spawnSync("sh", ["-e", "-c", gitSettings], { env: { ALPINE_ROOT: root } });
+	const allowed = () =>
+		spawnSync("git", ["config", "-f", file, "--get-all", "safe.directory"], {
+			encoding: "utf8",
+		}).stdout;
+	mkdirSync(join(root, "etc"));
+	expect(start().status).toBe(0);
+	expect(start().status).toBe(0);
+	expect(allowed()).toBe("*\n");
+
+	writeFileSync(file, "[pull]\n\trebase = true\n");
+	start();
+	expect(allowed()).toBe("*\n");
+	expect(readFileSync(file, "utf8")).toContain("rebase = true");
+
+	writeFileSync(file, "[safe]\n\tdirectory = /public/mine\n");
+	start();
+	expect(allowed()).toBe("/public/mine\n");
+	rmSync(root, { recursive: true });
+});
 
 test.each([
 	false,

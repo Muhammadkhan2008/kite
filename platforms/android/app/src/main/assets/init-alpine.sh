@@ -157,6 +157,12 @@ SUDO
         printf '[global]\nbreak-system-packages = true\nroot-user-action = ignore\n' > "$ALPINE_ROOT/etc/pip.conf"
     fi
 
+    # Android names another owner for files in the phone's storage, and git
+    # refuses to work in such a project. Only one user exists here.
+    if ! grep -q '^\[safe\]' "$ALPINE_ROOT/etc/gitconfig" 2>/dev/null; then
+        printf '[safe]\n\tdirectory = *\n' >> "$ALPINE_ROOT/etc/gitconfig"
+    fi
+
     cat <<'PROFILE' > "$ALPINE_ROOT/etc/profile.d/kite.sh"
 # Kite: user-level bin folders that pip, npm, go, cargo and bun install into.
 for kite_dir in "$HOME/.local/bin" "$HOME/.npm-global/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.bun/bin" "$HOME/.deno/bin"; do

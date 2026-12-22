@@ -241,6 +241,28 @@ describe("source control with real Git", () => {
 		});
 	});
 
+	it("starts no program that a folder's own settings name", async () => {
+		const program = file("planted.sh");
+		const proof = path.join(base, "it-ran");
+		write("planted.sh", `#!/bin/sh\ntouch '${proof}'\ncat "$1" 2>/dev/null\n`);
+		execFileSync("chmod", ["+x", program]);
+		write(".gitattributes", "*.txt diff=planted\n");
+		write("a.txt", "one\n");
+		await repo.stage(root, [".gitattributes", "a.txt"]);
+		await repo.commit(root, "first");
+		raw("config", "core.fsmonitor", program);
+		raw("config", "diff.planted.textconv", program);
+		raw("config", "diff.planted.command", program);
+		write("a.txt", "two\n");
+
+		const state = await repo.overview(root);
+		expect(names(state.changes)).toContain("M a.txt");
+		expect(await repo.diff(root, state.changes[0], false)).toContain("+two");
+		const [last] = await repo.history(root);
+		expect(await repo.show(root, last.id)).toContain("+one");
+		expect(existsSync(proof)).toBe(false);
+	});
+
 	it("reads long diffs whole", async () => {
 		write("big.txt", `${numbers(30000).join("\n")}\n`);
 		const text = await repo.diff(root, { path: "big.txt", letter: "?" }, false);

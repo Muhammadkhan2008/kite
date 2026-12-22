@@ -2,6 +2,8 @@ import shell, { git } from "./shell";
 import parseStatus from "./status";
 
 const TRASH = "kite-discarded";
+/** Git's own text, not that of a program the repository names. */
+const PLAIN = ["--no-ext-diff", "--no-textconv"];
 
 /**
  * Looks at the project's repository.
@@ -52,12 +54,12 @@ export async function diff(root, file, staged) {
 	if (file.letter === "?") {
 		// Exit code 1 only means "they differ" here.
 		const [result] = await shell(root, [
-			git("diff", "--no-ext-diff", "--no-index", "--", "/dev/null", file.path),
+			git("diff", ...PLAIN, "--no-index", "--", "/dev/null", file.path),
 		]);
 		if (result.code > 1) throw gitError(result);
 		return result.out;
 	}
-	const args = ["diff", "--no-ext-diff", ...(staged ? ["--cached"] : [])];
+	const args = ["diff", ...PLAIN, ...(staged ? ["--cached"] : [])];
 	const names = [file.from, file.path].filter(Boolean);
 	return run(root, git(...args, "--", ...names));
 }
@@ -150,7 +152,7 @@ export async function history(root, count = 40) {
 }
 
 export function show(root, id) {
-	return run(root, git("show", "--no-ext-diff", "--stat", "--patch", id));
+	return run(root, git("show", ...PLAIN, "--stat", "--patch", id));
 }
 
 /** @param {"ff-only"|"merge"|"rebase"} how */
