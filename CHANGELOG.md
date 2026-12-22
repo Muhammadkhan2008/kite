@@ -63,6 +63,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A new file or folder with a name that is taken says so. A folder tapped twice opens once.
 - Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
 
+### Project rules
+- **The agent follows your project's own rules.** Put them in `AGENTS.md` in the project's folder, and the agent and Ask read them before every task. `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` and `.cursor/rules` work too, so a project from Cursor or Claude Code keeps its rules.
+- The chat says which file is followed, with a button to open it. "Write project rules" in a new chat lets the agent write one for you.
+- Rules cannot give the agent permissions: approvals stay as you set them. You can switch rules off in AI settings.
+
 ### FTP servers
 - **FTPS really encrypts now.** You could choose it, but Kite connected without encryption, so your password and files could be read on the way. Commands, lists and files are encrypted now, or Kite does not connect.
 - A certificate that Android does not know is shown to you once, with its fingerprint. When it changes, you are asked again. The same goes for an SSH server with a new key, which was locked out for good before.

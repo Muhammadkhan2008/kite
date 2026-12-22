@@ -124,6 +124,13 @@ export default function aiSettings() {
 			promptType: "textarea",
 			category: categories.agent,
 		},
+		{
+			key: "projectRules",
+			text: "Follow the project's rules",
+			info: "Reads AGENTS.md, CLAUDE.md, .cursorrules or .cursor/rules of the project before every task",
+			checkbox: values.projectRules,
+			category: categories.agent,
+		},
 		...bridgeItems(categories.agent),
 		{
 			key: "includeFileContext",
@@ -204,6 +211,7 @@ export default function aiSettings() {
 		switch (key) {
 			case "enabled":
 			case "includeFileContext":
+			case "projectRules":
 			case "systemPrompt":
 			case "permissionMode":
 			case "agentInstructions":

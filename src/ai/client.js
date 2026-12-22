@@ -23,11 +23,12 @@ import learner from "./quirks";
  * Sends a chat request with the user's own key (BYOK) and streams the reply.
  * @param {object} options
  * @param {ChatMessage[]} options.messages
+ * @param {string} [options.rules] of the project, added to the system prompt
  * @param {(chunk: string, full: string) => void} [options.onToken]
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<string>} the full reply
  */
-export default async function chat({ messages, onToken, signal }) {
+export default async function chat({ messages, rules, onToken, signal }) {
 	const provider = aiConfig.activeProvider();
 	if (!aiConfig.isReady()) {
 		throw new Error(
@@ -37,7 +38,7 @@ export default async function chat({ messages, onToken, signal }) {
 
 	const extra = cloudRequest(provider, signal);
 	try {
-		const answer = await request({ messages, signal, provider, extra });
+		const answer = await request({ messages, rules, signal, provider, extra });
 		return await read({ ...answer, provider, onToken });
 	} finally {
 		extra.end();
@@ -48,7 +49,7 @@ export default async function chat({ messages, onToken, signal }) {
  * Sends it again after a short rate limit, with fewer tokens, or in the way
  * the provider asked for.
  */
-async function request({ messages, signal, provider, extra }) {
+async function request({ messages, rules, signal, provider, extra }) {
 	const model = aiConfig.activeModel();
 	const baseUrl = aiConfig.activeBaseUrl();
 	const { systemPrompt, temperature } = aiConfig.value;
@@ -58,7 +59,7 @@ async function request({ messages, signal, provider, extra }) {
 		const { url, headers, body, format } = buildRequest({
 			provider,
 			quirks: server.quirks,
-			system: systemPrompt,
+			system: [systemPrompt, rules].filter(Boolean).join("\n\n"),
 			messages: messages.filter((message) => message.role !== "system"),
 			tools: [],
 			settings: { temperature, maxTokens },

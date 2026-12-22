@@ -60,6 +60,10 @@ vi.mock("agent/workspace", () => ({
 	projectFolder: () => ({ url: "file:///shop/" }),
 	setProject: vi.fn(),
 }));
+vi.mock("agent/projectRules", () => ({
+	default: async () => ({ files: [], text: "" }),
+	currentRules: async () => "",
+}));
 vi.mock("agent/fileText", () => ({
 	undoIo: () => ({
 		read: async (url) => disk.get(url) ?? null,

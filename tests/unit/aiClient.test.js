@@ -48,6 +48,16 @@ describe("ai client (BYOK)", () => {
 		expect(body.messages[0]).toEqual({ role: "system", content: "sys" });
 	});
 
+	it("adds the project's rules to the system prompt", async () => {
+		fetch.mockResolvedValue(
+			sseResponse([{ choices: [{ delta: { content: "x" } }] }, "[DONE]"]),
+		);
+		const messages = [{ role: "user", content: "hi" }];
+		await chat({ messages, rules: "Use tabs." });
+		const { messages: sent } = JSON.parse(fetch.mock.calls[0][1].body);
+		expect(sent[0]).toEqual({ role: "system", content: "sys\n\nUse tabs." });
+	});
+
 	it("uses the Anthropic messages API with browser access header", async () => {
 		state.provider = { id: "anthropic", name: "Claude", format: "anthropic" };
 		state.baseUrl = "https://api.anthropic.com/v1";

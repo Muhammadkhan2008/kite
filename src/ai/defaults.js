@@ -8,6 +8,7 @@ export const DEFAULT_AI_SETTINGS = {
 	includeFileContext: true,
 	permissionMode: "edits",
 	agentInstructions: "",
+	projectRules: true,
 	/** Kite Cloud server for testing; empty uses the built-in one. */
 	cloudUrl: "",
 	systemPrompt:

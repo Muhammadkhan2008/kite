@@ -132,6 +132,29 @@ module.exports = [
 		},
 	},
 	{
+		id: "RULES-1",
+		title: "The agent follows the AGENTS.md of the project and says so",
+		async run(kite) {
+			const { js, uri, provider } = kite;
+			await settings(kite, `${HOST}/v1`);
+			await js(
+				`await acode.require("fs")(data).createFile("AGENTS.md", "Always write **tabs**.\\n"); return 1`,
+				`${uri}/shop`,
+			);
+			provider.play([{ text: "I know the rules." }]);
+			await ask(js, "What are the rules here?");
+			await js(
+				"return await until(() => $('.ai-messages').innerText.includes('I know the rules.'), 40000)",
+			);
+			const system = provider.requests.at(-1).body.messages[0].content;
+			if (!system.includes("Always write **tabs**."))
+				throw new Error(`no rules in: ${system.slice(-600)}`);
+			const said = await js("return $$('.ai-notice').at(-1)?.innerText");
+			if (!/AGENTS\.md/.test(said)) throw new Error(`the chat said: ${said}`);
+			return { said, shot: kite.shot("agent-rules") };
+		},
+	},
+	{
 		id: "WEB-1",
 		title: "The hidden browser opens a page, answers and closes",
 		async run({ js }) {

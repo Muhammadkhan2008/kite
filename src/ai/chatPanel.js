@@ -1,5 +1,6 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
+import { currentRules } from "agent/projectRules";
 import {
 	chooseProject,
 	otherProjectOfActiveFile,
@@ -37,6 +38,10 @@ const SUGGESTIONS = [
 	[
 		"Fix current file",
 		"Check the file open in the editor for bugs and fix them.",
+	],
+	[
+		"Write project rules",
+		"Explore this project and write AGENTS.md in its root for coding agents: what the project is, how to run and test it, how the folders are organised and the code style in use. Only write what you checked, in at most 60 lines.",
 	],
 ];
 
@@ -475,6 +480,7 @@ async function runAsk(timeline, text, signal, images) {
 	try {
 		const reply = await chat({
 			messages: sendable(askHistory),
+			rules: await currentRules(),
 			signal,
 			onToken(_, full) {
 				timeline.hideThinking();

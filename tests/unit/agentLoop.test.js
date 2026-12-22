@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
 	project: "file:///w",
 	onRun: null,
 	cloud: false,
+	rules: { files: [], text: "" },
 }));
 
 vi.mock("ai/config", () => ({
@@ -21,6 +22,7 @@ vi.mock("ai/config", () => ({
 		activeProvider: () => ({ cloud: state.cloud }),
 	},
 }));
+vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
 vi.mock("agent/withoutSecrets", () => ({
 	default: vi.fn(async () => [{ role: "user", content: "clean" }]),
 }));
@@ -341,5 +343,24 @@ describe("agent loop", () => {
 		];
 		await agent.run("again", no);
 		expect(state.ran).toEqual([]);
+	});
+
+	it("sends the project's rules every time and names the files once", async () => {
+		const agent = new Agent();
+		const ev = { ...events(), onRules: vi.fn() };
+		const run = async (path) => {
+			const files = path ? [{ path, url: `file:///w/${path}` }] : [];
+			state.rules = { files, text: path && `rules of ${path}` };
+			state.replies = [{ text: "ok", toolCalls: [] }];
+			await agent.run("go", ev);
+			return complete.mock.lastCall[0].system;
+		};
+		expect(await run("AGENTS.md")).toContain("rules of AGENTS.md");
+		expect(await run("AGENTS.md")).toContain("rules of AGENTS.md");
+		expect(ev.onRules).toHaveBeenCalledOnce();
+		expect(await run("CLAUDE.md")).toContain("rules of CLAUDE.md");
+		expect(ev.onRules).toHaveBeenCalledTimes(2);
+		expect(await run("")).not.toContain("rules of");
+		expect(ev.onRules).toHaveBeenCalledTimes(2);
 	});
 });

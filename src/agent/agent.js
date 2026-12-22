@@ -9,6 +9,7 @@ import {
 	projectSnapshot,
 	RepeatGuard,
 } from "./context";
+import projectRules from "./projectRules";
 import riskyCommand from "./riskyCommand";
 import tools, { getTool } from "./tools";
 import withoutSecrets from "./withoutSecrets";
@@ -31,6 +32,7 @@ const MAX_CONTINUES = 2;
  * @property {(call: object, result: {content: string, isError: boolean}) => void} onToolEnd
  * @property {(call: object, tool: object, workspace: object, danger: string) => Promise<"allow"|"always"|"deny">} onApproval
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
+ * @property {(files: Array<{path: string, url: string}>) => void} [onRules] the project's rule files this conversation follows
  * @property {(step: number) => void} [onStep]
  * @property {(steps: Array<{text: string, status: string}>) => void} [onPlan]
  * @property {(attempt: number, reason: string) => void} [onRetry] a model request is retried
@@ -55,6 +57,8 @@ export default class Agent {
 	changeSets = [];
 	/** What the user did to the agent's edits since its last turn. */
 	#notes = [];
+	/** Names of the rule files the user was told about. */
+	#rules = "";
 
 	/**
 	 * Runs the agent until it answers without calling a tool.
@@ -138,6 +142,7 @@ export default class Agent {
 		this.changes = new ChangeSet();
 		this.changeSets = [];
 		this.#notes = [];
+		this.#rules = "";
 	}
 
 	/** What restore() needs to go on later, also after Android ended Kite. */
@@ -180,7 +185,9 @@ export default class Agent {
 	}
 
 	async #loop(workspace, events, signal) {
-		const system = systemPrompt(workspace);
+		const rules = await projectRules(workspace);
+		this.#tellRules(rules.files, events);
+		const system = systemPrompt(workspace, rules.text);
 		const specs = tools.map(({ name, description, parameters }) => ({
 			name,
 			description,
@@ -261,6 +268,12 @@ export default class Agent {
 		events.onText(
 			`Stopped after ${MAX_STEPS} steps. Say "continue" to let me keep going.`,
 		);
+	}
+
+	#tellRules(files, events) {
+		const names = files.map(({ path }) => path).join("\n");
+		if (names && names !== this.#rules) events.onRules?.(files);
+		this.#rules = names;
 	}
 
 	async #runTool(call, workspace, events, signal) {
@@ -386,7 +399,7 @@ function withResults(messages) {
 	return [...messages, { role: "tool", results }];
 }
 
-function systemPrompt(workspace) {
+function systemPrompt(workspace, rules) {
 	const custom = aiConfig.value.agentInstructions?.trim();
 	return [
 		`You are the coding agent built into ${brand.name}, a code editor on an Android phone.`,
@@ -402,6 +415,7 @@ function systemPrompt(workspace) {
 		"Verify, don't guess: after a change, run it or its tests. For a web app, start it with start_server and check it with preview_page, then fix the errors it reports. When unsure about a library, an API or an error message, use web_search and read_url instead of guessing.",
 		"When something fails: read the error, then fix the cause. If the same approach failed twice, change approach. Do not stop to ask the user unless a decision is really theirs (credentials, paid services, deleting their work).",
 		"Keep messages short; the user reads on a phone. Finish with a brief summary of what you did and how to see it.",
+		rules,
 		custom ? `User instructions:\n${custom}` : "",
 	]
 		.filter(Boolean)

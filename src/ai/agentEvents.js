@@ -1,3 +1,4 @@
+import openFile from "lib/openFile";
 import changesCard from "./changesCard";
 import { WAKING } from "./cloudWake";
 import aiConfig from "./config";
@@ -14,6 +15,17 @@ import aiConfig from "./config";
 export function agentEvents(timeline, signal, agent, chat) {
 	const cards = new Map();
 	return {
+		onRules(files) {
+			timeline.notice(
+				`Following the project's rules: ${files.map(({ path }) => path).join(", ")}`,
+				false,
+				{
+					label: "Open",
+					run: () =>
+						files.forEach(({ url }) => openFile(url, { render: true })),
+				},
+			);
+		},
 		onStep() {
 			chat?.save();
 			timeline.showThinking(aiConfig.activeProvider()?.name);
