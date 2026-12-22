@@ -1,4 +1,5 @@
 import webview from "lib/webview";
+import inOwnNetwork from "utils/ownNetwork";
 import drive from "./pageDriver";
 
 const LOAD_LIMIT = 15000;
@@ -11,9 +12,6 @@ const MAX_STEPS = 30;
 const MAX_WAIT = 10000;
 const STUCK =
 	"The page does not answer. Its script may run in an endless loop.";
-/** Servers on this phone or in its own network. */
-const LOCAL =
-	/^(localhost|0\.0\.0\.0|\[::1\]|(127|10)(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/i;
 
 /**
  * @typedef {object} PageReport
@@ -167,7 +165,7 @@ function limited(promise, message) {
 }
 
 function isLocal(url) {
-	return LOCAL.test(new URL(url).hostname);
+	return inOwnNetwork(new URL(url).hostname);
 }
 
 function wait(ms) {

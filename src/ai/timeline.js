@@ -22,6 +22,8 @@ const TOOL_LABELS = {
 	preview_page: ["remove_red_eyevisibility", "Preview"],
 	update_plan: ["check_circle_outline", "Plan"],
 };
+/** How the names of tools of outside servers begin, see mcp/agentTool. */
+const OUTSIDE = "mcp_";
 
 /**
  * Renders the agent conversation: bubbles, tool cards and approval prompts.
@@ -183,7 +185,8 @@ export default class Timeline {
 	 */
 	approval(call, tool, signal, workspace, danger = "") {
 		const approved = this.#approved;
-		const where = workspace?.terminalPath || workspace?.name || "";
+		const where =
+			tool.place || workspace?.terminalPath || workspace?.name || "";
 		return new Promise((resolve) => {
 			const $label = (
 				<span className="approval-label">Needs your approval</span>
@@ -222,8 +225,10 @@ export default class Timeline {
 					{danger && <p className="approval-danger">{danger}</p>}
 					{where && call.name !== "start_in_terminal" && (
 						<span className="approval-where">
-							<span className="icon folder-outline"></span>
-							{where}
+							<span
+								className={`icon ${tool.place ? "public" : "folder-outline"}`}
+							></span>
+							{truncate(where, 200)}
 						</span>
 					)}
 					{$actions}
@@ -297,8 +302,13 @@ function toggleDetails($card) {
 
 function toolHead(call, tool) {
 	const args = call.args || {};
-	const [icon, verb] = TOOL_LABELS[call.name] || ["code", call.name];
-	const target = args.path ?? args.command ?? args.query ?? "";
+	const [icon, verb] = TOOL_LABELS[call.name] || [
+		call.name.startsWith(OUTSIDE) ? "extension" : "code",
+		call.name,
+	];
+	const target = call.name.startsWith(OUTSIDE)
+		? ""
+		: (args.path ?? args.command ?? args.query ?? "");
 	const fallback = !TOOL_LABELS[call.name] && tool ? tool.title(args) : "";
 	return [
 		<span className={`icon ${icon}`}></span>,
@@ -340,6 +350,9 @@ function argumentPreview(call) {
 		return args.kind === "static"
 			? `Serve the project's files on 127.0.0.1:${args.port}`
 			: `$ ${args.command}\nPort ${args.port} (127.0.0.1)`;
+	}
+	if (call.name.startsWith(OUTSIDE) && Object.keys(args).length) {
+		return truncate(JSON.stringify(args, null, 1), 1500);
 	}
 	return "";
 }

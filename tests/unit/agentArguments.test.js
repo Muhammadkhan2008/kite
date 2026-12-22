@@ -30,6 +30,21 @@ it("tells the model when its arguments were not JSON", () => {
 	);
 });
 
+it("reads the numbers and objects outside tools ask for", () => {
+	const outside = {
+		name: "mcp_db_add",
+		parameters: {
+			properties: { count: { type: "integer" }, row: { type: "object" } },
+		},
+	};
+	const given = { count: "3", row: '{"name": "a"}' };
+	expect(readArguments(outside, given).args).toEqual({
+		count: 3,
+		row: { name: "a" },
+	});
+	expect(readArguments(outside, { row: "[1]" }).args).toEqual({ row: "[1]" });
+});
+
 it("reads what small models send instead of the right type", () => {
 	const { args, problem } = read({
 		path: "package.json",

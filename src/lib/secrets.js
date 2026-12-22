@@ -6,10 +6,15 @@ export const SECRETS = {
 	devTokens: "kite.devTools.tokens",
 	cloudSession: "kite.cloud.session",
 	outsideKey: "kite.bridge.outside",
+	outsideServers: "kite.mcp.servers",
 };
 const NAMES = Object.values(SECRETS);
 /** These hold one entry per provider or service, as a JSON object. */
-const TABLES = new Set([SECRETS.providerKeys, SECRETS.devTokens]);
+const TABLES = new Set([
+	SECRETS.providerKeys,
+	SECRETS.devTokens,
+	SECRETS.outsideServers,
+]);
 const PATIENCE_MS = 4000;
 /** Kept in plain storage for a secret forgotten while it could not be erased. */
 const GONE = "";

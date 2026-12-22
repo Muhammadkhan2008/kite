@@ -17,12 +17,13 @@ export const READ_TIMEOUT = 10 * 60_000;
 export default function providerFetch(provider, url, init = {}) {
 	const native = globalThis.system?.httpStream;
 	if (provider.cloud || typeof native !== "function") return fetch(url, init);
-	const { method = "GET", headers, body, signal } = init;
+	const { method = "GET", headers, body, signal, followRedirects } = init;
 	return native(url, {
 		method,
 		headers: { "user-agent": userAgent(), ...headers },
 		...(body === undefined ? {} : { body }),
 		signal,
+		...(followRedirects === false && { followRedirects }),
 		connectTimeout: CONNECT_TIMEOUT,
 		readTimeout: READ_TIMEOUT,
 	});

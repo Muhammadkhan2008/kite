@@ -18,6 +18,7 @@ const FILES = [
 	"looks",
 	"run",
 	"agent",
+	"outside",
 	"pictures",
 	"extensions",
 	"pages",

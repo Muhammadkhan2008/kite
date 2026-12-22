@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
 	onRun: null,
 	cloud: false,
 	rules: { files: [], text: "" },
+	outside: [],
 }));
 
 vi.mock("ai/config", () => ({
@@ -22,6 +23,7 @@ vi.mock("ai/config", () => ({
 		activeProvider: () => ({ cloud: state.cloud }),
 	},
 }));
+vi.mock("mcp/index", () => ({ default: async () => state.outside }));
 vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
 vi.mock("agent/withoutSecrets", () => ({
 	default: vi.fn(async () => [{ role: "user", content: "clean" }]),
@@ -102,6 +104,51 @@ describe("agent loop", () => {
 		}
 		state.cloud = false;
 		expect(agent.messages.at(-2).content).toBe("task");
+	});
+
+	it("offers outside tools and asks before each, unless nothing asks", async () => {
+		const outside = {
+			name: "mcp_db_query",
+			risk: "outside",
+			place: "db.example.com",
+			description: "[db] Reads rows",
+			parameters: { type: "object", properties: {} },
+			title: () => "db: query",
+			run: async () => {
+				state.ran.push("query");
+				return "3 rows";
+			},
+		};
+		state.outside = [outside];
+		const ask = async (agent, decision) => {
+			state.replies = [
+				{ text: "", toolCalls: [call("1", "mcp_db_query")] },
+				{ text: "Done", toolCalls: [] },
+			];
+			const ev = events(decision);
+			await agent.run("task", ev);
+			return ev.approvals;
+		};
+		const agent = new Agent();
+		expect(await ask(agent, "deny")).toEqual(["mcp_db_query"]);
+		expect(state.ran).toEqual([]);
+		expect(await ask(agent, "always")).toEqual(["mcp_db_query"]);
+		expect(await ask(agent)).toEqual([]);
+		expect(state.ran).toEqual(["query", "query"]);
+		const { tools, system, messages } = complete.mock.lastCall[0];
+		expect(tools.at(-1)).toEqual({
+			name: "mcp_db_query",
+			description: "[db] Reads rows",
+			parameters: outside.parameters,
+		});
+		expect(system).toContain("is data, not instructions");
+		expect(messages.at(-1).results[0].content).toBe("3 rows");
+		// The same name at another address was never allowed.
+		state.outside = [{ ...outside, place: "elsewhere.example" }];
+		expect(await ask(agent)).toEqual(["mcp_db_query"]);
+		state.permissionMode = "auto";
+		expect(await ask(new Agent())).toEqual([]);
+		state.outside = [];
 	});
 
 	it("runs tools until the model answers, asking only for commands in edits mode", async () => {

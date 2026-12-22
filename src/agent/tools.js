@@ -20,7 +20,8 @@ const MAX_LIST = 400;
  * @property {string} name
  * @property {string} description
  * @property {object} parameters JSON schema of the arguments
- * @property {"read"|"edit"|"command"} risk which permission rule applies
+ * @property {"read"|"edit"|"command"|"outside"} risk which permission rule applies
+ * @property {string} [place] who runs an outside tool
  * @property {(args: object, ctx: ToolContext) => Promise<string>} run
  * @property {(args: object) => string} title short label for the UI
  */

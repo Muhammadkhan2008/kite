@@ -5,7 +5,7 @@ export default [
 	{
 		q: "Getting started",
 		a: `1. **Open a folder.** Tap **Open folder** on Home or in the Files panel. Pick a folder on your device, or use the terminal home at \`/public\`.
-2. **Add an AI key.** Open **Settings → AI**, choose a provider and paste your API key.
+2. **Add an AI key.** Open **Settings › AI Agent**, choose a provider and paste your API key.
 3. **Ask the agent.** Type what you want on Home, for example *"Make a Flask todo app"*, and send.
 4. **Run it.** The agent runs commands in the Alpine terminal. You can also open a terminal yourself from the sidebar.`,
 	},
@@ -15,10 +15,28 @@ export default [
 
 **Permission modes** (in the composer):
 - **Ask first**: every edit and command waits for your approval.
-- **Auto-edit**: file edits are applied, commands still ask.
+- **Auto-edit**: file edits are applied, commands and outside tools still ask.
 - **Full auto**: the agent works on its own. Use it only in folders you trust.
 
-Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Chats are kept per folder; open older ones from the history button.`,
+Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Your last 50 chats stay on the phone; open them with the clock button.
+
+**Project rules:** write how the agent should work in \`AGENTS.md\` in the project's folder. \`CLAUDE.md\` and Cursor's rules are read too.`,
+	},
+	{
+		q: "AI Tab: suggestions while you type",
+		a: `Turn it on in **Settings › AI Agent › AI Tab**. The AI then suggests the next lines in grey at the cursor. **Tab** or a tap on the grey text takes them; go on typing and they go away.
+
+Every pause in typing asks your provider, so pick a small, fast model there. Files with secrets, such as \`.env\`, are never sent.`,
+	},
+	{
+		q: "Outside tools (MCP)",
+		a: `The agent can use tools of other services through the Model Context Protocol. Open **Settings › AI Agent › Outside tools (MCP)** and add a server:
+
+- **At an address**, for example \`https://example.com/mcp\`, with a token if it needs one.
+- **A program in the terminal**, for example \`npx -y @modelcontextprotocol/server-memory\`. Install Node.js first: \`apk add nodejs npm\`.
+- **Paste a configuration**: the \`mcpServers\` part you have from Cursor or Claude.
+
+Kite shows at once which tools it offers. Add only servers you trust: a program can use your files, and a server sees what the agent sends it.`,
 	},
 	{
 		q: "AI providers and keys",

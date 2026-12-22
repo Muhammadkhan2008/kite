@@ -26,6 +26,12 @@ export function agentEvents(timeline, signal, agent, chat) {
 				},
 			);
 		},
+		onOutsideNews(server, news) {
+			timeline.notice(`${server} (outside tools): ${news}`, false, {
+				label: "Settings",
+				run: () => acode.exec("open", "outside-tools"),
+			});
+		},
 		onStep() {
 			chat?.save();
 			timeline.showThinking(aiConfig.activeProvider()?.name);

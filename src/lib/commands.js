@@ -525,6 +525,14 @@ const commands = {
 				).default();
 				break;
 
+			case "outside-tools":
+				(
+					await import(
+						/* webpackChunkName: "outsideTools" */ "settings/outsideTools"
+					)
+				).default();
+				break;
+
 			case "ai-cloud":
 				(
 					await import(/* webpackChunkName: "cloudPlans" */ "pages/cloudPlans")

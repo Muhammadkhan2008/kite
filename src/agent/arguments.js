@@ -37,17 +37,18 @@ function convert(value, type) {
 	}
 	if (typeof value !== "string") return value;
 	if (type === "boolean") return value.trim().toLowerCase() === "true";
-	if (type === "number" && value.trim()) {
+	if ((type === "number" || type === "integer") && value.trim()) {
 		const number = Number(value);
 		return Number.isNaN(number) ? value : number;
 	}
-	return type === "array" ? list(value) : value;
+	return type === "array" || type === "object" ? fromJson(value, type) : value;
 }
 
-function list(text) {
+function fromJson(text, type) {
 	try {
 		const value = JSON.parse(text);
-		return Array.isArray(value) ? value : text;
+		const found = Array.isArray(value) ? "array" : typeof value;
+		return value && found === type ? value : text;
 	} catch {
 		return text;
 	}

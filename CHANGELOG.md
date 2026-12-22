@@ -70,6 +70,13 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - It is off at first: turn it on in **Settings › AI Agent › AI Tab**, where you can also pick a small, fast model for it. It works with your own provider. On Kite Cloud it only answers when you ask, with **AI: Suggest code at cursor**, so typing does not use up your limit.
 - Files with secrets, such as `.env`, are never sent.
 
+### Outside tools: MCP (new)
+- **The agent can use tools of other services**, such as an issue tracker, a database or your company's own server, through the Model Context Protocol. Add servers in **Settings › AI Agent › Outside tools (MCP)**: by address, as a program that runs in the terminal, or paste the `mcpServers` configuration you have from Cursor or Claude.
+- Kite shows what a server offers as soon as you add it. When it does not work, it says why, and the agent goes on without it.
+- **The agent asks before it uses an outside tool**, and shows what it sends and where to. Only "Full auto" skips that.
+- Tokens are encrypted on the phone and never go to another server than the one you entered.
+- Not supported yet: signing in with a browser window (OAuth), and servers with the old SSE connection.
+
 ### Project rules
 - **The agent follows your project's own rules.** Put them in `AGENTS.md` in the project's folder, and the agent and Ask read them before every task. `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` and `.cursor/rules` work too, so a project from Cursor or Claude Code keeps its rules.
 - The chat says which file is followed, with a button to open it. "Write project rules" in a new chat lets the agent write one for you.

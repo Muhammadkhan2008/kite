@@ -12,6 +12,7 @@ import alert from "dialogs/alert";
 import loader from "dialogs/loader";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
+import servers from "mcp/servers";
 import cloudPlans from "pages/cloudPlans";
 
 const PERMISSION_LABELS = {
@@ -130,6 +131,14 @@ export default function aiSettings() {
 			text: "Follow the project's rules",
 			info: "Reads AGENTS.md, CLAUDE.md, .cursorrules or .cursor/rules of the project before every task",
 			checkbox: values.projectRules,
+			category: categories.agent,
+		},
+		{
+			key: "outsideTools",
+			text: "Outside tools (MCP)",
+			info: "Lets the agent use other services, such as GitHub, a database or a browser. It works with the servers made for Cursor and Claude",
+			value: outsideCount(),
+			chevron: true,
 			category: categories.agent,
 		},
 		...bridgeItems(categories.agent),
@@ -295,6 +304,10 @@ export default function aiSettings() {
 				await runTest();
 				break;
 
+			case "outsideTools":
+				acode.exec("open", "outside-tools");
+				break;
+
 			case "cloud":
 				cloudPlans();
 				break;
@@ -308,6 +321,12 @@ export default function aiSettings() {
 				break;
 		}
 	}
+}
+
+function outsideCount() {
+	const list = servers.list();
+	const count = list.filter(({ enabled }) => enabled).length;
+	return list.length ? `${count} of ${list.length} on` : "None";
 }
 
 /** Not when the user left while the change was still being saved. */
