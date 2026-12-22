@@ -2,7 +2,8 @@ name: Device tests
 
 # Drives the real app on Android emulators and keeps the screenshots.
 # Push the commit to test to the branch "device-tests", or start it by hand.
-# It tests Kite.apk when the branch has one, else the newest debug build.
+# It drives the newest debug build. When the branch holds a signed Kite.apk,
+# it checks that one instead: an update from the last release, then on its own.
 on:
   push:
     branches: [device-tests]
@@ -37,8 +38,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test -f Kite.apk || gh release download latest -R "$GITHUB_REPOSITORY" -p "*.apk" -O Kite.apk
-          sha256sum Kite.apk
+          if [ -f Kite.apk ]; then
+            gh release download -R "$GITHUB_REPOSITORY" -p "Kite-*.apk" -O Old.apk
+            echo "script=node tests/device/upgrade.cjs Kite.apk Old.apk evidence" >> "$GITHUB_ENV"
+          else
+            gh release download latest -R "$GITHUB_REPOSITORY" -p "*.apk" -O Kite.apk
+            echo "script=node tests/device/run.cjs Kite.apk evidence" >> "$GITHUB_ENV"
+          fi
+          sha256sum *.apk
 
       - name: Let the emulator use KVM
         run: |
@@ -59,7 +66,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
-          script: node tests/device/run.cjs Kite.apk evidence
+          script: ${{ env.script }}
 
       # Kept in a branch, so the pictures can be opened in the browser.
       - name: Keep the evidence
