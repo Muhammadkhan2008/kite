@@ -1,0 +1,92 @@
+name: Device tests
+
+# Drives the real app on Android emulators and keeps the screenshots.
+# Push the commit to test to the branch "device-tests", or start it by hand.
+# It tests Kite.apk when the branch has one, else the newest debug build.
+on:
+  push:
+    branches: [device-tests]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: device-tests-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    name: Android API ${{ matrix.api }}
+    if: github.repository_owner != 'Acode-Foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        # 30 is Android 11, the oldest phone Kite was reviewed on.
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f Kite.apk || gh release download latest -R "$GITHUB_REPOSITORY" -p "*.apk" -O Kite.apk
+          sha256sum Kite.apk
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Drive the app
+        id: drive
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: true
+          script: node tests/device/run.cjs Kite.apk evidence
+
+      # Kept in a branch, so the pictures can be opened in the browser.
+      - name: Keep the evidence
+        if: always()
+        run: |
+          test -d evidence
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3 4; do
+            git worktree remove --force /tmp/store 2>/dev/null || true
+            if git fetch -q origin device-evidence; then
+              git worktree add -q --detach /tmp/store FETCH_HEAD
+            else
+              git worktree add -q --detach /tmp/store
+              git -C /tmp/store checkout -q --orphan evidence-start
+              git -C /tmp/store rm -rfq --cached .
+              git -C /tmp/store clean -fdxq
+            fi
+            mkdir -p "/tmp/store/$GITHUB_RUN_NUMBER/api${{ matrix.api }}"
+            cp -r evidence/. "/tmp/store/$GITHUB_RUN_NUMBER/api${{ matrix.api }}/"
+            git -C /tmp/store add -A
+            git -C /tmp/store commit -qm "Run $GITHUB_RUN_NUMBER, API ${{ matrix.api }}, $GITHUB_SHA"
+            git -C /tmp/store push -q origin HEAD:device-evidence && exit 0
+            sleep $((RANDOM % 8 + 3))
+          done
+          exit 1
+
+      - name: Result
+        if: steps.drive.outcome != 'success'
+        run: exit 1
