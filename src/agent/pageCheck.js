@@ -111,12 +111,16 @@ function listen(page, url, report) {
 
 /** A page that is still loading after the limit is looked at as it is. */
 async function load(page, url, report) {
-	const loaded = page.waitForLoad(LOAD_LIMIT).catch((error) => {
-		if (!/timed out/i.test(error.message)) return error;
-		report.errors.push(`The page still loads after ${LOAD_LIMIT / 1000} s.`);
-	});
+	const failed = page.waitForLoad(LOAD_LIMIT).then(
+		() => null,
+		(error) => {
+			if (!/timed out/i.test(error.message)) return error;
+			report.errors.push(`The page still loads after ${LOAD_LIMIT / 1000} s.`);
+			return null;
+		},
+	);
 	await limited(page.loadURL(url), "The hidden browser did not answer");
-	const failure = await loaded;
+	const failure = await failed;
 	if (failure) {
 		throw new Error(
 			`${url} could not be opened (${failure.message.replace("WebView failed to load: ", "")}). Is the server running, and on this port?`,

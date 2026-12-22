@@ -17,7 +17,8 @@ beforeEach(() => {
 		on: (name, listener) => {
 			on[name] = listener;
 		},
-		waitForLoad: vi.fn(async () => {}),
+		// Like the phone: the answer says which page was loaded.
+		waitForLoad: vi.fn(async () => ({ url: address, title: "Todo" })),
 		loadURL: vi.fn(async (url) => {
 			address = url;
 		}),
