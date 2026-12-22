@@ -42,7 +42,31 @@ it.each([
 	expect(fixture.loaded).not.toHaveBeenCalled();
 });
 
-async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
+it("takes a dependency from Kite's own store first", async () => {
+	const fixture = await setup({ inOwnStore: ["direct"] });
+	await fixture.install("file:///parent.zip");
+	expect(fixture.confirm.mock.calls[0][1]).toMatch(/<br \/><br \/>Direct$/);
+	expect(fixture.downloads).toEqual([]);
+	expect(fixture.loaded.mock.calls).toEqual([
+		["direct", true],
+		["parent", true],
+	]);
+});
+
+it("does not tell the other store which phone this is", async () => {
+	const fixture = await setup();
+	await fixture.install("file:///parent.zip");
+	expect(fixture.requests.length).toBeGreaterThan(1);
+	expect(fixture.requests.join()).not.toContain("phone-id");
+	const ids = fixture.requests.map((url) => url.match(/device=(\w+)/)[1]);
+	expect(new Set(ids).size).toBe(ids.length);
+});
+
+async function setup({
+	installedNestedVersion,
+	parentId = "parent",
+	inOwnStore = [],
+} = {}) {
 	const platform = loadSourceModule(
 		"src/lib/platform.js",
 		{},
@@ -89,7 +113,11 @@ async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 			JSON.stringify({ id: "nested", version: installedNestedVersion }),
 		);
 	}
+	for (const id of inOwnStore) {
+		files.set(`file:///store/${id}.zip`, await pluginZip(manifests[id]));
+	}
 	const downloads = [];
+	const requests = [];
 	const join = (...parts) =>
 		parts.reduce(
 			(parent, child) =>
@@ -104,6 +132,7 @@ async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 				if (url.startsWith(`${api}download/`)) {
 					const id = url.slice(`${api}download/`.length).split("?")[0];
 					downloads.push(id);
+					requests.push(url);
 					if (!manifests[id]) throw new Error(`404 ${url}`);
 					return pluginZip(manifests[id]);
 				}
@@ -132,11 +161,18 @@ async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 			},
 			"handlers/purchase": vi.fn(),
 			jszip: JSZip,
-			"utils/helpers": {},
+			"utils/helpers": { uuid: () => `random${requests.length}` },
 			"utils/Url": { join },
 			"utils/version": { isVersionGreater: (a, b) => a > b },
 			"./config": { API_BASE: "https://fixture.invalid" },
 			"./downloadProgress": formatDownloadProgress,
+			"./extensionStore": {
+				find: async (id) =>
+					inOwnStore.includes(id)
+						? { id, name: manifests[id].name }
+						: undefined,
+				resolveDownload: async ({ id }) => `file:///store/${id}.zip`,
+			},
 			"./installState": {
 				new: async () => ({
 					exists: () => false,
@@ -158,11 +194,11 @@ async function setup({ installedNestedVersion, parentId = "parent" } = {}) {
 		{
 			PLUGIN_DIR: "file:///plugins",
 			DATA_STORAGE: "file:///",
-			device: { uuid: "fixture", version: "18.6" },
+			device: { uuid: "phone-id", version: "18.6" },
 			BuildInfo: { packageName: "com.foxdebug.acode" },
 			window: { log: vi.fn() },
 			strings: new Proxy({}, { get: (target, key) => key }),
 		},
 	).default;
-	return { install, confirm, downloads, files, loaded };
+	return { install, confirm, downloads, files, loaded, requests };
 }

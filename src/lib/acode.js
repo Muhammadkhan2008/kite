@@ -57,6 +57,7 @@ import windowResize from "handlers/windowResize";
 import actionStack from "lib/actionStack";
 import commands from "lib/commands";
 import EditorFile from "lib/editorFile";
+import extensionStore from "lib/extensionStore";
 import fileIcons from "lib/fileIcons";
 import fileIndex from "lib/fileIndex";
 import files from "lib/fileList";
@@ -622,9 +623,15 @@ class Kite {
 					confirm(
 						strings.install,
 						`Do you want to install plugin '${pluginId}'${installerPluginName ? ` requested by ${installerPluginName}` : ""}?`,
-					).then((confirmation) => {
+					).then(async (confirmation) => {
 						if (!confirmation) {
 							reject(new Error("User cancelled installation"));
+							return;
+						}
+
+						const listed = await extensionStore.find(pluginId);
+						if (listed) {
+							extensionStore.install(listed).then(resolve, reject);
 							return;
 						}
 

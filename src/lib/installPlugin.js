@@ -9,6 +9,7 @@ import Url from "utils/Url";
 import { isVersionGreater } from "utils/version";
 import config from "./config";
 import formatDownloadProgress from "./downloadProgress";
+import extensionStore from "./extensionStore";
 import InstallState from "./installState";
 import { LOADED_PLUGINS, loadPluginWithTimeout } from "./loadPlugins";
 import platform from "./platform";
@@ -68,7 +69,8 @@ export default async function installPlugin(
 		pluginUrl = Url.join(
 			config.API_BASE,
 			"plugin/download/",
-			`${id}?device=${device.uuid}`,
+			// A new id for each download: the phone's own would follow its user.
+			`${id}?device=${helpers.uuid()}`,
 		);
 		if (purchaseToken) pluginUrl += `&token=${purchaseToken}`;
 		pluginUrl += `&package=${BuildInfo.packageName}`;
@@ -265,12 +267,11 @@ async function installDependencies(ids) {
 async function resolveDepsManifest(deps) {
 	const resolved = [];
 	for (const dependency of deps) {
-		const remoteDependency = await fsOperation(
-			config.API_BASE,
-			`plugin/${dependency}`,
-		)
-			.readFile("json")
-			.catch(() => null);
+		const remoteDependency =
+			(await fromOwnStore(dependency)) ||
+			(await fsOperation(config.API_BASE, `plugin/${dependency}`)
+				.readFile("json")
+				.catch(() => null));
 
 		if (!remoteDependency)
 			throw new Error(`Unknown plugin dependency: ${dependency}`);
@@ -306,11 +307,27 @@ async function resolveDepsManifest(deps) {
 	return resolved;
 }
 
+/** @param {string} id */
+async function fromOwnStore(id) {
+	const extension = await extensionStore.find(id);
+	if (!extension) return null;
+	return {
+		...extension,
+		zip: await extensionStore.resolveDownload(extension),
+	};
+}
+
 /** Resolve dependency
  * @param {object} manifest
  * @returns {Promise<boolean>} has error
  */
 async function resolveDep(manifest) {
+	if (manifest.zip) {
+		showInstalling(manifest.name);
+		await installPlugin(manifest.zip, undefined, undefined, true);
+		return false;
+	}
+
 	let purchaseToken;
 	let product;
 	let isPaid = false;
@@ -363,9 +380,7 @@ async function resolveDep(manifest) {
 		}
 	}
 
-	loaderDialog.setMessage(
-		`${strings.installing.replace("...", "")} ${manifest.name}...`,
-	);
+	showInstalling(manifest.name);
 	await installPlugin(manifest.id, undefined, purchaseToken, true);
 
 	async function getPurchase(sku) {
@@ -373,6 +388,12 @@ async function resolveDep(manifest) {
 		const purchase = purchases.find((p) => p.productIds.includes(sku));
 		return purchase;
 	}
+}
+
+function showInstalling(name) {
+	loaderDialog.setMessage(
+		`${strings.installing.replace("...", "")} ${name}...`,
+	);
 }
 
 /**

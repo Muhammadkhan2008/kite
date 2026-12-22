@@ -167,9 +167,11 @@ export default (props) => {
 						</span>
 						<span className="meta-item author-name">
 							<i className="icon person"></i>
-							<a href={`https://github.com/${authorGithub}`} className="">
-								{author}
-							</a>
+							{authorGithub ? (
+								<a href={`https://github.com/${authorGithub}`}>{author}</a>
+							) : (
+								<span>{author || "Unknown"}</span>
+							)}
 							{authorVerified ? (
 								<i
 									on:click={() => {
@@ -261,34 +263,10 @@ export default (props) => {
 						/>
 					</div>
 					<div id="contributors" className="content-section">
-						{(() => {
-							let contributorsList = contributors?.length
-								? [
-										{ name: author, role: "Developer", github: authorGithub },
-										...contributors,
-									]
-								: [{ name: author, role: "Developer", github: authorGithub }];
-
-							return contributorsList.map(({ name, role, github }) => {
-								let dp = Url.join(config.API_BASE, `../user.png`);
-								if (github) {
-									dp = `https://avatars.githubusercontent.com/${github}`;
-								}
-								return (
-									<a
-										className="contributor"
-										href={`https://github.com/${github}`}
-										style={{ textDecoration: "none" }}
-									>
-										<img src={dp} alt={name} />
-										<div className="contributor-info">
-											<div className="contributor-name">{name}</div>
-											<div className="contributor-role">{role}</div>
-										</div>
-									</a>
-								);
-							});
-						})()}
+						{[
+							{ name: author, role: "Developer", github: authorGithub },
+							...(contributors || []),
+						].map(Contributor)}
 					</div>
 
 					<div
@@ -339,6 +317,33 @@ function handleTabClick(e) {
 	$target.classList.add("active");
 	const tabId = $target.dataset.tab;
 	document.getElementById(tabId).classList.add("active");
+}
+
+function Contributor({ name, role, github }) {
+	const $info = (
+		<div className="contributor-info">
+			<div className="contributor-name">{name || "Unknown"}</div>
+			<div className="contributor-role">{role}</div>
+		</div>
+	);
+	if (!github) {
+		return (
+			<div className="contributor">
+				<span className="icon person"></span>
+				{$info}
+			</div>
+		);
+	}
+	return (
+		<a
+			className="contributor"
+			href={`https://github.com/${github}`}
+			style={{ textDecoration: "none" }}
+		>
+			<img src={`https://avatars.githubusercontent.com/${github}`} alt={name} />
+			{$info}
+		</a>
+	);
 }
 
 async function Buttons(props) {

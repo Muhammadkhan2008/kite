@@ -174,8 +174,12 @@ async function searchInFile({ file, content, search }) {
  * @param {RegExp} arg.search - The string to search for.
  * @param {string} arg.replace - The string to replace with.
  */
-function replaceInFile({ file, content, search, replace }) {
-	const text = content.replace(search, replace);
+function replaceInFile({ file, content, search, replace, options }) {
+	// Only a regular expression may refer to its groups with "$1" or "$&".
+	const text = content.replace(
+		search,
+		options.regExp ? replace : () => replace,
+	);
 
 	self.postMessage({
 		action: "replace-result",

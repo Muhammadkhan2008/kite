@@ -19,9 +19,10 @@ const GITHUB_REPO =
  * @property {string} [author]
  * @property {string} [category]
  * @property {string} [license]
+ * @property {string[]} [dependencies] ids of the extensions it needs
  */
 
-export default { list, cached, resolveDownload, install, iconUrl };
+export default { list, cached, find, resolveDownload, install, iconUrl };
 
 /**
  * The store's extensions: the published registry when it can be reached,
@@ -53,6 +54,14 @@ function cached() {
 		// Fall through to the bundled copy.
 	}
 	return validate(bundledRegistry);
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<StoreExtension|undefined>}
+ */
+async function find(id) {
+	return (await list()).find((extension) => extension.id === id);
 }
 
 /**

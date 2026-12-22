@@ -7,6 +7,7 @@ import createIncrementalSearch, {
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import searchRegex from "../../src/sidebarApps/searchInFiles/searchRegex";
 
 const env = vi.hoisted(() => {
 	class MockTree {
@@ -886,6 +887,7 @@ function createIncrementalHarness({
 		helpers: {
 			showInterstitialIfReady: vi.fn().mockResolvedValue(undefined),
 		},
+		searchRegex,
 		escapeStringRegexp: (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
 		getOptions: () => ({
 			caseSensitive: true,

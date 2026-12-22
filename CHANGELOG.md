@@ -218,6 +218,16 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Dev Tools: the npm and Hugging Face tokens you save now reach npm and the Hugging Face programs. Nothing used them. Removing a token can also sign you out in the terminal.
 - Dev Tools: "Use a server" for Docker stays on for new terminals, and a server on its own port is not added to the known hosts again each time.
 
+### Search, Markdown and extension pages
+- **"Whole word" in Search in files works in every language.** It found nothing for a word in Urdu or for `$price`, and it took "sum" inside "résumé" for a word. With `one|two` as an expression it holds for both.
+- Replacing text in files on a server writes `$&` and `$1` as you typed them, unless you search with an expression.
+- **The Markdown preview shows pictures and opens links whose names have spaces, Urdu letters or a `#`**, also SVG pictures and pictures of a README copied from GitHub. A picture that is missing shows its description.
+- `.markdown` files have a preview too, and links and code are readable in dark themes.
+- **A file that cannot be opened says why.** A tap on one that is gone, or on a server that does not answer, did nothing at all.
+- An extension without a README, an author or a picture has a page again, with the button that removes it. Its page shows its own pictures.
+- **An extension can need another one from Kite's own store.** Kite looked only in the store of the original editor. That store is no longer told an id of your phone when something is installed from it.
+- Pictures, videos and sounds you closed no longer stay in the memory.
+
 ### Settings and fonts
 - **The default editor font is really Roboto Mono now.** A limit in its style sheet kept it for a few old Cyrillic letters, so everything else was drawn with the phone's own font.
 - **A terminal font, theme or text size picked outside the Terminal settings page is saved.** It was forgotten at the next start until that page had been opened once.

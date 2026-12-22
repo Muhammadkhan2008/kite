@@ -27,6 +27,7 @@ import {
 	startNativeSearch,
 	supportsNativeSearch,
 } from "./searchEngines";
+import searchRegex from "./searchRegex";
 
 // Local highlight sources
 const words = [];
@@ -1151,18 +1152,8 @@ function Textarea({ name, placeholder, ref }) {
  * @returns {RegExp} - The regular expression created from the search string and options.
  */
 function toRegex(search, options) {
-	const { caseSensitive = false, wholeWord = false, regExp = false } = options;
-
-	let flags = caseSensitive ? "gm" : "gim";
-	let regexString = regExp ? search : escapeStringRegexp(search);
-
-	if (wholeWord) {
-		const wordBoundary = "\\b";
-		regexString = `${wordBoundary}${regexString}${wordBoundary}`;
-	}
-
 	try {
-		return new RegExp(regexString, flags);
+		return searchRegex(search, options);
 	} catch (error) {
 		const [, message] = error.message.split(/:(.*)/);
 		$resultOverview.classList.add("error");

@@ -1160,14 +1160,27 @@ class WorkspaceIndex {
     }
   }
 
-  private Pattern compileSearchPattern(String search, JSONObject options)
+  /** \b knows no letters of other languages on every Java. searchRegex.js has the same rule. */
+  private static final String LETTER = "[\\p{L}\\p{M}\\p{N}_]";
+
+  static Pattern compileSearchPattern(String search, JSONObject options)
     throws PatternSyntaxException {
     boolean regExp = options.optBoolean("regExp", false);
     boolean wholeWord = options.optBoolean("wholeWord", false);
     boolean caseSensitive = options.optBoolean("caseSensitive", false);
 
     String pattern = regExp ? search : Pattern.quote(search);
-    if (wholeWord) pattern = "\\b" + pattern + "\\b";
+    if (wholeWord && regExp) {
+      pattern = "\\b(?:" + pattern + ")\\b";
+    } else if (wholeWord) {
+      // "$price" has no word on its left that could go on.
+      if (Pattern.compile("^" + LETTER).matcher(search).find()) {
+        pattern = "(?<!" + LETTER + ")" + pattern;
+      }
+      if (Pattern.compile(LETTER + "\\z").matcher(search).find()) {
+        pattern += "(?!" + LETTER + ")";
+      }
+    }
 
     int flags = Pattern.MULTILINE;
     if (!caseSensitive) flags |= Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;

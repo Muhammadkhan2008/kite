@@ -7,8 +7,10 @@ import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import { reopenWithNewEncoding } from "palettes/changeEncoding";
 import { decode } from "utils/encodings";
+import fileObjectUrl from "utils/fileObjectUrl";
 import helpers from "utils/helpers";
 import { encodingOf } from "utils/textEncoding";
+import Url from "utils/Url";
 import EditorFile from "./editorFile";
 import { promoteSessionPersistence } from "./fileSessionPersistence";
 import fileTypeHandler from "./fileTypeHandler";
@@ -60,11 +62,10 @@ function preloadLanguageFor(filename) {
 export default async function openFile(file, options = {}) {
 	const { signal } = options;
 	if (signal?.aborted) return;
+	const uri = typeof file === "string" ? file : file.uri;
+	if (!uri) return;
 	let releaseTitleLoader;
 	try {
-		let uri = typeof file === "string" ? file : file.uri;
-		if (!uri) return;
-
 		/**@type {EditorFile} */
 		const existingFile = editorManager.getFile(uri, "uri");
 		const {
@@ -237,7 +238,7 @@ export default async function openFile(file, options = {}) {
 		const audioRegex = /\.(mp3|wav|ogg|m4a|aac|wma|flac|opus|3gp|mid|midi)$/i;
 
 		if (videoRegex.test(name)) {
-			const objectUrl = await fileToDataUrl(uri);
+			const objectUrl = await fileObjectUrl(uri);
 			if (signal?.aborted) {
 				URL.revokeObjectURL(objectUrl);
 				return;
@@ -267,7 +268,7 @@ export default async function openFile(file, options = {}) {
 
 			videoContainer.append(videoEl);
 
-			new EditorFile(name, {
+			const videoTab = new EditorFile(name, {
 				uri,
 				type: "video",
 				tabIcon: "file file_type_video",
@@ -276,11 +277,12 @@ export default async function openFile(file, options = {}) {
 				hideQuickTools: true,
 				paneId,
 			});
+			videoTab.onclose = () => URL.revokeObjectURL(objectUrl);
 			return;
 		}
 
 		if (imageRegex.test(name)) {
-			const objectUrl = await fileToDataUrl(uri);
+			const objectUrl = await fileObjectUrl(uri);
 			if (signal?.aborted) {
 				URL.revokeObjectURL(objectUrl);
 				return;
@@ -440,7 +442,7 @@ export default async function openFile(file, options = {}) {
 
 			imageContainer.append(imgEl);
 
-			new EditorFile(name, {
+			const imageTab = new EditorFile(name, {
 				uri,
 				type: "image",
 				tabIcon: "file file_type_image",
@@ -449,11 +451,12 @@ export default async function openFile(file, options = {}) {
 				hideQuickTools: true,
 				paneId,
 			});
+			imageTab.onclose = () => URL.revokeObjectURL(objectUrl);
 			return;
 		}
 
 		if (audioRegex.test(name)) {
-			const objectUrl = await fileToDataUrl(uri);
+			const objectUrl = await fileObjectUrl(uri);
 			if (signal?.aborted) {
 				URL.revokeObjectURL(objectUrl);
 				return;
@@ -484,6 +487,7 @@ export default async function openFile(file, options = {}) {
 			});
 			audioTab.onclose = () => {
 				audioPlayer.cleanup();
+				URL.revokeObjectURL(objectUrl);
 			};
 			return;
 		}
@@ -537,7 +541,12 @@ export default async function openFile(file, options = {}) {
 		return;
 	} catch (error) {
 		if (options.external && !signal?.aborted) throw error;
-		if (!signal?.aborted) console.error(error);
+		if (signal?.aborted) return;
+		console.error(error);
+		const reason = helpers.errorMessage(error);
+		toast(
+			`${Url.basename(uri) || uri}: ${helpers.friendlyErrorMessage(reason) || reason}`,
+		);
 	} finally {
 		releaseTitleLoader?.();
 	}
@@ -557,15 +566,4 @@ function acquireTitleLoader(signal) {
 	};
 	signal?.addEventListener("abort", release, { once: true });
 	return release;
-}
-
-/**
- * Converts file to data url
- * @param {string} file file url
- */
-async function fileToDataUrl(file) {
-	const fs = fsOperation(file);
-	const fileInfo = await fs.stat();
-	const binData = await fs.readFile();
-	return URL.createObjectURL(new Blob([binData], { type: fileInfo.mime }));
 }

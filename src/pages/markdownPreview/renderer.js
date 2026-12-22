@@ -29,24 +29,12 @@ function slugify(text) {
 		.replace(/^-+|-+$/g, "");
 }
 
-function splitLinkTarget(target = "") {
-	const hashIndex = target.indexOf("#");
-	if (hashIndex === -1) {
-		return { path: target, hash: "" };
-	}
-
-	return {
-		path: target.slice(0, hashIndex),
-		hash: target.slice(hashIndex),
-	};
-}
-
 export function isExternalLink(target = "") {
 	return EXTERNAL_LINK_PATTERN.test(String(target).trim());
 }
 
 export function isMarkdownPath(target = "") {
-	return /\.md(?:[#?].*)?$/i.test(String(target).trim());
+	return /\.(?:md|markdown)$/i.test(target);
 }
 
 export function getMarkdownBaseUri(file) {
@@ -58,56 +46,35 @@ export function getMarkdownBaseUri(file) {
 	return file.location || "";
 }
 
-export function resolveMarkdownTarget(target = "", baseUri = "") {
-	if (!target || target.startsWith("#") || isExternalLink(target)) {
-		return target;
-	}
+/**
+ * The file that a link or a picture of the document means.
+ * @param {string} target as written in the document
+ * @param {string} baseUri of the document
+ * @returns {{url: string, hash: string}}
+ */
+export function resolveMarkdownTarget(target, baseUri) {
+	const [, path, hash = ""] = /^([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/s.exec(target);
+	if (!path) return { url: "", hash };
+	const name = decodeName(path);
+	if (path.startsWith("/") || !baseUri) return { url: name, hash };
 
-	const { path, hash } = splitLinkTarget(target);
-	if (!path) return target;
-
-	let resolvedPath = path;
-	if (!path.startsWith("/")) {
-		const baseDir = baseUri ? Url.dirname(baseUri) : "";
-		if (baseDir) {
-			resolvedPath = Url.join(baseDir, path);
-		}
-	}
-
-	return `${resolvedPath}${hash}`;
+	const isOnPhone = /^(?:file|content):/.test(baseUri);
+	return {
+		url: (isOnPhone ? Url.join : Url.ofServer).call(
+			Url,
+			Url.dirname(baseUri),
+			name,
+		),
+		hash,
+	};
 }
 
-function resolveImageTarget(target = "", baseUri = "") {
-	if (
-		!target ||
-		target.startsWith("#") ||
-		target.startsWith("data:") ||
-		target.startsWith("blob:") ||
-		isExternalLink(target)
-	) {
-		return null;
-	}
-
-	const { path } = splitLinkTarget(target);
-	if (!path) return null;
-
-	let resolvedPath = path;
-	if (!path.startsWith("/")) {
-		const baseDir = baseUri ? Url.dirname(baseUri) : "";
-		if (baseDir) {
-			resolvedPath = Url.join(baseDir, path);
-		}
-	}
-
-	return resolvedPath;
-}
-
-function collectTokens(tokens, callback) {
-	for (const token of tokens) {
-		callback(token);
-		if (Array.isArray(token.children) && token.children.length) {
-			collectTokens(token.children, callback);
-		}
+/** @param {string} name as in a link, where "%20" is a space */
+function decodeName(name) {
+	try {
+		return decodeURIComponent(name);
+	} catch {
+		return name;
 	}
 }
 
@@ -167,14 +134,12 @@ function createMarkdownIt({ katex = null, markdownItTexmath = null } = {}) {
 		const token = tokens[idx];
 		token.attrSet("loading", "lazy");
 		token.attrSet("decoding", "async");
+		token.attrSet("alt", self.renderInlineAsText(token.children, options, env));
 
 		const src = token.attrGet("src");
 		if (src && !src.startsWith("data:") && !isExternalLink(src)) {
-			const resolvedPath = resolveImageTarget(src, env.markdownBaseUri);
-			if (resolvedPath) {
-				token.attrSet("data-markdown-local-src", resolvedPath);
-				token.attrSet("src", IMAGE_PLACEHOLDER);
-			}
+			token.attrSet("data-markdown-src", src);
+			token.attrSet("src", IMAGE_PLACEHOLDER);
 		}
 
 		return self.renderToken(tokens, idx, options);
@@ -222,26 +187,32 @@ async function getMarkdownIt(text = "") {
 	return mathMarkdownItPromise;
 }
 
-export async function renderMarkdown(text, file) {
-	const markdownText = text || "";
-	const md = await getMarkdownIt(markdownText);
-	const env = {};
-	env.markdownBaseUri = getMarkdownBaseUri(file);
-	const tokens = md.parse(markdownText, env);
+/**
+ * Without formulas, which need a style sheet of their own.
+ * @param {string} [text]
+ * @returns {string} html
+ */
+export function renderPlainMarkdown(text = "") {
+	return baseMarkdownIt.render(text);
+}
 
-	collectTokens(tokens, (token) => {
-		if (token.type === "link_open") {
-			const href = token.attrGet("href");
-			if (!href || href.startsWith("#") || isExternalLink(href)) return;
+/**
+ * @param {Element} container
+ * @param {string} hash of a link such as "#part-1", without the sign
+ * @returns {Element|undefined} what it leads to
+ */
+export function findTarget(container, hash) {
+	const name = decodeName(hash);
+	if (!name) return undefined;
+	return [...container.querySelectorAll("[id], [name]")].find(
+		(element) => element.id === name || element.getAttribute("name") === name,
+	);
+}
 
-			token.attrSet(
-				"data-resolved-href",
-				resolveMarkdownTarget(href, env.markdownBaseUri),
-			);
-		}
-	});
-
-	return {
-		html: md.renderer.render(tokens, md.options, env),
-	};
+/**
+ * @param {string} [text]
+ * @returns {Promise<string>} html
+ */
+export async function renderMarkdown(text = "") {
+	return (await getMarkdownIt(text)).render(text);
 }

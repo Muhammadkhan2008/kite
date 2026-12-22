@@ -1362,7 +1362,7 @@ export default class EditorFile {
 		this.#emit("canrun", event);
 		if (event.defaultPrevented) return;
 
-		const runnableFile = /\.((html?)|(md)|(js)|(svg))$/;
+		const runnableFile = /\.(?:html?|md|markdown|js|svg)$/i;
 		const runnable =
 			(await this.#folderHasPage()) ||
 			runnableFile.test(this.filename) ||

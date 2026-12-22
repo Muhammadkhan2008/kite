@@ -68,6 +68,24 @@ public class WorkspaceIndexTest {
   }
 
   @Test
+  public void aWholeWordIsFoundInAnyLanguageAndWithSigns() throws Exception {
+    JSONObject word = new JSONObject().put("wholeWord", true);
+    assertEquals("0 21", found("cat concat cats cat_ cat", "cat", word));
+    assertEquals("0", found("\u0627\u0631\u062f\u0648 \u0627\u0631\u062f\u0648\u0632", "\u0627\u0631\u062f\u0648", word));
+    assertEquals("2", found("a $price $prices", "$price", word));
+    assertEquals("0", found("run() rerun()", "run()", word));
+    word.put("regExp", true);
+    assertEquals("0", found("one twofold bone", "one|two", word));
+  }
+
+  private static String found(String text, String search, JSONObject options) {
+    java.util.regex.Matcher matcher = WorkspaceIndex.compileSearchPattern(search, options).matcher(text);
+    StringBuilder at = new StringBuilder();
+    while (matcher.find()) at.append(at.length() == 0 ? "" : " ").append(matcher.start());
+    return at.toString();
+  }
+
+  @Test
   public void replacesInTheTextOnDiskNotInTheIndex() throws Exception {
     write("const a = 1;\nconst addedByAnAgent = 2;\n");
     List<JSONObject> events = run("replace", "const");

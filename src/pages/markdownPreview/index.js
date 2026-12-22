@@ -1,6 +1,5 @@
 import "./style.scss";
 
-import fsOperation from "fileSystem";
 import { getDocText } from "cm/editorUtils";
 import Page from "components/page";
 import DOMPurify from "dompurify";
@@ -9,6 +8,7 @@ import openFile from "lib/openFile";
 import { highlightCodeBlock, initHighlighting } from "utils/codeHighlight";
 import escapeHtml from "utils/escapeHtml";
 import {
+	findTarget,
 	getMarkdownBaseUri,
 	hasMathContent,
 	isExternalLink,
@@ -16,24 +16,11 @@ import {
 	renderMarkdown,
 	resolveMarkdownTarget,
 } from "./renderer";
+import showPictures from "./showPictures";
 
 let previewController = null;
 let peleModulePromise = null;
 let mathStylesPromise = null;
-
-function getTargetElement(container, targetId) {
-	const decodedId = decodeURIComponent(targetId || "");
-	if (!decodedId) return null;
-
-	const elements = container.querySelectorAll("[id], [name]");
-	return (
-		Array.from(elements).find(
-			(element) =>
-				element.getAttribute("id") === decodedId ||
-				element.getAttribute("name") === decodedId,
-		) || null
-	);
-}
 
 function getOffsetTopWithinContainer(target, container) {
 	let top = 0;
@@ -86,15 +73,6 @@ async function copyText(text) {
 	throw new Error("Clipboard API unavailable");
 }
 
-async function fileToObjectUrl(file) {
-	const fs = fsOperation(file);
-	const fileInfo = await fs.stat();
-	const binData = await fs.readFile();
-	return URL.createObjectURL(
-		new Blob([binData], { type: fileInfo.mime || "application/octet-stream" }),
-	);
-}
-
 function revokeObjectUrls(urls) {
 	urls.forEach((url) => {
 		try {
@@ -103,46 +81,6 @@ function revokeObjectUrls(urls) {
 			console.warn("Failed to revoke object URL", error);
 		}
 	});
-}
-
-async function resolveRenderedImages(container, file) {
-	const baseUri = getMarkdownBaseUri(file);
-	const objectUrls = [];
-	const images = Array.from(container.querySelectorAll("img[src]"));
-
-	images.forEach((image) => {
-		const src = image.getAttribute("src");
-		if (!src || src.startsWith("data:") || src.startsWith("blob:")) return;
-		if (src.startsWith("#") || isExternalLink(src)) return;
-		if (!image.hasAttribute("data-markdown-local-src")) {
-			image.setAttribute(
-				"data-markdown-local-src",
-				resolveMarkdownTarget(src, baseUri),
-			);
-		}
-	});
-
-	await Promise.all(
-		images.map(async (image) => {
-			const resolvedPath = image.getAttribute("data-markdown-local-src");
-			if (!resolvedPath) return;
-
-			try {
-				const objectUrl = await fileToObjectUrl(resolvedPath);
-
-				image.setAttribute("src", objectUrl);
-				image.setAttribute("data-source-uri", resolvedPath);
-				image.setAttribute("loading", "lazy");
-				image.setAttribute("decoding", "async");
-				image.classList.add("markdown-image");
-				objectUrls.push(objectUrl);
-			} catch (error) {
-				console.warn("Failed to resolve markdown image:", resolvedPath, error);
-			}
-		}),
-	);
-
-	return objectUrls;
 }
 
 function createMarkdownPreview(file) {
@@ -204,53 +142,35 @@ function createMarkdownPreview(file) {
 		const link = event.target.closest("a[href]");
 		if (!link) return;
 
-		const originalHref = link.getAttribute("href") || "";
-		const resolvedHref =
-			link.getAttribute("data-resolved-href") ||
-			resolveMarkdownTarget(
-				originalHref,
-				getMarkdownBaseUri(previewState.file),
-			);
+		const href = link.getAttribute("href") || "";
 		event.preventDefault();
 		event.stopPropagation();
 
-		if (originalHref.startsWith("#")) {
-			scrollToHash(originalHref.slice(1));
+		if (isExternalLink(href)) {
+			system.openInBrowser(href);
 			return;
 		}
 
-		if (isExternalLink(originalHref)) {
-			system.openInBrowser(originalHref);
+		const { url, hash } = resolveMarkdownTarget(
+			href,
+			getMarkdownBaseUri(previewState.file),
+		);
+		if (!url) {
+			scrollToHash(hash);
 			return;
 		}
 
-		const hashIndex = resolvedHref.indexOf("#");
-		const targetPath =
-			hashIndex === -1 ? resolvedHref : resolvedHref.slice(0, hashIndex);
-		const targetHash =
-			hashIndex === -1 ? "" : resolvedHref.slice(hashIndex + 1);
-
-		if (!targetPath && targetHash) {
-			scrollToHash(targetHash);
+		await openFile(url, { render: true });
+		if (!isMarkdownPath(url)) {
+			$page.hide();
 			return;
 		}
-
-		if (isMarkdownPath(resolvedHref)) {
-			await openFile(targetPath, { render: true });
-			const nextFile =
-				editorManager.getFile(targetPath, "uri") || editorManager.activeFile;
-			if (nextFile) {
-				await bind(nextFile, targetHash);
-			}
-			return;
-		}
-
-		$page.hide();
-		await openFile(targetPath, { render: true });
+		const nextFile = editorManager.getFile(url, "uri");
+		if (nextFile) await bind(nextFile, hash);
 	}
 
 	function scrollToHash(targetId) {
-		const target = getTargetElement(previewState.content, targetId);
+		const target = findTarget(previewState.content, targetId);
 		if (!target) return;
 
 		const topOffset = 12;
@@ -379,13 +299,11 @@ function createMarkdownPreview(file) {
 		previewState.objectUrls = [];
 
 		const markdownText = getDocText(previewState.file.session?.doc);
-		const pendingRenderTasks = [
-			renderMarkdown(markdownText, previewState.file),
-		];
+		const pendingRenderTasks = [renderMarkdown(markdownText)];
 		if (hasMathContent(markdownText)) {
 			pendingRenderTasks.push(ensureMathStyles());
 		}
-		const [{ html }] = await Promise.all(pendingRenderTasks);
+		const [html] = await Promise.all(pendingRenderTasks);
 
 		if (previewState.disposed || version !== previewState.renderVersion) {
 			return;
@@ -396,9 +314,9 @@ function createMarkdownPreview(file) {
 			ADD_TAGS: ["eq", "eqn"],
 		});
 
-		const objectUrls = await resolveRenderedImages(
+		const objectUrls = await showPictures(
 			previewState.content,
-			previewState.file,
+			getMarkdownBaseUri(previewState.file),
 		);
 
 		if (previewState.disposed || version !== previewState.renderVersion) {

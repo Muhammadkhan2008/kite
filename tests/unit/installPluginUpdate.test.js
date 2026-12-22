@@ -151,6 +151,7 @@ function install({ hangs = false } = {}) {
 			"utils/version": { isVersionGreater: (a, b) => a > b },
 			"./config": { API_BASE: "https://fixture.invalid" },
 			"./downloadProgress": formatDownloadProgress,
+			"./extensionStore": { find: async () => undefined },
 			"./installState": { new: async (id) => state(id) },
 			"./loadPlugins": {
 				loadPluginWithTimeout: load,

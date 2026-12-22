@@ -14,14 +14,14 @@ import InstallState from "lib/installState";
 import platform from "lib/platform";
 import settings from "lib/settings";
 import { interstitialAd } from "lib/startAd";
-import markdownIt from "markdown-it";
-import anchor from "markdown-it-anchor";
-import markdownItFootnote from "markdown-it-footnote";
-import MarkdownItGitHubAlerts from "markdown-it-github-alerts";
-import markdownItTaskLists from "markdown-it-task-lists";
+import {
+	findTarget,
+	renderPlainMarkdown,
+} from "pages/markdownPreview/renderer";
+import showPictures from "pages/markdownPreview/showPictures";
 import { highlightCodeBlock, initHighlighting } from "utils/codeHighlight";
+import fileObjectUrl from "utils/fileObjectUrl";
 import helpers from "utils/helpers";
-import loadMimeTypes from "utils/mimeTypes";
 import Url from "utils/Url";
 import { isVersionGreater } from "utils/version";
 import view, { cleanups } from "./plugin.view.js";
@@ -62,6 +62,7 @@ export default async function PluginInclude(
 	let unsupportedEditor;
 	let refundHandlerSet = false;
 	let purchaseHandlerSet = false;
+	let readmeUrl = "";
 
 	actionStack.push({
 		id: "plugin",
@@ -73,7 +74,7 @@ export default async function PluginInclude(
 		loader.removeTitleLoader();
 		cancelled = true;
 		$lastPluginPage = null;
-		cleanups.forEach((cleanup) => {
+		cleanups.splice(0).forEach((cleanup) => {
 			try {
 				cleanup();
 			} catch {}
@@ -94,16 +95,17 @@ export default async function PluginInclude(
 					console.error(err);
 				});
 			const { author } = installedPlugin;
-			const readme = Url.join(
+			readmeUrl = Url.join(
 				PLUGIN_DIR,
 				id,
 				installedPlugin.readme || "readme.md",
 			);
-			const description = await fsOperation(readme)
+			// Without one the page still has to show the button that uninstalls it.
+			const description = await fsOperation(readmeUrl)
 				.readFile("utf8")
 				.catch((err) => {
-					alert(`Failed to load plugin readme: ${readme}`);
 					console.error(err);
+					return "";
 				});
 			let changelogs = "";
 			if (installedPlugin.changelogs) {
@@ -120,22 +122,18 @@ export default async function PluginInclude(
 
 			let icon;
 			if (installedPlugin.icon) {
-				const iconPath = Url.join(PLUGIN_DIR, id, installedPlugin.icon);
-				const iconData = await fsOperation(iconPath).readFile();
-				const mimeTypes = await loadMimeTypes();
-				const iconMimeType =
-					mimeTypes.lookup(installedPlugin.icon) || "image/png";
-				icon = URL.createObjectURL(
-					new Blob([iconData], { type: iconMimeType }),
-				);
+				icon = await fileObjectUrl(
+					Url.join(PLUGIN_DIR, id, installedPlugin.icon),
+				).catch(console.error);
+				if (icon) cleanups.push(() => URL.revokeObjectURL(icon));
 			}
 			plugin = {
 				id,
 				icon,
 				name: installedPlugin.name,
 				version: installedPlugin.version,
-				author: author.name,
-				author_github: author.github,
+				author: author?.name || author,
+				author_github: author?.github,
 				source: installedPlugin.source,
 				license: installedPlugin.license,
 				keywords: installedPlugin.keywords,
@@ -434,34 +432,9 @@ export default async function PluginInclude(
 		const pluginSettings = settings.uiSettings[`plugin-${plugin.id}`];
 		$page.body = view({
 			...plugin,
-			body: markdownIt({
-				html: true,
-				xhtmlOut: true,
-			})
-				.use(MarkdownItGitHubAlerts)
-				.use(anchor, {
-					slugify: (s) =>
-						s
-							.trim()
-							.toLowerCase()
-							.replace(/[^a-z0-9]+/g, "-"),
-				})
-				.use(markdownItTaskLists)
-				.use(markdownItFootnote)
-				.render(plugin.description),
+			body: renderPlainMarkdown(plugin.description || ""),
 			changelogs: plugin.changelogs
-				? markdownIt({ html: true, xhtmlOut: true })
-						.use(MarkdownItGitHubAlerts)
-						.use(anchor, {
-							slugify: (s) =>
-								s
-									.trim()
-									.toLowerCase()
-									.replace(/[^a-z0-9]+/g, "-"),
-						})
-						.use(markdownItTaskLists)
-						.use(markdownItFootnote)
-						.render(plugin.changelogs)
+				? renderPlainMarkdown(plugin.changelogs)
 				: null,
 			purchased,
 			installed,
@@ -482,7 +455,6 @@ export default async function PluginInclude(
 		// Handle anchor links
 		$page.body.querySelectorAll("a[href^='#']").forEach((link) => {
 			const originalHref = link.getAttribute("href");
-			link.setAttribute("data-href", originalHref);
 			link.style.cursor = "pointer";
 			// Remove default click behavior
 			link.removeAttribute("href");
@@ -494,14 +466,7 @@ export default async function PluginInclude(
 					e.preventDefault();
 					e.stopPropagation();
 
-					const hash = link.getAttribute("data-href") || link.textContent;
-					const targetId = hash.startsWith("#") ? hash.slice(1) : hash;
-
-					// Look for either the anchor link or a heading with matching id
-					const targetElement =
-						$page.body.querySelector(`[name="${targetId}"]`) ||
-						$page.body.querySelector(`#${targetId}`);
-
+					const targetElement = findTarget($page.body, originalHref.slice(1));
 					if (targetElement) {
 						const headerOffset =
 							document.querySelector("header")?.offsetHeight || 0;
@@ -518,6 +483,10 @@ export default async function PluginInclude(
 				},
 				{ capture: true },
 			);
+		});
+
+		showPictures($page.body, readmeUrl).then((urls) => {
+			cleanups.push(() => urls.forEach((url) => URL.revokeObjectURL(url)));
 		});
 
 		// Initialize theme-aware highlight styles

@@ -10,6 +10,7 @@ import mimeType from "mime-types";
 import mustache from "mustache";
 import browser from "native/browser";
 import openMarkdownPreview from "pages/markdownPreview";
+import { isMarkdownPath } from "pages/markdownPreview/renderer";
 import intoHead from "preview/intoHead";
 import previewProblems from "preview/problems";
 import refusal from "preview/refusal";
@@ -59,7 +60,7 @@ async function run(
 		}
 	}
 
-	if (!isConsole && Url.extname(activeFile?.filename || "") === ".md") {
+	if (!isConsole && isMarkdownPath(activeFile?.filename)) {
 		if (!(await activeFile?.canRun())) return;
 		await openMarkdownPreview(activeFile);
 		return;

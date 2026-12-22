@@ -9,20 +9,8 @@
 
 .md {
   a {
-    color: #0645ad;
+    color: var(--link-text-color);
     text-decoration: none;
-  }
-
-  a:visited {
-    color: #0b0080;
-  }
-
-  a:hover {
-    color: #06e;
-  }
-
-  a:active {
-    color: #faa700;
   }
 
   a:focus {
@@ -107,13 +95,13 @@
   h6 {
     font-weight: 600;
     font-size: 0.85em;
-    color: #9198a1;
+    opacity: 0.85;
   }
 
   blockquote {
     margin: 0;
     padding: 0 1em;
-    color: #9198a1;
+    opacity: 0.85;
     border-left: 0.25em solid #3d444d;
   }
 
@@ -129,7 +117,7 @@
   pre,
   code,
   samp {
-    color: rgb(107, 107, 107);
+    color: inherit;
     font-family: monospace, monospace;
     _font-family: "courier new", monospace;
     font-size: 0.98em;

@@ -127,6 +127,7 @@ async function setup(platformId, manifest) {
 			"handlers/purchase": vi.fn(),
 			jszip: JSZip,
 			"utils/helpers": {
+				uuid: () => "random",
 				promisify: (method, ...args) =>
 					new Promise((resolve, reject) => method(...args, resolve, reject)),
 			},
@@ -134,6 +135,7 @@ async function setup(platformId, manifest) {
 			"utils/version": { isVersionGreater: () => true },
 			"./config": { API_BASE: "https://fixture.invalid" },
 			"./downloadProgress": formatDownloadProgress,
+			"./extensionStore": { find: async () => undefined },
 			"./installState": {
 				new: async () => ({
 					exists: () => false,

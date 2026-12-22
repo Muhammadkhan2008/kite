@@ -43,6 +43,7 @@ describe("openFile cancellation", () => {
 	let languageLoads;
 	let recommendModePlugin;
 	let alert;
+	let toast;
 
 	beforeEach(() => {
 		controller = new AbortController();
@@ -64,6 +65,8 @@ describe("openFile cancellation", () => {
 		handler = { getFileHandler: vi.fn() };
 		recommendModePlugin = vi.fn();
 		alert = vi.fn();
+		toast = vi.fn();
+		vi.stubGlobal("toast", toast);
 		recents = { addFile: vi.fn() };
 		createEditor = vi.fn(function (name, options) {
 			manager.activeFile = { name, ...options };
@@ -88,9 +91,16 @@ describe("openFile cancellation", () => {
 			"palettes/changeEncoding": {},
 			"utils/encodings": { decode },
 			"utils/textEncoding": { encodingOf: detectEncoding },
+			"utils/fileObjectUrl": { default: async () => "blob:picture" },
 			"utils/helpers": {
-				default: { getStatMtime: () => 0, isBinary: isBinaryFile },
+				default: {
+					getStatMtime: () => 0,
+					isBinary: isBinaryFile,
+					errorMessage: (error) => error.message,
+					friendlyErrorMessage: () => null,
+				},
 			},
+			"utils/Url": { default: { basename: (url) => url } },
 			"./editorFile": { default: createEditor },
 			"./fileSessionPersistence": { promoteSessionPersistence: vi.fn() },
 			"./fileTypeHandler": { default: handler },
@@ -118,6 +128,28 @@ describe("openFile cancellation", () => {
 		expect(createEditor).toHaveBeenCalledOnce();
 		expect(manager.activeFile.text).toBe("target text");
 		expect(recents.addFile).toHaveBeenCalledWith("target");
+	});
+
+	it("says why a file cannot be opened", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		stat.mockRejectedValue(new Error("Connection lost"));
+		await openFile("target", { render: true });
+		expect(createEditor).not.toHaveBeenCalled();
+		expect(toast).toHaveBeenCalledExactlyOnceWith("target: Connection lost");
+	});
+
+	it("frees a picture's memory when its tab is closed", async () => {
+		vi.stubGlobal("React", { createElement: () => new EventTarget() });
+		vi.stubGlobal("URL", { revokeObjectURL: vi.fn() });
+		EventTarget.prototype.append = () => {};
+		stat.mockResolvedValue({ name: "logo.png", length: 10 });
+		await openFile("logo.png", { render: true });
+		const [tab] = createEditor.mock.instances;
+		expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+		tab.onclose();
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:picture");
+		delete EventTarget.prototype.append;
+		vi.unstubAllGlobals();
 	});
 
 	it("starts loading the file's language before reading it", async () => {
