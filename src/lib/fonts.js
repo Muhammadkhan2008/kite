@@ -39,8 +39,6 @@ add(
   font-weight: 400;
   font-display: swap;
   src: url(${robotoMono}) format('truetype');
-  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F,
-    U+FE2E-FE2F;
 }`,
 );
 
@@ -222,6 +220,15 @@ async function setAppFont(name) {
 	}
 }
 
+/**
+ * The font as a CSS value. A name may start with a digit, so it is quoted.
+ * Letters the font lacks still come from a font with equal widths.
+ * @param {string} name
+ */
+function family(name) {
+	return `"${name}", "Noto Mono", Monaco, monospace`;
+}
+
 async function downloadFont(name, link) {
 	const FONT_DIR = Url.join(DATA_STORAGE, "fonts");
 	const FONT_FILE = Url.join(FONT_DIR, name);
@@ -234,7 +241,6 @@ async function downloadFont(name, link) {
 	}
 
 	const font = await fsOperation(link).readFile();
-	console.log("fonts content : ", font);
 	await fsOperation(FONT_DIR).createFile(name, font);
 
 	return FONT_FILE;
@@ -269,10 +275,10 @@ async function loadFont(name) {
 	const urls = [...css.matchAll(/url\((.*?)\)/g)].map((match) => match[1]);
 
 	// Download and replace URLs
-	for (const url of urls) {
+	for (const [index, url] of urls.entries()) {
 		if (!/^https?/.test(url)) continue;
 		if (/^https?:\/\/localhost/.test(url)) continue;
-		const fontFile = await downloadFont(name, url);
+		const fontFile = await downloadFont(index ? `${name}-${index}` : name, url);
 		const internalUrl = await helpers.toInternalUri(fontFile);
 		css = css.replace(url, internalUrl);
 	}
@@ -317,6 +323,7 @@ export default {
 	add,
 	addCustom,
 	get,
+	family,
 	getNames,
 	remove,
 	has,

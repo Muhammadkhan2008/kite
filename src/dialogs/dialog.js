@@ -83,7 +83,10 @@ function dialog(titleText, html, hideButtonText, cancelButtonText) {
 		decTime();
 		actionStack.push({
 			id: "box",
-			action: hideBox,
+			action: () => {
+				hideBox();
+				_onhide.call(promiseLike);
+			},
 		});
 
 		document.body.append(box, mask);
@@ -127,7 +130,7 @@ function dialog(titleText, html, hideButtonText, cancelButtonText) {
 
 	function _hide() {
 		hide();
-		if (_onhide) _onhide.call(promiseLike);
+		_onhide.call(promiseLike);
 	}
 
 	function wait(time) {

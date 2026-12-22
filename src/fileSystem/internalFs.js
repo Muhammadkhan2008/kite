@@ -208,7 +208,7 @@ const internalFs = {
 	 * @returns {Promise<string>} The new location of the file or directory
 	 */
 	copy(src, dest) {
-		return moveOrCopy("copyTo", src, dest);
+		return this.moveOrCopy("copyTo", src, dest);
 	},
 
 	/**
@@ -218,7 +218,7 @@ const internalFs = {
 	 * @returns {Promise<string>} The new location of the file or directory
 	 */
 	move(src, dest) {
-		return moveOrCopy("moveTo", src, dest);
+		return this.moveOrCopy("moveTo", src, dest);
 	},
 
 	/**

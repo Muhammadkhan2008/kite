@@ -17,9 +17,6 @@ vi.mock("lib/fonts", () => ({ default: { setFont: vi.fn() } }));
 vi.mock("lib/systemConfiguration", () => ({
 	isDeviceDarkTheme: () => device.dark,
 }));
-vi.mock("settings/terminalSettings", () => ({
-	updateActiveTerminals: vi.fn(),
-}));
 
 window.tag = tag;
 window.DOES_SUPPORT_THEME = true;

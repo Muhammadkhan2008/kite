@@ -8,6 +8,7 @@ import {
 	keymap,
 	WidgetType,
 } from "@codemirror/view";
+import fonts from "lib/fonts";
 import appSettings from "lib/settings";
 
 /** Text the AI suggests at the cursor. It is not part of the file yet. */
@@ -109,7 +110,7 @@ class GhostWidget extends WidgetType {
 		// In the canvas editor it does not stand inside the text.
 		if (this.block) {
 			const font = appSettings.value.editorFont || "Roboto Mono";
-			element.style.fontFamily = `${font}, monospace`;
+			element.style.fontFamily = fonts.family(font);
 		}
 		if (this.last) {
 			const hint = document.createElement("span");

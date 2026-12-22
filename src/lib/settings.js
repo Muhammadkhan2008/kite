@@ -26,6 +26,7 @@ class Settings {
 	#customTheme = new ThemeBuilder("Custom").toJSON();
 	#defaultSettings;
 	#oldSettings;
+	#saving = Promise.resolve();
 	#initialized = false;
 	#uiZoomBaseFontSize = {
 		root: null,
@@ -236,6 +237,7 @@ class Settings {
 			iconTheme: "builtin",
 			showWelcomeOnStart: true,
 			uiStyle: "kite",
+			terminalSettings: {}, // only what the user changed
 		};
 		this.value = structuredClone(this.#defaultSettings);
 	}
@@ -249,15 +251,15 @@ class Settings {
 			isDeviceDarkTheme(),
 		);
 
+		this.#defaultSettings.lang = navigator.language || "en-us";
+
 		this.#initialized = true;
 
 		const fs = fsOperation(this.settingsFile);
 
 		if (!(await fs.exists())) {
-			await this.#save();
 			this.value = structuredClone(this.#defaultSettings);
-			this.#oldSettings = structuredClone(this.#defaultSettings);
-			this.value.lang = navigator.language || "en-us";
+			await this.#save();
 			return;
 		}
 
@@ -318,10 +320,17 @@ class Settings {
 		}
 	}
 
-	async #save() {
+	/** One after the other, so an older save never lands on a newer one. */
+	#save() {
+		this.#saving = this.#saving.then(() => this.#write());
+		return this.#saving;
+	}
+
+	async #write() {
+		const settings = structuredClone(this.value);
 		try {
 			const fs = fsOperation(this.settingsFile);
-			const settingsText = JSON.stringify(this.value, undefined, 4);
+			const settingsText = JSON.stringify(settings, undefined, 4);
 
 			if (!(await fs.exists())) {
 				const dirFs = fsOperation(DATA_STORAGE);
@@ -329,7 +338,7 @@ class Settings {
 			}
 
 			await fs.writeFile(settingsText);
-			this.#oldSettings = structuredClone(this.value);
+			this.#oldSettings = settings;
 		} catch (error) {
 			toast(strings["settings save failed"] || "Settings save failed");
 			console.error("Settings save failed:", error);
@@ -350,9 +359,6 @@ class Settings {
 			settings = undefined;
 		}
 
-		const onupdate = [...this.#on.update];
-		const onupdateAfter = [...this.#on["update:after"]];
-
 		if (settings) {
 			Object.keys(settings).forEach((key) => {
 				if (key in this.value) this.value[key] = settings[key];
@@ -360,36 +366,40 @@ class Settings {
 		}
 
 		const changedSettings = this.#getChangedKeys();
-		changedSettings.forEach((setting) => {
+		for (const setting of changedSettings) {
 			this.#applySettings(setting);
-			const listeners = this.#on[`update:${setting}`];
-			if (Array.isArray(listeners)) {
-				onupdate.push(...listeners);
-			}
-			onupdate.forEach((listener) => listener(this.value[setting]));
-		});
-
+			this.#tell("update", setting);
+		}
 		if (saveFile) await this.#save();
+		for (const setting of changedSettings) this.#tell("update:after", setting);
+	}
 
-		changedSettings.forEach((setting) => {
-			const listeners = this.#on[`update:${setting}:after`];
-			if (Array.isArray(listeners)) {
-				onupdateAfter.push(...listeners);
+	/**
+	 * @param {"update"|"update:after"} event
+	 * @param {string} setting the one that changed
+	 */
+	#tell(event, setting) {
+		const own = this.#on[event.replace("update", `update:${setting}`)] ?? [];
+		for (const listener of [...this.#on[event], ...own]) {
+			try {
+				listener(this.value[setting]);
+			} catch (error) {
+				// An extension's mistake must not keep the setting from being saved.
+				console.error(`A listener of "${setting}" failed:`, error);
 			}
-			onupdateAfter.forEach((listener) => listener(this.value[setting]));
-		});
+		}
 	}
 
 	async reset(setting) {
 		if (setting) {
 			if (setting in this.#defaultSettings) {
-				this.value[setting] = this.#defaultSettings[setting];
+				this.value[setting] = structuredClone(this.#defaultSettings[setting]);
 				await this.update();
 			} else {
 				return false;
 			}
 		} else {
-			this.value = this.#defaultSettings;
+			this.value = structuredClone(this.#defaultSettings);
 			await this.update(false);
 		}
 
@@ -530,6 +540,8 @@ function areEqual(obj1, obj2) {
 	if (obj1 === obj2) return true;
 	if (obj1 == null || obj2 == null) return false;
 	if (obj1.constructor !== obj2.constructor) return false;
+
+	if (Object.keys(obj1).length !== Object.keys(obj2).length) return false;
 
 	for (let key in obj1) {
 		if (!obj2.hasOwnProperty(key)) return false;

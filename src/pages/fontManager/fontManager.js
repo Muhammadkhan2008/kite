@@ -1,8 +1,11 @@
 import "./style.scss";
-import fsOperation from "fileSystem";
 import Page from "components/page";
 import searchBar from "components/searchbar";
-import { DEFAULT_TERMINAL_SETTINGS } from "components/terminal/terminalDefaults";
+import openTerminals from "components/terminal/openTerminals";
+import {
+	DEFAULT_TERMINAL_SETTINGS,
+	getTerminalSettings,
+} from "components/terminal/terminalDefaults";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import dialog from "dialogs/dialog";
@@ -11,12 +14,12 @@ import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import Ref from "html-tag-js/ref";
 import actionStack from "lib/actionStack";
+import customFont from "lib/customFont";
 import fonts from "lib/fonts";
 import appSettings from "lib/settings";
 import FileBrowser from "pages/fileBrowser";
-import { updateActiveTerminals } from "settings/terminalSettings";
+import escapeHtml from "utils/escapeHtml";
 import helpers from "utils/helpers";
-import Url from "utils/Url";
 
 export default function fontManager() {
 	const defaultEditorFont = "Roboto Mono";
@@ -126,7 +129,9 @@ export default function fontManager() {
 
 			const fontName = await prompt(
 				"Font Name",
-				name.replace(/\.(ttf|otf|woff|woff2)$/i, ""),
+				customFont.suggestName(name),
+				"text",
+				{ match: customFont.NAME },
 			);
 			if (!fontName) return;
 
@@ -145,55 +150,18 @@ export default function fontManager() {
 	}
 
 	async function addFontFromFile(fontName, fontUrl) {
+		let css;
+		loader.showTitleLoader();
 		try {
-			// Download the font to local storage first
-			loader.showTitleLoader();
-			const FONT_DIR = Url.join(DATA_STORAGE, "fonts");
-			const fontFileName = `${fontName.replace(/[^a-zA-Z0-9]/g, "_")}.ttf`;
-			const FONT_FILE = Url.join(FONT_DIR, fontFileName);
-
-			// Create fonts directory if it doesn't exist
-			if (!(await fsOperation(FONT_DIR).exists())) {
-				await fsOperation(DATA_STORAGE).createDirectory("fonts");
-			}
-
-			// Read and save the font file
-			const fontData = await fsOperation(fontUrl).readFile();
-
-			if (await fsOperation(FONT_FILE).exists()) {
-				await fsOperation(FONT_FILE).delete();
-			}
-
-			await fsOperation(FONT_DIR).createFile(fontFileName, fontData);
-
-			// Get internal URI for the saved font
-			const internalUrl = await helpers.toInternalUri(FONT_FILE);
-
-			// Generate CSS for the font
-			let css = `@font-face {
-  font-family: '${fontName}';
-  src: url(${internalUrl}) format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}`;
-
+			css = await customFont.css(fontName, await customFont.save(fontUrl));
+		} finally {
 			loader.removeTitleLoader();
-
-			// Show CSS preview/edit dialog
-			const editedCSS = await showCSSEditor(css, fontName);
-			if (editedCSS === null) {
-				await fsOperation(FONT_FILE).delete();
-				return;
-			}
-
-			// Add the font
-			fonts.addCustom(fontName, editedCSS);
-			renderFonts();
-			toast(`Font "${fontName}" added successfully`);
-		} catch (error) {
-			loader.removeTitleLoader();
-			toast("Failed to add font: " + error.message);
 		}
+		const editedCSS = await showCSSEditor(css, fontName);
+		if (editedCSS === null) return customFont.removeFile(css);
+		fonts.addCustom(fontName, editedCSS);
+		renderFonts();
+		toast(`Font "${fontName}" added successfully`);
 	}
 
 	async function showCSSEditor(css, fontName) {
@@ -206,8 +174,8 @@ export default function fontManager() {
 					class="input font-css-editor" 
 					placeholder="Enter CSS @font-face rule..."
 					rows="8"
-					style="font-family: ${appSettings.value.editorFont}, monospace; font-size: 0.85em; line-height: 1.4; resize: vertical;"
-				>${css}</textarea>
+					style="font-family: monospace; font-size: 0.85em; line-height: 1.4; resize: vertical;"
+				>${escapeHtml(css)}</textarea>
 			`;
 
 			const editDialog = dialog(
@@ -232,15 +200,15 @@ export default function fontManager() {
 				.cancel(() => {
 					resolve(null);
 					editDialog.hide();
-				});
+				})
+				.onhide(() => resolve(null));
 		});
 	}
 
 	function getAppliedTargets(fontName) {
 		const appFont = appSettings.value.appFont || "";
 		const editorFont = appSettings.value.editorFont || defaultEditorFont;
-		const terminalFont =
-			appSettings.value.terminalSettings?.fontFamily || defaultTerminalFont;
+		const terminalFont = getTerminalSettings().fontFamily;
 		const appliedTargets = [];
 
 		if (fontName) {
@@ -296,50 +264,40 @@ export default function fontManager() {
 
 	async function applyFontToTarget(fontName, target) {
 		try {
-			const nextEditorFont = fontName || defaultEditorFont;
-			const nextTerminalFont = fontName || defaultTerminalFont;
-			const nextTerminalSettings = {
-				...(appSettings.value.terminalSettings || DEFAULT_TERMINAL_SETTINGS),
-			};
-			const nextSettings = {};
-
-			switch (target) {
-				case "app":
-					await fonts.setAppFont(fontName);
-					nextSettings.appFont = fontName;
-					break;
-
-				case "editor":
-					await fonts.setEditorFont(nextEditorFont);
-					nextSettings.editorFont = nextEditorFont;
-					break;
-
-				case "terminal":
-					nextTerminalSettings.fontFamily = nextTerminalFont;
-					nextSettings.terminalSettings = nextTerminalSettings;
-					await updateActiveTerminals("fontFamily", nextTerminalFont);
-					break;
-
-				case "all":
-					await fonts.setAppFont(fontName);
-					await fonts.setEditorFont(nextEditorFont);
-					nextTerminalSettings.fontFamily = nextTerminalFont;
-					await updateActiveTerminals("fontFamily", nextTerminalFont);
-					nextSettings.appFont = fontName;
-					nextSettings.editorFont = nextEditorFont;
-					nextSettings.terminalSettings = nextTerminalSettings;
-					break;
-
-				default:
-					return;
-			}
-
-			await appSettings.update(nextSettings, false);
+			await applyFont(
+				fontName,
+				target === "all" ? ["app", "editor", "terminal"] : [target],
+			);
 			toast(getApplyToast(fontName, target));
 			renderFonts();
 		} catch (error) {
 			toast("Failed to apply font: " + error.message);
 		}
+	}
+
+	/**
+	 * @param {string} fontName empty for the default font of each target
+	 * @param {("app"|"editor"|"terminal")[]} targets
+	 */
+	async function applyFont(fontName, targets) {
+		const changed = {};
+		if (targets.includes("app")) {
+			await fonts.setAppFont(fontName);
+			changed.appFont = fontName;
+		}
+		if (targets.includes("editor")) {
+			changed.editorFont = fontName || defaultEditorFont;
+			await fonts.setEditorFont(changed.editorFont);
+		}
+		if (targets.includes("terminal")) {
+			const fontFamily = fontName || defaultTerminalFont;
+			changed.terminalSettings = {
+				...appSettings.value.terminalSettings,
+				fontFamily,
+			};
+			await openTerminals.applySetting("fontFamily", fontFamily);
+		}
+		await appSettings.update(changed, false);
 	}
 
 	function getApplyToast(fontName, target) {
@@ -370,128 +328,22 @@ export default function fontManager() {
 			`Are you sure you want to delete "${fontName}"?`,
 		);
 
-		if (shouldDelete) {
-			try {
-				const currentEditorFont =
-					appSettings.value.editorFont || defaultEditorFont;
-				const currentAppFont = appSettings.value.appFont || "";
-				const currentTerminalFont =
-					appSettings.value.terminalSettings?.fontFamily || defaultTerminalFont;
-				const isCurrentEditorFont = fontName === currentEditorFont;
-				const isCurrentAppFont = fontName === currentAppFont;
-				const isCurrentTerminalFont = fontName === currentTerminalFont;
+		if (!shouldDelete) return;
 
-				// Remove from fonts collection
-				fonts.remove(fontName);
-
-				// Try to delete the font file from storage
-				const FONT_DIR = Url.join(DATA_STORAGE, "fonts");
-				const fontFileName = `${fontName.replace(/[^a-zA-Z0-9]/g, "_")}.ttf`;
-				const FONT_FILE = Url.join(FONT_DIR, fontFileName);
-
-				const fs = fsOperation(FONT_FILE);
-				if (await fs.exists()) {
-					await fs.delete();
-				}
-
-				if (isCurrentAppFont) {
-					await fonts.setAppFont("");
-				}
-
-				if (isCurrentEditorFont) {
-					await fonts.setEditorFont(defaultEditorFont);
-				}
-
-				if (isCurrentTerminalFont) {
-					await updateActiveTerminals("fontFamily", defaultTerminalFont);
-				}
-
-				if (isCurrentAppFont || isCurrentEditorFont || isCurrentTerminalFont) {
-					await appSettings.update(
-						{
-							...(isCurrentAppFont ? { appFont: "" } : {}),
-							...(isCurrentEditorFont ? { editorFont: defaultEditorFont } : {}),
-							...(isCurrentTerminalFont
-								? {
-										terminalSettings: {
-											...(appSettings.value.terminalSettings ||
-												DEFAULT_TERMINAL_SETTINGS),
-											fontFamily: defaultTerminalFont,
-										},
-									}
-								: {}),
-						},
-						false,
-					);
-				}
-
-				if (isCurrentAppFont || isCurrentEditorFont || isCurrentTerminalFont) {
-					const restoredTargets = [
-						isCurrentAppFont ? "app" : null,
-						isCurrentEditorFont ? "editor" : null,
-						isCurrentTerminalFont ? "terminal" : null,
-					].filter(Boolean);
-					toast(
-						`Font "${fontName}" deleted, restored ${restoredTargets.join(", ")} font defaults`,
-					);
-				} else {
-					toast(`Font "${fontName}" deleted`);
-				}
-
-				renderFonts();
-			} catch (error) {
-				// Font removed from collection even if file deletion fails
-				const currentEditorFont =
-					appSettings.value.editorFont || defaultEditorFont;
-				const currentAppFont = appSettings.value.appFont || "";
-				const currentTerminalFont =
-					appSettings.value.terminalSettings?.fontFamily || defaultTerminalFont;
-				const isCurrentEditorFont = fontName === currentEditorFont;
-				const isCurrentAppFont = fontName === currentAppFont;
-				const isCurrentTerminalFont = fontName === currentTerminalFont;
-
-				if (isCurrentAppFont || isCurrentEditorFont || isCurrentTerminalFont) {
-					try {
-						if (isCurrentAppFont) {
-							await fonts.setAppFont("");
-						}
-						if (isCurrentEditorFont) {
-							await fonts.setEditorFont(defaultEditorFont);
-						}
-						if (isCurrentTerminalFont) {
-							await updateActiveTerminals("fontFamily", defaultTerminalFont);
-						}
-						await appSettings.update(
-							{
-								...(isCurrentAppFont ? { appFont: "" } : {}),
-								...(isCurrentEditorFont
-									? { editorFont: defaultEditorFont }
-									: {}),
-								...(isCurrentTerminalFont
-									? {
-											terminalSettings: {
-												...(appSettings.value.terminalSettings ||
-													DEFAULT_TERMINAL_SETTINGS),
-												fontFamily: defaultTerminalFont,
-											},
-										}
-									: {}),
-							},
-							false,
-						);
-						toast(`Font "${fontName}" deleted (file cleanup may have failed)`);
-					} catch (setFontError) {
-						toast(
-							`Font "${fontName}" deleted, but failed to restore a fallback font`,
-						);
-					}
-				} else {
-					toast(`Font "${fontName}" deleted (file cleanup may have failed)`);
-				}
-
-				renderFonts();
-			}
+		const css = fonts.get(fontName);
+		const targets = getAppliedTargets(fontName);
+		fonts.remove(fontName);
+		try {
+			if (targets.length) await applyFont("", targets);
+			await customFont.removeFile(css);
+			const restored = targets.length
+				? `, restored ${targets.join(", ")} font defaults`
+				: "";
+			toast(`Font "${fontName}" deleted${restored}`);
+		} catch (error) {
+			toast(`Font "${fontName}" removed, but: ${helpers.errorMessage(error)}`);
 		}
+		renderFonts();
 	}
 
 	function FontItem({

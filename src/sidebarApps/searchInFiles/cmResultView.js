@@ -5,6 +5,7 @@ import {
 	ViewPlugin,
 	WidgetType,
 } from "@codemirror/view";
+import fonts from "lib/fonts";
 import appSettings from "lib/settings";
 import helpers from "utils/helpers";
 
@@ -375,8 +376,7 @@ export function createSearchResultView(
 	const noCursor = EditorView.editable.of(false);
 
 	function getEditorFontFamily() {
-		const font = appSettings?.value?.editorFont || "Roboto Mono";
-		return `${font}, Noto Mono, Monaco, monospace`;
+		return fonts.family(appSettings?.value?.editorFont || "Roboto Mono");
 	}
 
 	const theme = EditorView.theme({

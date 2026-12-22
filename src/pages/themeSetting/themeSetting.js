@@ -8,6 +8,8 @@ import { basicSetup, EditorView } from "codemirror";
 import Page from "components/page";
 import searchBar from "components/searchbar";
 import TabView from "components/tabView";
+import openTerminals from "components/terminal/openTerminals";
+import { getTerminalSettings } from "components/terminal/terminalDefaults";
 import TerminalThemeManager from "components/terminal/terminalThemeManager";
 import alert from "dialogs/alert";
 import Ref from "html-tag-js/ref";
@@ -16,7 +18,6 @@ import config from "lib/config";
 import removeAds from "lib/removeAds";
 import appSettings from "lib/settings";
 import CustomTheme from "pages/customTheme";
-import { updateActiveTerminals } from "settings/terminalSettings";
 import ThemeBuilder from "theme/builder";
 import themes from "theme/list";
 import helpers from "utils/helpers";
@@ -170,7 +171,7 @@ export default function () {
 	function renderTerminalThemes() {
 		destroyPreview("switch-tab");
 		$themePreview.innerHTML = "";
-		const currentTheme = appSettings.value.terminalSettings?.theme || "dark";
+		const currentTheme = getTerminalSettings().theme;
 
 		if (innerHeight * 0.3 >= 120) {
 			if (!$themePreview.parentElement) {
@@ -218,7 +219,7 @@ export default function () {
 			},
 		});
 		if (editorManager != null) {
-			updateActiveTerminals("theme", name);
+			openTerminals.applySetting("theme", name);
 		}
 		if ($themePreview.parentElement) {
 			createTerminalPreview(name);

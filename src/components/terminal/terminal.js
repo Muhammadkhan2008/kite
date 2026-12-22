@@ -23,13 +23,11 @@ import { loadKey, withKey } from "lib/terminalKey";
 import { quotePosixShellArg } from "utils/shell";
 import LigaturesAddon from "./ligatures";
 import openTerminalLink from "./openTerminalLink";
+import openTerminals from "./openTerminals";
 import guardedPaste from "./pasteGuard";
 import serviceUse from "./serviceUse";
 import { cancelledStart, requestStop } from "./sessionStop";
-import {
-	DEFAULT_TERMINAL_SETTINGS,
-	getTerminalSettings,
-} from "./terminalDefaults";
+import { getTerminalSettings } from "./terminalDefaults";
 import TerminalThemeManager from "./terminalThemeManager";
 import TerminalTouchScrolling from "./terminalTouchScrolling";
 import TerminalTouchSelection from "./terminalTouchSelection";
@@ -54,7 +52,7 @@ export default class TerminalComponent {
 			port: options.port || AXS_PORT,
 			renderer: options.renderer || "auto", // 'auto' | 'canvas' | 'webgl'
 			fontSize: terminalSettings.fontSize,
-			fontFamily: terminalSettings.fontFamily,
+			fontFamily: fonts.family(terminalSettings.fontFamily),
 			fontWeight: terminalSettings.fontWeight,
 			theme: TerminalThemeManager.getTheme(terminalSettings.theme),
 			cursorBlink: terminalSettings.cursorBlink,
@@ -100,6 +98,7 @@ export default class TerminalComponent {
 		this.boundResumeConnection = null;
 
 		serviceUse.hold(this);
+		openTerminals.add(this);
 		this.init();
 	}
 
@@ -736,18 +735,7 @@ export default class TerminalComponent {
 
 			// Start AXS if not running
 			if (!(await Terminal.isAxsRunning())) {
-				const values = appSettings.value;
-				// Initialize terminal settings with defaults if not present
-				if (!values.terminalSettings) {
-					values.terminalSettings = {
-						...DEFAULT_TERMINAL_SETTINGS,
-						fontFamily:
-							DEFAULT_TERMINAL_SETTINGS.fontFamily ||
-							appSettings.value.fontFamily,
-					};
-				}
-
-				const terminalValues = values.terminalSettings;
+				const terminalValues = getTerminalSettings();
 
 				Executor.setProotDebug(terminalValues.prootDebug);
 				Executor.BackgroundExecutor.setProotDebug(terminalValues.prootDebug);
@@ -1339,8 +1327,8 @@ export default class TerminalComponent {
 		if (typeof theme === "string") {
 			theme = TerminalThemeManager.getTheme(theme);
 		}
-		this.options.theme = { ...this.options.theme, ...theme };
-		this.terminal.options.theme = this.options.theme;
+		this.options.theme = theme;
+		this.terminal.options.theme = theme;
 		this.updateBackgroundColor();
 	}
 
@@ -1490,7 +1478,7 @@ export default class TerminalComponent {
 	 * Load terminal font if it's not already loaded
 	 */
 	async loadTerminalFont() {
-		const fontFamily = this.options.fontFamily;
+		const { fontFamily } = getTerminalSettings();
 		if (fontFamily && fonts.get(fontFamily)) {
 			try {
 				fonts.injectFontFace(fontFamily);
@@ -1529,7 +1517,7 @@ export default class TerminalComponent {
 		this.options.fontSize = fontSize;
 
 		// Update terminal settings properly
-		const currentSettings = appSettings.value.terminalSettings || {};
+		const currentSettings = appSettings.value.terminalSettings;
 		const updatedSettings = { ...currentSettings, fontSize };
 		appSettings.update({ terminalSettings: updatedSettings }, false);
 
@@ -1611,6 +1599,7 @@ export default class TerminalComponent {
 	dispose() {
 		this.intentionalClose = true;
 		this.disposed = true;
+		openTerminals.remove(this);
 		const stopped = this.terminate();
 		stopped.finally(() => serviceUse.release(this));
 

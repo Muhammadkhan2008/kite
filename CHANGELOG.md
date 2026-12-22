@@ -218,6 +218,16 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Dev Tools: the npm and Hugging Face tokens you save now reach npm and the Hugging Face programs. Nothing used them. Removing a token can also sign you out in the terminal.
 - Dev Tools: "Use a server" for Docker stays on for new terminals, and a server on its own port is not added to the known hosts again each time.
 
+### Settings and fonts
+- **The default editor font is really Roboto Mono now.** A limit in its style sheet kept it for a few old Cyrillic letters, so everything else was drawn with the phone's own font.
+- **A terminal font, theme or text size picked outside the Terminal settings page is saved.** It was forgotten at the next start until that page had been opened once.
+- Terminal settings also reach the shells in the panel at the bottom at once, not only the terminals in editor tabs, and the rows are fitted again when the letters change size.
+- The first start and the second start look the same: Kite wrote "dark" into the settings while it showed the theme of the phone.
+- Two changes shortly after each other are saved in their order, a mistake in an extension no longer keeps a setting from being saved, and a folder added to the excluded folders counts at once.
+- "Restore default settings" really brings the defaults back, also the second time, and keeps your language.
+- Two fonts of your own with names in Urdu or Arabic of the same length no longer replace each other. A font name may start with a digit.
+- "Custom" in the quick list of app themes opens the custom theme page. Nothing happened before.
+
 ### Easier to read
 - A page you closed cannot stay behind the next one when the phone is busy, and closing twice no longer breaks the Back button.
 - Run notices a port that is taken by a program that does not answer, and a server that could not start is not shown as starting.

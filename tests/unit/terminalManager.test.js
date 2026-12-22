@@ -33,7 +33,9 @@ vi.mock("lib/terminalKey", () => ({
 	loadKey: async () => {},
 	withKey: (url) => url,
 }));
-vi.mock("lib/fonts", () => ({ default: { get: () => null } }));
+vi.mock("lib/fonts", () => ({
+	default: { get: () => null, family: (name) => name },
+}));
 vi.mock("lib/settings", () => ({ default: { value: {}, on() {}, off() {} } }));
 vi.mock("lib/platform", () => ({ default: {} }));
 vi.mock("bridge", () => ({ default: { start: async () => {} } }));

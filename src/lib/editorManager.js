@@ -119,6 +119,7 @@ import { animate } from "motion";
 import previewProblems from "preview/problems";
 import config from "./config";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
+import fonts from "./fonts";
 import openFile from "./openFile";
 import { addedFolder } from "./openFolder";
 import appSettings from "./settings";
@@ -1025,8 +1026,7 @@ async function EditorManager($header, $body) {
 	const UNTITLED_URI_PREFIX = "untitled://kite/";
 
 	function getEditorFontFamily() {
-		const font = appSettings?.value?.editorFont || "Roboto Mono";
-		return `${font}, Noto Mono, Monaco, monospace`;
+		return fonts.family(appSettings?.value?.editorFont || "Roboto Mono");
 	}
 
 	function getLspCompletionSource(context) {

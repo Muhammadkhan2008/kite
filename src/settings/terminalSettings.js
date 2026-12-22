@@ -1,5 +1,6 @@
 import settingsPage from "components/settingsPage";
-import { DEFAULT_TERMINAL_SETTINGS } from "components/terminal/terminalDefaults";
+import openTerminals from "components/terminal/openTerminals";
+import { getTerminalSettings } from "components/terminal/terminalDefaults";
 import TerminalThemeManager from "components/terminal/terminalThemeManager";
 import alert from "dialogs/alert";
 import fonts from "lib/fonts";
@@ -22,16 +23,7 @@ export default function terminalSettings() {
 		maintenance: strings["settings-category-maintenance"],
 	};
 
-	// Initialize terminal settings with defaults if not present
-	if (!values.terminalSettings) {
-		values.terminalSettings = {
-			...DEFAULT_TERMINAL_SETTINGS,
-			fontFamily:
-				DEFAULT_TERMINAL_SETTINGS.fontFamily || appSettings.value.fontFamily,
-		};
-	}
-
-	const terminalValues = values.terminalSettings;
+	const terminalValues = getTerminalSettings();
 
 	if (platform.localExecution) {
 		Executor.setProotDebug(terminalValues.prootDebug);
@@ -337,85 +329,8 @@ export default function terminalSettings() {
 					},
 				});
 
-				// Update any active terminal instances
-				updateActiveTerminals(key, value);
+				openTerminals.applySetting(key, value);
 				break;
 		}
 	}
-}
-
-/**
- * Update active terminal instances with new settings
- * @param {string} key
- * @param {any} value
- */
-export async function updateActiveTerminals(key, value) {
-	// Find all terminal tabs and update their settings
-	const terminalTabs = editorManager.files.filter(
-		(file) => file.type === "terminal",
-	);
-
-	terminalTabs.forEach(async (tab) => {
-		if (tab.terminalComponent) {
-			const terminalOptions = {};
-
-			switch (key) {
-				case "fontSize":
-					tab.terminalComponent.terminal.options.fontSize = value;
-					break;
-				case "fontFamily":
-					// Load font if it's not already loaded
-					try {
-						fonts.injectFontFace(value);
-						await fonts.loadFont(value);
-					} catch (error) {
-						console.warn(`Failed to load font ${value}:`, error);
-					}
-					tab.terminalComponent.terminal.options.fontFamily = value;
-					tab.terminalComponent.terminal.refresh(
-						0,
-						tab.terminalComponent.terminal.rows - 1,
-					);
-					break;
-				case "fontWeight":
-					tab.terminalComponent.terminal.options.fontWeight = value;
-					break;
-				case "cursorBlink":
-					tab.terminalComponent.terminal.options.cursorBlink = value;
-					break;
-				case "cursorStyle":
-					tab.terminalComponent.terminal.options.cursorStyle = value;
-					break;
-				case "cursorInactiveStyle":
-					tab.terminalComponent.terminal.options.cursorInactiveStyle = value;
-					break;
-				case "scrollback":
-					tab.terminalComponent.terminal.options.scrollback = value;
-					break;
-				case "showScrollbar":
-					tab.terminalComponent.updateScrollbarVisibility(value);
-					break;
-				case "tabStopWidth":
-					tab.terminalComponent.terminal.options.tabStopWidth = value;
-					break;
-				case "convertEol":
-					tab.terminalComponent.terminal.options.convertEol = value;
-					break;
-				case "letterSpacing":
-					tab.terminalComponent.terminal.options.letterSpacing = value;
-					break;
-				case "theme":
-					tab.terminalComponent.terminal.options.theme =
-						TerminalThemeManager.getTheme(value);
-					tab.terminalComponent.updateBackgroundColor();
-					break;
-				case "imageSupport":
-					tab.terminalComponent.updateImageSupport(value);
-					break;
-				case "fontLigatures":
-					tab.terminalComponent.updateFontLigatures(value);
-					break;
-			}
-		}
-	});
 }

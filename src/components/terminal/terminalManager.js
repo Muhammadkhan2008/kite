@@ -12,7 +12,6 @@ import EditorFile from "lib/editorFile";
 import openFile from "lib/openFile";
 import openFolder from "lib/openFolder";
 import platform from "lib/platform";
-import appSettings from "lib/settings";
 import shellNames from "lib/shellNames";
 import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
@@ -21,6 +20,7 @@ import Url from "utils/Url";
 import serviceUse from "./serviceUse";
 import { cancelledStart } from "./sessionStop";
 import TerminalComponent from "./terminal";
+import { getTerminalSettings } from "./terminalDefaults";
 import TerminalTouchSelection from "./terminalTouchSelection";
 
 const TERMINAL_SESSION_STORAGE_KEY = "acodeTerminalSessions";
@@ -1347,11 +1347,7 @@ class TerminalManager {
 	}
 
 	shouldConfirmTerminalClose() {
-		const settings = appSettings?.value?.terminalSettings;
-		if (settings && settings.confirmTabClose === false) {
-			return false;
-		}
-		return true;
+		return getTerminalSettings().confirmTabClose !== false;
 	}
 }
 

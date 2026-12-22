@@ -1358,33 +1358,27 @@ export default class EditorFile {
 	}
 
 	async readCanRun() {
+		const event = createFileEvent(this);
+		this.#emit("canrun", event);
+		if (event.defaultPrevented) return;
+
+		const runnableFile = /\.((html?)|(md)|(js)|(svg))$/;
+		const runnable =
+			(await this.#folderHasPage()) ||
+			runnableFile.test(this.filename) ||
+			TERMINAL_RUNNABLE.test(this.filename);
+		this.#canRun = Promise.resolve(runnable);
+	}
+
+	async #folderHasPage() {
+		const folder = openFolder.find(this.uri);
+		if (!folder) return false;
 		try {
-			const event = createFileEvent(this);
-			this.#emit("canrun", event);
-			if (event.defaultPrevented) return;
-
-			const folder = openFolder.find(this.uri);
-			if (folder) {
-				const url = Url.join(folder.url, "index.html");
-				const fs = fsOperation(url);
-				if (await fs.exists()) {
-					this.#canRun = Promise.resolve(true);
-					return;
-				}
-			}
-
-			const runnableFile = /\.((html?)|(md)|(js)|(svg))$/;
-			if (
-				runnableFile.test(this.filename) ||
-				TERMINAL_RUNNABLE.test(this.filename)
-			) {
-				this.#canRun = Promise.resolve(true);
-				return;
-			}
-			this.#canRun = Promise.resolve(false);
+			return await fsOperation(Url.join(folder.url, "index.html")).exists();
 		} catch (error) {
-			if (err instanceof Error) throw err;
-			else throw new Error(err);
+			// The folder is gone or its server does not answer.
+			console.error(error);
+			return false;
 		}
 	}
 

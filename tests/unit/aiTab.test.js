@@ -12,6 +12,7 @@ const { settings, config, chat, toast, file } = vi.hoisted(() => ({
 	file: { filename: "app.js" },
 }));
 vi.mock("lib/settings", () => ({ default: settings }));
+vi.mock("lib/fonts", () => ({ default: { family: (name) => name } }));
 vi.mock("ai/config", () => ({
 	default: {
 		activeProvider: () => config,

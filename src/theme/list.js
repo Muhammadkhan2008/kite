@@ -1,7 +1,7 @@
+import openTerminals from "components/terminal/openTerminals";
 import fonts from "lib/fonts";
 import settings from "lib/settings";
 import { isDeviceDarkTheme } from "lib/systemConfiguration";
-import { updateActiveTerminals } from "settings/terminalSettings";
 import color from "utils/color";
 import ThemeBuilder from "./builder";
 import themes, { updateSystemTheme } from "./preInstalled";
@@ -123,7 +123,7 @@ export async function apply(id, init) {
 
 	if (init && firstTime && theme.preferredTerminalTheme) {
 		update.terminalSettings = {
-			...(settings.value.terminalSettings || {}),
+			...settings.value.terminalSettings,
 			theme: theme.preferredTerminalTheme,
 		};
 	}
@@ -132,7 +132,7 @@ export async function apply(id, init) {
 
 	if (init && firstTime && theme.preferredTerminalTheme) {
 		if (editorManager != null) {
-			updateActiveTerminals("theme", theme.preferredTerminalTheme);
+			openTerminals.applySetting("theme", theme.preferredTerminalTheme);
 		}
 	}
 

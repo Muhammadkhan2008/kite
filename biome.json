@@ -31,11 +31,52 @@
 				"noDoubleEquals": "error",
 				"noThenProperty": "error",
 				"useIsArray": "error"
+			},
+			"correctness": {
+				"noUndeclaredVariables": "error"
 			}
 		}
 	},
 	"javascript": {
-		"globals": ["Global1"]
+		"globals": [
+			"ADMOB_BANNER_ID",
+			"ADMOB_INTERSTITIAL_ID",
+			"ADMOB_REWARDED_ID",
+			"ANDROID_SDK_INT",
+			"ASSETS_DIRECTORY",
+			"Bridge",
+			"BuildInfo",
+			"CACHE_STORAGE",
+			"CreateServer",
+			"DATA_STORAGE",
+			"DOES_SUPPORT_THEME",
+			"Executor",
+			"IS_ANDROID",
+			"IS_IOS",
+			"KEYBINDING_FILE",
+			"PLUGIN_DIR",
+			"Terminal",
+			"__DEV_HOST__",
+			"__DEV_MODE__",
+			"__DEV_PORT__",
+			"__DEV_PROTO__",
+			"__FDROID__",
+			"__FREE__",
+			"acode",
+			"admob",
+			"app",
+			"device",
+			"editorManager",
+			"ftp",
+			"iap",
+			"root",
+			"sdcard",
+			"sftp",
+			"strings",
+			"system",
+			"tag",
+			"toast"
+		]
 	},
 	"files": {
 		"includes": [
