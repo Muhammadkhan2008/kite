@@ -75,7 +75,8 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
     JSONObject jsonRequest = new JSONObject();
     jsonRequest.put("requestId", requestId);
     jsonRequest.put("body", this.getBodyText(session));
-    jsonRequest.put("headers", session.getHeaders());
+    // A bare Map would reach JavaScript as one string.
+    jsonRequest.put("headers", new JSONObject(session.getHeaders()));
     jsonRequest.put("method", session.getMethod());
     jsonRequest.put("path", session.getUri());
     jsonRequest.put("query", session.getQueryParameterString());

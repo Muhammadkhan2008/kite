@@ -62,6 +62,22 @@ public class NanoHTTPDWebserverTest {
     }
 
     @Test
+    public void passesEachHeaderOnByItsName() throws Exception {
+        answerWith(request -> {
+            JSONObject headers = new JSONObject(request.toString()).getJSONObject("headers");
+            return new JSONObject()
+                .put("status", 200)
+                .put("body", headers.getString("authorization") + " " + headers.getString("host"));
+        });
+        HttpURLConnection connection = open();
+        connection.setRequestProperty("Authorization", "Bearer key");
+        connection.getOutputStream().write('1');
+        assertEquals(
+            "Bearer key 127.0.0.1:" + server.getListeningPort(),
+            read(connection.getInputStream()));
+    }
+
+    @Test
     public void saysSoWhenTheAppIsNotReady() throws Exception {
         assertEquals(503, post("{}").getResponseCode());
     }
