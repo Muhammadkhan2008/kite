@@ -22,7 +22,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
@@ -37,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 
+import com.foxdebug.acode.file.SafeWrite;
 import com.foxdebug.acode.runtime.BridgeContext;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Service;
@@ -576,6 +576,25 @@ public class SDcard extends Service {
       );
   }
 
+  /** Writes a document; when that fails it gets its old content back. */
+  private void replaceContent(final Uri uri, byte[] bytes) throws IOException {
+    final ContentResolver resolver = context.getContentResolver();
+    SafeWrite.replace(
+      new SafeWrite.Target() {
+        @Override
+        public InputStream read() throws IOException {
+          return resolver.openInputStream(uri);
+        }
+
+        @Override
+        public OutputStream write() throws IOException {
+          return resolver.openOutputStream(uri, "rwt");
+        }
+      },
+      bytes
+    );
+  }
+
   private void writeText(
     final String filename,
     final String content,
@@ -607,13 +626,7 @@ public class SDcard extends Service {
                 }
                 Charset charset = Charset.forName(charSetName);
 
-                try (OutputStream op = context
-                  .getContentResolver()
-                  .openOutputStream(file.getUri(), "rwt")) {
-                  byte[] bytes = content.getBytes(charset);
-                  op.write(bytes);
-                  op.flush();
-                }
+                replaceContent(file.getUri(), content.getBytes(charset));
                 callback.success("OK");
               } else {
                 callback.error("No write permission");
@@ -646,23 +659,10 @@ public class SDcard extends Service {
                 return;
               }
               if (canWrite(file.getUri())) {
-                OutputStream op = context
-                  .getContentResolver()
-                  .openOutputStream(file.getUri(), "rwt");
-
-                PrintWriter pw = new PrintWriter(op, true);
-
-                if (isArrayBuffer) {
-                  byte[] bytes = Base64.decode(content, Base64.DEFAULT);
-                  // write bytes to file
-                  op.write(bytes);
-                } else {
-                  pw.print(content);
-                }
-
-                pw.flush();
-                pw.close();
-                op.close();
+                byte[] bytes = isArrayBuffer
+                  ? Base64.decode(content, Base64.DEFAULT)
+                  : content.getBytes(Charset.forName("UTF-8"));
+                replaceContent(file.getUri(), bytes);
                 callback.success("OK");
               } else {
                 callback.error("No write permission");

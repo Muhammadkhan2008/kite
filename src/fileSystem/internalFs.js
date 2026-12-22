@@ -394,7 +394,7 @@ function getErrorMessage(code) {
 		case 9:
 			return "Invalid modification";
 		case 10:
-			return "Quota exceeded";
+			return "No space left on device";
 		case 11:
 			return "Type mismatch";
 		case 12:

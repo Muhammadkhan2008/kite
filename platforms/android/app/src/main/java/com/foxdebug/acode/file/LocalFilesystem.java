@@ -30,7 +30,6 @@ import com.foxdebug.acode.runtime.ResourceApi;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -385,19 +384,16 @@ public class LocalFilesystem extends Filesystem {
         } else {
             rawData = data.getBytes(Charset.defaultCharset());
         }
-        ByteArrayInputStream in = new ByteArrayInputStream(rawData);
         try
         {
-            byte buff[] = new byte[rawData.length];
             String absolutePath = filesystemPathForURL(inputURL);
-            FileOutputStream out = new FileOutputStream(absolutePath, append);
-            try {
-                in.read(buff, 0, buff.length);
-                out.write(buff, 0, rawData.length);
-                out.flush();
-            } finally {
-                // Always close the output
-                out.close();
+            if (append) {
+                try (FileOutputStream out = new FileOutputStream(absolutePath, true)) {
+                    out.write(rawData);
+                    out.flush();
+                }
+            } else {
+                SafeWrite.replace(new File(absolutePath), rawData);
             }
             if (isPublicDirectory(absolutePath)) {
                 broadcastNewFile(Uri.fromFile(new File(absolutePath)));

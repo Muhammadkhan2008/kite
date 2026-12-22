@@ -681,6 +681,8 @@ public class FileUtils extends Service {
                         callbackContext.error(FileUtils.INVALID_MODIFICATION_ERR);
                     } else if (e instanceof MalformedURLException) {
                         callbackContext.error(FileUtils.ENCODING_ERR);
+                    } else if (e instanceof SafeWrite.NoSpaceException) {
+                        callbackContext.error(FileUtils.QUOTA_EXCEEDED_ERR);
                     } else if (e instanceof IOException) {
                         callbackContext.error(FileUtils.INVALID_MODIFICATION_ERR);
                     } else if (e instanceof TypeMismatchException) {
