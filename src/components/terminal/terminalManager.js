@@ -16,6 +16,7 @@ import appSettings from "lib/settings";
 import shellNames from "lib/shellNames";
 import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
+import { fromTerminalPath } from "utils/terminalPath";
 import Url from "utils/Url";
 import TerminalComponent from "./terminal";
 import TerminalTouchSelection from "./terminalTouchSelection";
@@ -485,6 +486,8 @@ class TerminalManager {
 
 			// Only return success if Terminal.install() indicates success (exit code 0)
 			if (installResult === true) {
+				const { default: bridge } = await import("bridge");
+				await bridge.start().catch(console.error);
 				return { success: true };
 			} else {
 				const error =
@@ -1260,30 +1263,7 @@ class TerminalManager {
 			return `alpine://localhost${prootPath.split("/").map(encodeURIComponent).join("/")}`;
 		}
 
-		const packageName = window.BuildInfo?.packageName || "com.kite.editor";
-		const dataDir = `/data/user/0/${packageName}`;
-		const alpineRoot = `${dataDir}/files/alpine`;
-
-		let convertedPath;
-
-		if (prootPath.startsWith("/public")) {
-			// /public -> /data/user/0/com.kite.editor/files/public
-			convertedPath = `file://${dataDir}/files${prootPath}`;
-		} else if (
-			prootPath.startsWith("/sdcard") ||
-			prootPath.startsWith("/storage") ||
-			prootPath.startsWith("/data")
-		) {
-			convertedPath = `file://${prootPath}`;
-		} else if (prootPath.startsWith("/")) {
-			// Everything else is relative to alpine root
-			convertedPath = `file://${alpineRoot}${prootPath}`;
-		} else {
-			convertedPath = prootPath;
-		}
-
-		//console.log(`Path conversion: ${prootPath} -> ${convertedPath}`);
-		return convertedPath;
+		return fromTerminalPath(prootPath);
 	}
 
 	/**

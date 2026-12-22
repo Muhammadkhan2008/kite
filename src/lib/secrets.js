@@ -5,6 +5,7 @@ export const SECRETS = {
 	providerKeys: "ai.byok.keys",
 	devTokens: "kite.devTools.tokens",
 	cloudSession: "kite.cloud.session",
+	outsideKey: "kite.bridge.outside",
 };
 const NAMES = Object.values(SECRETS);
 /** These hold one entry per provider or service, as a JSON object. */

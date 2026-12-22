@@ -1,6 +1,5 @@
-import fsOperation from "fileSystem";
+import { writePrivate } from "lib/privateFile";
 import secrets, { SECRETS } from "lib/secrets";
-import Url from "utils/Url";
 import { envFileContent } from "./scripts";
 
 const SERVERS_KEY = "kite.devTools.servers";
@@ -110,12 +109,10 @@ function removeServer(name) {
  * @returns {Promise<string>} path of the file inside Alpine
  */
 async function writeTokenFile(kind) {
-	const name = `kite-token-${Date.now()}.env`;
-	await fsOperation(DATA_STORAGE).createFile(
-		name,
+	return writePrivate(
+		`kite-token-${Date.now()}.env`,
 		envFileContent(getToken(kind)),
 	);
-	return Url.join(DATA_STORAGE, name).replace(/^file:\/\//, "");
 }
 
 function mask(token) {

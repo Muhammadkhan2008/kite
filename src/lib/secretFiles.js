@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import { privateFolder } from "./privateFile";
 
 /** Written for one command and removed by it: kite-cli-<time>.env and so on. */
 const PATTERN = /^kite-(?:cli|token)-(\d+)\.env$/;
@@ -11,8 +12,12 @@ const YOUNG_MS = 60 * 1000;
  */
 export default async function removeSecretFiles() {
 	let removed = 0;
-	const files = await fsOperation(DATA_STORAGE).lsDir();
-	for (const file of files) {
+	// Older versions wrote them to DATA_STORAGE.
+	const folders = new Set([privateFolder(), DATA_STORAGE]);
+	const lists = await Promise.all(
+		[...folders].map((folder) => fsOperation(folder).lsDir()),
+	);
+	for (const file of lists.flat()) {
 		const match = PATTERN.exec(file.name);
 		if (!match || Date.now() - Number(match[1]) < YOUNG_MS) continue;
 		await fsOperation(file.url).delete();

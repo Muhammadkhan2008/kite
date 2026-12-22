@@ -41,7 +41,7 @@ describe("TypeScript project regressions", () => {
 		expect(after[0].targetSelectionRange.start).toEqual(declaration);
 		const edits = rename(workspace.target(main), offset, "hello");
 		expect(edits?.changes?.[GREET]?.[0].range.start).toEqual(declaration);
-	});
+	}, 20_000); // it loads the TypeScript compiler first
 
 	it("adds a file created after loading to its project", async () => {
 		const files: Record<string, string> = {
