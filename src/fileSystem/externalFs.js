@@ -55,10 +55,12 @@ const externalFs = {
 				parent,
 				filename,
 				async (res) => {
-					if (data) {
-						await this.writeFile(res, data);
+					try {
+						if (data) await this.writeFile(res, data);
+						resolve(res);
+					} catch (error) {
+						reject(error);
 					}
-					resolve(res);
 				},
 				reject,
 			);

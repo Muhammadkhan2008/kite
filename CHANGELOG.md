@@ -53,6 +53,13 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The list under Find file goes away with the field, and filters also when Android sends no focus event.
 - A swipe right after opening a file is kept. The text jumped back to where you were last time.
 
+### Extensions and zip files
+- **An update that does not work leaves you the old version.** It deleted the extension before. The old one is put back and runs on.
+- On a full phone an extension was called installed although files were missing, and installing it again did not help. Kite now says so, and installing again repairs every file.
+- **Cancel stops an installation**, also while it still downloads. An empty or wrong download says what is wrong with it.
+- **Compress really compresses**, counts up instead of down, names the zip after the folder and never leaves a cut zip behind.
+- An imported project gets the name of its zip and lies directly in its folder, also when it comes from GitHub. When the import fails or you cancel it, nothing stays behind.
+
 ### Works with nearly any AI provider
 - **Claude costs less in long tasks.** Kite marks what Claude already read, so with your own Anthropic key each further step reads it from Claude's cache instead of paying for it in full again. A server that does not know the marks is asked without them.
 - Requests to your provider now go through the phone's own HTTP client. Servers and relays without browser (CORS) support, and computers on your network, no longer fail with "Failed to fetch".

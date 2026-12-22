@@ -146,6 +146,48 @@ module.exports = [
 		},
 	},
 	{
+		id: "FILES-6",
+		title: "A folder is packed as a zip, and a zip is imported as a project",
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			await closeAll(js);
+			await js(
+				`acode.exec("open", "file_browser"); await sleep(1500);
+				const menu = async (button, action) => {
+					$$("wc-page").at(-1).querySelector("header ." + button).click();
+					(await until(() => $$("li[action='" + action + "']").find((it) => it.offsetParent), 5000)).click();
+					await sleep(700);
+				};
+				const tile = (name) => until(() => $$("wc-page li.tile").find((it) => it.dataset.name === name), 15000);
+				$("wc-page li.tile[data-uuid=internal-storage]").click();
+				(await tile("Kite-check")).click();
+				await tile("blog");
+				await menu("more_vert", "select-items");
+				(await tile("blog")).click();
+				await sleep(500);
+				await menu("more_vert", "compress");
+				await tile("blog.zip");
+				const pick = sdcard.openDocumentFile;
+				sdcard.openDocumentFile = (done) => done({ uri: data + "/blog.zip", filename: "blog.zip" });
+				await menu("add", "import-project-zip");
+				await tile("blog 2");
+				sdcard.openDocumentFile = pick;
+				return 1;`,
+				uri,
+			);
+			await kite.sleep(1500);
+			const shot = kite.shot("zipped");
+			const same = sh(
+				`diff -r ${dir}/blog "${dir}/blog 2" && echo same; ls -l ${dir}/blog.zip`,
+			);
+			await js("localStorage.fileBrowserState = '[]'; return 1");
+			await closeAll(js);
+			await closeAll(js);
+			if (!same.startsWith("same")) throw new Error(same);
+			return { same, shot };
+		},
+	},
+	{
 		id: "P2-04",
 		title: "Two files of the same name are told apart, and the right one opens",
 		async run(kite) {

@@ -12,7 +12,6 @@ import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
-import JSZip from "jszip";
 import actionStack from "lib/actionStack";
 import checkFiles from "lib/checkFiles";
 import config from "lib/config";
@@ -33,7 +32,9 @@ import loadMimeTypes from "utils/mimeTypes";
 import Url from "utils/Url";
 import _addMenu from "./add-menu.hbs";
 import _addMenuHome from "./add-menu-home.hbs";
+import exportZip from "./exportZip";
 import _template from "./fileBrowser.hbs";
+import importZip from "./importZip";
 import _list from "./list.hbs";
 import {
 	addPhoneStorage,
@@ -267,198 +268,10 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 					break;
 				}
 
-				case "import-project-zip": {
-					let zipFile = await new Promise((resolve, reject) => {
-						sdcard.openDocumentFile(
-							(res) => {
-								resolve(res.uri);
-							},
-							(err) => {
-								if (helpers.isCancelled(err)) resolve(null);
-								else reject(err);
-							},
-							"application/zip",
-						);
-					});
-
-					if (!zipFile) break;
-
-					let isCancelled = false;
-					const loadingLoader = loader.create(
-						strings["loading"],
-						"Importing zip file...",
-						{
-							timeout: 10000,
-							oncancel: () => {
-								isCancelled = true;
-							},
-						},
-					);
-
-					let zipName = Url.basename(zipFile).replace(/\.zip$/, "");
-					const targetDir = currentDir.url;
-					let extractDir = Url.join(targetDir, zipName);
-
-					try {
-						const zipContent = await fsOperation(zipFile).readFile();
-						const zip = await JSZip.loadAsync(zipContent);
-
-						const targetFs = fsOperation(targetDir);
-						if (await fsOperation(extractDir).exists()) {
-							zipName = `${zipName}_${helpers.uuid()}`;
-							extractDir = Url.join(targetDir, zipName);
-						}
-						await targetFs.createDirectory(zipName);
-
-						const files = Object.keys(zip.files);
-						const total = files.length;
-						let current = 0;
-
-						// Internal helper to recursively construct folders or empty files
-						const createFileRecursive = async (
-							parent,
-							dir,
-							shouldBeDirAtEnd,
-						) => {
-							if (isCancelled) {
-								throw new Error("Cancelled");
-							}
-							let wantDirEnd = !!shouldBeDirAtEnd;
-							let parts;
-							if (typeof dir === "string") {
-								if (dir.endsWith("/")) wantDirEnd = true;
-								dir = dir.replace(/\\/g, "/");
-								parts = dir.split("/");
-							} else {
-								parts = dir;
-							}
-							parts = parts.filter((d) => d);
-							const cd = parts.shift();
-							if (!cd) return;
-							const newParent = Url.join(parent, cd);
-
-							const isLast = parts.length === 0;
-							const needDir = !isLast || wantDirEnd;
-							if (!(await fsOperation(newParent).exists())) {
-								if (needDir) {
-									try {
-										await fsOperation(parent).createDirectory(cd);
-									} catch (e) {
-										if (!(await fsOperation(newParent).exists())) throw e;
-									}
-								} else {
-									try {
-										await fsOperation(parent).createFile(cd);
-									} catch (e) {
-										if (!(await fsOperation(newParent).exists())) throw e;
-									}
-								}
-							}
-							if (parts.length) {
-								await createFileRecursive(newParent, parts, wantDirEnd);
-							}
-						};
-
-						const sanitizeZipPath = (p, isDir) => {
-							if (!p) return "";
-							let path = String(p);
-							path = path.replace(/\\/g, "/");
-							path = path.replace(/^[a-zA-Z]+:\/\//, "");
-							path = path.replace(/^\/+/, "");
-							path = path.replace(/^[A-Za-z]:\//, "");
-
-							const parts = path.split("/");
-							const stack = [];
-							for (const part of parts) {
-								if (!part || part === ".") continue;
-								if (part === "..") {
-									if (stack.length) stack.pop();
-									continue;
-								}
-								stack.push(part);
-							}
-							let safe = stack.join("/");
-							if (isDir && safe && !safe.endsWith("/")) safe += "/";
-							return safe;
-						};
-
-						const isUnsafeAbsolutePath = (p) => {
-							if (!p) return false;
-							const s = String(p);
-							if (/^[A-Za-z]:[\\\/]/.test(s)) return true;
-							if (s.startsWith("//")) return true;
-							if (s.startsWith("/")) return true;
-							return false;
-						};
-
-						for (const filePath of files) {
-							if (isCancelled) {
-								throw new Error("Cancelled");
-							}
-
-							const entry = zip.files[filePath];
-							current++;
-
-							loadingLoader.setMessage(
-								`Extracting ${filePath} (${Math.round((current / total) * 100)}%)`,
-							);
-
-							let correctFile = filePath.replace(/\\/g, "/");
-							const isDirEntry = entry.dir || correctFile.endsWith("/");
-
-							if (isUnsafeAbsolutePath(filePath)) {
-								continue;
-							}
-
-							correctFile = sanitizeZipPath(correctFile, isDirEntry);
-							if (!correctFile) continue;
-
-							const fileUrl = Url.join(extractDir, correctFile);
-
-							if (isDirEntry) {
-								await createFileRecursive(extractDir, correctFile, true);
-								continue;
-							}
-
-							const lastSlash = correctFile.lastIndexOf("/");
-							if (lastSlash !== -1) {
-								const parentRel = correctFile.slice(0, lastSlash + 1);
-								await createFileRecursive(extractDir, parentRel, true);
-							}
-
-							await createFileRecursive(extractDir, correctFile, false);
-
-							if (isCancelled) {
-								throw new Error("Cancelled");
-							}
-							const content = await entry.async("arraybuffer");
-							if (isCancelled) {
-								throw new Error("Cancelled");
-							}
-							await fsOperation(fileUrl).writeFile(content);
-						}
-
-						if (isCancelled) {
-							throw new Error("Cancelled");
-						}
-
-						loadingLoader.destroy();
-						toast(strings.success);
-						reload();
-					} catch (err) {
-						loadingLoader.destroy();
-						if (err && err.message === "Cancelled") {
-							try {
-								await fsOperation(extractDir).delete();
-							} catch (deleteErr) {
-								console.error("Cleanup failed:", deleteErr);
-							}
-						} else {
-							helpers.error(err);
-						}
-					}
+				case "import-project-zip":
+					await importZip(currentDir.url);
+					reload();
 					break;
-				}
 
 				case "add-path":
 					addStorage();
@@ -581,73 +394,13 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 					break;
 
 				case "compress":
-					if (currentDir.url === "/") {
+					if (currentDir.url === "/" || !selectedItems.size) {
 						break;
 					}
-
-					const zip = new JSZip();
-					let loadingLoader = loader.create(
-						strings["loading"],
-						"Compressing files",
-						{
-							timeout: 3000,
-						},
-					);
-					try {
-						for (const url of selectedItems) {
-							const fs = fsOperation(url);
-							const stats = await fs.stat();
-							const isDir = stats.isDirectory;
-
-							if (isDir) {
-								const addDirToZip = async (dirUrl, zipFolder) => {
-									const entries = await fsOperation(dirUrl).lsDir();
-									for (const entry of entries) {
-										const percent = (
-											((entries.length - entries.indexOf(entry)) /
-												entries.length) *
-											100
-										).toFixed(0);
-										loadingLoader.setMessage(
-											`Compressing ${entry.name.length > 20 ? entry.name.substring(0, 20) + "..." : entry.name} (${percent}%)`,
-										);
-										if (entry.isDirectory) {
-											const newZipFolder = zipFolder.folder(entry.name);
-											await addDirToZip(entry.url, newZipFolder);
-										} else {
-											const content = await fsOperation(entry.url).readFile();
-											zipFolder.file(entry.name, content, { binary: true });
-										}
-									}
-								};
-								await addDirToZip(url, zip.folder(Url.basename(url)));
-							} else {
-								const content = await fs.readFile();
-								zip.file(Url.basename(url), content);
-							}
-						}
-
-						const zipContent = await zip.generateAsync({
-							type: "arraybuffer",
-						});
-						const zipName = "archive_" + Date.now() + ".zip";
-						const zipPath = Url.join(currentDir.url, zipName);
-						const shortPath =
-							currentDir.url.length > 40
-								? currentDir.url.substring(0, 37) + "..."
-								: currentDir.url;
-						loadingLoader.setMessage(`Saving ${zipName} to ${shortPath}`);
-						await fsOperation(currentDir.url).createFile(zipName, zipContent);
-						loadingLoader.destroy();
-						toast(strings.success);
-						isSelectionMode = !isSelectionMode;
-						toggleSelectionMode(isSelectionMode);
-						reload();
-					} catch (err) {
-						loadingLoader.destroy();
-						toast(strings.error);
-						console.error(err);
-					}
+					if (!(await exportZip(currentDir.url, [...selectedItems]))) break;
+					isSelectionMode = false;
+					toggleSelectionMode(false);
+					reload();
 					break;
 
 				case "delete": {
@@ -660,7 +413,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 						selectedItems.size === 1
 							? strings["delete entry"].replace(
 									"{name}",
-									Array.from(selectedItems)[0].split("/").pop(),
+									Url.basename(Array.from(selectedItems)[0]),
 								)
 							: strings["delete entries"].replace(
 									"{count}",
@@ -679,14 +432,14 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 					try {
 						for (const url of selectedItems) await deleteDirOrFile(url);
 						toast(strings.success);
-						reload();
 						isSelectionMode = false;
 						toggleSelectionMode(false);
 					} catch (err) {
-						loadingDialog.destroy();
 						helpers.error(err);
 					} finally {
 						loadingDialog.destroy();
+						// Also after an error: some of them may be gone.
+						reload();
 					}
 					break;
 				}
