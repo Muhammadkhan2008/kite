@@ -6,6 +6,7 @@ import Url from "utils/Url";
 export { toTerminalPath };
 
 const PROJECT_KEY = "kite.project";
+const FOLDER_EVENTS = ["add-folder", "remove-folder"];
 const listeners = new Set();
 let filesDir = null;
 
@@ -55,10 +56,14 @@ export function setProject(url) {
 	for (const listener of listeners) listener();
 }
 
-/** Calls `listener` whenever the user picks another project. */
+/** Calls `listener` when a project is picked and when a folder opens or closes. */
 export function onProjectChange(listener) {
 	listeners.add(listener);
-	return () => listeners.delete(listener);
+	globalThis.editorManager?.on(FOLDER_EVENTS, listener);
+	return () => {
+		listeners.delete(listener);
+		globalThis.editorManager?.off(FOLDER_EVENTS, listener);
+	};
 }
 
 /** The workspace for something the user started: asks when it was closed. */

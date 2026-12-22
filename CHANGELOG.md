@@ -20,6 +20,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A command Kite types into an open terminal arrives whole. Its first letter was lost when it came right behind Ctrl+C.
 - On phones whose graphics driver draws only half of each letter, the terminal draws its text another way.
 
+### Your chats stay (new)
+- **The conversation is back when you open Kite again**, also when Android ended the app in the middle of a task: Kite shows the finished steps and offers **Continue**. Undo of the agent's edits still works then.
+- The clock icon in the AI panel lists your last 50 chats. Open one to go on with it, or delete it. Chats are kept only on the phone.
+- The project under the message box is right after a restart and when a folder opens or closes. The Git panel looks again when the project changed while it was reading.
+
 ### The explorer and the editor follow the disk (new)
 - Files and folders that a terminal, an agent or Git adds, renames or removes show up by themselves.
 - An open file that changed on disk is updated in place and keeps the cursor. Unsaved work is never replaced: you choose.

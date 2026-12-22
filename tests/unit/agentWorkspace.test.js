@@ -8,8 +8,14 @@ vi.mock("lib/openFolder", () => ({ addedFolder }));
 const select = vi.hoisted(() => vi.fn());
 vi.mock("dialogs/select", () => ({ default: select }));
 
-const { askWorkspace, getWorkspace, resolvePath, setProject, toTerminalPath } =
-	await import("agent/workspace");
+const {
+	askWorkspace,
+	getWorkspace,
+	onProjectChange,
+	resolvePath,
+	setProject,
+	toTerminalPath,
+} = await import("agent/workspace");
 const workspace = { url: "file:///storage/emulated/0/proj" };
 
 describe("agent workspace", () => {
@@ -25,6 +31,26 @@ describe("agent workspace", () => {
 	it("refuses paths that leave the workspace", () => {
 		expect(() => resolvePath(workspace, "../secret")).toThrow(/escapes/);
 		expect(() => resolvePath(workspace, "a/../../x")).toThrow(/escapes/);
+	});
+
+	it("tells its listeners when a folder opens or closes, not only about a pick", () => {
+		const handlers = new Map();
+		globalThis.editorManager = {
+			on: (events, handler) => events.map((it) => handlers.set(it, handler)),
+			off: (events) => events.map((it) => handlers.delete(it)),
+		};
+		const listener = vi.fn();
+		const off = onProjectChange(listener);
+		handlers.get("add-folder")();
+		handlers.get("remove-folder")();
+		setProject("public");
+		expect(listener).toHaveBeenCalledTimes(3);
+		off();
+		setProject("public");
+		expect(handlers.size).toBe(0);
+		expect(listener).toHaveBeenCalledTimes(3);
+		delete globalThis.editorManager;
+		localStorage.clear();
 	});
 
 	it("never falls back to another open project when the chosen one closes", async () => {

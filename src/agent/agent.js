@@ -51,6 +51,8 @@ export default class Agent {
 	#grantEpoch = null;
 	/** Files the current task changed; a resume keeps adding to it. */
 	changes = new ChangeSet();
+	/** What every task of this conversation changed. */
+	changeSets = [];
 	/** What the user did to the agent's edits since its last turn. */
 	#notes = [];
 
@@ -69,11 +71,14 @@ export default class Agent {
 					privateFiles: onKiteCloud(),
 				});
 		const notes = this.#notes.splice(0).join("\n");
+		this.changes = new ChangeSet();
+		this.changeSets.push(this.changes);
 		this.messages.push({
 			role: "user",
 			content: [notes, prompt, context].filter(Boolean).join("\n\n"),
+			prompt,
+			changes: this.changes.id,
 		});
-		this.changes = new ChangeSet();
 		await this.#reviewed(workspace, events, signal);
 	}
 
@@ -129,7 +134,35 @@ export default class Agent {
 		this.project = null;
 		this.#grantEpoch = null;
 		this.changes = new ChangeSet();
+		this.changeSets = [];
 		this.#notes = [];
+	}
+
+	/** What restore() needs to go on later, also after Android ended Kite. */
+	get state() {
+		return {
+			messages: this.messages,
+			project: this.project,
+			notes: this.#notes,
+			changeSets: this.changeSets.filter(({ files }) => files.length),
+		};
+	}
+
+	/** Goes on with a saved conversation. "Always" has to be given again. */
+	restore({ messages, project, notes = [], changeSets = [] }) {
+		this.reset();
+		this.messages = withResults(messages);
+		this.project = project;
+		this.#notes = notes;
+		this.changeSets = changeSets.map(ChangeSet.from);
+		const task = this.messages.findLast((it) => it.changes)?.changes;
+		const changes = this.changeSets.find(({ id }) => id === task);
+		if (changes) {
+			this.changes = changes;
+		} else if (task) {
+			this.changes.id = task;
+			this.changeSets.push(this.changes);
+		}
 	}
 
 	async #workspace(events) {
@@ -339,6 +372,16 @@ function abortError() {
 
 function toolResult(call, content, isError) {
 	return { id: call.id, name: call.name, content: String(content), isError };
+}
+
+/** Kite was closed while these calls ran, so nobody knows how they ended. */
+function withResults(messages) {
+	const calls = messages.at(-1)?.toolCalls;
+	if (!calls?.length) return messages;
+	const text =
+		"Unknown: Kite was closed while this ran. Check what it did before you run it again.";
+	const results = calls.map((call) => toolResult(call, text, true));
+	return [...messages, { role: "tool", results }];
 }
 
 function systemPrompt(workspace) {

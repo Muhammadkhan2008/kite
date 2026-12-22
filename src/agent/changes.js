@@ -23,9 +23,21 @@ let counter = 0;
  * applied at once; undo restores the first "before".
  */
 export default class ChangeSet {
-	id = `changes-${++counter}`;
+	id = `changes-${Date.now().toString(36)}-${++counter}`;
 	/** @type {Map<string, FileChange>} */
 	#files = new Map();
+
+	/** A change set that toJSON() wrote. */
+	static from({ id, files }) {
+		const changes = new ChangeSet();
+		changes.id = id;
+		for (const file of files) changes.#files.set(file.url, { ...file });
+		return changes;
+	}
+
+	toJSON() {
+		return { id: this.id, files: [...this.#files.values()] };
+	}
 
 	/**
 	 * Notes what a file held before the agent touched it. Only the first

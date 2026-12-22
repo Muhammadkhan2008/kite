@@ -1,5 +1,5 @@
 // What survives when Android ends the app.
-const { closeAll, started } = require("../app.cjs");
+const { ask, closeAll, says, started } = require("../app.cjs");
 const { editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 
@@ -41,6 +41,46 @@ module.exports = [
 		},
 	},
 	{
+		id: "LIFE-4",
+		title: "The agent's chat and its Undo are back after a killed app",
+		seconds: 150,
+		async run(kite) {
+			const { js, sh, dir, provider, APP } = kite;
+			if (!provider.requests.length)
+				return { skipped: "no provider was set up" };
+			provider.play([
+				{
+					text: "I write the note. ",
+					tool: "write_file",
+					args: { path: "note.txt", content: "from the agent\n" },
+				},
+				{ text: "The note is written." },
+			]);
+			await ask(js, "Write a note");
+			await says(js, "The note is written.");
+			await kite.sleep(2500);
+			sh(`am force-stop ${APP}`);
+			await kite.sleep(1500);
+			sh(START);
+			await kite.connect();
+			await started(js);
+			await js("acode.exec('ai-chat'); return 1");
+			const text = await says(js, "The note is written.");
+			const shot = kite.shot("chat-after-kill");
+			if (!text.includes("Write a note"))
+				throw new Error(`the question is gone: ${text.slice(0, 120)}`);
+			const file = `${dir}/shop/note.txt`;
+			const written = sh(`cat ${file}`);
+			await js(
+				"$$('.ai-change-btn').filter((it) => it.innerText.trim() === 'Undo').at(-1).click(); await sleep(2000); return 1",
+			);
+			const left = sh(`ls ${dir}/shop`);
+			if (left.includes("note.txt"))
+				throw new Error(`Undo left the file: ${left}`);
+			return { chatKept: true, written, undone: true, shot };
+		},
+	},
+	{
 		id: "LIFE-2",
 		title: "The API key still works after the restart",
 		async run(kite) {
@@ -48,15 +88,8 @@ module.exports = [
 			if (!provider.requests.length)
 				return { skipped: "no provider was set up" };
 			provider.play([{ text: "Still here." }]);
-			await js(
-				`acode.exec("ai-chat");
-				const input = await until(() => $(".ai-input")?.offsetParent && $(".ai-input"));
-				input.value = "Hello";
-				input.dispatchEvent(new Event("input", { bubbles: true }));
-				$(".ai-send").click();
-				await until(() => $(".ai-messages").innerText.includes("Still here."), 40000);
-				return 1;`,
-			);
+			await ask(js, "Hello");
+			await says(js, "Still here.");
 			const signedIn = provider.requests.at(-1).key;
 			if (!signedIn) throw new Error("the request had no key");
 			return { requestHadTheKey: true };

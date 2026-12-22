@@ -1,0 +1,113 @@
+.ai-chats {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--secondary-color);
+  color: var(--primary-text-color);
+
+  &[hidden],
+  [hidden] {
+    display: none;
+  }
+
+  .ai-chats-head {
+    display: flex;
+    align-items: center;
+
+    h3 {
+      flex: 1;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+  }
+
+  .ai-chats-clear {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 12.5px;
+  }
+
+  input {
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+  }
+
+  .ai-chats-rows {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .ai-chats-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+
+    &.open {
+      background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+    }
+
+    button {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      padding: 10px 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+
+      .icon {
+        grid-row: span 2;
+        align-self: center;
+        font-size: 16px;
+      }
+    }
+
+    > .icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+    }
+  }
+
+  .ai-chats-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13.5px;
+  }
+
+  .ai-chats-when,
+  .ai-chats-note,
+  .ai-chats-empty {
+    margin: 0;
+    font-size: 12px;
+    color: var(--secondary-text-color);
+  }
+}

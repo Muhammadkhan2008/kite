@@ -1,5 +1,5 @@
 // The agent with an OpenAI-compatible provider, set up through the settings.
-const { answer, closeAll, openFolder } = require("../app.cjs");
+const { answer, ask, closeAll, openFolder } = require("../app.cjs");
 const KEY = "device-check-key-0123456789";
 const HOST = process.env.PROVIDER_HOST || "http://10.0.2.2:8791";
 
@@ -259,17 +259,5 @@ async function row(js, name) {
 		await sleep(900);
 		return 1;`,
 		name,
-	);
-}
-
-async function ask(js, text) {
-	await js(
-		`if (!$(".ai-input")?.offsetParent) { acode.exec("ai-chat"); await until(() => $(".ai-input")?.offsetParent); }
-		const input = $(".ai-input");
-		input.value = data;
-		input.dispatchEvent(new Event("input", { bubbles: true }));
-		$(".ai-send").click();
-		return 1;`,
-		text,
 	);
 }

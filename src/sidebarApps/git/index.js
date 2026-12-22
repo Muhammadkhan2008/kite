@@ -14,6 +14,7 @@ let $message;
 /** The last look at the repository; null before the first one. */
 let current = null;
 let loading = null;
+let again = false;
 
 export default [
 	"git", // icon
@@ -47,10 +48,20 @@ function refreshIfShown() {
 	if ($container.isConnected) refresh();
 }
 
-/** Reads the repository again; a call while one runs joins it. */
+/**
+ * Reads the repository again. A call while one runs reads once more after it,
+ * because the first one may have looked before the change.
+ */
 function refresh() {
-	loading ??= load().finally(() => {
+	if (loading) {
+		again = true;
+		return loading;
+	}
+	loading = load().finally(() => {
 		loading = null;
+		if (!again) return;
+		again = false;
+		return refresh();
 	});
 	return loading;
 }

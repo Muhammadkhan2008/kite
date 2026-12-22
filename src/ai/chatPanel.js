@@ -16,6 +16,7 @@ import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
 import withFile, { sendable } from "./fileContext";
 import ollama, { isLocal } from "./ollama";
+import savedChats from "./savedChats";
 import Timeline from "./timeline";
 
 export const AI_SIDEBAR_ID = "ai-assistant";
@@ -54,9 +55,28 @@ const timelines = { agent: new Timeline(), ask: new Timeline() };
 let timeline = timelines.agent;
 /** @type {import("./client").ChatMessage[]} */
 const askHistory = [];
+const saved = savedChats({
+	agent,
+	askHistory,
+	timelines,
+	isBusy() {
+		if (controller) toast("Stop the running task first");
+		return !!controller;
+	},
+	onShow: (id) => setMode(id),
+	onEmpty: refreshEmpty,
+	onContinue: () => resume(timelines.agent),
+	onQuestion(text) {
+		ui.input.value ||= text;
+	},
+});
+/** Ends when the chats from before the restart are back. */
+let restored = Promise.resolve();
 let mode = localStorage.getItem("ai.panel.mode") === "ask" ? "ask" : "agent";
 /** @type {AbortController|null} */
 let controller = null;
+/** The running request; it settles once its last step has ended. */
+let running = Promise.resolve();
 let pending = null;
 /** @type {ReturnType<typeof createComposer>} */
 let composer;
@@ -111,6 +131,11 @@ function initPanel(container) {
 		<div className="ai-header">
 			{ui.modes}
 			<span className="spacer"></span>
+			<span
+				className="icon historyrestore"
+				title="Chats"
+				onclick={saved.list.toggle}
+			></span>
 			<span className="icon add" title="New task" onclick={clearChat}></span>
 			<span
 				className="icon settings"
@@ -122,9 +147,11 @@ function initPanel(container) {
 		timelines.agent.$el,
 		timelines.ask.$el,
 		composer.$el,
+		saved.list.$el,
 	);
 
 	setMode(mode);
+	restored = saved.restore();
 	// The welcome screen offers Kite Cloud or a key: keep it current.
 	const offConfig = aiConfig.onChange(refreshEmpty);
 	const offCloud = cloud.onChange(refreshEmpty);
@@ -222,6 +249,7 @@ function renderEmpty() {
 }
 
 async function send() {
+	await restored;
 	const text = ui.input.value.trim();
 	if (!text || controller) return;
 	if (!aiConfig.isReady()) {
@@ -250,8 +278,13 @@ async function send() {
  * stopped, its finished steps stay in the conversation and Retry/Resume
  * continues from there instead of starting over.
  */
-async function execute(tl, agentMode, task) {
+function execute(tl, agentMode, task) {
 	controller = new AbortController();
+	running = attempt(tl, agentMode, task);
+	return running;
+}
+
+async function attempt(tl, agentMode, task) {
 	composer.setBusy(true);
 	try {
 		await startOfflineModel(tl);
@@ -263,6 +296,7 @@ async function execute(tl, agentMode, task) {
 		controller = null;
 		tl.hideThinking();
 		composer.setBusy(false);
+		void saved.chats[agentMode ? "agent" : "ask"].flush();
 	}
 }
 
@@ -324,7 +358,7 @@ function resume(tl) {
 	if (controller) return;
 	tl.notice("Continuing from the last finished step…", false);
 	return execute(tl, true, (signal) =>
-		agent.resume(agentEvents(tl, signal, agent), signal),
+		agent.resume(agentEvents(tl, signal, agent, saved.chats.agent), signal),
 	);
 }
 
@@ -406,11 +440,13 @@ async function changeModel() {
 }
 
 function runAgent(timeline, text, signal) {
-	return agent.run(text, agentEvents(timeline, signal, agent), signal);
+	const events = agentEvents(timeline, signal, agent, saved.chats.agent);
+	return agent.run(text, events, signal);
 }
 
 async function runAsk(timeline, text, signal) {
-	askHistory.push({ role: "user", content: withFile(text) });
+	askHistory.push({ role: "user", content: withFile(text), prompt: text });
+	saved.chats.ask.save();
 	timeline.showThinking(aiConfig.activeProvider()?.name);
 	let $reply = null;
 	try {
@@ -442,11 +478,12 @@ async function runAsk(timeline, text, signal) {
 	}
 }
 
-function clearChat() {
-	controller?.abort();
-	if (mode === "agent") agent.reset();
-	else askHistory.length = 0;
-	renderEmpty();
+async function clearChat() {
+	const ended = mode;
+	requestStop();
+	// Its last step still belongs to the old chat.
+	await running;
+	saved.close(ended);
 }
 
 async function openCloud() {

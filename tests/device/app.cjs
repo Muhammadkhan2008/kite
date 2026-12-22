@@ -6,6 +6,8 @@ module.exports = {
 	dismiss,
 	answer,
 	find,
+	ask,
+	says,
 	scene,
 };
 
@@ -78,6 +80,28 @@ async function find(js, name) {
 		await sleep(1500);
 		return $$("#hints li").filter((it) => it.offsetParent).map((it) => it.innerText.replace(/\\n+/g, " | "));`,
 		name,
+	);
+}
+
+/** Gives the agent a task, as the user would. */
+async function ask(js, text) {
+	await js(
+		`if (!$(".ai-input")?.offsetParent) { acode.exec("ai-chat"); await until(() => $(".ai-input")?.offsetParent); }
+		const input = $(".ai-input");
+		input.value = data;
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		$(".ai-send").click();
+		return 1;`,
+		text,
+	);
+}
+
+/** Waits for this text in the agent's chat; gives back the whole chat. */
+async function says(js, text, limit = 60000) {
+	return js(
+		`return await until(() => { const chat = $(".ai-messages").innerText; return chat.includes(data) && chat; }, ${limit});`,
+		text,
+		limit / 1000 + 10,
 	);
 }
 

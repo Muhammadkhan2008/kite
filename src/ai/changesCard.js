@@ -13,9 +13,15 @@ const MAX_DIFF_LINES = 400;
  * @param {object} workspace
  * @param {(text: string) => void} tellAgent passes what the user did to the
  * agent's next turn
+ * @param {() => void} [onDecided] after Keep or Undo
  * @returns {HTMLElement}
  */
-export default function changesCard(changes, workspace, tellAgent) {
+export default function changesCard(
+	changes,
+	workspace,
+	tellAgent,
+	onDecided = () => {},
+) {
 	const io = undoIo(workspace);
 	const $files = <div className="ai-changes-files"></div>;
 	const $head = <div className="ai-changes-head"></div>;
@@ -121,12 +127,17 @@ export default function changesCard(changes, workspace, tellAgent) {
 
 	function keepOne(file) {
 		changes.keep(file.url);
+		decided();
+	}
+
+	function decided() {
 		render();
+		onDecided();
 	}
 
 	function keepAll() {
 		for (const file of changes.pending) changes.keep(file.url);
-		render();
+		decided();
 	}
 
 	async function undoOne(file, force = false) {
@@ -144,7 +155,7 @@ export default function changesCard(changes, workspace, tellAgent) {
 		} catch (error) {
 			toast(`Undo failed: ${error?.message || error}`);
 		}
-		render();
+		decided();
 	}
 
 	async function undoAll() {
@@ -174,7 +185,7 @@ export default function changesCard(changes, workspace, tellAgent) {
 			}
 		}
 		for (const file of undone) tellAgent(undoneText(file));
-		render();
+		decided();
 	}
 }
 

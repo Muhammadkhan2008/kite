@@ -9,20 +9,26 @@ import aiConfig from "./config";
  * @param {AbortSignal} signal
  * @param {{note: (text: string) => void}} [agent] hears what the user did
  * with its edits
+ * @param {{save: () => void, close: () => void}} [chat] keeps the conversation
  */
-export function agentEvents(timeline, signal, agent) {
+export function agentEvents(timeline, signal, agent, chat) {
 	const cards = new Map();
 	return {
-		onStep: () => timeline.showThinking(aiConfig.activeProvider()?.name),
+		onStep() {
+			chat?.save();
+			timeline.showThinking(aiConfig.activeProvider()?.name);
+		},
 		onText(reply) {
 			timeline.hideThinking();
 			timeline.assistant(reply);
 		},
 		onToolStart(call, tool) {
+			chat?.save();
 			timeline.hideThinking();
 			cards.set(call.id, timeline.toolCard(call, tool));
 		},
 		onToolEnd(call, result) {
+			chat?.save();
 			const $card = cards.get(call.id) || timeline.toolCard(call, null);
 			timeline.finishToolCard($card, result);
 		},
@@ -48,10 +54,16 @@ export function agentEvents(timeline, signal, agent) {
 			// A resumed task updates its card instead of adding a second one.
 			timeline.$el.querySelector(`[data-changes="${changes.id}"]`)?.remove();
 			timeline.custom(
-				changesCard(changes, workspace, (text) => agent?.note(text)),
+				changesCard(
+					changes,
+					workspace,
+					(text) => agent?.note(text),
+					() => chat?.save(),
+				),
 			);
 		},
 		onProjectChange(workspace) {
+			chat?.close();
 			timeline.notice(
 				`Project is now "${workspace.name}". Started a new conversation and cleared "Always" approvals.`,
 				false,

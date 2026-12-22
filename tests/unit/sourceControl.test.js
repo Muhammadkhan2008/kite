@@ -145,6 +145,15 @@ describe("the source control panel", () => {
 		);
 	});
 
+	it("looks again when the project changed while it was reading", async () => {
+		const reading = refresh();
+		phone.closedProject = "old";
+		refresh();
+		await reading;
+		expect($panel.textContent).toContain('The project "old" is closed.');
+		phone.closedProject = "";
+	});
+
 	it("creates a repository, stages, asks who you are and commits", async () => {
 		write("index.html", "<h1>hi</h1>\n");
 		write("notes.txt", "later\n");
