@@ -4,6 +4,8 @@ const SAVE_AFTER = 1500;
 const MAX_TITLE = 80;
 /** Room for the texts that Undo puts back. */
 const MAX_UNDO = 4 * 1024 * 1024;
+/** Letters of pictures kept with a chat, so saving stays quick. */
+const MAX_PICTURES = 4 * 1024 * 1024;
 
 /**
  * The chat on screen in one mode. It is saved while it grows, because
@@ -54,6 +56,7 @@ export default class OpenChat {
 		try {
 			await chats.save({
 				...state,
+				messages: withNewestPictures(state.messages),
 				changeSets: withinLimit(state.changeSets),
 				id: this.id,
 				mode: this.#mode,
@@ -84,6 +87,21 @@ function newId() {
 function titleOf(messages) {
 	const { prompt, content } = messages[0];
 	return (prompt ?? content).trim().split("\n")[0].slice(0, MAX_TITLE);
+}
+
+/** Older pictures are only for looking at: the model saw them already. */
+function withNewestPictures(messages) {
+	let size = 0;
+	return [...messages]
+		.reverse()
+		.map((message) => {
+			if (!message.images) return message;
+			size += message.images.join("").length;
+			if (size <= MAX_PICTURES) return message;
+			const { images, ...rest } = message;
+			return rest;
+		})
+		.reverse();
 }
 
 /** The newest change sets that fit; Undo of older ones ends with Kite. */

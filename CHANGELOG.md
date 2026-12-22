@@ -21,6 +21,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A command Kite types into an open terminal arrives whole. Its first letter was lost when it came right behind Ctrl+C.
 - On phones whose graphics driver draws only half of each letter, the terminal draws its text another way.
 
+### Show the agent a picture (new)
+- The picture button in the message box adds up to three pictures: a design to build, or a screenshot of an error. Paste works too. It is in the agent, in Ask and on the start page.
+- Kite makes them smaller first and sends only the newest ones again, so a long task does not cost more with every step.
+- A model that cannot see pictures is told so and still answers; Kite says which kind of model to pick.
+
 ### Your chats stay (new)
 - **The conversation is back when you open Kite again**, also when Android ended the app in the middle of a task: Kite shows the finished steps and offers **Continue**. Undo of the agent's edits still works then.
 - The clock icon in the AI panel lists your last 50 chats. Open one to go on with it, or delete it. Chats are kept only on the phone.
@@ -38,6 +43,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Find file and Search in files know files that a terminal or an agent just made, also in folders you never opened.
 - A file that is read while a program still writes it is read again. On Android 11 it could stay empty in the editor, because older phones tell a file's time only in whole seconds.
 - **A full phone no longer costs you a file.** When there is no room to save, the file on disk keeps its old content, your text stays open, and Kite says that space is missing.
+- **Replace in all files works on the files as they are now.** With "Use index" on, it used the text from the last time Kite looked, so lines that a program had added since then were lost.
+- **Files in an older encoding stay whole.** The agent turned letters such as é into � when it edited them. With the encoding on "auto", Urdu, Hindi or Arabic files could open as unreadable signs.
 - Opening a Python or TypeScript file before the terminal is set up shows a short note once, not an error to click away.
 - **Android 13 and newer: folders in the phone's storage open in the explorer again.** "All files access" was not looked at, so the folder stayed empty with "An error occurred". When access is missing, Kite now says which switch to turn on.
 - **Internal storage is in the file browser on Android 11 and newer** and opens with one tap, without Android's folder picker. SD cards too. Without "All files access", a tap asks for it.

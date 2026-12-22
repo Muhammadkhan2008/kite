@@ -18,7 +18,8 @@ import replay from "./replay";
  * @param {(mode: string) => void} panel.onShow
  * @param {() => void} panel.onEmpty
  * @param {() => void} panel.onContinue
- * @param {(text: string) => void} panel.onQuestion one that got no answer
+ * @param {(text: string, images?: string[]) => void} panel.onQuestion one that
+ * got no answer
  */
 export default function savedChats(panel) {
 	const { agent, askHistory, timelines } = panel;
@@ -81,7 +82,10 @@ export default function savedChats(panel) {
 
 	function showAsk(messages) {
 		const history = [...messages];
-		if (history.at(-1).role === "user") panel.onQuestion(history.pop().prompt);
+		if (history.at(-1).role === "user") {
+			const { prompt, images } = history.pop();
+			panel.onQuestion(prompt, images);
+		}
 		askHistory.splice(0, askHistory.length, ...history);
 		replay(timelines.ask, history);
 	}

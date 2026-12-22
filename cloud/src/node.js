@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 
-const MAX_BODY = 2 * 1024 * 1024;
+const MAX_BODY = 3 * 1024 * 1024;
 
 /**
  * Serves a fetch-style handler with Node's http server.

@@ -1,3 +1,4 @@
+import { contentOf } from "./pictures";
 import { parseArgs } from "./toolCalls";
 
 /** Anthropic's Messages API: Claude, and servers made for Claude Code. */
@@ -108,7 +109,15 @@ function remember(body) {
 function toAnthropic(messages) {
 	return messages.map((message) => {
 		if (message.role === "user") {
-			return { role: "user", content: message.content };
+			const content = contentOf(
+				message,
+				(text) => ({ type: "text", text }),
+				(_, media_type, data) => ({
+					type: "image",
+					source: { type: "base64", media_type, data },
+				}),
+			);
+			return { role: "user", content };
 		}
 		if (message.role === "assistant") {
 			const content = [];

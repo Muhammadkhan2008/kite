@@ -47,8 +47,14 @@ export default class Timeline {
 		return !this.$el.children.length || !!this.$el.querySelector(".ai-empty");
 	}
 
-	userBubble(text) {
-		return this.#append(<div className="ai-message user">{text}</div>);
+	/**
+	 * @param {string} text
+	 * @param {string[]} [images] data URLs
+	 */
+	userBubble(text, images = []) {
+		const $bubble = <div className="ai-message user">{text}</div>;
+		$bubble.append(...images.map((url) => <img src={url} alt="Attached" />));
+		return this.#append($bubble);
 	}
 
 	assistant(text = "") {

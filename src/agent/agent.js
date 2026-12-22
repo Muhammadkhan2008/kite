@@ -61,8 +61,9 @@ export default class Agent {
 	 * @param {string} prompt
 	 * @param {AgentEvents} events
 	 * @param {AbortSignal} signal
+	 * @param {string[]} [images] pictures for the model, as data URLs
 	 */
-	async run(prompt, events, signal) {
+	async run(prompt, events, signal, images = []) {
 		const workspace = await this.#workspace(events);
 		// The first message of a conversation carries a look at the project.
 		const context = this.messages.length
@@ -78,6 +79,7 @@ export default class Agent {
 			content: [notes, prompt, context].filter(Boolean).join("\n\n"),
 			prompt,
 			changes: this.changes.id,
+			...(images.length && { images }),
 		});
 		await this.#reviewed(workspace, events, signal);
 	}

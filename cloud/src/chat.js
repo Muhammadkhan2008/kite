@@ -8,7 +8,8 @@
 import inflight from "./inflight.js";
 import { count, planOf } from "./settings.js";
 
-const MAX_BODY = 1024 * 1024;
+/** Room for a long conversation and three pictures. */
+const MAX_BODY = 3 * 1024 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
 const CANCELLED = 499;
 /**
@@ -188,8 +189,10 @@ function allowed(body) {
 	return rest;
 }
 
+/** A picture counts about 1600 tokens; its data is not read as text. */
 function estimate(value) {
-	return Math.ceil(JSON.stringify(value ?? "").length / 4);
+	const text = JSON.stringify(value ?? "");
+	return Math.ceil(text.replace(/data:image\/[^"]+/g, "x".repeat(6400)).length / 4);
 }
 
 function refuse(status, code, message, extra = {}) {

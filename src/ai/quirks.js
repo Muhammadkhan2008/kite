@@ -26,6 +26,7 @@ const NO =
  * @property {boolean} [stream] it only answers as a stream
  * @property {boolean} [noSystem] no system message: put it in the first one
  * @property {boolean} [textTools] no tool calling: tools are described in text
+ * @property {boolean} [noPictures] the model cannot see pictures
  * @property {boolean} [noNull] message content may not be null or empty
  * @property {boolean} [fullSchemas] tools without arguments need one anyway
  * @property {boolean} [shortIds] tool call ids of nine letters and digits
@@ -37,8 +38,9 @@ const NO =
  * @param {import("./providers").AiProvider} provider
  * @param {string} base
  * @param {string} model
+ * @param {boolean} [pictures] pictures are sent with this request
  */
-export default function learner(provider, base, model) {
+export default function learner(provider, base, model, pictures = false) {
 	let quirks = {
 		...(!provider.cloud && loadQuirks(base, model)),
 		...limits.get(`${base}|${model}`),
@@ -61,6 +63,7 @@ export default function learner(provider, base, model) {
 				format: provider.format,
 				open: !!provider.editableUrl,
 				cloud: !!provider.cloud,
+				pictures,
 			});
 			const id = JSON.stringify(next);
 			if (!next || seen.has(id)) return false;
@@ -74,7 +77,10 @@ export default function learner(provider, base, model) {
 		/** The request worked: remember how. */
 		keep() {
 			const { room, squeeze, context, ...lasting } = quirks;
-			if (context) limits.set(`${base}|${model}`, { context });
+			const { noPictures } = lasting;
+			if (context || noPictures) {
+				limits.set(`${base}|${model}`, { context, noPictures });
+			}
 			if (!provider.cloud) saveQuirks(base, model, lasting);
 		},
 	};
@@ -104,7 +110,7 @@ export function forgetQuirks() {
  * What to change before asking again, or null when the failure is final.
  * @param {ReturnType<typeof import("./failure").readFailure>} failure
  * @param {Quirks} quirks what was used for the refused request
- * @param {{base: string, model: string, format: string, open: boolean, cloud?: boolean}} context
+ * @param {{base: string, model: string, format: string, open: boolean, cloud?: boolean, pictures?: boolean}} context
  *   open: any server may be behind the address, so other routes are tried;
  *   cloud: Kite's server already speaks the provider's way
  * @returns {Quirks|null}
@@ -116,7 +122,11 @@ export function learn(failure, quirks, context) {
 	const waits = status === 429 && !/too large/i.test(message);
 	const limit = waits ? null : learnLimit(message, quirks);
 	if (limit) return { ...quirks, ...limit };
-	if (status === 429 || context.cloud) return null;
+	if (status === 429) return null;
+	if (context.pictures && isBlind(message) && !quirks.noPictures) {
+		return { ...quirks, noPictures: true };
+	}
+	if (context.cloud) return null;
 	// The gateway in front gave up on a long silence; a stream never has one.
 	if ([504, 524].includes(status) && !quirks.stream) {
 		return { ...quirks, stream: true };
@@ -126,6 +136,16 @@ export function learn(failure, quirks, context) {
 		if (change) return { ...quirks, ...change };
 	}
 	return context.format === "openai" ? route(failure, quirks, context) : null;
+}
+
+/** The model refuses pictures as such, not this one for its size or data. */
+function isBlind(message) {
+	if (/too (large|big)|exceed|process|base64|corrupt|decod/i.test(message)) {
+		return false;
+	}
+	return /image|picture|vision|multi-?modal|modalit|content\b[^.]{0,60}\bstring/i.test(
+		message,
+	);
 }
 
 function cache(message, quirks) {

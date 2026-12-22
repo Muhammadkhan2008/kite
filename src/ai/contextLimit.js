@@ -4,6 +4,8 @@ import shorten, { MOST_SHORT } from "./shorten";
 const LEAST_ANSWER = 512;
 /** Letters in a token of code, a little low to be on the safe side. */
 const LETTERS = 3;
+/** What a picture costs, about; its data is not read as text. */
+const PICTURE_TOKENS = 1600;
 
 const TOO_LONG =
 	/context.{0,4}(length|window|size|limit)|(prompt|input|request|messages?)\b[^.]{0,50}\btoo (long|large)|reduce (the length|your (message|prompt|input))|(prompt length|token limit|input token count)|`?inputs`? tokens \+/i;
@@ -89,7 +91,12 @@ export function fit({ messages, fixed, maxTokens, quirks }) {
 }
 
 function tokensIn(messages) {
-	return JSON.stringify(messages).length / LETTERS;
+	let pictures = 0;
+	const text = JSON.stringify(messages, (key, value) => {
+		if (key !== "images") return value;
+		pictures += value?.length || 0;
+	});
+	return text.length / LETTERS + pictures * PICTURE_TOKENS;
 }
 
 function firstNumber(patterns, text) {

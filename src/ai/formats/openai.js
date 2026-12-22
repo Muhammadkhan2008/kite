@@ -1,4 +1,5 @@
 import brand from "lib/brand";
+import { contentOf } from "./pictures";
 import { newCallId, parseArgs } from "./toolCalls";
 
 /** Chat Completions: OpenAI and nearly every other provider. */
@@ -140,7 +141,12 @@ function toOpenAi(messages, quirks, source) {
 	const id = (value) => (quirks.shortIds ? newCallId(value) : value);
 	for (const message of messages) {
 		if (message.role === "user") {
-			out.push({ role: "user", content: message.content });
+			const content = contentOf(
+				message,
+				(text) => ({ type: "text", text }),
+				(url) => ({ type: "image_url", image_url: { url } }),
+			);
+			out.push({ role: "user", content });
 		} else if (message.role === "assistant") {
 			const blank = quirks.noNull ? " " : null;
 			const entry = { role: "assistant", content: message.content || blank };

@@ -19,7 +19,7 @@ export default function replay(timeline, messages, changesOf = () => null) {
 		} else if (!message.auto) {
 			addChanges();
 			task = message.changes;
-			timeline.userBubble(message.prompt ?? message.content);
+			timeline.userBubble(message.prompt ?? message.content, message.images);
 		}
 	}
 	addChanges();

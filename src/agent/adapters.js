@@ -4,6 +4,7 @@ import aiConfig from "ai/config";
 import { isTooLong } from "ai/contextLimit";
 import { hiddenFailure, readFailure, refusesApp } from "ai/failure";
 import { buildRequest, readBody, readReply } from "ai/formats";
+import { hasPictures } from "ai/formats/pictures";
 import { readCalls } from "ai/formats/textTools";
 import { tidyCalls } from "ai/formats/toolCalls";
 import providerFetch, { READ_TIMEOUT } from "ai/providerFetch";
@@ -19,7 +20,7 @@ const LONG_TRY = 60_000;
 
 /**
  * Provider-neutral conversation used by the agent:
- * - {role: "user", content}
+ * - {role: "user", content, images?: string[]} pictures as data URLs
  * - {role: "assistant", content, toolCalls: [{id, name, args}]}
  * - {role: "tool", results: [{id, name, content, isError}]}
  * @typedef {object} AgentMessage
@@ -76,7 +77,7 @@ async function attempts({
 	const model = aiConfig.activeModel();
 	const baseUrl = aiConfig.activeBaseUrl();
 	const { temperature } = aiConfig.value;
-	const server = learner(provider, baseUrl, model);
+	const server = learner(provider, baseUrl, model, hasPictures(messages));
 	let { maxTokens } = aiConfig.value;
 	let fixedTokens = false;
 	let waitedForLimit = false;

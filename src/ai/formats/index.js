@@ -2,6 +2,7 @@ import { fit } from "../contextLimit";
 import anthropic from "./anthropic";
 import gemini from "./gemini";
 import openai from "./openai";
+import { choosePictures } from "./pictures";
 import responses from "./responses";
 import readEvents from "./sse";
 import { describeTools, readCalls, toText } from "./textTools";
@@ -38,7 +39,7 @@ export function buildRequest({
 	const text = inText ? [system, describeTools(tools)].join("\n\n") : system;
 	const specs = inText ? [] : tools.map((tool) => withArgument(tool, quirks));
 	const fitted = fit({
-		messages,
+		messages: choosePictures(messages, quirks),
 		fixed: `${text}${JSON.stringify(specs)}`,
 		maxTokens: Math.min(
 			settings.maxTokens,
@@ -114,6 +115,7 @@ function takeTurns(messages, quirks) {
 			out[out.length - 1] = {
 				...last,
 				content: `${last.content}\n\n${message.content}`,
+				images: [...(last.images || []), ...(message.images || [])],
 			};
 		} else {
 			if (quirks.alternate && last.role === "tool") {

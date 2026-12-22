@@ -33,8 +33,9 @@ export default function withFile(question) {
  */
 export function sendable(messages) {
 	const { cloud } = aiConfig.activeProvider();
-	return messages.map(({ role, content }) => ({
+	return messages.map(({ role, content, images }) => ({
 		role,
+		images,
 		content:
 			cloud && isSecretPath(PART.exec(content)?.[1])
 				? content.replace(PART, "")

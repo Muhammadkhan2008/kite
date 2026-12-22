@@ -298,7 +298,36 @@ describe("chats that stay on the phone", () => {
 		kite = await start();
 		expect(kite.text("ask")).toBe("Why?Because.");
 		expect(kite.askHistory).toHaveLength(2);
-		expect(kite.calls.question).toHaveBeenCalledWith("How?");
+		expect(kite.calls.question).toHaveBeenCalledWith("How?", undefined);
+	});
+
+	it("keeps the pictures of a chat, the newest ones when there are many", async () => {
+		const picture = (letter) =>
+			`data:image/jpeg;base64,${letter.repeat(1_500_000)}`;
+		let kite = await start();
+		for (const letter of ["A", "B", "C"]) {
+			const images = [picture(letter)];
+			kite.askHistory.push(
+				{ role: "user", content: letter, prompt: letter, images },
+				{ role: "assistant", content: "Seen." },
+			);
+		}
+		kite.askHistory.push({
+			role: "user",
+			content: "And now?",
+			prompt: "And now?",
+			images: ["data:image/jpeg;base64,DDDD"],
+		});
+		await kite.saved.chats.ask.flush();
+		expect(kite.askHistory[0].images).toHaveLength(1);
+		kite = await start();
+		expect(kite.askHistory.map(({ images }) => images?.length || 0)).toEqual([
+			0, 0, 1, 0, 1, 0,
+		]);
+		expect(document.querySelectorAll(".ai-message.user img")).toHaveLength(2);
+		expect(kite.calls.question).toHaveBeenCalledWith("And now?", [
+			"data:image/jpeg;base64,DDDD",
+		]);
 	});
 
 	it("keeps the newest fifty, and finds them again when the list is broken", async () => {

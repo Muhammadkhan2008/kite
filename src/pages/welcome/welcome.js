@@ -73,7 +73,7 @@ function createWelcomeContent() {
 		rows: 3,
 		placeholder: "Describe an app, a fix or a feature…",
 		onSubmit: (text) => {
-			if (startAgent(text)) composer.clear();
+			if (startAgent(text, composer.pictures)) composer.clear();
 		},
 	});
 
@@ -221,12 +221,12 @@ function createWelcomeContent() {
 	);
 }
 
-function startAgent(task) {
+function startAgent(task, pictures) {
 	if (!aiConfig.isReady()) {
 		acode.exec("open", "ai-settings");
 		return false;
 	}
-	openAgent(task);
+	openAgent(task, pictures);
 	return true;
 }
 

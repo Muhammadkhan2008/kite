@@ -66,8 +66,10 @@ const saved = savedChats({
 	onShow: (id) => setMode(id),
 	onEmpty: refreshEmpty,
 	onContinue: () => resume(timelines.agent),
-	onQuestion(text) {
-		ui.input.value ||= text;
+	onQuestion(text, images = []) {
+		if (ui.input.value) return;
+		ui.input.value = text;
+		composer.addPictures(images);
 	},
 });
 /** Ends when the chats from before the restart are back. */
@@ -95,24 +97,31 @@ export default [
 /**
  * Opens the panel and optionally sends a prompt.
  * @param {string} [prompt]
- * @param {{send?: boolean, mode?: "agent"|"ask"}} [options]
+ * @param {{send?: boolean, mode?: "agent"|"ask", images?: string[]}} [options]
  */
 export async function openChat(prompt, options = {}) {
 	const { default: sidebarApps } = await import("sidebarApps");
-	pending = { prompt, send: options.send !== false, mode: options.mode };
+	pending = { prompt, ...options };
 	sidebarApps.open(AI_SIDEBAR_ID);
 	flushPending();
 }
 
-/** Opens the panel in agent mode and starts the task. */
-export function openAgent(prompt) {
-	return openChat(prompt, { mode: "agent" });
+/**
+ * Opens the panel in agent mode and starts the task.
+ * @param {string} prompt
+ * @param {string[]} [images] data URLs
+ */
+export function openAgent(prompt, images) {
+	return openChat(prompt, { mode: "agent", images });
 }
 
 function initPanel(container) {
 	container.classList.add("ai-chat");
 	composer = createComposer({
-		onSubmit: send,
+		onSubmit: (text) => {
+			ui.input.value = text;
+			send();
+		},
 		onStop: requestStop,
 	});
 	ui.input = composer.$input;
@@ -177,7 +186,12 @@ function refreshEmpty() {
 
 function flushPending() {
 	if (!pending || !ui.input) return;
-	const { prompt, send: shouldSend, mode: requestedMode } = pending;
+	const {
+		prompt,
+		send: shouldSend = true,
+		mode: requestedMode,
+		images = [],
+	} = pending;
 	pending = null;
 	if (requestedMode && requestedMode !== mode) setMode(requestedMode);
 	if (!prompt) {
@@ -185,6 +199,7 @@ function flushPending() {
 		return;
 	}
 	ui.input.value = prompt;
+	composer.addPictures(images);
 	if (shouldSend) send();
 	else ui.input.focus();
 }
@@ -263,13 +278,16 @@ async function send() {
 		return;
 	}
 	const tl = timeline;
+	const images = composer.pictures;
 	if (tl.isEmpty) tl.clear();
 	composer.clear();
-	tl.userBubble(text);
+	tl.userBubble(text, images);
 	if (mode === "agent") warnOtherProject(tl);
 	const agentMode = mode === "agent";
 	await execute(tl, agentMode, (signal) =>
-		agentMode ? runAgent(tl, text, signal) : runAsk(tl, text, signal),
+		agentMode
+			? runAgent(tl, text, signal, images)
+			: runAsk(tl, text, signal, images),
 	);
 }
 
@@ -439,13 +457,18 @@ async function changeModel() {
 	if (await pickModel()) composer.refresh();
 }
 
-function runAgent(timeline, text, signal) {
+function runAgent(timeline, text, signal, images) {
 	const events = agentEvents(timeline, signal, agent, saved.chats.agent);
-	return agent.run(text, events, signal);
+	return agent.run(text, events, signal, images);
 }
 
-async function runAsk(timeline, text, signal) {
-	askHistory.push({ role: "user", content: withFile(text), prompt: text });
+async function runAsk(timeline, text, signal, images) {
+	askHistory.push({
+		role: "user",
+		content: withFile(text),
+		prompt: text,
+		...(images.length && { images }),
+	});
 	saved.chats.ask.save();
 	timeline.showThinking(aiConfig.activeProvider()?.name);
 	let $reply = null;

@@ -1,3 +1,4 @@
+import { contentOf } from "./pictures";
 import { newCallId } from "./toolCalls";
 
 /** Google's own API. */
@@ -87,7 +88,15 @@ function spoken(parts) {
 function toGemini(messages, source) {
 	return messages.map((message) => {
 		if (message.role === "user") {
-			return { role: "user", parts: [{ text: message.content }] };
+			const parts = contentOf(
+				message,
+				(text) => ({ text }),
+				(_, mimeType, data) => ({ inlineData: { mimeType, data } }),
+			);
+			return {
+				role: "user",
+				parts: Array.isArray(parts) ? parts : [{ text: parts }],
+			};
 		}
 		if (message.role === "assistant") {
 			if (message.carry?.parts && message.source === source) {

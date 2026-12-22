@@ -168,6 +168,22 @@ describe.each(backends())("Kite Cloud limits, retries and failures on %s", (name
 		expect(await usage()).toMatchObject({ requests: 2, tokens: first });
 	});
 
+	it("takes pictures and counts them as pictures, not as text", async () => {
+		const bodies = [];
+		const { call, amy, usage } = await start((body) => {
+			bodies.push(body);
+			return ok(null);
+		});
+		const url = `data:image/jpeg;base64,${"A".repeat(1_500_000)}`;
+		const content = [{ type: "image_url", image_url: { url } }, { type: "text", text: "Build this" }];
+		const messages = [{ role: "user", content }];
+		expect((await call("POST", "/v1/chat/completions", { ...ask("fast"), messages }, amy)).status).toBe(200);
+		expect(bodies[0].messages).toEqual(messages);
+		const { tokens } = await usage();
+		expect(tokens).toBeGreaterThan(1600);
+		expect(tokens).toBeLessThan(2000);
+	});
+
 	it("does not leave usage behind when the account is deleted during an answer", async () => {
 		const { call, amy, store, sent } = await start(async () => {
 			await wait(60);

@@ -10,12 +10,13 @@ import { modelAwake } from "./cloudWake";
 import aiConfig from "./config";
 import { hiddenFailure, readFailure } from "./failure";
 import { buildRequest, readBody } from "./formats";
+import { hasPictures } from "./formats/pictures";
 import { readLine } from "./formats/sse";
 import providerFetch from "./providerFetch";
 import learner from "./quirks";
 
 /**
- * @typedef {{role: "user"|"assistant"|"system", content: string}} ChatMessage
+ * @typedef {{role: "user"|"assistant"|"system", content: string, images?: string[]}} ChatMessage
  */
 
 /**
@@ -51,7 +52,7 @@ async function request({ messages, signal, provider, extra }) {
 	const model = aiConfig.activeModel();
 	const baseUrl = aiConfig.activeBaseUrl();
 	const { systemPrompt, temperature } = aiConfig.value;
-	const server = learner(provider, baseUrl, model);
+	const server = learner(provider, baseUrl, model, hasPictures(messages));
 	let { maxTokens } = aiConfig.value;
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const { url, headers, body, format } = buildRequest({

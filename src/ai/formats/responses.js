@@ -1,3 +1,4 @@
+import { contentOf } from "./pictures";
 import { parseArgs } from "./toolCalls";
 
 /** OpenAI's Responses API: Codex models and servers made for Codex. */
@@ -84,7 +85,12 @@ function toItems(messages) {
 	const items = [];
 	for (const message of messages) {
 		if (message.role === "user") {
-			items.push({ role: "user", content: message.content });
+			const content = contentOf(
+				message,
+				(text) => ({ type: "input_text", text }),
+				(image_url) => ({ type: "input_image", image_url }),
+			);
+			items.push({ role: "user", content });
 		} else if (message.role === "assistant") {
 			if (message.content) {
 				items.push({ role: "assistant", content: message.content });

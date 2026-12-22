@@ -8,6 +8,7 @@ import {
 import toast from "components/toast";
 import cloud from "./cloud";
 import aiConfig from "./config";
+import pictureTray from "./pictureTray";
 
 export const PERMISSIONS = {
 	ask: "Ask first",
@@ -20,6 +21,7 @@ export const PERMISSIONS = {
  * textarea with workspace and permission chips, a send/stop button and the
  * active model underneath.
  * @param {{placeholder?: string, rows?: number, onSubmit: (text: string) => void, onStop?: () => void}} options
+ *   onSubmit: `pictures` of the composer go with the text
  */
 export default function createComposer({
 	placeholder = "",
@@ -28,12 +30,14 @@ export default function createComposer({
 	onStop,
 }) {
 	let busy = false;
+	const tray = pictureTray();
 	const $input = (
 		<textarea
 			className="ai-input"
 			rows={String(rows)}
 			placeholder={placeholder}
 			oninput={autoGrow}
+			onpaste={tray.onpaste}
 			onkeydown={(event) => {
 				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
 					event.preventDefault();
@@ -83,6 +87,7 @@ export default function createComposer({
 	const $el = (
 		<div className="ai-composer">
 			<div className="ai-box">
+				{tray.$el}
 				{$input}
 				<div className="ai-toolbar">
 					<span
@@ -98,6 +103,7 @@ export default function createComposer({
 					</span>
 					{$permission}
 					<span className="spacer"></span>
+					{tray.$button}
 					{$send}
 				</div>
 			</div>
@@ -114,6 +120,10 @@ export default function createComposer({
 		$el,
 		$input,
 		refresh,
+		get pictures() {
+			return tray.list;
+		},
+		addPictures: tray.add,
 		dispose() {
 			unsubscribe();
 			unsubscribeCloud();
@@ -131,13 +141,14 @@ export default function createComposer({
 		},
 		clear() {
 			$input.value = "";
+			tray.clear();
 			autoGrow.call($input);
 		},
 	};
 
 	function submit() {
 		const text = $input.value.trim();
-		if (text) onSubmit(text);
+		if (text || tray.list.length) onSubmit(text || "Look at this picture.");
 	}
 
 	async function refresh() {
