@@ -78,7 +78,8 @@ export default function palette(
 	const $palette = <div id="palette">{$input}</div>;
 
 	// Create a palette with input and hints
-	inputhints($input, generateHints, onSelect, options);
+	const hints = inputhints($input, generateHints, onSelect, options);
+	let removed = false;
 
 	// Only set the darkened theme when this is not a chained palette
 	if (!isChained) {
@@ -103,8 +104,10 @@ export default function palette(
 		}, 0);
 	}
 
-	// Focus input to show options
+	// Focus input to show options. While the app's window has no focus there is
+	// no focus event, and no blur event either.
 	$input.focus();
+	hints.open();
 
 	// Trigger input event to show hints immediately
 	$input.dispatchEvent(new Event("input"));
@@ -156,10 +159,13 @@ export default function palette(
 	 * Removes the palette
 	 */
 	function remove() {
+		if (removed) return;
+		removed = true;
 		actionStack.remove("palette");
 		keyboardHandler.off("keyboardHideStart", remove);
 		$input.removeEventListener("blur", remove);
 
+		hints.close();
 		$palette.remove();
 		$mask.remove();
 
@@ -183,9 +189,5 @@ export default function palette(
 				focusEditorIfEditable(editor);
 			}
 		}
-
-		remove = () => {
-			window.log("warn", "Palette already removed.");
-		};
 	}
 }

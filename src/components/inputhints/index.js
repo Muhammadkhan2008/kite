@@ -30,13 +30,15 @@ import DOMPurify from "dompurify";
  * @param {(value: string) => void} onSelect Callback to call when a hint is selected
  * @param {object} [options]
  * @param {boolean} [options.dynamic] Regenerate hints when input changes
- * @returns {{getSelected: ()=>HTMLLIElement, container: HTMLUListElement}}
+ * @returns {{getSelected: ()=>HTMLLIElement, container: HTMLUListElement, open: ()=>void, close: ()=>void}}
  */
 export default function inputhints($input, hints, onSelect, options = {}) {
 	/**@type {HTMLUListElement} */
 	const $ul = <Ul />;
 	const LIMIT = 100;
 
+	let opened = false;
+	let loading = false;
 	let preventUpdate = false;
 	let updateUlTimeout;
 	let pages = 0;
@@ -50,6 +52,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	if (typeof hints === "function") {
 		const cb = hints;
 		hintProvider = cb;
+		loading = true;
 		hints = [];
 		$ul.content = [<Hint hint={{ value: "", text: strings["loading..."] }} />];
 		const version = ++dynamicUpdateVersion;
@@ -169,6 +172,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 			return;
 		}
 
+		if (loading) return;
 		const matched = [];
 		const regexp = new RegExp(escapeRegExp(toTest), "i");
 		hints.forEach((hint) => {
@@ -181,8 +185,12 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	}
 
 	function onfocus() {
-		if (preventUpdate) return;
+		if (!preventUpdate) open();
+	}
 
+	function open() {
+		if (opened) return;
+		opened = true;
 		$input.addEventListener("keypress", handleKeypress);
 		$input.addEventListener("keydown", handleKeydown);
 		$input.addEventListener("blur", onblur);
@@ -198,8 +206,12 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 * @returns
 	 */
 	function onblur() {
-		if (preventUpdate) return;
+		if (!preventUpdate) close();
+	}
 
+	/** Takes the list away, also when its hints are still on their way. */
+	function close() {
+		opened = false;
 		clearTimeout(updateUlTimeout);
 		clearTimeout(dynamicUpdateTimeout);
 		dynamicUpdateVersion += 1;
@@ -247,6 +259,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 * @param {Array<Hint>} list Hint items
 	 */
 	function setHints(list) {
+		loading = false;
 		pages = 0;
 		if (Array.isArray(list)) {
 			hints = list;
@@ -361,12 +374,15 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 				$ul.append(...list.map((hint) => <Hint hint={hint} />));
 			}
 		}
+		if (!opened) return;
 		app.append($ul);
 		$ul.scrollTop = scrollTop;
 		position(); // Update the position of the new list
 	}
 
 	return {
+		open,
+		close,
 		getSelected() {
 			$ul.get(".active");
 		},
