@@ -12,6 +12,7 @@ let counter = 0;
  * @property {string} path relative to the project
  * @property {string|null} before content before the agent's first change (null: did not exist)
  * @property {string|null} after content after its last change (null: deleted)
+ * @property {"windows"|"unix"} [eol] line breaks of a deleted file
  * @property {boolean} canUndo false for folders and very large files
  * @property {"pending"|"kept"|"undone"} state
  */
@@ -32,9 +33,9 @@ export default class ChangeSet {
 	 * @param {string} url
 	 * @param {string} path
 	 * @param {string|null} before
-	 * @param {{folder?: boolean}} [options]
+	 * @param {{folder?: boolean, eol?: "windows"|"unix"}} [options]
 	 */
-	record(url, path, before, { folder = false } = {}) {
+	record(url, path, before, { folder = false, eol } = {}) {
 		const known = this.#files.get(url);
 		if (known && known.state === "pending") return;
 		const tooBig = typeof before === "string" && before.length > MAX_UNDO_SIZE;
@@ -43,6 +44,7 @@ export default class ChangeSet {
 			path,
 			before: tooBig ? null : before,
 			after: before,
+			eol,
 			canUndo: !folder && !tooBig,
 			state: "pending",
 		});

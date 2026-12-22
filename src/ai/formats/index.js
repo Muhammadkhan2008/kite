@@ -1,3 +1,4 @@
+import { fit } from "../contextLimit";
 import anthropic from "./anthropic";
 import gemini from "./gemini";
 import openai from "./openai";
@@ -34,25 +35,28 @@ export function buildRequest({
 }) {
 	const format = formatOf(provider, quirks);
 	const inText = quirks.textTools && tools.length > 0;
-	const setup = shape(
-		inText ? [system, describeTools(tools)].join("\n\n") : system,
-		inText ? toText(messages) : messages,
+	const text = inText ? [system, describeTools(tools)].join("\n\n") : system;
+	const specs = inText ? [] : tools.map((tool) => withArgument(tool, quirks));
+	const fitted = fit({
+		messages,
+		fixed: `${text}${JSON.stringify(specs)}`,
+		maxTokens: Math.min(
+			settings.maxTokens,
+			quirks.cap || Number.POSITIVE_INFINITY,
+		),
+		quirks,
+	});
+	const turns = takeTurns(
+		inText ? toText(fitted.messages) : fitted.messages,
 		quirks,
 	);
 	const request = format.request({
-		...setup,
-		tools: inText ? [] : tools.map((tool) => withArgument(tool, quirks)),
+		...shape(text, turns, quirks),
+		tools: specs,
 		model,
 		baseUrl: quirks.base || baseUrl,
 		key,
-		settings: {
-			...settings,
-			maxTokens: Math.min(
-				settings.maxTokens,
-				quirks.cap || Number.POSITIVE_INFINITY,
-				quirks.room || Number.POSITIVE_INFINITY,
-			),
-		},
+		settings: { ...settings, maxTokens: fitted.maxTokens },
 		providerId: provider.id,
 		quirks,
 		stream: stream || !!quirks.stream,
@@ -93,6 +97,32 @@ export function readReply(data, format, { tools, quirks }) {
 	}
 	reply.toolCalls = tidyCalls(reply.toolCalls, tools);
 	return reply;
+}
+
+/**
+ * One message of the user at a time: after a stopped or failed task there can
+ * be two, which many models refuse. Some also want a word of the assistant
+ * between a result and the user.
+ */
+function takeTurns(messages, quirks) {
+	const out = [];
+	for (const message of messages) {
+		const last = out[out.length - 1];
+		if (message.role !== "user" || !last) {
+			out.push(message);
+		} else if (last.role === "user") {
+			out[out.length - 1] = {
+				...last,
+				content: `${last.content}\n\n${message.content}`,
+			};
+		} else {
+			if (quirks.alternate && last.role === "tool") {
+				out.push({ role: "assistant", content: "OK." });
+			}
+			out.push(message);
+		}
+	}
+	return out;
 }
 
 /** Without a system message, its text opens the first message. */

@@ -22,6 +22,8 @@ vi.mock("ai/config", () => ({
 
 const { default: complete } = await import("agent/adapters");
 const { default: chat } = await import("ai/client");
+const { describeTools } = await import("ai/formats/textTools");
+const { default: planTool } = await import("agent/planTool");
 
 const tools = [
 	{
@@ -285,6 +287,36 @@ describe("providers that want requests their own way", () => {
 		});
 	});
 
+	it("goes on after a stopped task with models that want strict turns", async () => {
+		// Gemma and others take one user message at a time; Mistral also wants
+		// the assistant between a result and the user.
+		provider(({ messages }) => {
+			const roles = messages.map(({ role }) => role);
+			for (let i = 1; i < roles.length; i++) {
+				if (roles[i] === "user" && roles[i - 1] === "user") {
+					return refuse("Conversation roles must alternate user/assistant");
+				}
+				if (roles[i] === "user" && roles[i - 1] === "tool") {
+					return refuse("Unexpected role 'user' after role 'tool'");
+				}
+			}
+			return said({ content: "Going on" });
+		});
+		const failed = [...start, { role: "user", content: "Try again" }];
+		expect((await ask(failed)).text).toBe("Going on");
+		expect(asked).toHaveLength(1);
+		expect(asked[0].body.messages.at(-1).content).toBe(
+			"Read a.txt\n\nTry again",
+		);
+
+		const call = { id: "call_1", name: "read_file", args: CALL };
+		const stopped = [
+			...after({ text: "", toolCalls: [call] }, "Not run: stopped"),
+			{ role: "user", content: "Read b.txt instead" },
+		];
+		expect((await ask(stopped)).text).toBe("Going on");
+	});
+
 	it("uses the real reason OpenRouter hides behind 'Provider returned error'", async () => {
 		ai.provider = { id: "openrouter", name: "OpenRouter", format: "openai" };
 		provider((body) =>
@@ -348,6 +380,13 @@ describe("models without tool calling", () => {
 		]);
 		expect(sent[3].content).toContain("hello");
 		expect(asked).toHaveLength(3);
+	});
+
+	it("tells them what the entries of a list hold", () => {
+		const text = describeTools([planTool]);
+		expect(text).toContain(
+			'steps (list of {"text": string, "status": todo|doing|done})',
+		);
 	});
 
 	it("reads calls the way each family of models writes them", async () => {

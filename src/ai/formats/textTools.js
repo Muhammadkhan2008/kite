@@ -22,12 +22,22 @@ function describe({ name, description, parameters }) {
 	const required = new Set(parameters?.required || []);
 	const list = Object.entries(parameters?.properties || {}).map(
 		([key, value]) => {
-			const kind = value.enum ? value.enum.join("|") : value.type || "any";
+			const kind = kindOf(value);
 			const note = value.description ? ` — ${value.description}` : "";
 			return `  - ${key}${required.has(key) ? "" : "?"} (${kind})${note}`;
 		},
 	);
 	return [`- ${name}: ${description}`, ...list].join("\n");
+}
+
+/** @returns {string} the type in words, lists with what their entries hold */
+function kindOf({ type, enum: choices, items }) {
+	if (choices) return choices.join("|");
+	if (type !== "array" || !items?.properties) return type || "any";
+	const fields = Object.entries(items.properties).map(
+		([name, value]) => `"${name}": ${kindOf(value)}`,
+	);
+	return `list of {${fields.join(", ")}}`;
 }
 
 /** The conversation without tool messages. */

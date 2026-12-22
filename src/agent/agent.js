@@ -1,6 +1,7 @@
 import aiConfig from "ai/config";
 import brand from "lib/brand";
 import complete from "./adapters";
+import readArguments from "./arguments";
 import ChangeSet from "./changes";
 import {
 	compactHistory,
@@ -63,7 +64,9 @@ export default class Agent {
 		// The first message of a conversation carries a look at the project.
 		const context = this.messages.length
 			? ""
-			: await projectSnapshot(workspace, getTool);
+			: await projectSnapshot(workspace, getTool, {
+					privateFiles: onKiteCloud(),
+				});
 		const notes = this.#notes.splice(0).join("\n");
 		this.messages.push({
 			role: "user",
@@ -176,6 +179,7 @@ export default class Agent {
 					continues++;
 					this.messages.push({
 						role: "user",
+						auto: true,
 						content:
 							"[Kite: your answer was cut off at the token limit. Continue exactly where you stopped.]",
 					});
@@ -225,10 +229,17 @@ export default class Agent {
 		if (!tool) {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
 		}
+		const { args, problem } = readArguments(tool, call.args);
+		if (problem) {
+			const result = toolResult(call, problem, true);
+			events.onToolEnd(call, result);
+			return result;
+		}
+		call.args = args;
 		// Broad kills and deletes ask every time, whatever was allowed before.
 		const danger =
 			tool.risk === "command"
-				? riskyCommand(call.args?.command, workspace.terminalPath)
+				? riskyCommand(args.command, workspace.terminalPath)
 				: "";
 		if (danger || this.#needsApproval(tool, workspace)) {
 			const asked = grantKey(tool, workspace);
@@ -254,13 +265,12 @@ export default class Agent {
 		events.onToolStart(call, tool);
 		let result;
 		try {
-			const content = await tool.run(call.args || {}, {
+			const content = await tool.run(args, {
 				workspace,
 				signal,
 				events,
 				changes: this.changes,
-				// With Kite Cloud, secret files never leave the phone.
-				privateFiles: !!aiConfig.activeProvider?.()?.cloud,
+				privateFiles: onKiteCloud(),
 			});
 			result = toolResult(call, content, false);
 		} catch (error) {
@@ -308,6 +318,11 @@ function projectName(url) {
 
 function permissionMode() {
 	return aiConfig.value.permissionMode || "edits";
+}
+
+/** With Kite Cloud, secret files never leave the phone. */
+function onKiteCloud() {
+	return !!aiConfig.activeProvider?.()?.cloud;
 }
 
 function throwIfAborted(signal) {

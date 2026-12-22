@@ -6,7 +6,6 @@ import {
 	projectFolder,
 	setProject,
 } from "agent/workspace";
-import { activeLanguage, selectedText } from "builtins/editorUtils";
 import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
 import { agentEvents, failureText } from "./agentEvents";
@@ -15,11 +14,11 @@ import cloud from "./cloud";
 import cloudNotice from "./cloudNotice";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
+import withFile from "./fileContext";
 import ollama, { isLocal } from "./ollama";
 import Timeline from "./timeline";
 
 export const AI_SIDEBAR_ID = "ai-assistant";
-const MAX_CONTEXT_CHARS = 12000;
 const MODES = { agent: "Agent", ask: "Ask" };
 const SUGGESTIONS = [
 	[
@@ -411,7 +410,7 @@ function runAgent(timeline, text, signal) {
 }
 
 async function runAsk(timeline, text, signal) {
-	askHistory.push({ role: "user", content: withContext(text) });
+	askHistory.push({ role: "user", content: withFile(text) });
 	const $reply = timeline.assistant();
 	$reply.classList.add("loading");
 	try {
@@ -439,18 +438,6 @@ async function runAsk(timeline, text, signal) {
 	} finally {
 		$reply.classList.remove("loading");
 	}
-}
-
-function withContext(text) {
-	if (!aiConfig.value.includeFileContext) return text;
-	const file = editorManager.activeFile;
-	if (!file || file.type !== "editor") return text;
-	const view = editorManager.editor;
-	const selection = selectedText(view);
-	const code = selection || view.state.doc.toString();
-	if (!code.trim()) return text;
-	const label = selection ? "Selected code" : "Current file";
-	return `${text}\n\n${label} (${activeLanguage().filename}):\n\`\`\`\n${code.slice(0, MAX_CONTEXT_CHARS)}\n\`\`\``;
 }
 
 function clearChat() {

@@ -1,6 +1,7 @@
 import cloudRequest, { isFinal } from "ai/cloudRequest";
 import { isWaking, WAKE_LIMIT, WAKE_WAIT, WAKING } from "ai/cloudWake";
 import aiConfig from "ai/config";
+import { isTooLong } from "ai/contextLimit";
 import { hiddenFailure, readFailure, refusesApp } from "ai/failure";
 import { buildRequest, readBody, readReply } from "ai/formats";
 import { readCalls } from "ai/formats/textTools";
@@ -250,6 +251,9 @@ function sleep(ms, signal) {
 export function friendlyError(status, answer, provider) {
 	// A gateway's error page is HTML: its code says more than its markup.
 	const message = /^\s*</.test(answer) ? "" : answer;
+	if (isTooLong(message)) {
+		return `This conversation is too long for the model "${aiConfig.activeModel()}". Start a new chat, or pick a model with a bigger context in Settings › AI Agent › Model. (${message})`;
+	}
 	if (provider?.cloud) {
 		if (status === 401) {
 			return "Your Kite Cloud sign-in expired. Sign in again in Settings › AI Agent › Kite Cloud.";

@@ -1,6 +1,7 @@
 import fsOperation from "fileSystem";
+import { readText } from "./fileText";
 import { isSecretPath } from "./secrets";
-import { readText, resolvePath } from "./workspace";
+import { resolvePath } from "./workspace";
 
 const MAX_SEARCH_FILES = 2000;
 const MAX_MATCHES = 100;

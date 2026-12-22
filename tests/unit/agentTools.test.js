@@ -17,6 +17,7 @@ vi.mock("fileSystem", () => ({
 		lsDir: async () => listing.get(url) || [],
 	}),
 }));
+vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
 vi.mock("lib/platform", () => ({ default: { localExecution: true } }));

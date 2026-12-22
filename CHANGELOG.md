@@ -39,6 +39,15 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Endpoint URL accepts what a provider's docs show, with or without `/v1` or `/chat/completions`. The model list comes from the provider.
 - **Test connection** also checks that the agent can use its tools with the model.
 - Claude Code, Codex CLI and Qwen Code can use your custom provider. Codex works again with its current version, which removed an option Kite used.
+- **Long tasks go on with small models.** When a conversation gets too long for the model, Kite leaves out old steps or asks for a shorter answer and carries on. What you asked first and last always stays. It used to stop with an error.
+- After a stopped or failed task you can write again with models that want strict turns, such as Gemma and Mistral.
+
+### Agent: safer with your files
+- Files with Windows line breaks can be edited over several lines, keep their line breaks, and are undone without a false "changed after the agent" warning.
+- A call without the file's content no longer empties the file; the model is asked to send it again. JSON sent as an object is written as JSON.
+- When a file could not be saved, the agent hears so. It used to report "Wrote".
+- A file a command just changed is read again before the agent edits it.
+- With Kite Cloud, text you selected in a secret file such as `.env` is not sent, in Agent and in Ask mode.
 
 ### Preview errors (new)
 - When a previewed page throws an error, rejects a promise or cannot load a file, it shows on the **Problems** page with file and line.
@@ -69,6 +78,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - About has a **Privacy** page and the **open-source licences**.
 
 ### Terminal
+- Saving in the terminal's folders works on phones with an old Android WebView (before version 92).
 - Closing the question Node.js or browser preview runs nothing. It used to open the preview.
 - The first command in a new panel no longer loses the project folder.
 - If the shell never connects, Kite says that nothing was run instead of losing the command.

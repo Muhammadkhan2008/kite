@@ -1,5 +1,5 @@
 import { countLines, diffLines } from "agent/changes";
-import { undoIo } from "agent/tools";
+import { undoIo } from "agent/fileText";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import openFile from "lib/openFile";

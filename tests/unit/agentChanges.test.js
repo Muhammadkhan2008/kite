@@ -18,6 +18,7 @@ vi.mock("fileSystem", () => ({
 		lsDir: async () => [],
 	}),
 }));
+vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
 vi.mock("lib/platform", () => ({ default: { localExecution: true } }));
@@ -44,7 +45,7 @@ vi.mock("agent/workspace", async (original) => ({
 }));
 
 const { default: Agent } = await import("agent/agent");
-const { undoIo } = await import("agent/tools");
+const { undoIo } = await import("agent/fileText");
 const { diffLines } = await import("agent/changes");
 
 const workspace = { url: "file:///w", name: "w" };

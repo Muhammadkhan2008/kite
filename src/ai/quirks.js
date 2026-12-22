@@ -1,7 +1,10 @@
+import learnLimit from "./contextLimit";
 import { routes } from "./endpoint";
 
 const KEY = "ai.provider.quirks";
 const MAX = 40;
+/** Limits can change with the user's plan, so they are kept until Kite closes. */
+const limits = new Map();
 const NO =
 	/not (be )?(support|allow|permit|enabl|accept|compatible)|n't support|unsupported|unrecognized|unknown|unexpected|invalid|extra (inputs|fields)|deprecated|only the default/i;
 
@@ -15,6 +18,9 @@ const NO =
  * @property {"max_completion_tokens"|"none"} [tokens]
  * @property {number} [cap] most output tokens it allows
  * @property {number} [room] what this conversation leaves for the answer
+ * @property {number} [context] most tokens for a conversation with its answer
+ * @property {number} [squeeze] how much of the conversation to leave out, 1 to 3
+ * @property {boolean} [alternate] a result may not be followed by the user
  * @property {boolean} [noTemperature]
  * @property {boolean} [stream] it only answers as a stream
  * @property {boolean} [noSystem] no system message: put it in the first one
@@ -32,7 +38,10 @@ const NO =
  * @param {string} model
  */
 export default function learner(provider, base, model) {
-	let quirks = provider.cloud ? {} : loadQuirks(base, model);
+	let quirks = {
+		...(!provider.cloud && loadQuirks(base, model)),
+		...limits.get(`${base}|${model}`),
+	};
 	const seen = new Set([JSON.stringify(quirks)]);
 	let lost = null;
 	return {
@@ -45,12 +54,12 @@ export default function learner(provider, base, model) {
 		},
 		/** @returns {boolean} true when it is worth asking again */
 		adapt(failure) {
-			if (provider.cloud) return false;
 			const next = learn(failure, quirks, {
 				base,
 				model,
 				format: provider.format,
 				open: !!provider.editableUrl,
+				cloud: !!provider.cloud,
 			});
 			const id = JSON.stringify(next);
 			if (!next || seen.has(id)) return false;
@@ -63,7 +72,8 @@ export default function learner(provider, base, model) {
 		},
 		/** The request worked: remember how. */
 		keep() {
-			const { room, ...lasting } = quirks;
+			const { room, squeeze, context, ...lasting } = quirks;
+			if (context) limits.set(`${base}|${model}`, { context });
 			if (!provider.cloud) saveQuirks(base, model, lasting);
 		},
 	};
@@ -85,6 +95,7 @@ export function saveQuirks(base, model, quirks) {
 }
 
 export function forgetQuirks() {
+	limits.clear();
 	localStorage.removeItem(KEY);
 }
 
@@ -92,13 +103,19 @@ export function forgetQuirks() {
  * What to change before asking again, or null when the failure is final.
  * @param {ReturnType<typeof import("./failure").readFailure>} failure
  * @param {Quirks} quirks what was used for the refused request
- * @param {{base: string, model: string, format: string, open: boolean}} context
- *   open: any server may be behind the address, so other routes are tried
+ * @param {{base: string, model: string, format: string, open: boolean, cloud?: boolean}} context
+ *   open: any server may be behind the address, so other routes are tried;
+ *   cloud: Kite's server already speaks the provider's way
  * @returns {Quirks|null}
  */
 export function learn(failure, quirks, context) {
 	const { status, message } = failure;
-	if ([401, 402, 403, 429].includes(status)) return null;
+	if ([401, 402, 403].includes(status)) return null;
+	// "Too large" for the tokens of a minute never passes by waiting.
+	const waits = status === 429 && !/too large/i.test(message);
+	const limit = waits ? null : learnLimit(message, quirks);
+	if (limit) return { ...quirks, ...limit };
+	if (status === 429 || context.cloud) return null;
 	for (const rule of [tokens, sampling, stream, tools, shape]) {
 		const change = rule(message, quirks);
 		if (change) return { ...quirks, ...change };
@@ -108,9 +125,6 @@ export function learn(failure, quirks, context) {
 
 function tokens(message, quirks) {
 	if (!/max_(completion_|output_)?tokens/i.test(message)) return null;
-	const full = /> (\d+) - (\d+)/.exec(message);
-	const room = full ? full[1] - full[2] : 0;
-	if (room >= 256 && room !== quirks.room) return { room };
 	const cap = tokenCap(message);
 	if (cap && cap !== quirks.cap) return { cap };
 	if (!quirks.tokens && /max_completion_tokens/i.test(message)) {
@@ -165,6 +179,9 @@ function shape(message, quirks) {
 		const wanted = /missing|must be (passed|provided)|required/i.test(message);
 		const reasoning = wanted ? "always" : "none";
 		return quirks.reasoning === reasoning ? null : { reasoning };
+	}
+	if (/unexpected role|roles? must alternate/i.test(message)) {
+		return quirks.alternate ? null : { alternate: true };
 	}
 	if (
 		!quirks.noSystem &&

@@ -49,11 +49,13 @@ function shorten(content) {
  * project tree and what the user has open, so it does not spend steps
  * looking around.
  * @param {(name: string) => any} getTool
+ * @param {{privateFiles?: boolean}} [options] leave the text of secret files out
  */
-export async function projectSnapshot(workspace, getTool) {
+export async function projectSnapshot(workspace, getTool, options) {
+	const context = { workspace, ...options };
 	const parts = [];
 	try {
-		const tree = await getTool("list_files").run({ depth: 2 }, { workspace });
+		const tree = await getTool("list_files").run({ depth: 2 }, context);
 		const lines = String(tree).split("\n");
 		parts.push(
 			`Project files (2 levels${lines.length > 80 ? ", first 80" : ""}):\n${lines.slice(0, 80).join("\n")}`,
@@ -62,7 +64,7 @@ export async function projectSnapshot(workspace, getTool) {
 		// an unreadable folder is reported by the tools later
 	}
 	try {
-		const editor = await getTool("get_editor_state").run({}, { workspace });
+		const editor = await getTool("get_editor_state").run({}, context);
 		if (editor && !/no file/i.test(editor))
 			parts.push(`Editor: ${String(editor).slice(0, 1500)}`);
 	} catch {

@@ -152,15 +152,6 @@ export function resolvePath(workspace, path = ".") {
 	};
 }
 
-/** Text of a file, from the editor when it is open there (unsaved edits). */
-export async function readText(url) {
-	const open = editorManager.getFile(url, "uri");
-	if (open?.type === "editor" && open.session) {
-		return open.session.doc.toString();
-	}
-	return fsOperation(url).readFile("utf8");
-}
-
 /** Creates every missing folder of `parts` below the workspace root. */
 export async function ensureFolders(workspace, parts) {
 	let current = workspace.url;
