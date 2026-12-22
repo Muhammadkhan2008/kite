@@ -43,6 +43,49 @@ module.exports = [
 		},
 	},
 	{
+		id: "PERM-1",
+		title: "Without storage access Kite says which switch to turn on",
+		seconds: 150,
+		async run(kite) {
+			const { js, sh, uri, APP, facts } = kite;
+			if (Number(facts.api) < 33) return "skipped: Android 13 and newer only";
+			const restart = async (mode) => {
+				sh(`appops set ${APP} MANAGE_EXTERNAL_STORAGE ${mode}`);
+				await kite.sleep(1000);
+				sh(`am force-stop ${APP}`);
+				await kite.sleep(1500);
+				sh(START);
+				await kite.connect();
+				await js(
+					"await until(() => window.acode && $('#root header'), 60000); return 1",
+				);
+			};
+			let said;
+			let shot;
+			try {
+				await restart("deny");
+				await js(
+					"for (const it of [...addedFolder]) it.remove(); await acode.require('openfolder')(data, { name: 'shop' }); return 1",
+					`${uri}/shop`,
+				);
+				said = await js(
+					"return await until(() => $$('.prompt:not(.hide)').map((it) => it.innerText).find((it) => /All files access/.test(it)), 20000)",
+				);
+				shot = kite.shot("no-storage-access");
+			} finally {
+				await restart("allow");
+			}
+			await dismiss(js);
+			const entries = await js(
+				"(await acode.require('fs')(data).lsDir()).map((it) => it.name)",
+				`${uri}/shop`,
+			);
+			if (!entries.includes("index.html"))
+				throw new Error(`after allowing: ${entries}`);
+			return { said, afterAllowing: entries.length, shot };
+		},
+	},
+	{
 		id: "DISK-1",
 		title: "A save on a full phone fails loudly and keeps the old file",
 		seconds: 240,
