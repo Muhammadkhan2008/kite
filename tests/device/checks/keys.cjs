@@ -1,9 +1,11 @@
-// The shortcut buttons and the search bar, with a real finger.
+// Shortcut buttons, search bar, menus and the Back key, with a real finger.
 const { closeAll, dismiss } = require("../app.cjs");
 const LEFT = '#quick-tools [data-id="left-arrow-key"]';
 const TAB = '#quick-tools [data-id="tab-key"]';
 const HEAD = "editorManager.editor.state.selection.main.head";
 const LENGTH = "editorManager.editor.state.doc.length";
+const MENUS = "$$('.context-menu:not(.hide)').length";
+const MESSAGES = ".prompt.alert:not(.hide)";
 
 module.exports = [
 	{
@@ -103,6 +105,61 @@ module.exports = [
 				new Set(seen).size !== 3 ||
 				!seen.every((it) => /^[123]of3$/.test(it))
 			)
+				throw new Error(JSON.stringify(answer));
+			return answer;
+		},
+	},
+	{
+		id: "MENU-1",
+		title: "The tap that closes a menu does not press what is below it",
+		async run(kite) {
+			const { js } = kite;
+			await dismiss(js);
+			await js(`window.belowMenu = 0;
+				document.body.append(tag("button", { id: "below-menu", onclick: () => { belowMenu += 1; },
+					style: { position: "absolute", left: "20px", top: "50%", width: "120px", height: "60px", zIndex: 1 } }));
+				return 1;`);
+			await kite.hold("#below-menu", 200);
+			await kite.sleep(600);
+			const withoutMenu = await js("window.belowMenu");
+			await kite.tap("header .more_vert");
+			await kite.until(() => js(MENUS), 8000);
+			const shot = kite.shot("menu-open");
+			await kite.hold("#below-menu", 200);
+			await kite.sleep(800);
+			const answer = {
+				withoutMenu,
+				throughMenu: (await js("window.belowMenu")) - withoutMenu,
+				menusOpen: await js(MENUS),
+				shot,
+			};
+			await js(`$("#below-menu").outerHTML = ""; return 1;`);
+			if (withoutMenu !== 1 || answer.throughMenu || answer.menusOpen)
+				throw new Error(JSON.stringify(answer));
+			return answer;
+		},
+	},
+	{
+		id: "BACK-1",
+		title: "Android's Back key closes the message that is still open",
+		async run(kite) {
+			const { js, sh } = kite;
+			await dismiss(js);
+			await js(`window.told = [];
+				acode.alert("Below", "one", () => told.push("one"));
+				acode.alert("Above", "two", () => told.push("two")); return 1;`);
+			await kite.sleep(600);
+			await js(`$$("${MESSAGES} button").pop().click(); return 1;`);
+			await kite.sleep(600);
+			const shot = kite.shot("message-below");
+			sh("input keyevent 4");
+			await kite.sleep(1000);
+			const answer = {
+				open: await js(`$$("${MESSAGES}").length`),
+				told: await js("window.told"),
+				shot,
+			};
+			if (answer.open || answer.told.join() !== "two,one")
 				throw new Error(JSON.stringify(answer));
 			return answer;
 		},
