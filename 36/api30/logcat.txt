@@ -1,0 +1,348 @@
+12-23 18:19:27.794 I/ActivityTaskManager(  495): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10010000 pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 10154
+12-23 18:19:28.317 I/ActivityManager(  495): Killing 1810:com.google.android.sdksetup/u0a152 (adj 0): change com.google.android.sdksetup
+12-23 18:19:28.726 I/ActivityManager(  495):   Force stopping service ServiceRecord{cd19c9e u0 com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService}
+12-23 18:19:29.228 W/PackageManager(  495): Not removing non-existent package com.kite.editor
+12-23 18:19:32.436 I/WebViewFactory( 1917): Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-23 18:19:32.463 D/nativeloader( 1917): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:32.484 D/nativeloader( 1917): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:32.582 I/ActivityManager(  495): Start proc 2798:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-23 18:19:32.586 W/webview_servic( 2798): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:19:32.660 I/webview_servic( 2798): The ClassLoaderContext is a special shared library.
+12-23 18:19:32.661 D/nativeloader( 2798): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:32.661 I/webview_servic( 2798): The ClassLoaderContext is a special shared library.
+12-23 18:19:32.662 D/nativeloader( 2798): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:33.649 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:19:33.650 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:19:33.698 I/PackageDexOptimizer(  495): Running dexopt (dexoptNeeded=1) on: /data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g==/base.apk pkg=com.kite.editor isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g==/oat classLoaderContext=PCL[]{}
+12-23 18:19:33.699 V/installd(  436): DexInv: --- BEGIN '/data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g==/base.apk' ---
+12-23 18:19:33.980 D/NavigationModeController(  695):     /product/overlay/GoogleWebViewOverlay.apk
+12-23 18:19:34.159 I/dex2oat32( 2915): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-23 18:19:36.794 I/ActivityManager(  495): Killing 1074:com.android.settings:CryptKeeper/1000 (adj 985): empty #17
+12-23 18:19:37.575 I/ActivityManager(  495): Killing 1106:com.google.android.setupwizard/u0a116 (adj 975): empty #17
+12-23 18:19:37.607 D/NavigationModeController(  695):     /product/overlay/GoogleWebViewOverlay.apk
+12-23 18:19:38.017 D/NavigationModeController(  695):     /product/overlay/GoogleWebViewOverlay.apk
+12-23 18:19:39.142 I/ActivityManager(  495): Killing 1454:com.android.carrierconfig/u0a156 (adj 985): empty #17
+12-23 18:19:39.299 I/ActivityManager(  495): Posting BOOT_COMPLETED user #0
+12-23 18:19:39.300 I/SystemServerTimingAsync(  495): ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService
+12-23 18:19:39.300 D/SystemServerTimingAsync(  495): ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 18:19:39.365 I/ActivityManager(  495): Killing 1394:com.google.android.deskclock/u0a130 (adj 985): empty #17
+12-23 18:19:41.709 I/ActivityManager(  495): Killing 1856:com.android.keychain/1000 (adj 985): empty #17
+12-23 18:19:41.758 I/ActivityManager(  495): Killing 1987:com.google.android.youtube/u0a147 (adj 985): empty #17
+12-23 18:19:41.880 I/VvmSimStateTracker( 1056): android.intent.action.BOOT_COMPLETED
+12-23 18:19:41.881 I/ActivityManager(  495): Killing 2501:com.android.localtransport/1000 (adj 985): empty #17
+12-23 18:19:41.996 D/HeapDumpReceiver( 3646): onReceive(): Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.android.shell/.HeapDumpReceiver (has extras) }
+12-23 18:19:42.007 I/ActivityManager(  495): Killing 1959:com.google.android.apps.youtube.music/u0a140 (adj 985): empty #17
+12-23 18:19:42.244 I/ActivityManager(  495): Killing 2140:com.android.printspooler/u0a109 (adj 975): empty #17
+12-23 18:19:42.459 I/ActivityManager(  495): Killing 2798:com.google.android.webview:webview_service/u0a144 (adj 985): empty #17
+12-23 18:19:44.624 I/ActivityManager(  495): Killing 1705:com.google.android.apps.messaging:rcs/u0a146 (adj 985): empty #17
+12-23 18:19:44.927 I/ActivityManager(  495): Killing 3209:com.google.android.documentsui/u0a91 (adj 975): empty #17
+12-23 18:19:45.261 I/ActivityManager(  495): Killing 2628:com.android.externalstorage/u0a86 (adj 985): empty #17
+12-23 18:19:45.458 I/ActivityManager(  495): Killing 1437:com.google.android.cellbroadcastreceiver/u0a166 (adj 975): empty #17
+12-23 18:19:45.826 I/ActivityManager(  495): Killing 1493:com.android.cellbroadcastreceiver/u0a80 (adj 985): empty #17
+12-23 18:19:46.656 I/ActivityManager(  495): Killing 3547:com.android.camera2/u0a134 (adj 985): empty #17
+12-23 18:19:46.756 I/AlarmClock( 4133): AlarmInitReceiver android.intent.action.BOOT_COMPLETED
+12-23 18:19:46.758 I/ActivityManager(  495): Killing 3571:com.android.contacts/u0a120 (adj 985): empty #17
+12-23 18:19:46.792 W/Gmail   ( 2238): EasBundling:ExchangeUpgradeReceiver: action=android.intent.action.BOOT_COMPLETED data=null
+12-23 18:19:47.117 I/CarrierServices( 2944): [2] RcsAutoStartReceiver.a: RcsAutoStartReceiver triggered. Fetching RCS State. Action: android.intent.action.BOOT_COMPLETED
+12-23 18:19:47.220 I/ActivityManager(  495): Killing 3594:com.android.dynsystem/1000 (adj 985): empty #17
+12-23 18:19:47.242 I/ActivityManager(  495): Killing 2366:com.android.managedprovisioning/u0a92 (adj 975): empty #17
+12-23 18:19:47.292 I/ActivityManager(  495): Killing 3613:com.android.nfc/1027 (adj 985): empty #17
+12-23 18:19:47.591 I/ActivityManager(  495): Killing 1218:com.android.settings/1000 (adj 975): empty #17
+12-23 18:19:47.667 I/GH.FzeroReceiver( 4352): Handling intent android.intent.action.BOOT_COMPLETED
+12-23 18:19:47.697 I/ActivityManager(  495): Killing 3646:com.android.shell/2000 (adj 985): empty #17
+12-23 18:19:47.841 I/ActivityManager(  495): Killing 3680:com.android.traceur/u0a104 (adj 985): empty #17
+12-23 18:19:47.905 I/ActivityManager(  495): Killing 3417:com.google.android.gms.ui/u0a122 (adj 955): empty #17
+12-23 18:19:47.911 I/ActivityManager(  495): Killing 3309:com.google.android.apps.docs/u0a137 (adj 985): empty #17
+12-23 18:19:48.378 I/Auth    ( 1334): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
+12-23 18:19:48.393 I/Authzen ( 1334): [AuthZenEventHandler] Handling event: android.intent.action.BOOT_COMPLETED
+12-23 18:19:48.423 V/Backup  ( 1334): [BackupAccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+12-23 18:19:48.485 I/ChromeSync( 1334): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-23 18:19:48.533 I/ActivityManager(  495): Killing 3729:com.google.android.apps.maps/u0a139 (adj 955): empty #17
+12-23 18:19:48.595 I/ActivityManager(  495): Killing 3871:com.google.android.apps.messaging:rcs/u0a146 (adj 985): empty #17
+12-23 18:19:48.632 I/constellation( 1334): [intent_handler] on init with intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-23 18:19:48.877 V/SmartDevice( 1334): [service,SmartDeviceIntentHandlers] OnUpgradeOrBootOperation got intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
+12-23 18:19:48.909 W/dex2oat32( 2915): Verification of void androidx.webkit.WebViewClientCompat.onSafeBrowsingHit(android.webkit.WebView, android.webkit.WebResourceRequest, int, android.webkit.SafeBrowsingResponse) took 135.859ms (66.24 bytecodes/s) (968B approximate peak alloc)
+12-23 18:19:48.914 I/ActivityManager(  495): Finished processing BOOT_COMPLETED for u0
+12-23 18:19:49.210 I/ActivityManager(  495): Killing 3920:com.google.android.apps.wallpaper/u0a149 (adj 985): empty #17
+12-23 18:19:49.498 I/ActivityManager(  495): Killing 3972:com.google.android.apps.youtube.music/u0a140 (adj 985): empty #17
+12-23 18:19:50.068 I/ActivityManager(  495): Killing 4082:com.google.android.configupdater/u0a117 (adj 975): empty #17
+12-23 18:19:50.401 I/ActivityManager(  495): Killing 4133:com.google.android.deskclock/u0a130 (adj 985): empty #17
+12-23 18:19:51.603 I/ActivityManager(  495): Killing 2238:com.google.android.gm/u0a133 (adj 985): empty #17
+12-23 18:19:51.625 I/ActivityManager(  495): Killing 4206:com.android.chrome/u0a131 (adj 975): empty #17
+12-23 18:19:52.232 I/ActivityManager(  495): Killing 4257:com.google.android.onetimeinitializer/u0a151 (adj 985): empty #17
+12-23 18:19:54.344 V/installd(  436): DexInv: --- END '/data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g==/base.apk' (success) ---
+12-23 18:19:54.350 V/BackupManagerService(  495): [UserID:0] restoreAtInstall pkg=com.kite.editor token=1 restoreSet=0
+12-23 18:19:54.497 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:19:54.528 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:19:54.652 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:19:54.799 I/ActivityTaskManager(  495): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} from uid 2000
+12-23 18:19:54.883 I/ActivityManager(  495): Start proc 5129:com.kite.editor/u0a167 for pre-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 18:19:54.973 W/com.kite.edito( 5129): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:19:55.111 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_ADDED
+12-23 18:19:55.112 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:19:55.113 D/AvrcpMediaPlayerList(  689): Name of package changed: com.kite.editor
+12-23 18:19:55.238 I/WebViewFactory( 5129): Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-23 18:19:55.239 I/com.kite.edito( 5129): The ClassLoaderContext is a special shared library.
+12-23 18:19:55.240 D/nativeloader( 5129): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:19:55.241 I/com.kite.edito( 5129): The ClassLoaderContext is a special shared library.
+12-23 18:19:55.241 D/nativeloader( 5129): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:19:55.331 I/TetheringManager( 5129): registerTetheringEventCallback:com.kite.editor
+12-23 18:19:55.339 I/ActivityManager(  495): Start proc 5184:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-23 18:19:55.344 W/webview_servic( 5184): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:19:55.393 I/webview_servic( 5184): The ClassLoaderContext is a special shared library.
+12-23 18:19:55.393 D/nativeloader( 5184): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:55.394 I/webview_servic( 5184): The ClassLoaderContext is a special shared library.
+12-23 18:19:55.394 D/nativeloader( 5184): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:19:55.411 E/chromium( 5129): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.kite.editor/cache/WebView/Crashpad: No such file or directory (2)
+12-23 18:19:55.460 I/ActivityManager(  495): Start proc 5206:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 18:19:55.508 D/ConnectivityService(  495): requestNetwork for uid/pid:10167/5129 NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ]
+12-23 18:19:55.508 D/PhoneSwitcherNetworkRequstListener( 1056): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:19:55.508 D/UntrustedWifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:19:55.508 D/WifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:19:55.657 I/ActivityManager(  495): Killing 4297:com.google.android.packageinstaller/u0a89 (adj 985): empty #17
+12-23 18:19:57.998 E/JobScheduler.Background(  495): App com.kite.editor became active but still in NEVER bucket
+12-23 18:19:59.366 I/ActivityManager(  495): Killing 4391:com.google.android.projection.gearhead:car/u0a118 (adj 985): empty #17
+12-23 18:20:00.083 I/iorapd  (  438): Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.kite.editor/1041/com.foxdebug.acode.MainActivity/raw_traces/1798050000082283728.perfetto_trace.pb
+12-23 18:20:00.371 I/ChromeSync( 1334): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-23 18:20:00.389 I/ChromeSync( 1334): [Persistence,AffiliationManager] One of affiliation or grouping data for android://ZrX3CN6A0tBveolArR5ButZk-b9sGt25Dm2jDUpZ6BBJx8x8feGYqUuoI9-Xehf1AqCKod3K0-avj_g8Zs9dag==@com.kite.editor/ was not found. Marking affiliation data as stale...
+12-23 18:20:00.472 D/ProfileInstaller( 5129): Installing profile for com.kite.editor
+12-23 18:20:00.720 W/GCM     ( 1168): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 18:20:00.737 W/GCM     ( 1168): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 18:20:00.957 D/ArtManagerInternalImpl(  495): /data/misc/iorapd/com.kite.editor/1041/com.foxdebug.acode.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 18:20:01.135 I/ActivityTaskManager(  495): Displayed com.kite.editor/com.foxdebug.acode.MainActivity: +1s132ms
+12-23 18:20:01.276 I/ActivityManager(  495): Killing 4421:com.google.android.setupwizard/u0a116 (adj 985): empty #17
+12-23 18:20:01.427 I/ActivityManager(  495): Killing 2070:com.google.android.syncadapters.contacts/u0a141 (adj 975): empty #17
+12-23 18:20:01.723 D/MyFileObserver( 5129): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 18:20:01.745 D/AcodeWebView( 5129): Failed to adopt document stylesheet, attempting constructed fallback [object DOMException] at https://localhost/build/main.js:345
+12-23 18:20:02.104 I/ActivityManager(  495): Killing 4580:com.google.android.gms.ui/u0a122 (adj 985): empty #17
+12-23 18:20:02.484 E/JobScheduler.Background(  495): App com.kite.editor became active but still in NEVER bucket
+12-23 18:20:02.537 E/JobScheduler.Background(  495): App com.kite.editor became active but still in NEVER bucket
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:03.404 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-23 18:20:08.714 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.716 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.722 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.723 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.723 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.724 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.724 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.725 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.725 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:08.726 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:10.158 I/ActivityManager(  495): Killing 4716:com.google.android.cellbroadcastreceiver/u0a166 (adj 985): empty #17
+12-23 18:20:13.172 I/ActivityManager(  495): Killing 1518:android.process.acore/u0a79 (adj 985): empty #17
+12-23 18:20:16.322 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/e22784b3f514e7c62f429a6a8364dfb64805ed0921c0c6e2 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:16.340 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/e22784b3f514e7c62f429a6a8364dfb64805ed0921c0c6e2 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:16.620 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/73f7ec576f692907926ff60b6990fbeedfd1a8d96d654433 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:16.621 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/73f7ec576f692907926ff60b6990fbeedfd1a8d96d654433 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:17.006 I/ActivityManager(  495): Killing 2923:com.google.android.gms.unstable/u0a122 (adj 975): empty #17
+12-23 18:20:17.892 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:17.894 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:19.496 I/ActivityManager(  495): Killing 4932:com.google.android.apps.youtube.music/u0a140 (adj 935): empty #17
+12-23 18:20:19.881 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/73f7ec576f692907926ff60b6990fbeedfd1a8d96d654433 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:19.882 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/cache/73f7ec576f692907926ff60b6990fbeedfd1a8d96d654433 flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:22.423 I/ActivityTaskManager(  495): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-23 18:20:22.535 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:22.537 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:24.559 I/ActivityManager(  495): Killing 4446:com.google.android.videos/u0a143 (adj 985): empty #17
+12-23 18:20:24.878 I/ActivityManager(  495): Killing 4517:com.google.android.youtube/u0a147 (adj 985): empty #17
+12-23 18:20:24.880 I/ActivityManager(  495): Killing 4767:com.google.android.apps.maps/u0a139 (adj 975): empty #17
+12-23 18:20:26.176 I/ActivityManager(  495): Force stopping com.kite.editor appid=10167 user=-1: installPackageLI
+12-23 18:20:26.176 I/ActivityManager(  495): Killing 5129:com.kite.editor/u0a167 (adj 700): stop com.kite.editor due to installPackageLI
+12-23 18:20:26.177 W/ActivityTaskManager(  495): Force removing ActivityRecord{f127f2b u0 com.kite.editor/com.foxdebug.acode.MainActivity t9 f}}: app died, no saved state
+12-23 18:20:26.177 I/PackageManager(  495): Update package com.kite.editor code path from /data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g== to /data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==; Retain data and using new
+12-23 18:20:26.177 I/PackageManager(  495): Update package com.kite.editor resource path from /data/app/~~8bUcnq5eVz6LdQrPlfZvPw==/com.kite.editor-zyuQg2-oq46tc1kezAhG2g== to /data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==; Retain data and using new
+12-23 18:20:26.181 I/ActivityManager(  495): Killing 5206:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i0 (adj 0): isolated not needed
+12-23 18:20:26.240 D/ConnectivityService(  495): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ], android.os.BinderProxy@ec2eb0a)
+12-23 18:20:26.241 D/ConnectivityService(  495): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ], android.os.BinderProxy@574f7b)
+12-23 18:20:26.241 D/ConnectivityService(  495): releasing NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] (release request)
+12-23 18:20:26.255 I/PackageDexOptimizer(  495): Running dexopt (dexoptNeeded=1) on: /data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==/base.apk pkg=com.kite.editor isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==/oat classLoaderContext=PCL[]{}
+12-23 18:20:26.255 V/installd(  436): DexInv: --- BEGIN '/data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==/base.apk' ---
+12-23 18:20:26.264 I/dex2oat32( 5747): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-23 18:20:27.382 V/installd(  436): DexInv: --- END '/data/app/~~n4ANe6giRMYQYatY_yl12g==/com.kite.editor-YV0RHM7kWJ-XIA8qmaHF6w==/base.apk' (success) ---
+12-23 18:20:27.395 I/ActivityManager(  495): Force stopping com.kite.editor appid=10167 user=0: pkg removed
+12-23 18:20:27.399 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+12-23 18:20:27.399 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 18:20:27.399 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:27.399 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:27.399 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_REMOVED
+12-23 18:20:27.400 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:20:27.444 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_ADDED
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.photos/.account.full.FetchAccountPropertiesAppUpgradeBroadcastReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.photos/.account.full.SyncAccountsForLoginBroadcastReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.photos/.notificationchannels.AppUpdateBroadcastReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:27.445 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-23 18:20:27.446 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:20:27.446 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:20:27.460 D/AvrcpMediaPlayerList(  689): Name of package changed: com.kite.editor
+12-23 18:20:27.514 I/ChromeSync( 1334): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-23 18:20:27.523 I/ChromeSync( 1334): [Persistence,AffiliationManager] One of affiliation or grouping data for android://ZrX3CN6A0tBveolArR5ButZk-b9sGt25Dm2jDUpZ6BBJx8x8feGYqUuoI9-Xehf1AqCKod3K0-avj_g8Zs9dag==@com.kite.editor/ was not found. Marking affiliation data as stale...
+12-23 18:20:27.529 W/SQLiteLog( 1334): (28) double-quoted string literal: "com.kite.editor"
+12-23 18:20:27.825 I/ActivityTaskManager(  495): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} from uid 2000
+12-23 18:20:27.886 I/ActivityManager(  495): Start proc 5828:com.kite.editor/u0a167 for pre-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 18:20:27.889 W/com.kite.edito( 5828): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:20:27.927 I/WebViewFactory( 5828): Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-23 18:20:27.928 I/com.kite.edito( 5828): The ClassLoaderContext is a special shared library.
+12-23 18:20:27.929 D/nativeloader( 5828): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:20:27.929 I/com.kite.edito( 5828): The ClassLoaderContext is a special shared library.
+12-23 18:20:27.929 D/nativeloader( 5828): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:20:27.966 I/TetheringManager( 5828): registerTetheringEventCallback:com.kite.editor
+12-23 18:20:28.024 I/ActivityManager(  495): Start proc 5872:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 18:20:28.075 D/ConnectivityService(  495): requestNetwork for uid/pid:10167/5828 NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ]
+12-23 18:20:28.086 D/UntrustedWifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:28.086 D/WifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:28.087 D/PhoneSwitcherNetworkRequstListener( 1056): got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:28.387 D/ArtManagerInternalImpl(  495): /data/misc/iorapd/com.kite.editor/1042/com.foxdebug.acode.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 18:20:28.387 I/ActivityTaskManager(  495): Displayed com.kite.editor/com.foxdebug.acode.MainActivity: +560ms
+12-23 18:20:30.389 I/ActivityManager(  495): Killing 5184:com.google.android.webview:webview_service/u0a144 (adj 985): empty #17
+12-23 18:20:30.401 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:30.407 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:30.492 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:30.519 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:30.836 D/MyFileObserver( 5828): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 18:20:31.324 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:31.325 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:31.628 I/com.kite.edito( 5828): Explicit concurrent copying GC freed 31908(2070KB) AllocSpace objects, 10(408KB) LOS objects, 49% free, 3310KB/6621KB, paused 15us total 9.248ms
+12-23 18:20:31.816 I/ActivityManager(  495): Killing 4840:com.google.android.apps.pixelmigrate/u0a112 (adj 975): empty #17
+12-23 18:20:33.276 D/ProfileInstaller( 5828): Installing profile for com.kite.editor
+12-23 18:20:34.176 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:34.177 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:35.201 I/ActivityManager(  495): Killing 4870:com.google.android.apps.restore/u0a121 (adj 985): empty #17
+12-23 18:20:38.463 I/com.kite.edito( 5828): Explicit concurrent copying GC freed 20934(976KB) AllocSpace objects, 6(160KB) LOS objects, 49% free, 3245KB/6490KB, paused 11us total 6.038ms
+12-23 18:20:40.109 I/ActivityManager(  495): Killing 4352:com.google.android.projection.gearhead:shared/u0a118 (adj 985): empty #17
+12-23 18:20:42.616 I/ActivityManager(  495): Killing 5410:com.google.android.projection.gearhead:car/u0a118 (adj 925): empty #17
+12-23 18:20:44.309 I/ActivityManager(  495): Killing 3488:com.google.android.calendar/u0a145 (adj 975): empty #17
+12-23 18:20:46.895 E/FileUtils( 5828): /data/user/0/com.kite.editor/files/chats/index.json: open failed: ENOENT (No such file or directory)
+12-23 18:20:47.179 I/ActivityManager(  495): Force stopping com.kite.editor appid=10167 user=-1: deletePackageX
+12-23 18:20:47.179 I/ActivityManager(  495): Killing 5828:com.kite.editor/u0a167 (adj 0): stop com.kite.editor due to deletePackageX
+12-23 18:20:47.180 W/ActivityTaskManager(  495): Force removing ActivityRecord{ca58e6a u0 com.kite.editor/com.foxdebug.acode.MainActivity t10 f}}: app died, no saved state
+12-23 18:20:47.189 I/PackageManager(  495): Removing permission com.kite.editor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.kite.editor
+12-23 18:20:47.190 W/PackageManager(  495): Removing dangling permission: com.kite.editor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION from package com.kite.editor
+12-23 18:20:47.224 I/ActivityManager(  495): Killing 5872:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i1 (adj 0): isolated not needed
+12-23 18:20:47.231 D/ConnectivityService(  495): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ], android.os.BinderProxy@d38b5ef)
+12-23 18:20:47.232 D/ConnectivityService(  495): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ], android.os.BinderProxy@e6e78fc)
+12-23 18:20:47.246 E/ConnectivityService(  495): RemoteException caught trying to send a callback msg for NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ]
+12-23 18:20:47.259 E/ConnectivityService(  495): RemoteException caught trying to send a callback msg for NetworkRequest [ LISTEN id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ]
+12-23 18:20:47.259 D/ConnectivityService(  495): releasing NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.kite.editor] ] (release request)
+12-23 18:20:47.392 I/ActivityManager(  495): Force stopping com.kite.editor appid=10167 user=0: pkg removed
+12-23 18:20:47.403 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_REMOVED
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.maps/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:47.411 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:47.412 V/StorageManagerService(  495): Package com.kite.editor does not have legacy storage
+12-23 18:20:47.412 I/RollbackManager(  495): broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.kite.editor
+12-23 18:20:47.414 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:20:47.444 W/WifiService(  495): Couldn't get PackageInfo for package:com.kite.editor
+12-23 18:20:47.444 D/WifiService(  495): Remove settings for package:com.kite.editor
+12-23 18:20:47.447 D/WifiConfigManager(  495): Remove all networks for app ApplicationInfo{5e9a50d com.kite.editor}
+12-23 18:20:47.451 W/WifiService(  495): Couldn't get PackageInfo for package:com.kite.editor
+12-23 18:20:47.451 D/WifiService(  495): Remove settings for package:com.kite.editor
+12-23 18:20:47.452 I/ConditionProviders(  495): Disallowing condition provider com.kite.editor
+12-23 18:20:47.467 I/PasspointManager(  495): No app ops listener found for com.kite.editor
+12-23 18:20:47.468 D/WifiConfigManager(  495): Remove all networks for app ApplicationInfo{4e247b1 com.kite.editor}
+12-23 18:20:47.471 I/PasspointManager(  495): No app ops listener found for com.kite.editor
+12-23 18:20:47.534 E/PackageManager(  495): failed to find package com.kite.editor
+12-23 18:20:47.534 E/OverlayManager(  495): Failed to change enabled overlays for com.kite.editor user 0
+12-23 18:20:47.549 I/GeofencerStateMachine( 1168): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.kite.editor]
+12-23 18:20:47.624 W/SQLiteLog( 1334): (28) double-quoted string literal: "com.kite.editor"
+12-23 18:20:47.669 I/Icing   ( 1334): doRemovePackageData com.kite.editor [CONTEXT service_id=21 ]
+12-23 18:20:47.859 D/Launcher.Model(  940): package removed received com.kite.editor
+12-23 18:20:47.908 D/PackageUpdatedTask(  940): Removing app iconcom.kite.editor
+12-23 18:20:48.061 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:48.062 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:48.065 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:48.076 I/PackageDexOptimizer(  495): Running dexopt (dexoptNeeded=1) on: /data/app/~~5XdAeNUPINO1aT3H3CJ-EQ==/com.kite.editor--KAM5zsk_XItKSB64u1kEQ==/base.apk pkg=com.kite.editor isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~5XdAeNUPINO1aT3H3CJ-EQ==/com.kite.editor--KAM5zsk_XItKSB64u1kEQ==/oat classLoaderContext=PCL[]{}
+12-23 18:20:48.076 V/installd(  436): DexInv: --- BEGIN '/data/app/~~5XdAeNUPINO1aT3H3CJ-EQ==/com.kite.editor--KAM5zsk_XItKSB64u1kEQ==/base.apk' ---
+12-23 18:20:48.092 I/dex2oat32( 6317): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~5XdAeNUPINO1aT3H3CJ-EQ==/com.kite.editor--KAM5zsk_XItKSB64u1kEQ== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-23 18:20:48.256 I/ActivityManager(  495): Killing 3005:com.android.providers.calendar/u0a84 (adj 985): empty #17
+12-23 18:20:48.435 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package:com.kite.editor flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 18:20:48.436 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: owner_package_changed:/storage/emulated/0/Android/media/com.kite.editor
+12-23 18:20:48.436 D/MediaProvider( 1638): Orphaned 1 items belonging to com.kite.editor on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-23 18:20:48.437 I/MediaProvider( 1638): End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package:com.kite.editor flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-23 18:20:49.792 V/installd(  436): DexInv: --- END '/data/app/~~5XdAeNUPINO1aT3H3CJ-EQ==/com.kite.editor--KAM5zsk_XItKSB64u1kEQ==/base.apk' (success) ---
+12-23 18:20:49.799 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:49.805 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:49.943 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: op android:read_external_storage
+12-23 18:20:49.946 I/MediaProvider( 1638): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_ADDED
+12-23 18:20:49.952 I/GsaVoiceInteractionSrv( 1645): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) }
+12-23 18:20:49.963 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-23 18:20:49.965 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-23 18:20:49.965 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-23 18:20:49.965 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-23 18:20:49.965 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-23 18:20:49.965 W/BroadcastQueue(  495): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-23 18:20:49.982 I/ChromeSync( 1334): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-23 18:20:49.985 W/GCM     ( 1168): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 18:20:49.986 W/GCM     ( 1168): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kite.editor flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-23 18:20:49.994 D/AvrcpMediaPlayerList(  689): Name of package changed: com.kite.editor
+12-23 18:20:49.995 I/ChromeSync( 1334): [Persistence,AffiliationManager] One of affiliation or grouping data for android://ZrX3CN6A0tBveolArR5ButZk-b9sGt25Dm2jDUpZ6BBJx8x8feGYqUuoI9-Xehf1AqCKod3K0-avj_g8Zs9dag==@com.kite.editor/ was not found. Marking affiliation data as stale...
+12-23 18:20:50.086 D/AvrcpMediaPlayerList(  689): Name of package changed: com.kite.editor
+12-23 18:20:50.103 I/Fitness ( 1168): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.kite.editor flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-23 18:20:50.128 I/ActivityTaskManager(  495): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} from uid 2000
+12-23 18:20:50.287 I/ActivityManager(  495): Start proc 6416:com.kite.editor/u0a168 for pre-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 18:20:50.318 I/Fitness ( 1168): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.kite.editor flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-23 18:20:50.374 W/com.kite.edito( 6416): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:20:50.600 I/WebViewFactory( 6416): Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-23 18:20:50.602 I/com.kite.edito( 6416): The ClassLoaderContext is a special shared library.
+12-23 18:20:50.602 D/nativeloader( 6416): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:20:50.603 I/com.kite.edito( 6416): The ClassLoaderContext is a special shared library.
+12-23 18:20:50.603 D/nativeloader( 6416): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-23 18:20:50.676 I/TetheringManager( 6416): registerTetheringEventCallback:com.kite.editor
+12-23 18:20:50.681 I/ActivityManager(  495): Start proc 6450:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-23 18:20:50.691 E/chromium( 6416): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.kite.editor/cache/WebView/Crashpad: No such file or directory (2)
+12-23 18:20:50.692 I/ActivityManager(  495): Start proc 6458:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 18:20:50.708 W/webview_servic( 6450): Unexpected CPU variant for X86 using defaults: x86_64
+12-23 18:20:50.738 I/webview_servic( 6450): The ClassLoaderContext is a special shared library.
+12-23 18:20:50.738 D/nativeloader( 6450): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:20:50.739 I/webview_servic( 6450): The ClassLoaderContext is a special shared library.
+12-23 18:20:50.739 D/nativeloader( 6450): classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-23 18:20:50.746 D/ConnectivityService(  495): requestNetwork for uid/pid:10168/6416 NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.kite.editor] ]
+12-23 18:20:50.747 D/UntrustedWifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:50.747 D/WifiNetworkFactory(  495): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:50.747 D/PhoneSwitcherNetworkRequstListener( 1056): got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.kite.editor] ] with score 60 and providerId 3
+12-23 18:20:51.088 D/ArtManagerInternalImpl(  495): /data/misc/iorapd/com.kite.editor/1042/com.foxdebug.acode.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 18:20:51.089 I/ActivityTaskManager(  495): Displayed com.kite.editor/com.foxdebug.acode.MainActivity: +958ms
+12-23 18:20:51.810 I/ActivityManager(  495): Killing 5313:com.google.android.apps.docs/u0a137 (adj 985): empty #17
+12-23 18:20:53.461 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:53.463 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:53.818 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:53.820 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.264 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.277 I/com.kite.edito( 6416): Explicit concurrent copying GC freed 17988(964KB) AllocSpace objects, 27(1612KB) LOS objects, 49% free, 3068KB/6137KB, paused 338us total 20.480ms
+12-23 18:20:54.321 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.344 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.429 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/settings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.479 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.480 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:54.967 D/MyFileObserver( 6416): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 18:20:54.989 D/AcodeWebView( 6416): Failed to adopt document stylesheet, attempting constructed fallback [object DOMException] at https://localhost/build/main.js:359
+12-23 18:20:55.240 I/ActivityManager(  495): Killing 3087:com.google.android.apps.messaging/u0a146 (adj 985): empty #17
+12-23 18:20:56.388 D/ProfileInstaller( 6416): Installing profile for com.kite.editor
+12-23 18:20:56.913 I/MediaProvider( 1638): Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:56.915 I/MediaProvider( 1638): End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Android/data/com.kite.editor/files/Kite.log flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-23 18:20:57.384 I/ActivityManager(  495): Killing 4905:com.google.android.configupdater/u0a117 (adj 985): empty #17
+12-23 18:21:01.263 I/com.kite.edito( 6416): Explicit concurrent copying GC freed 37659(1958KB) AllocSpace objects, 13(404KB) LOS objects, 49% free, 3096KB/6191KB, paused 9us total 5.725ms
+12-23 18:21:05.028 I/ActivityManager(  495): Killing 5667:com.google.android.setupwizard/u0a116 (adj 975): empty #17
+12-23 18:21:11.445 I/ActivityManager(  495): Force stopping com.google.android.gms appid=10122 user=0: from pid 6622
+12-23 18:21:11.445 I/ActivityManager(  495): Killing 1168:com.google.android.gms.persistent/u0a122 (adj 100): stop com.google.android.gms due to from pid 6622
+12-23 18:21:11.449 I/ActivityManager(  495): Killing 1917:com.google.android.googlequicksearchbox:search/u0a123 (adj 700): stop com.google.android.gms due to from pid 6622
+12-23 18:21:11.452 I/ActivityManager(  495): Killing 6125:com.google.android.gms.unstable/u0a122 (adj 965): stop com.google.android.gms due to from pid 6622
+12-23 18:21:11.452 I/ActivityManager(  495): Killing 5478:com.google.android.gms.ui/u0a122 (adj 945): stop com.google.android.gms due to from pid 6622
+12-23 18:21:11.453 I/ActivityManager(  495): Killing 1334:com.google.android.gms/u0a122 (adj 0): stop com.google.android.gms due to from pid 6622
+12-23 18:21:11.454 I/ActivityManager(  495): Killing 5937:com.google.android.apps.youtube.music/u0a140 (adj 975): stop com.google.android.gms due to from pid 6622
