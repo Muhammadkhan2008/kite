@@ -38,6 +38,7 @@ module.exports = [
 			sh(`am force-stop ${APP}`);
 			const began = Date.now();
 			sh(START);
+			await kite.connect();
 			await started(js);
 			const startSeconds = (Date.now() - began) / 1000;
 			await kite.sleep(4000);

@@ -271,7 +271,8 @@ module.exports = [
 				for (const it of [...addedFolder]) it.remove?.();
 				await acode.require("openfolder")(home + "/app", { name: "app" });
 				await sleep(1500);
-				if (!$("#sidebar")?.offsetParent) acode.exec("toggle-sidebar");
+				acode.require("sidebarApps").open("files");
+				await sleep(500);
 				const row = (find) => until(() => $$("li, #sidebar [data-url]").find((it) => it.offsetParent && find(it)), 10000);
 				(await row((it) => it.dataset.name === "node_modules")).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
 				(await row((it) => /^delete$/i.test(it.innerText.trim()))).click();

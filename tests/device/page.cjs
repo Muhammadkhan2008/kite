@@ -2,6 +2,7 @@
 const http = require("node:http");
 
 const PORT = 9333;
+const GONE = { error: { message: "the app's page is gone, connect again" } };
 const HELPERS = `
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (s) => document.querySelector(s);
@@ -32,11 +33,15 @@ async function open() {
 		return pages.find((it) => /localhost\/index/.test(it.url));
 	}, 60000);
 	const url = new URL(target.webSocketDebuggerUrl);
-	socket = new WebSocket(`ws://127.0.0.1:${PORT}${url.pathname}`);
+	const opened = new WebSocket(`ws://127.0.0.1:${PORT}${url.pathname}`);
+	socket = opened;
 	socket.addEventListener("message", (event) => onMessage(event.data));
 	await new Promise((resolve, reject) => {
 		socket.addEventListener("open", resolve);
 		socket.addEventListener("error", () => reject(new Error("DevTools")));
+	});
+	opened.addEventListener("close", () => {
+		if (socket === opened) close();
 	});
 	await send("Runtime.enable");
 }
@@ -44,6 +49,9 @@ async function open() {
 function close() {
 	socket?.close();
 	socket = null;
+	// The app was ended or its page crashed: nobody answers these any more.
+	for (const answer of waiting.values()) answer(GONE);
+	waiting.clear();
 }
 
 function onMessage(raw) {
@@ -84,6 +92,7 @@ async function js(body, data = null, seconds = 60) {
 
 function send(method, params = {}) {
 	return new Promise((resolve) => {
+		if (!socket) return resolve(GONE);
 		const id = ++count;
 		waiting.set(id, resolve);
 		socket.send(JSON.stringify({ id, method, params }));
