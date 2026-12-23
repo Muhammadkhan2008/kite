@@ -156,6 +156,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Secrets do not follow you to Kite Cloud.** After switching from your own key to Kite Cloud in the middle of a chat, a `.env` file read earlier was sent along. What a command prints of `.env` values and private keys is blanked out too.
 - **Continue after Stop goes on with the task.** The model only read that you had stopped it, and ended the task there. A command that you stopped half way is no longer called "not run".
 
+### Offline AI page
+- A download goes on showing its progress after you leave the page and come back. The numbers stood still.
+- A model you name yourself is in the list while it downloads, with **Cancel**.
+- Downloaded models are listed also while Ollama is stopped. They looked as if they were gone.
+
 ### Your choices stay
 - **An editor theme you choose is kept when the app theme is System**, also after a restart. System is the default, so an installed theme was lost each time Kite started, and Settings refused to change it.
 - When the chosen project was closed, Source control and Run ask which one to use. Source control had only "Try again", which could not help.
@@ -182,6 +187,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - When the server is still starting, the app says so and waits up to 90 seconds instead of failing. A dropped connection no longer ends the sign-in.
 
 ### Safer
+- **Websites cannot reach the AI on your phone.** Kite started Ollama open to every page in the phone's browser, which could use, download and delete models.
 - **Dev Tools: a token no longer stays in the terminal** when signing in to GitHub or Docker fails. Every program started there afterwards could read it.
 - "Leave empty to remove" works for saved API keys and tokens. OK stayed grey until you typed something.
 - **Previews keep your secrets.** The preview servers gave `.env` files, private keys and Git's own folder to every app that asked, and answered a website that led its own name to your phone. Now they refuse both, and the Run page says so in the output.
@@ -228,6 +234,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
 ### Lists, tokens and references
+- The outline and the references open in their place again after you dragged them away. They came back below the edge of the screen, and opened again quickly not at all.
+- A slow search for references no longer shows its result under the name of the next one. Types such as `Map<string>` are shown whole.
 - **Lists show code as it is.** A bookmark or TODO on a line such as `<div class="card">`, a commit called `Use <T>` or a file named `<b>.txt` was empty or cut, because the text was read as HTML.
 - "Find references" of names like `name`, `type` or `string` no longer breaks the lines it shows.
 - Dev Tools: the npm and Hugging Face tokens you save now reach npm and the Hugging Face programs. Nothing used them. Removing a token can also sign you out in the terminal.

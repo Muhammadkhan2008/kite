@@ -3,14 +3,10 @@ import { safeLspPositionToOffset } from "cm/lsp/positionUtils";
 import Sidebar from "components/sidebar";
 import DOMPurify from "dompurify";
 import openFile from "lib/openFile";
-import {
-	clearHighlightCache,
-	highlightLine,
-	sanitize,
-} from "utils/codeHighlight";
+import { clearHighlightCache, highlightLine } from "utils/codeHighlight";
 import helpers from "utils/helpers";
 
-export { clearHighlightCache, sanitize };
+export { clearHighlightCache };
 
 export function getFilename(uri) {
 	if (!uri) return "";
@@ -92,7 +88,7 @@ export function createReferenceItem(item, options = {}) {
 					data-file-icon-name={item.fileName}
 					data-file-icon-extra="file-icon"
 				/>
-				<span className="file-name">{sanitize(item.fileName)}</span>
+				<span className="file-name">{item.fileName}</span>
 				<span className="ref-count">{item.count}</span>
 			</div>
 		);

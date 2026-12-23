@@ -1,7 +1,7 @@
 import "./styles.scss";
 import { focusEditorIfEditable } from "cm/editorReadOnly";
 import { fetchDocumentSymbols, navigateToSymbol } from "cm/lsp";
-import actionStack from "lib/actionStack";
+import bottomSheet from "components/bottomSheet";
 import escapeHtml from "utils/escapeHtml";
 
 let currentPanel = null;
@@ -52,8 +52,6 @@ function flattenSymbolsForDisplay(symbols, depth = 0) {
 
 function createSymbolsPanel() {
 	const state = {
-		visible: false,
-		expanded: false,
 		loading: true,
 		symbols: [],
 		flatSymbols: [],
@@ -65,6 +63,13 @@ function createSymbolsPanel() {
 	const $mask = <span className="symbols-panel-mask" />;
 	const $panel = <div className="symbols-panel" />;
 	const $dragHandle = <div className="drag-handle" />;
+	const sheet = bottomSheet("symbols-panel", {
+		$mask,
+		$panel,
+		$handle: $dragHandle,
+		onHide,
+	});
+	const { hide } = sheet;
 	const $title = <div className="header-title" />;
 	const $subtitle = <span className="header-subtitle" />;
 	const $searchInput = (
@@ -96,70 +101,9 @@ function createSymbolsPanel() {
 	const $search = <div className="panel-search">{$searchInput}</div>;
 
 	$panel.append($dragHandle, $header, $search, $content);
-	$mask.onclick = hide;
-
-	let startY = 0;
-	let currentY = 0;
-	let isDragging = false;
-
-	$dragHandle.ontouchstart = onDragStart;
-	$dragHandle.onmousedown = onDragStart;
-
-	function onDragStart(e) {
-		isDragging = true;
-		startY = e.touches ? e.touches[0].clientY : e.clientY;
-		currentY = startY;
-		$panel.style.transition = "none";
-
-		document.addEventListener("touchmove", onDragMove, { passive: false });
-		document.addEventListener("mousemove", onDragMove);
-		document.addEventListener("touchend", onDragEnd);
-		document.addEventListener("mouseup", onDragEnd);
-	}
-
-	function onDragMove(e) {
-		if (!isDragging) return;
-		e.preventDefault();
-		currentY = e.touches ? e.touches[0].clientY : e.clientY;
-		const deltaY = currentY - startY;
-
-		if (deltaY > 0) {
-			$panel.style.transform = `translateY(${deltaY}px)`;
-		} else if (!state.expanded) {
-			const expansion = Math.min(Math.abs(deltaY), 100);
-			$panel.style.maxHeight = `${60 + (expansion / 100) * 25}vh`;
-		}
-	}
-
-	function onDragEnd() {
-		isDragging = false;
-		document.removeEventListener("touchmove", onDragMove);
-		document.removeEventListener("mousemove", onDragMove);
-		document.removeEventListener("touchend", onDragEnd);
-		document.removeEventListener("mouseup", onDragEnd);
-
-		$panel.style.transition = "";
-		const deltaY = currentY - startY;
-
-		if (deltaY > 100) {
-			hide();
-		} else if (deltaY < -50 && !state.expanded) {
-			state.expanded = true;
-			$panel.classList.add("expanded");
-			$panel.style.transform = "";
-			$panel.style.maxHeight = "";
-		} else {
-			$panel.style.transform = "";
-			$panel.style.maxHeight = "";
-		}
-	}
-
 	function setTitle(text) {
 		$title.innerHTML = "";
-		$title.append(
-			<span className="icon document-code" />,
-			<span>{escapeHtml(text)}</span>,
-		);
+		$title.append(<span className="icon document-code" />, <span>{text}</span>);
 	}
 
 	function setSubtitle(text) {
@@ -270,7 +214,7 @@ function createSymbolsPanel() {
 				<span className="symbol-info">
 					<span className="symbol-name" />
 					{symbol.detail && (
-						<span className="symbol-detail">{escapeHtml(symbol.detail)}</span>
+						<span className="symbol-detail">{symbol.detail}</span>
 					)}
 				</span>
 				<span className="symbol-line">:{startLine + 1}</span>
@@ -348,7 +292,7 @@ function createSymbolsPanel() {
 			$content.append(
 				<div className="empty-state">
 					<span className="icon error_outline" />
-					<span>{escapeHtml(error.message || "Failed to load symbols")}</span>
+					<span>{error.message || "Failed to load symbols"}</span>
 				</div>,
 			);
 		}
@@ -366,59 +310,26 @@ function createSymbolsPanel() {
 		state.filteredSymbols = [];
 		state.searchQuery = "";
 		state.loading = true;
-		state.expanded = false;
 
 		clearSearch();
 		setTitle("Document Outline");
 		setSubtitle("Loading...");
 		renderLoading();
 
-		document.body.append($mask, $panel);
-
-		requestAnimationFrame(() => {
-			$mask.classList.add("visible");
-			$panel.classList.add("visible");
-			$panel.classList.remove("expanded");
-		});
-
-		state.visible = true;
-
-		actionStack.push({
-			id: "symbols-panel",
-			action: hide,
-		});
-
+		sheet.show();
 		loadSymbols();
 	}
 
-	function hide() {
-		if (!state.visible) return;
-		state.visible = false;
-
-		$mask.classList.remove("visible");
-		$panel.classList.remove("visible");
-
-		actionStack.remove("symbols-panel");
-
-		setTimeout(() => {
-			$mask.remove();
-			$panel.remove();
-		}, 250);
-
-		if (currentPanel === panelInstance) {
-			currentPanel = null;
-		}
-
-		if (state.editorView) {
-			focusEditorIfEditable(state.editorView);
-		}
+	function onHide() {
+		if (currentPanel === panelInstance) currentPanel = null;
+		if (state.editorView) focusEditorIfEditable(state.editorView);
 	}
 
 	const panelInstance = {
 		show,
 		hide,
 		get visible() {
-			return state.visible;
+			return sheet.visible;
 		},
 	};
 

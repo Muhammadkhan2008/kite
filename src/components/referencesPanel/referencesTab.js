@@ -5,7 +5,6 @@ import {
 	createReferenceItem,
 	getReferencesStats,
 	navigateToReference,
-	sanitize,
 } from "./utils";
 
 export function createReferencesTab(options = {}) {
@@ -29,7 +28,7 @@ export function createReferencesTab(options = {}) {
 			<div className="header-info">
 				<span className="icon linkinsert_link" />
 				<span className="header-title">
-					References to <code>{sanitize(symbolName)}</code>
+					References to <code>{symbolName}</code>
 				</span>
 				<span className="header-stats">{stats.text}</span>
 			</div>
