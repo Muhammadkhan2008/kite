@@ -5,6 +5,7 @@ import toast from "components/toast";
 import actionStack from "lib/actionStack";
 import brand from "lib/brand";
 import config from "lib/config";
+import logger from "lib/logger";
 import Url from "utils/Url";
 
 const LOG_LINES = 120;
@@ -131,6 +132,7 @@ function nativeInfo(method) {
 
 async function recentLog() {
 	try {
+		await logger.flush();
 		const file = fsOperation(Url.join(DATA_STORAGE, config.LOG_FILE_NAME));
 		if (!(await file.exists())) return "(no log yet)";
 		const log = await file.readFile("utf8");

@@ -65,7 +65,7 @@ import followDisk from "lib/followDisk";
 import fonts from "lib/fonts";
 import lang from "lib/lang";
 import loadPlugins from "lib/loadPlugins";
-import Logger from "lib/logger";
+import logger from "lib/logger";
 import notificationManager from "lib/notificationManager";
 import openFolder, { addedFolder } from "lib/openFolder";
 import platform from "lib/platform";
@@ -105,7 +105,6 @@ let proStatusReady = Promise.resolve();
 
 const oldPreventDefault = TouchEvent.prototype.preventDefault;
 const previousVersionCode = Number.parseInt(localStorage.versionCode, 10);
-const logger = new Logger();
 
 ajax.response = (xhr) => {
 	return xhr.response;
@@ -219,7 +218,7 @@ async function onDeviceReady() {
 
 	window.PLUGIN_DIR = Url.join(DATA_STORAGE, "plugins");
 	window.KEYBINDING_FILE = Url.join(DATA_STORAGE, ".key-bindings.json");
-	window.log = logger.log.bind(logger);
+	window.log = logger.log;
 
 	// Capture synchronous errors
 	window.addEventListener("error", (event) => {

@@ -2,130 +2,75 @@ import fsOperation from "fileSystem";
 import Url from "utils/Url";
 import config from "./config";
 
-/*
-/**
- * Logger class for handling application logging with buffer and file output.
- * @class
- */
+const LEVELS = ["error", "warn", "info"];
+const ENTRIES_WAITING = 1000;
+/** The whole file is read and written each time, so it stays small. */
+const MAX_LENGTH = 1024 * 1024;
+const WRITE_AFTER = 5000;
+/** FTP and SFTP addresses carry the password, and bug reports the log. */
+const LOGIN = /(\b[a-z][a-z\d+.-]*:\/\/)[^\s/@]+@/gi;
+
+let waiting = [];
+let timer = null;
+let writing = Promise.resolve();
+
+document.addEventListener("pause", flush);
+
+export default { log, flush };
 
 /**
- * Creates a new Logger instance.
- * @constructor
- * @param {number} [maxBufferSize=1000] - Maximum number of log entries to keep in buffer.
- * @param {string} [logLevel="info"] - Minimum log level to record ("error", "warn", "info", "debug").
- * @param {number} [flushInterval=30000] - Interval in milliseconds for automatic log flushing.
+ * Adds an entry to the app's log file.
+ * @param {"error"|"warn"|"info"|"debug"} level "debug" is not kept
+ * @param {string|Error} message
  */
-class Logger {
-	#logBuffer;
-	#maxBufferSize;
-	#logLevel;
-	#logFileName;
-	#flushInterval;
-	#autoFlushInterval;
-	#maxFileSize;
-
-	constructor(
-		maxBufferSize = 1000,
-		logLevel = "info",
-		flushInterval = 30000,
-		maxFileSize = 10 * 1024 * 1024,
-	) {
-		this.#logBuffer = new Map();
-		this.#maxBufferSize = maxBufferSize;
-		this.#logLevel = logLevel;
-		this.#logFileName = config.LOG_FILE_NAME;
-		this.#flushInterval = flushInterval;
-		this.#maxFileSize = maxFileSize;
-		this.#startAutoFlush(); // Automatically flush logs at intervals
-		this.#setupAppLifecycleHandlers(); // Handle app lifecycle events for safe log saving
+function log(level, message) {
+	if (level === "debug") return;
+	if (!LEVELS.includes(level)) {
+		log("error", message ?? level);
+		return;
 	}
-
-	/**
-	 * Logs a message with the specified log level.
-	 * @param {'error' | 'warn' | 'info' | 'debug'} level - The log level.
-	 * @param {string} message - The message to be logged.
-	 */
-	log(level, message) {
-		const levels = ["error", "warn", "info", "debug"];
-		if (levels.indexOf(level) <= levels.indexOf(this.#logLevel)) {
-			let logEntry;
-
-			// Check if the message is an instance of Error
-			if (message instanceof Error) {
-				logEntry = `[${new Date().toISOString()}] [${level.toUpperCase()}] ${message.name}: ${message.message}\nStack trace: ${message.stack}`;
-			} else {
-				logEntry = `[${new Date().toISOString()}] [${level.toUpperCase()}] ${message}`;
-			}
-			// LRU Mechanism for efficient log buffer management
-			if (this.#logBuffer.size >= this.#maxBufferSize) {
-				// Remove oldest entry
-				const oldestKey = this.#logBuffer.keys().next().value;
-				this.#logBuffer.delete(oldestKey);
-			}
-			this.#logBuffer.set(Date.now(), logEntry); // Using timestamp as key
-		}
-	}
-
-	flushLogs() {
-		if (this.#logBuffer.size > 0) {
-			const logContent = Array.from(this.#logBuffer.values()).join("\n");
-			this.#writeLogToFile(logContent);
-			this.#logBuffer.clear(); // Clear the buffer after flushing
-		}
-	}
-
-	#writeLogToFile = async (logContent) => {
-		try {
-			const logFilePath = Url.join(DATA_STORAGE, config.LOG_FILE_NAME);
-			if (!(await fsOperation(logFilePath).exists())) {
-				await fsOperation(window.DATA_STORAGE).createFile(
-					config.LOG_FILE_NAME,
-					logContent,
-				);
-			} else {
-				let existingData = await fsOperation(logFilePath).readFile("utf8");
-				let newData = existingData + "\n" + logContent;
-				// Check if the new data exceeds the maximum file size
-				if (new Blob([newData]).size > this.#maxFileSize) {
-					const lines = newData.split("\n");
-					while (
-						new Blob([lines.join("\n")]).size > this.#maxFileSize &&
-						lines.length > 0
-					) {
-						lines.shift();
-					}
-					newData = lines.join("\n");
-				}
-
-				await fsOperation(logFilePath).writeFile(newData);
-			}
-		} catch (error) {
-			console.error(
-				"Error in handling fs operation on log file. Error:",
-				error,
-			);
-		}
-	};
-
-	#startAutoFlush = () => {
-		this.#autoFlushInterval = setInterval(() => {
-			this.flushLogs();
-		}, this.#flushInterval);
-	};
-
-	stopAutoFlush() {
-		clearInterval(this.#autoFlushInterval);
-	}
-
-	#setupAppLifecycleHandlers = () => {
-		document.addEventListener(
-			"pause",
-			() => {
-				this.flushLogs(); // Flush logs when app is paused (background)
-			},
-			false,
-		);
-	};
+	const text =
+		message instanceof Error
+			? `${message.name}: ${message.message}\nStack trace: ${message.stack}`
+			: `${message}`;
+	const time = new Date().toISOString();
+	waiting.push(
+		`[${time}] [${level.toUpperCase()}] ${text.replace(LOGIN, "$1…@")}`,
+	);
+	if (waiting.length > ENTRIES_WAITING) waiting.shift();
+	timer ??= setTimeout(flush, WRITE_AFTER);
 }
 
-export default Logger;
+/** @returns {Promise<void>} when everything logged so far is in the file */
+function flush() {
+	clearTimeout(timer);
+	timer = null;
+	writing = writing.then(write);
+	return writing;
+}
+
+async function write() {
+	if (!waiting.length) return;
+	const entries = waiting;
+	waiting = [];
+	try {
+		const name = config.LOG_FILE_NAME;
+		const file = fsOperation(Url.join(DATA_STORAGE, name));
+		const text = entries.join("\n");
+		if (await file.exists()) {
+			const before = await file.readFile("utf8");
+			await file.writeFile(newest(`${before}\n${text}`));
+		} else {
+			await fsOperation(DATA_STORAGE).createFile(name, newest(text));
+		}
+	} catch (error) {
+		waiting = [...entries, ...waiting].slice(-ENTRIES_WAITING);
+		console.error("The log could not be written", error);
+	}
+}
+
+function newest(text) {
+	if (text.length <= MAX_LENGTH) return text;
+	const end = text.slice(-MAX_LENGTH / 2);
+	return end.slice(end.indexOf("\n") + 1);
+}

@@ -70,6 +70,7 @@ function setup(active) {
 			"./config",
 			"./editorFile",
 			"./lazyImports",
+			"./logger",
 			"./openFile",
 			"./openFolder",
 			"./platform",

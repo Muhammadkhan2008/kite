@@ -237,6 +237,12 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - `/root` and `/home` open the right folder. They are the same place as `/public`.
 - The terminal works on Chromebooks, Intel tablets and emulators. Its setup stopped there with "can't fork: Function not implemented".
 
+### Bug reports
+- **A report has the error you just saw.** The last half minute of the log was missing.
+- The log keeps every entry. Two in the same moment became one, so the line that says what failed was often lost.
+- Passwords in FTP and SFTP addresses are taken out of the log before it is written.
+- The log stays below 1 MB. It grew to 10 MB, and all of it was read and written again every 30 seconds.
+
 ### Lists, tokens and references
 - The outline and the references open in their place again after you dragged them away. They came back below the edge of the screen, and opened again quickly not at all.
 - A slow search for references no longer shows its result under the name of the next one. Types such as `Map<string>` are shown whole.

@@ -294,7 +294,7 @@ export default async function PluginInclude(
 								purchased = pluginData.owned;
 								render();
 							} catch (error) {
-								window.log(error);
+								window.log("error", error);
 								helpers.error(error);
 							}
 

@@ -17,6 +17,7 @@ import checkFiles from "./checkFiles";
 import config from "./config";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
 import { loadFileBrowser } from "./lazyImports";
+import logger from "./logger";
 import openFile from "./openFile";
 import openFolder from "./openFolder";
 import platform from "./platform";
@@ -862,7 +863,8 @@ const commands = {
 		});
 		if (eol) editorManager.activeFile.eol = eol;
 	},
-	"open-log-file"() {
+	async "open-log-file"() {
+		await logger.flush();
 		openFile(Url.join(DATA_STORAGE, config.LOG_FILE_NAME));
 	},
 	"copy-device-info"() {

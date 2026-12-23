@@ -28,6 +28,7 @@ function setup(files, capabilities = platform) {
 			"./config",
 			"./editorFile",
 			"./lazyImports",
+			"./logger",
 			"./openFile",
 			"./openFolder",
 			"./runLazily",
