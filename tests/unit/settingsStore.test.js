@@ -114,3 +114,16 @@ it("writes one save after the other", async () => {
 	]);
 	expect(saved().fontSize).toBe("21px");
 });
+
+it("an unknown listener takes nobody else's away", async () => {
+	const settings = await start();
+	const listener = vi.fn();
+	settings.on("update:formatter", listener);
+	settings.off("update:formatter", () => {});
+	settings.off("update:never", () => {});
+	await settings.update({ formatter: { javascript: "prettier" } });
+	expect(listener).toHaveBeenCalledTimes(1);
+	settings.off("update:formatter", listener);
+	await settings.update({ formatter: {} });
+	expect(listener).toHaveBeenCalledTimes(1);
+});

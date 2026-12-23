@@ -96,8 +96,7 @@ describe("prettier formatter", () => {
 		const { formatActiveFileWithPrettier } = loadSourceModule(
 			"src/lib/prettierFormatter.js",
 			{
-				fileSystem: () => ({ exists: async () => false }),
-				acorn: { parse: () => ({}) },
+				"./prettierConfig": async () => null,
 				"cm/editorUtils": { getDocText: (doc) => doc.toString() },
 				"cm/modelist": { getFormatAsMode: () => null },
 				"components/toast": vi.fn(),
@@ -111,8 +110,6 @@ describe("prettier formatter", () => {
 				"prettier/plugins/typescript": {},
 				"prettier/plugins/yaml": {},
 				"prettier/standalone": { format: () => formatting.promise },
-				"utils/helpers": {},
-				"utils/Url": { dirname: () => "file:///", join: (a, b) => a + b },
 			},
 			{ editorManager: { activeFile: file, editor } },
 		);

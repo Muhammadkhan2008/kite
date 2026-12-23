@@ -63,6 +63,7 @@ import fileIndex from "lib/fileIndex";
 import files from "lib/fileList";
 import fileTypeHandler from "lib/fileTypeHandler";
 import fonts from "lib/fonts";
+import formatWhenChosen from "lib/formatWhenChosen";
 import fullscreen from "lib/fullscreen";
 import {
 	BROKEN_PLUGINS,
@@ -890,7 +891,7 @@ class Kite {
 					/* webpackChunkName: "formatterSettings" */ "settings/formatterSettings"
 				);
 				formatterSettings(modeName);
-				this.#afterSelectFormatter(modeName);
+				formatWhenChosen(file, modeName);
 			} else {
 				toast(strings["please select a formatter"]);
 			}
@@ -903,17 +904,6 @@ class Kite {
 		} catch (error) {
 			helpers.error(error);
 			return false;
-		}
-	}
-
-	#afterSelectFormatter(name) {
-		appSettings.on("update:formatter", format);
-
-		function format() {
-			appSettings.off("update:formatter", format);
-			const id = appSettings.value.formatter[name];
-			const formatter = this.#formatter.find(({ id: _id }) => _id === id);
-			formatter?.format();
 		}
 	}
 

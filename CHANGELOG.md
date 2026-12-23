@@ -267,6 +267,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **The tap that closes a menu does nothing else.** A slightly longer tap also pressed what lay below the menu, such as Run or a tab's close button.
 - Searching a list for `c++` or `(` works; it stopped with an error. Notifications show text with `<` and `&` as it is, two short messages no longer lie on top of each other, and the recent files keep ten entries.
 - **The Back key closes the message or list you see**, also when two are open on top of each other. It closed the one below, and then nothing happened.
+- Format works the first time: the file is formatted as soon as a formatter is chosen. It had to be pressed twice.
+- Format follows a project's `.prettierrc` in YAML too, and its `overrides`. Kite says so when it cannot read the settings; before, it used its own without a word.
 - A language chosen for a file without an ending, such as `deploy`, is for that name only. It was used for every such file: `Makefile`, `LICENSE`, `.gitignore`.
 - Choosing another encoding works on files that were never saved, and Kite says so when a file cannot be read again. Both did nothing.
 - File info counts lines and words right: blank lines count, the end of the file is not a word. It no longer leaves a copy of a server's file in Kite's cache.

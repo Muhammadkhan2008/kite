@@ -422,8 +422,9 @@ class Settings {
 	 * @param {function():void} callback
 	 */
 	off(event, callback) {
-		if (!this.#on[event]) this.#on[event] = [];
-		this.#on[event].splice(this.#on[event].indexOf(callback), 1);
+		// An unknown callback must not take away the last one of somebody else.
+		const index = this.#on[event]?.indexOf(callback) ?? -1;
+		if (index !== -1) this.#on[event].splice(index, 1);
 	}
 
 	/**
