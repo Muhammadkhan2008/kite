@@ -1,3 +1,4 @@
+import ftpLogins from "lib/ftpLogins";
 import settings from "lib/settings";
 import copyEntry from "utils/copyEntry";
 import { decode, encode } from "utils/encodings";
@@ -66,6 +67,11 @@ class FtpClient {
 
 	setPath(val) {
 		this.#path = val;
+	}
+
+	/** For an address without one: the files' addresses stay without it too. */
+	setPassword(password) {
+		this.#password = password;
 	}
 
 	async listDir() {
@@ -187,6 +193,7 @@ Ftp.fromUrl = (url) => {
 	const { security, mode } = query;
 	const client = Ftp(hostname, username, password, port, security, mode);
 	client.setPath(pathname);
+	if (!password) client.setPassword(ftpLogins.passwordOf(url));
 
 	return createFs(client, url);
 };

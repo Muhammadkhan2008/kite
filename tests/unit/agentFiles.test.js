@@ -174,4 +174,11 @@ describe("what the model is told about the editor", () => {
 			"file: file:///w2/a.js",
 		);
 	});
+
+	it("never tells the password of a server", async () => {
+		openTab("text", { uri: "ftp://sam:secret@nas:21/www/a.js?mode=active" });
+		const told = await projectSnapshot(workspace, getTool);
+		expect(told).toContain("file: ftp://sam@nas/www/a.js");
+		expect(told).not.toContain("secret");
+	});
 });

@@ -3,6 +3,7 @@ import runInTerminal from "builtins/terminalRunner";
 import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
+import Url from "utils/Url";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
@@ -420,7 +421,9 @@ async function getEditorState(_, { workspace, privateFiles }) {
 	const { from, to, head } = view.state.selection.main;
 	const location = file.uri?.startsWith(`${workspace.url}/`)
 		? file.uri.slice(workspace.url.length + 1)
-		: file.uri || file.filename;
+		: file.uri
+			? Url.hidePassword(file.uri)
+			: file.filename;
 	const hidden = privateFiles && isSecretPath(location);
 	return [
 		`file: ${location}${file.isUnsaved ? " (unsaved changes)" : ""}`,

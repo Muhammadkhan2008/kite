@@ -63,6 +63,7 @@ import fileIcons from "lib/fileIcons";
 import { initFileList } from "lib/fileList";
 import followDisk from "lib/followDisk";
 import fonts from "lib/fonts";
+import ftpLogins from "lib/ftpLogins";
 import alsoKeep from "lib/keepState";
 import lang from "lib/lang";
 import loadPlugins from "lib/loadPlugins";
@@ -334,7 +335,8 @@ async function onDeviceReady() {
 	acode.setLoadingMessage("Loading language...");
 	await lang.set(settings.value.lang);
 
-	acode.setLoadingMessage("Securing SFTP profiles...");
+	acode.setLoadingMessage("Securing FTP and SFTP logins...");
+	await ftpLogins.takeFromAddresses();
 	const sftpMigration = await migrateLegacySftpProfiles();
 	if (sftpMigration.failures.length) {
 		for (const failure of sftpMigration.failures) {

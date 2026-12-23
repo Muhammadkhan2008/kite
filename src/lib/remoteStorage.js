@@ -5,6 +5,7 @@ import multiPrompt from "dialogs/multiPrompt";
 import URLParse from "url-parse";
 import helpers from "utils/helpers";
 import Url from "utils/Url";
+import ftpLogins from "./ftpLogins";
 import {
 	createSftpProfileUrl,
 	editSftpProfile,
@@ -48,7 +49,6 @@ export default {
 			const url = Url.formate({
 				protocol: "ftp:",
 				username,
-				password,
 				hostname,
 				port,
 				path: "/",
@@ -57,6 +57,8 @@ export default {
 					security,
 				},
 			});
+
+			await ftpLogins.save(url, password);
 
 			const res = {
 				url,
@@ -419,9 +421,9 @@ export default {
 			username = decodeURIComponent(username);
 		}
 
-		if (password) {
-			password = decodeURIComponent(password);
-		}
+		password = password
+			? decodeURIComponent(password)
+			: ftpLogins.passwordOf(url);
 
 		if (storageType === "ftp") {
 			let { security, mode } = query;

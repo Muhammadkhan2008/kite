@@ -15,6 +15,7 @@ import select from "dialogs/select";
 import actionStack from "lib/actionStack";
 import checkFiles from "lib/checkFiles";
 import config from "lib/config";
+import ftpLogins from "lib/ftpLogins";
 import openFolder from "lib/openFolder";
 import pasteEntry from "lib/pasteEntry";
 import platform from "lib/platform";
@@ -593,6 +594,7 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 				return false;
 			});
 			localStorage.storageList = JSON.stringify(storageList);
+			ftpLogins.forget(storageUrl, storageList);
 			acode.exec("save-state");
 			if (reloadPage) reload();
 		}
@@ -1101,12 +1103,12 @@ function FileBrowserInclude(mode, info, doesOpenLast = true) {
 					}
 
 					case "edit": {
-						const storage = await remoteStorage.edit(
-							storageList.find((storage) => storage.uuid === uuid),
-						);
+						const before = storageList.find((storage) => storage.uuid === uuid);
+						const storage = await remoteStorage.edit(before);
 						if (!storage) break;
 						storage.uuid = uuid;
 						updateStorage(storage);
+						ftpLogins.forget(before.url, storageList);
 						break;
 					}
 

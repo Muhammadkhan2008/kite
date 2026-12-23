@@ -213,6 +213,17 @@ describe("kite in a terminal", () => {
 		expect(runInTerminal).not.toHaveBeenCalled();
 	});
 
+	it("tells what is open, but no password of a server", async () => {
+		roots.push({ url: "ftp://sam:secret@nas/www" });
+		editorManager.files = [
+			{ type: "editor", uri: "ftp://sam:secret@nas/www/a.js" },
+		];
+		const { out } = await shell(["status"]);
+		editorManager.files = [];
+		expect(out).toContain("- ftp://sam@nas/www/a.js");
+		expect(out).not.toContain("secret");
+	});
+
 	it("still opens through the terminal when Kite's server is not there", async () => {
 		const { code, out } = await shell(["."], {
 			connection: join(dir, "none"),

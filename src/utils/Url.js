@@ -297,17 +297,14 @@ export default {
 		return (/^([a-z]+:)\/\/\/?/i.exec(url) || [])[1] || "";
 	},
 	/**
-	 *
+	 * The url for others to read: without a password, if it has one.
 	 * @param {string} url
 	 * @returns {string}
 	 */
 	hidePassword(url) {
-		const { protocol, username, hostname, pathname } = URLParse(url);
-		if (protocol === "file:") {
-			return url;
-		} else {
-			return `${protocol}//${username}@${hostname}${pathname}`;
-		}
+		const { protocol, username, password, hostname, pathname } = URLParse(url);
+		if (!password) return url;
+		return `${protocol}//${username}@${hostname}${pathname}`;
 	},
 	/**
 	 * Decodes url and returns username, password, hostname, pathname, port and query

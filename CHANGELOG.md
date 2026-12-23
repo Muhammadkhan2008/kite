@@ -102,6 +102,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Rules cannot give the agent permissions: approvals stay as you set them. You can switch rules off in AI settings.
 
 ### FTP servers
+- **The password no longer travels with the address.** With a file of an FTP server open, the AI and agents in the terminal were told its address with the password in it; Copy URI and the recent files had it too. Passwords are now kept apart, encrypted by the phone, and saved servers are changed over by themselves. If you used the AI with an FTP file open, change that password.
 - **FTPS really encrypts now.** You could choose it, but Kite connected without encryption, so your password and files could be read on the way. Commands, lists and files are encrypted now, or Kite does not connect.
 - A certificate that Android does not know is shown to you once, with its fingerprint. When it changes, you are asked again. The same goes for an SSH server with a new key, which was locked out for good before.
 - **Kite says when the server refuses.** Deleting, renaming or making a folder was called a success although nothing had happened.

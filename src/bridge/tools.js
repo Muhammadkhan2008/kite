@@ -8,6 +8,7 @@ import confirm from "dialogs/confirm";
 import fileProblems from "lib/fileProblems";
 import { addedFolder } from "lib/openFolder";
 import previewProblems from "preview/problems";
+import Url from "utils/Url";
 import { absolute, locate, openFile, openFolder } from "./places";
 
 const text = (description) => ({ type: "string", description });
@@ -149,7 +150,7 @@ async function workspaceIn(folder) {
 
 function editorState() {
 	const { files, activeFile, editor } = editorManager;
-	const pathOf = (url) => toTerminalPath(url) || url;
+	const pathOf = (url) => toTerminalPath(url) || Url.hidePassword(url);
 	const lines = ["Folders in the explorer:"];
 	for (const { url } of addedFolder) lines.push(`- ${pathOf(url)}`);
 	if (!addedFolder.length) lines.push("- none");
