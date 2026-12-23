@@ -20,7 +20,7 @@ main().catch((error) => {
 async function main() {
 	fs.mkdirSync(out, { recursive: true });
 	uninstall();
-	sh(`mkdir -p /sdcard/Kite-check; echo "note from before" > ${NOTE}`);
+	await writeNote();
 	adb(["logcat", "-c"]);
 
 	await check("UP-1", "The previous release starts", async () => {
@@ -106,6 +106,19 @@ function finish() {
 		facts,
 	);
 	process.exit(failed.length || crashes.length ? 1 : 0);
+}
+
+/** The storage of a phone that just started opens a little after its screen. */
+async function writeNote() {
+	for (let tries = 1; ; tries++) {
+		try {
+			sh(`mkdir -p /sdcard/Kite-check; echo "note from before" > ${NOTE}`);
+			return;
+		} catch (error) {
+			if (tries === 30) throw error;
+			await sleep(2000);
+		}
+	}
 }
 
 function uninstall() {
