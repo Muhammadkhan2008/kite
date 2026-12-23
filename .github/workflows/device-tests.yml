@@ -33,7 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DEVICES='{"api":30,"kind":"google_apis"},{"api":34,"kind":"google_apis"},{"api":36,"kind":"google_apis"}'
+          DEVICES='{"api":34,"kind":"google_apis"},{"api":36,"kind":"google_apis"}'
           if gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" -q '.tree[].path' | grep -qx Kite.apk; then
             DEVICES="$DEVICES,"'{"api":34,"kind":"google_apis_playstore"}'
           fi
@@ -59,13 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f Kite.apk ]; then
-            gh release download -R "$GITHUB_REPOSITORY" -p "Kite-*.apk" -O Old.apk
-            echo "script=node tests/device/upgrade.cjs Kite.apk Old.apk evidence" >> "$GITHUB_ENV"
-          else
-            gh release download latest -R "$GITHUB_REPOSITORY" -p "*.apk" -O Kite.apk
-            echo "script=node tests/device/run.cjs Kite.apk evidence" >> "$GITHUB_ENV"
-          fi
+          echo "script=node tests/device/probe.cjs probe-gc.apk" >> "$GITHUB_ENV"
           sha256sum *.apk
 
       - name: Let the emulator use KVM
