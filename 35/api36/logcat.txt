@@ -1,0 +1,914 @@
+12-23 18:08:29.679 I/init    (    0): Encryption policy of /data/fonts set to d3d1c5999f3380962b92faadfe7dcbf8 v2 modes 1/4 flags 0x2
+12-23 18:08:50.741 D/SystemServerTiming(  643): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:50.741 V/SystemServerTiming(  643): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:50.850 D/SystemServerTiming(  643): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:50.850 V/SystemServerTiming(  643): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:51.153 D/SystemServerTiming(  643): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:51.153 V/SystemServerTiming(  643): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:51.431 D/SystemServerTiming(  643): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:51.431 V/SystemServerTiming(  643): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:51.741 D/SystemServerTiming(  643): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:51.741 V/SystemServerTiming(  643): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:52.356 D/SystemServerTimingAsync(  643): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:52.356 V/SystemServerTimingAsync(  643): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:59.360 D/ActivityManagerTiming(  643): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:59.360 V/ActivityManagerTiming(  643): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:01.518 D/SystemServerTimingAsync(  643): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:09:01.518 V/SystemServerTimingAsync(  643): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:21.150 I/fkev    ( 1322): Shared storage file not found for com.google.android.gms.fonts
+12-23 18:09:21.150 I/fkev    ( 1322): Unable to retrieve flag snapshot for com.google.android.gms.fonts, using defaults.
+12-23 18:09:22.674 I/FontLog ( 1322): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:22.783 I/FontLog ( 1322): Received query Google Sans Text, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:22.841 I/FontLog ( 1322): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:25.350 I/FontLog ( 1322): Download finished for https://fonts.gstatic.com/s/a/directory029.pb; checking size and hash [CONTEXT service_id=132 ]
+12-23 18:09:26.529 D/SystemServerTimingAsync(  643): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:09:26.529 V/SystemServerTimingAsync(  643): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:29.524 I/FontLog ( 1322): Download finished for https://fonts.gstatic.com/s/a/dbd6fe07211af70b8a660041168d6ce38f4864c81082ebe1112914f46b576af8.ttf; checking size and hash [CONTEXT service_id=132 ]
+12-23 18:09:31.639 I/FontLog ( 1322): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:31.817 D/SystemServerTimingAsync(  643): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:09:31.817 V/SystemServerTimingAsync(  643): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:31.873 I/FontLog ( 1322): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:31.935 I/FontLog ( 1322): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:39.569 I/FontLog ( 1322): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:39.586 I/FontLog ( 1322): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:39.591 I/FontLog ( 1322): Received query Google Sans:700, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:39.625 I/FontLog ( 1322): Received query Google Sans Text, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:40.122 I/FontLog ( 1322): Received query Google Sans Text:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:41.489 I/FontLog ( 1322): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:41.570 I/FontLog ( 1322): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:41.842 I/FontLog ( 1322): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:41.865 I/FontLog ( 1322): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:42.121 I/FontLog ( 1322): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:50.437 I/FontLog ( 1322): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:50.482 I/FontLog ( 1322): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:54.074 I/FontLog ( 1322): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:54.151 I/FontLog ( 1322): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:54.380 I/FontLog ( 1322): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:54.603 I/FontLog ( 1322): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:54.683 I/FontLog ( 1322): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:09.309 I/FontLog ( 1322): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:09.457 I/FontLog ( 1322): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:09.825 I/FontLog ( 1322): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:09.993 I/FontLog ( 1322): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:10.046 I/FontLog ( 1322): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:15.153 I/FontLog ( 5217): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:15.176 I/FontLog ( 5217): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:15.627 I/FontLog ( 5217): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:15.694 I/FontLog ( 5217): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:15.774 I/FontLog ( 5217): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:24.818 I/FontLog ( 5217): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:25.036 I/FontLog ( 5217): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:25.072 I/FontLog ( 5217): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:25.151 I/FontLog ( 5217): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:25.196 I/FontLog ( 5217): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:37.184 I/FontLog ( 5753): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:37.242 I/FontLog ( 5753): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:41.104 I/KeyboardThemeProvider( 1530): KeyboardThemeProvider.applyKeyboardTheme():27 Apply keyboard theme: theme_!gsf_!pgsans_!pgsf_!use_system_font_BORDER=true_FLAVOR_DPI=XXHDPI_KEYBOARD_WIDTH_CATEGORY=NORMAL_LIGHT_THEME=true_PHYSICAL_DIAGONAL=5.559792_SCREEN_SHORTEST_WIDTH=393_SCREEN_SHORTEST_WIDTH_NO_SCALE=393_bottom4dp_enable_google_fonts_icons=true_enable_popup_on_keypress=true_keyboard_redesign_google_sans=true_noshadow_overlay_builtin_dynamic_color_light_base.binarypb:gm3-light-fffaf8ff-ff475d92-6dac7c28fa7faa76f8370bbfdbc77981_silkpopup_unify_function_key_color=true
+12-23 18:10:42.014 I/FontLog ( 5753): Received query Google Sans Text, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:43.273 I/FontLog ( 5753): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:43.422 I/FontLog ( 5753): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:43.611 I/FontLog ( 5753): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:43.897 I/FontLog ( 5753): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:43.936 I/FontLog ( 5753): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.111 I/FontLog ( 6355): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.176 I/FontLog ( 6355): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.182 I/FontLog ( 6355): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.239 I/FontLog ( 6355): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.277 I/FontLog ( 6355): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.529 I/FontLog ( 6765): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.574 I/FontLog ( 6765): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.724 I/FontLog ( 6765): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.954 I/FontLog ( 6765): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:25.125 I/FontLog ( 6765): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:49.317 I/FontLog ( 7544): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:49.325 I/FontLog ( 7544): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:50.061 I/FontLog ( 7544): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:50.131 I/FontLog ( 7544): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:50.141 I/FontLog ( 7544): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:50.171 I/FontLog ( 7544): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:50.191 I/FontLog ( 7544): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.433 I/FontLog ( 7774): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.473 I/FontLog ( 7774): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.578 I/FontLog ( 7774): Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.653 I/FontLog ( 7774): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.696 I/FontLog ( 7774): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:22.963 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f600/lottie.json
+12-23 18:12:22.963 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f600/lottie.json)
+12-23 18:12:23.132 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f603/lottie.json
+12-23 18:12:23.133 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f603/lottie.json)
+12-23 18:12:23.184 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f604/lottie.json
+12-23 18:12:23.184 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f604/lottie.json)
+12-23 18:12:23.233 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f601/lottie.json
+12-23 18:12:23.234 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f601/lottie.json)
+12-23 18:12:23.309 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f606/lottie.json
+12-23 18:12:23.309 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f606/lottie.json)
+12-23 18:12:23.432 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f605/lottie.json
+12-23 18:12:23.432 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f605/lottie.json)
+12-23 18:12:23.439 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f602/lottie.json
+12-23 18:12:23.439 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f602/lottie.json)
+12-23 18:12:23.671 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f923/lottie.json
+12-23 18:12:23.671 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f923/lottie.json)
+12-23 18:12:23.675 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62d/lottie.json
+12-23 18:12:23.675 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62d/lottie.json)
+12-23 18:12:23.929 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f609/lottie.json
+12-23 18:12:23.930 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f609/lottie.json)
+12-23 18:12:23.939 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f617/lottie.json
+12-23 18:12:23.939 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f617/lottie.json)
+12-23 18:12:23.970 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f619/lottie.json
+12-23 18:12:23.970 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f619/lottie.json)
+12-23 18:12:23.974 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61a/lottie.json
+12-23 18:12:23.976 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61a/lottie.json)
+12-23 18:12:24.007 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f618/lottie.json
+12-23 18:12:24.007 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f618/lottie.json)
+12-23 18:12:24.010 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f970/lottie.json
+12-23 18:12:24.010 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f970/lottie.json)
+12-23 18:12:24.049 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60d/lottie.json
+12-23 18:12:24.049 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60d/lottie.json)
+12-23 18:12:24.052 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f929/lottie.json
+12-23 18:12:24.052 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f929/lottie.json)
+12-23 18:12:24.282 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f973/lottie.json
+12-23 18:12:24.282 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f973/lottie.json)
+12-23 18:12:24.286 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae0/lottie.json
+12-23 18:12:24.286 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae0/lottie.json)
+12-23 18:12:24.541 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f643/lottie.json
+12-23 18:12:24.541 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f643/lottie.json)
+12-23 18:12:24.545 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f642/lottie.json
+12-23 18:12:24.546 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f642/lottie.json)
+12-23 18:12:24.588 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f972/lottie.json
+12-23 18:12:24.588 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f972/lottie.json)
+12-23 18:12:24.629 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f979/lottie.json
+12-23 18:12:24.629 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f979/lottie.json)
+12-23 18:12:24.946 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60a/lottie.json
+12-23 18:12:24.946 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60a/lottie.json)
+12-23 18:12:24.965 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/263a_fe0f/lottie.json
+12-23 18:12:24.965 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/263a_fe0f/lottie.json)
+12-23 18:12:25.104 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60c/lottie.json
+12-23 18:12:25.104 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60c/lottie.json)
+12-23 18:12:25.108 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60f/lottie.json
+12-23 18:12:25.109 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60f/lottie.json)
+12-23 18:12:25.141 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f924/lottie.json
+12-23 18:12:25.141 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f924/lottie.json)
+12-23 18:12:25.143 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60b/lottie.json
+12-23 18:12:25.143 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60b/lottie.json)
+12-23 18:12:25.176 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61b/lottie.json
+12-23 18:12:25.176 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61b/lottie.json)
+12-23 18:12:25.201 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61d/lottie.json
+12-23 18:12:25.201 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61d/lottie.json)
+12-23 18:12:25.228 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61c/lottie.json
+12-23 18:12:25.228 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61c/lottie.json)
+12-23 18:12:25.253 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92a/lottie.json
+12-23 18:12:25.253 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92a/lottie.json)
+12-23 18:12:25.279 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f974/lottie.json
+12-23 18:12:25.279 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f974/lottie.json)
+12-23 18:12:25.284 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f614/lottie.json
+12-23 18:12:25.284 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f614/lottie.json)
+12-23 18:12:25.309 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f97a/lottie.json
+12-23 18:12:25.309 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f97a/lottie.json)
+12-23 18:12:25.314 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62c/lottie.json
+12-23 18:12:25.314 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62c/lottie.json)
+12-23 18:12:25.342 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f611/lottie.json
+12-23 18:12:25.342 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f611/lottie.json)
+12-23 18:12:25.343 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f610/lottie.json
+12-23 18:12:25.343 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f610/lottie.json)
+12-23 18:12:25.371 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636/lottie.json
+12-23 18:12:25.371 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636/lottie.json)
+12-23 18:12:25.397 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636_200d_1f32b_fe0f/lottie.json
+12-23 18:12:25.397 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636_200d_1f32b_fe0f/lottie.json)
+12-23 18:12:25.424 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae5/lottie.json
+12-23 18:12:25.424 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae5/lottie.json)
+12-23 18:12:25.455 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f910/lottie.json
+12-23 18:12:25.456 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f910/lottie.json)
+12-23 18:12:25.474 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae1/lottie.json
+12-23 18:12:25.474 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae1/lottie.json)
+12-23 18:12:25.489 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f914/lottie.json
+12-23 18:12:25.489 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f914/lottie.json)
+12-23 18:12:25.504 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92b/lottie.json
+12-23 18:12:25.504 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92b/lottie.json)
+12-23 18:12:25.519 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae2/lottie.json
+12-23 18:12:25.519 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae2/lottie.json)
+12-23 18:12:25.536 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92d/lottie.json
+12-23 18:12:25.536 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92d/lottie.json)
+12-23 18:12:25.547 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f971/lottie.json
+12-23 18:12:25.547 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f971/lottie.json)
+12-23 18:12:25.567 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f917/lottie.json
+12-23 18:12:25.567 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f917/lottie.json)
+12-23 18:12:25.576 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae3/lottie.json
+12-23 18:12:25.576 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae3/lottie.json)
+12-23 18:12:25.600 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f631/lottie.json
+12-23 18:12:25.600 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f631/lottie.json)
+12-23 18:12:25.613 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f928/lottie.json
+12-23 18:12:25.613 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f928/lottie.json)
+12-23 18:12:25.630 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9d0/lottie.json
+12-23 18:12:25.630 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9d0/lottie.json)
+12-23 18:12:25.642 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f612/lottie.json
+12-23 18:12:25.643 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f612/lottie.json)
+12-23 18:12:25.661 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f644/lottie.json
+12-23 18:12:25.661 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f644/lottie.json)
+12-23 18:12:25.671 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e_200d_1f4a8/lottie.json
+12-23 18:12:25.671 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e_200d_1f4a8/lottie.json)
+12-23 18:12:25.691 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f624/lottie.json
+12-23 18:12:25.692 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f624/lottie.json)
+12-23 18:12:25.703 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f620/lottie.json
+12-23 18:12:25.703 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f620/lottie.json)
+12-23 18:12:25.724 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f621/lottie.json
+12-23 18:12:25.724 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f621/lottie.json)
+12-23 18:12:25.732 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92c/lottie.json
+12-23 18:12:25.732 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92c/lottie.json)
+12-23 18:12:25.759 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61e/lottie.json
+12-23 18:12:25.760 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61e/lottie.json)
+12-23 18:12:25.787 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f613/lottie.json
+12-23 18:12:25.787 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f613/lottie.json)
+12-23 18:12:25.793 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61f/lottie.json
+12-23 18:12:25.793 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61f/lottie.json)
+12-23 18:12:25.821 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f625/lottie.json
+12-23 18:12:25.821 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f625/lottie.json)
+12-23 18:12:25.827 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f622/lottie.json
+12-23 18:12:25.827 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f622/lottie.json)
+12-23 18:12:25.855 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2639_fe0f/lottie.json
+12-23 18:12:25.855 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2639_fe0f/lottie.json)
+12-23 18:12:25.858 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f641/lottie.json
+12-23 18:12:25.858 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f641/lottie.json)
+12-23 18:12:25.887 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae4/lottie.json
+12-23 18:12:25.887 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae4/lottie.json)
+12-23 18:12:25.889 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f615/lottie.json
+12-23 18:12:25.889 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f615/lottie.json)
+12-23 18:12:25.917 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f630/lottie.json
+12-23 18:12:25.918 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f630/lottie.json)
+12-23 18:12:25.942 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f628/lottie.json
+12-23 18:12:25.942 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f628/lottie.json)
+12-23 18:12:25.969 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json
+12-23 18:12:25.969 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json)
+12-23 18:12:25.993 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json
+12-23 18:12:25.993 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json)
+12-23 18:12:26.019 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json
+12-23 18:12:26.019 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json)
+12-23 18:12:26.044 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json
+12-23 18:12:26.045 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json)
+12-23 18:12:26.070 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json
+12-23 18:12:26.070 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json)
+12-23 18:12:26.097 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json
+12-23 18:12:26.097 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json)
+12-23 18:12:26.121 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92f/lottie.json
+12-23 18:12:26.121 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92f/lottie.json)
+12-23 18:12:26.146 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f616/lottie.json
+12-23 18:12:26.146 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f616/lottie.json)
+12-23 18:12:26.176 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json
+12-23 18:12:26.176 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json)
+12-23 18:12:26.197 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json
+12-23 18:12:26.197 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json)
+12-23 18:12:26.206 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json
+12-23 18:12:26.206 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json)
+12-23 18:12:26.228 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json
+12-23 18:12:26.228 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json)
+12-23 18:12:26.238 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json
+12-23 18:12:26.238 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json)
+12-23 18:12:26.266 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json
+12-23 18:12:26.266 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json)
+12-23 18:12:26.273 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json
+12-23 18:12:26.273 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json)
+12-23 18:12:26.507 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f975/lottie.json
+12-23 18:12:26.507 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f975/lottie.json)
+12-23 18:12:26.509 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f922/lottie.json
+12-23 18:12:26.509 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f922/lottie.json)
+12-23 18:12:26.537 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92e/lottie.json
+12-23 18:12:26.537 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92e/lottie.json)
+12-23 18:12:26.564 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f634/lottie.json
+12-23 18:12:26.564 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f634/lottie.json)
+12-23 18:12:26.590 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62a/lottie.json
+12-23 18:12:26.590 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62a/lottie.json)
+12-23 18:12:26.614 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f927/lottie.json
+12-23 18:12:26.614 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f927/lottie.json)
+12-23 18:12:26.640 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f912/lottie.json
+12-23 18:12:26.640 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f912/lottie.json)
+12-23 18:12:26.646 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f915/lottie.json
+12-23 18:12:26.646 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f915/lottie.json)
+12-23 18:12:26.671 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f637/lottie.json
+12-23 18:12:26.671 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f637/lottie.json)
+12-23 18:12:26.674 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f925/lottie.json
+12-23 18:12:26.675 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f925/lottie.json)
+12-23 18:12:26.701 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f607/lottie.json
+12-23 18:12:26.701 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f607/lottie.json)
+12-23 18:12:26.732 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f920/lottie.json
+12-23 18:12:26.732 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f920/lottie.json)
+12-23 18:12:26.734 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f911/lottie.json
+12-23 18:12:26.734 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f911/lottie.json)
+12-23 18:12:26.766 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f913/lottie.json
+12-23 18:12:26.766 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f913/lottie.json)
+12-23 18:12:26.772 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60e/lottie.json
+12-23 18:12:26.772 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60e/lottie.json)
+12-23 18:12:27.008 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f978/lottie.json
+12-23 18:12:27.008 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f978/lottie.json)
+12-23 18:12:27.009 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f921/lottie.json
+12-23 18:12:27.009 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f921/lottie.json)
+12-23 18:12:27.247 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a9/lottie.json
+12-23 18:12:27.247 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a9/lottie.json)
+12-23 18:12:27.248 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f608/lottie.json
+12-23 18:12:27.248 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f608/lottie.json)
+12-23 18:12:27.289 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47f/lottie.json
+12-23 18:12:27.289 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47f/lottie.json)
+12-23 18:12:27.293 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47b/lottie.json
+12-23 18:12:27.293 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47b/lottie.json)
+12-23 18:12:27.517 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f480/lottie.json
+12-23 18:12:27.517 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f480/lottie.json)
+12-23 18:12:27.523 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f383/lottie.json
+12-23 18:12:27.523 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f383/lottie.json)
+12-23 18:12:27.553 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f916/lottie.json
+12-23 18:12:27.553 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f916/lottie.json)
+12-23 18:12:27.555 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47d/lottie.json
+12-23 18:12:27.555 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47d/lottie.json)
+12-23 18:12:27.587 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31e/lottie.json
+12-23 18:12:27.587 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31e/lottie.json)
+12-23 18:12:27.613 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31b/lottie.json
+12-23 18:12:27.613 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31b/lottie.json)
+12-23 18:12:27.617 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31c/lottie.json
+12-23 18:12:27.617 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31c/lottie.json)
+12-23 18:12:27.853 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63a/lottie.json
+12-23 18:12:27.853 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63a/lottie.json)
+12-23 18:12:27.853 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f638/lottie.json
+12-23 18:12:27.853 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f638/lottie.json)
+12-23 18:12:28.088 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f639/lottie.json
+12-23 18:12:28.088 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f639/lottie.json)
+12-23 18:12:28.090 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63b/lottie.json
+12-23 18:12:28.090 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63b/lottie.json)
+12-23 18:12:28.121 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63c/lottie.json
+12-23 18:12:28.121 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63c/lottie.json)
+12-23 18:12:28.123 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63d/lottie.json
+12-23 18:12:28.123 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63d/lottie.json)
+12-23 18:12:28.151 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f640/lottie.json
+12-23 18:12:28.151 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f640/lottie.json)
+12-23 18:12:28.175 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63f/lottie.json
+12-23 18:12:28.175 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63f/lottie.json)
+12-23 18:12:28.203 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63e/lottie.json
+12-23 18:12:28.203 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63e/lottie.json)
+12-23 18:12:28.229 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f648/lottie.json
+12-23 18:12:28.229 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f648/lottie.json)
+12-23 18:12:28.253 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f649/lottie.json
+12-23 18:12:28.253 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f649/lottie.json)
+12-23 18:12:28.259 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64a/lottie.json
+12-23 18:12:28.259 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64a/lottie.json)
+12-23 18:12:28.292 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31f/lottie.json
+12-23 18:12:28.292 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31f/lottie.json)
+12-23 18:12:28.293 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2728/lottie.json
+12-23 18:12:28.293 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2728/lottie.json)
+12-23 18:12:28.527 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26a1/lottie.json
+12-23 18:12:28.527 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26a1/lottie.json)
+12-23 18:12:28.529 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a5/lottie.json
+12-23 18:12:28.529 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a5/lottie.json)
+12-23 18:12:28.769 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f525/lottie.json
+12-23 18:12:28.769 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f525/lottie.json)
+12-23 18:12:28.773 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4af/lottie.json
+12-23 18:12:28.773 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4af/lottie.json)
+12-23 18:12:28.800 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f389/lottie.json
+12-23 18:12:28.800 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f389/lottie.json)
+12-23 18:12:28.806 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f38a/lottie.json
+12-23 18:12:28.806 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f38a/lottie.json)
+12-23 18:12:28.836 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f/lottie.json
+12-23 18:12:28.836 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f/lottie.json)
+12-23 18:12:28.847 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9e1/lottie.json
+12-23 18:12:28.847 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9e1/lottie.json)
+12-23 18:12:28.871 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49b/lottie.json
+12-23 18:12:28.871 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49b/lottie.json)
+12-23 18:12:28.875 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49a/lottie.json
+12-23 18:12:28.875 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49a/lottie.json)
+12-23 18:12:28.901 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa75/lottie.json
+12-23 18:12:28.901 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa75/lottie.json)
+12-23 18:12:28.904 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f499/lottie.json
+12-23 18:12:28.904 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f499/lottie.json)
+12-23 18:12:28.930 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49c/lottie.json
+12-23 18:12:28.931 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49c/lottie.json)
+12-23 18:12:28.956 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90e/lottie.json
+12-23 18:12:28.956 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90e/lottie.json)
+12-23 18:12:28.982 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f5a4/lottie.json
+12-23 18:12:28.982 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f5a4/lottie.json)
+12-23 18:12:29.008 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa76/lottie.json
+12-23 18:12:29.008 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa76/lottie.json)
+12-23 18:12:29.032 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90d/lottie.json
+12-23 18:12:29.032 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90d/lottie.json)
+12-23 18:12:29.061 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa77/lottie.json
+12-23 18:12:29.061 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa77/lottie.json)
+12-23 18:12:29.093 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f498/lottie.json
+12-23 18:12:29.093 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f498/lottie.json)
+12-23 18:12:29.111 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49d/lottie.json
+12-23 18:12:29.111 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49d/lottie.json)
+12-23 18:12:29.139 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f496/lottie.json
+12-23 18:12:29.139 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f496/lottie.json)
+12-23 18:12:29.166 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f497/lottie.json
+12-23 18:12:29.166 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f497/lottie.json)
+12-23 18:12:29.168 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f493/lottie.json
+12-23 18:12:29.168 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f493/lottie.json)
+12-23 18:12:29.196 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49e/lottie.json
+12-23 18:12:29.196 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49e/lottie.json)
+12-23 18:12:29.198 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f495/lottie.json
+12-23 18:12:29.198 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f495/lottie.json)
+12-23 18:12:29.225 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48c/lottie.json
+12-23 18:12:29.225 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48c/lottie.json)
+12-23 18:12:29.228 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49f/lottie.json
+12-23 18:12:29.228 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49f/lottie.json)
+12-23 18:12:29.256 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2763_fe0f/lottie.json
+12-23 18:12:29.256 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2763_fe0f/lottie.json)
+12-23 18:12:29.258 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1fa79/lottie.json
+12-23 18:12:29.258 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1fa79/lottie.json)
+12-23 18:12:29.285 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f494/lottie.json
+12-23 18:12:29.285 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f494/lottie.json)
+12-23 18:12:29.315 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1f525/lottie.json
+12-23 18:12:29.315 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1f525/lottie.json)
+12-23 18:12:29.340 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48b/lottie.json
+12-23 18:12:29.340 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48b/lottie.json)
+12-23 18:12:29.345 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f463/lottie.json
+12-23 18:12:29.345 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f463/lottie.json)
+12-23 18:12:29.369 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fac0/lottie.json
+12-23 18:12:29.369 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fac0/lottie.json)
+12-23 18:12:29.372 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa78/lottie.json
+12-23 18:12:29.372 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa78/lottie.json)
+12-23 18:12:29.401 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a0/lottie.json
+12-23 18:12:29.402 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a0/lottie.json)
+12-23 18:12:29.425 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f440/lottie.json
+12-23 18:12:29.425 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f440/lottie.json)
+12-23 18:12:29.433 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f441_fe0f/lottie.json
+12-23 18:12:29.433 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f441_fe0f/lottie.json)
+12-23 18:12:29.460 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae6/lottie.json
+12-23 18:12:29.460 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae6/lottie.json)
+12-23 18:12:29.486 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9bf/lottie.json
+12-23 18:12:29.486 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9bf/lottie.json)
+12-23 18:12:29.507 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9be/lottie.json
+12-23 18:12:29.507 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9be/lottie.json)
+12-23 18:12:29.533 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa/lottie.json
+12-23 18:12:29.533 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa/lottie.json)
+12-23 18:12:29.558 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fb/lottie.json
+12-23 18:12:29.559 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fb/lottie.json)
+12-23 18:12:29.567 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fc/lottie.json
+12-23 18:12:29.567 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fc/lottie.json)
+12-23 18:12:29.592 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fd/lottie.json
+12-23 18:12:29.592 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fd/lottie.json)
+12-23 18:12:29.600 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fe/lottie.json
+12-23 18:12:29.600 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fe/lottie.json)
+12-23 18:12:29.627 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3ff/lottie.json
+12-23 18:12:29.628 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3ff/lottie.json)
+12-23 18:12:29.633 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f/lottie.json
+12-23 18:12:29.633 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f/lottie.json)
+12-23 18:12:29.662 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fb/lottie.json
+12-23 18:12:29.662 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fb/lottie.json)
+12-23 18:12:29.671 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fc/lottie.json
+12-23 18:12:29.671 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fc/lottie.json)
+12-23 18:12:29.702 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fd/lottie.json
+12-23 18:12:29.702 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fd/lottie.json)
+12-23 18:12:29.710 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fe/lottie.json
+12-23 18:12:29.710 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fe/lottie.json)
+12-23 18:12:29.737 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3ff/lottie.json
+12-23 18:12:29.737 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3ff/lottie.json)
+12-23 18:12:29.744 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d/lottie.json
+12-23 18:12:29.744 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d/lottie.json)
+12-23 18:12:29.772 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fb/lottie.json
+12-23 18:12:29.772 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fb/lottie.json)
+12-23 18:12:29.775 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fc/lottie.json
+12-23 18:12:29.775 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fc/lottie.json)
+12-23 18:12:29.804 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fd/lottie.json
+12-23 18:12:29.804 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fd/lottie.json)
+12-23 18:12:29.830 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fe/lottie.json
+12-23 18:12:29.830 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fe/lottie.json)
+12-23 18:12:29.862 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3ff/lottie.json
+12-23 18:12:29.862 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3ff/lottie.json)
+12-23 18:12:29.866 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e/lottie.json
+12-23 18:12:29.866 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e/lottie.json)
+12-23 18:12:29.892 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fb/lottie.json
+12-23 18:12:29.892 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fb/lottie.json)
+12-23 18:12:29.918 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fc/lottie.json
+12-23 18:12:29.918 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fc/lottie.json)
+12-23 18:12:29.945 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fd/lottie.json
+12-23 18:12:29.945 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fd/lottie.json)
+12-23 18:12:29.948 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fe/lottie.json
+12-23 18:12:29.948 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fe/lottie.json)
+12-23 18:12:29.976 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3ff/lottie.json
+12-23 18:12:29.976 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3ff/lottie.json)
+12-23 18:12:30.000 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c/lottie.json
+12-23 18:12:30.001 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c/lottie.json)
+12-23 18:12:30.026 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fb/lottie.json
+12-23 18:12:30.027 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fb/lottie.json)
+12-23 18:12:30.031 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fc/lottie.json
+12-23 18:12:30.031 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fc/lottie.json)
+12-23 18:12:30.058 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fd/lottie.json
+12-23 18:12:30.058 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fd/lottie.json)
+12-23 18:12:30.063 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fe/lottie.json
+12-23 18:12:30.063 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fe/lottie.json)
+12-23 18:12:30.090 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3ff/lottie.json
+12-23 18:12:30.090 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3ff/lottie.json)
+12-23 18:12:30.095 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b/lottie.json
+12-23 18:12:30.095 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b/lottie.json)
+12-23 18:12:30.123 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fb/lottie.json
+12-23 18:12:30.123 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fb/lottie.json)
+12-23 18:12:30.126 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fc/lottie.json
+12-23 18:12:30.126 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fc/lottie.json)
+12-23 18:12:30.156 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fd/lottie.json
+12-23 18:12:30.156 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fd/lottie.json)
+12-23 18:12:30.180 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fe/lottie.json
+12-23 18:12:30.180 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fe/lottie.json)
+12-23 18:12:30.186 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3ff/lottie.json
+12-23 18:12:30.186 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3ff/lottie.json)
+12-23 18:12:30.212 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_fe0f/lottie.json
+12-23 18:12:30.212 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_fe0f/lottie.json)
+12-23 18:12:30.238 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fb/lottie.json
+12-23 18:12:30.238 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fb/lottie.json)
+12-23 18:12:30.245 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fc/lottie.json
+12-23 18:12:30.245 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fc/lottie.json)
+12-23 18:12:30.272 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fd/lottie.json
+12-23 18:12:30.273 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fd/lottie.json)
+12-23 18:12:30.276 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fe/lottie.json
+12-23 18:12:30.276 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fe/lottie.json)
+12-23 18:12:30.307 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3ff/lottie.json
+12-23 18:12:30.307 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3ff/lottie.json)
+12-23 18:12:30.333 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e/lottie.json
+12-23 18:12:30.333 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e/lottie.json)
+12-23 18:12:30.338 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fb/lottie.json
+12-23 18:12:30.338 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fb/lottie.json)
+12-23 18:12:30.387 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fc/lottie.json
+12-23 18:12:30.387 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fc/lottie.json)
+12-23 18:12:30.390 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fd/lottie.json
+12-23 18:12:30.390 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fd/lottie.json)
+12-23 18:12:30.441 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fe/lottie.json
+12-23 18:12:30.441 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fe/lottie.json)
+12-23 18:12:30.444 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3ff/lottie.json
+12-23 18:12:30.444 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3ff/lottie.json)
+12-23 18:12:30.496 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_fe0f/lottie.json
+12-23 18:12:30.496 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_fe0f/lottie.json)
+12-23 18:12:30.499 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fb/lottie.json
+12-23 18:12:30.499 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fb/lottie.json)
+12-23 18:12:30.527 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fc/lottie.json
+12-23 18:12:30.527 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fc/lottie.json)
+12-23 18:12:30.530 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fd/lottie.json
+12-23 18:12:30.530 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fd/lottie.json)
+12-23 18:12:30.557 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fe/lottie.json
+12-23 18:12:30.557 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fe/lottie.json)
+12-23 18:12:30.561 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3ff/lottie.json
+12-23 18:12:30.561 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3ff/lottie.json)
+12-23 18:12:30.590 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f/lottie.json
+12-23 18:12:30.590 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f/lottie.json)
+12-23 18:12:30.590 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fb/lottie.json
+12-23 18:12:30.590 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fb/lottie.json)
+12-23 18:12:30.622 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fc/lottie.json
+12-23 18:12:30.622 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fc/lottie.json)
+12-23 18:12:30.625 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fd/lottie.json
+12-23 18:12:30.625 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fd/lottie.json)
+12-23 18:12:30.659 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3ff/lottie.json
+12-23 18:12:30.659 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3ff/lottie.json)
+12-23 18:12:30.660 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fe/lottie.json
+12-23 18:12:30.660 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fe/lottie.json)
+12-23 18:12:30.697 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483/lottie.json
+12-23 18:12:30.697 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483/lottie.json)
+12-23 18:12:30.699 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fb/lottie.json
+12-23 18:12:30.699 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fb/lottie.json)
+12-23 18:12:30.739 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fc/lottie.json
+12-23 18:12:30.739 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fc/lottie.json)
+12-23 18:12:30.753 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fd/lottie.json
+12-23 18:12:30.753 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fd/lottie.json)
+12-23 18:12:30.779 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fe/lottie.json
+12-23 18:12:30.779 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fe/lottie.json)
+12-23 18:12:30.789 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3ff/lottie.json
+12-23 18:12:30.789 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3ff/lottie.json)
+12-23 18:12:30.815 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f339/lottie.json
+12-23 18:12:30.815 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f339/lottie.json)
+12-23 18:12:30.832 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f940/lottie.json
+12-23 18:12:30.832 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f940/lottie.json)
+12-23 18:12:30.846 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f342/lottie.json
+12-23 18:12:30.846 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f342/lottie.json)
+12-23 18:12:30.862 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f331/lottie.json
+12-23 18:12:30.862 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f331/lottie.json)
+12-23 18:12:30.888 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f343/lottie.json
+12-23 18:12:30.888 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f343/lottie.json)
+12-23 18:12:30.913 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f340/lottie.json
+12-23 18:12:30.913 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f340/lottie.json)
+12-23 18:12:30.940 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2744_fe0f/lottie.json
+12-23 18:12:30.940 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2744_fe0f/lottie.json)
+12-23 18:12:30.965 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30b/lottie.json
+12-23 18:12:30.965 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30b/lottie.json)
+12-23 18:12:30.993 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f305/lottie.json
+12-23 18:12:30.993 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f305/lottie.json)
+12-23 18:12:30.996 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f304/lottie.json
+12-23 18:12:30.996 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f304/lottie.json)
+12-23 18:12:31.023 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f308/lottie.json
+12-23 18:12:31.023 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f308/lottie.json)
+12-23 18:12:31.033 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae7/lottie.json
+12-23 18:12:31.033 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae7/lottie.json)
+12-23 18:12:31.058 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30a/lottie.json
+12-23 18:12:31.058 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30a/lottie.json)
+12-23 18:12:31.063 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32c_fe0f/lottie.json
+12-23 18:12:31.063 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32c_fe0f/lottie.json)
+12-23 18:12:31.088 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32a_fe0f/lottie.json
+12-23 18:12:31.088 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32a_fe0f/lottie.json)
+12-23 18:12:31.115 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a7/lottie.json
+12-23 18:12:31.115 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a7/lottie.json)
+12-23 18:12:31.144 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f327_fe0f/lottie.json
+12-23 18:12:31.144 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f327_fe0f/lottie.json)
+12-23 18:12:31.145 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f329_fe0f/lottie.json
+12-23 18:12:31.145 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f329_fe0f/lottie.json)
+12-23 18:12:31.175 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30d/lottie.json
+12-23 18:12:31.175 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30d/lottie.json)
+12-23 18:12:31.175 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30e/lottie.json
+12-23 18:12:31.175 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30e/lottie.json)
+12-23 18:12:31.207 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30f/lottie.json
+12-23 18:12:31.207 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30f/lottie.json)
+12-23 18:12:31.233 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2604_fe0f/lottie.json
+12-23 18:12:31.233 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2604_fe0f/lottie.json)
+12-23 18:12:31.261 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42e/lottie.json
+12-23 18:12:31.261 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42e/lottie.json)
+12-23 18:12:31.265 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f984/lottie.json
+12-23 18:12:31.265 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f984/lottie.json)
+12-23 18:12:31.292 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98e/lottie.json
+12-23 18:12:31.292 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98e/lottie.json)
+12-23 18:12:31.298 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f409/lottie.json
+12-23 18:12:31.298 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f409/lottie.json)
+12-23 18:12:31.323 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f996/lottie.json
+12-23 18:12:31.323 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f996/lottie.json)
+12-23 18:12:31.333 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f995/lottie.json
+12-23 18:12:31.333 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f995/lottie.json)
+12-23 18:12:31.355 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f422/lottie.json
+12-23 18:12:31.355 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f422/lottie.json)
+12-23 18:12:31.364 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40a/lottie.json
+12-23 18:12:31.364 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40a/lottie.json)
+12-23 18:12:31.386 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40d/lottie.json
+12-23 18:12:31.386 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40d/lottie.json)
+12-23 18:12:31.396 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f438/lottie.json
+12-23 18:12:31.396 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f438/lottie.json)
+12-23 18:12:31.423 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f407/lottie.json
+12-23 18:12:31.424 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f407/lottie.json)
+12-23 18:12:31.428 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f400/lottie.json
+12-23 18:12:31.428 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f400/lottie.json)
+12-23 18:12:31.455 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f429/lottie.json
+12-23 18:12:31.456 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f429/lottie.json)
+12-23 18:12:31.486 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415/lottie.json
+12-23 18:12:31.486 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415/lottie.json)
+12-23 18:12:31.512 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ae/lottie.json
+12-23 18:12:31.512 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ae/lottie.json)
+12-23 18:12:31.515 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415_200d_1f9ba/lottie.json
+12-23 18:12:31.516 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415_200d_1f9ba/lottie.json)
+12-23 18:12:31.544 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json
+12-23 18:12:31.544 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json)
+12-23 18:12:31.549 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json
+12-23 18:12:31.549 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json)
+12-23 18:12:31.577 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json
+12-23 18:12:31.577 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json)
+12-23 18:12:31.602 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json
+12-23 18:12:31.602 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json)
+12-23 18:12:31.607 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json
+12-23 18:12:31.608 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json)
+12-23 18:12:31.634 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json
+12-23 18:12:31.635 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json)
+12-23 18:12:31.639 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json
+12-23 18:12:31.639 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json)
+12-23 18:12:31.667 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json
+12-23 18:12:31.667 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json)
+12-23 18:12:31.697 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json
+12-23 18:12:31.697 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json)
+12-23 18:12:31.699 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json
+12-23 18:12:31.699 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json)
+12-23 18:12:31.733 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json
+12-23 18:12:31.733 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json)
+12-23 18:12:31.733 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json
+12-23 18:12:31.733 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json)
+12-23 18:12:31.769 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json
+12-23 18:12:31.769 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json)
+12-23 18:12:31.772 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json
+12-23 18:12:31.772 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json)
+12-23 18:12:31.801 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json
+12-23 18:12:31.801 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json)
+12-23 18:12:31.804 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json
+12-23 18:12:31.804 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json)
+12-23 18:12:31.832 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json
+12-23 18:12:31.832 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json)
+12-23 18:12:31.834 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json
+12-23 18:12:31.834 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json)
+12-23 18:12:31.862 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json
+12-23 18:12:31.862 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json)
+12-23 18:12:31.862 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json
+12-23 18:12:31.862 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json)
+12-23 18:12:31.892 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json
+12-23 18:12:31.892 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json)
+12-23 18:12:31.894 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json
+12-23 18:12:31.894 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json)
+12-23 18:12:32.131 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json
+12-23 18:12:32.131 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json)
+12-23 18:12:32.133 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json
+12-23 18:12:32.133 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json)
+12-23 18:12:32.168 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json
+12-23 18:12:32.168 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json)
+12-23 18:12:32.174 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json
+12-23 18:12:32.175 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json)
+12-23 18:12:32.201 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json
+12-23 18:12:32.202 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json)
+12-23 18:12:32.207 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json
+12-23 18:12:32.207 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json)
+12-23 18:12:32.233 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json
+12-23 18:12:32.233 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json)
+12-23 18:12:32.260 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json
+12-23 18:12:32.261 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json)
+12-23 18:12:32.285 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json
+12-23 18:12:32.285 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json)
+12-23 18:12:32.320 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json
+12-23 18:12:32.320 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json)
+12-23 18:12:32.339 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json
+12-23 18:12:32.339 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json)
+12-23 18:12:32.353 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json
+12-23 18:12:32.353 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json)
+12-23 18:12:32.368 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json
+12-23 18:12:32.368 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json)
+12-23 18:12:32.383 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json
+12-23 18:12:32.383 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json)
+12-23 18:12:32.396 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json
+12-23 18:12:32.396 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json)
+12-23 18:12:32.412 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json
+12-23 18:12:32.412 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json)
+12-23 18:12:32.426 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json
+12-23 18:12:32.426 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json)
+12-23 18:12:32.448 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json
+12-23 18:12:32.448 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json)
+12-23 18:12:32.469 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json
+12-23 18:12:32.469 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json)
+12-23 18:12:32.480 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json
+12-23 18:12:32.480 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json)
+12-23 18:12:32.500 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json
+12-23 18:12:32.500 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json)
+12-23 18:12:32.513 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json
+12-23 18:12:32.513 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json)
+12-23 18:12:32.529 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json
+12-23 18:12:32.529 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json)
+12-23 18:12:32.544 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json
+12-23 18:12:32.544 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json)
+12-23 18:12:32.558 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json
+12-23 18:12:32.558 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json)
+12-23 18:12:32.576 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json
+12-23 18:12:32.576 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json)
+12-23 18:12:32.589 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json
+12-23 18:12:32.589 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json)
+12-23 18:12:32.607 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json
+12-23 18:12:32.607 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json)
+12-23 18:12:32.640 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json
+12-23 18:12:32.641 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json)
+12-23 18:12:32.661 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json
+12-23 18:12:32.661 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json)
+12-23 18:12:32.685 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json
+12-23 18:12:32.685 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json)
+12-23 18:12:32.712 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json
+12-23 18:12:32.712 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json)
+12-23 18:12:32.737 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json
+12-23 18:12:32.737 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json)
+12-23 18:12:32.763 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json
+12-23 18:12:32.763 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json)
+12-23 18:12:32.788 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json
+12-23 18:12:32.788 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json)
+12-23 18:12:32.815 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json
+12-23 18:12:32.815 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json)
+12-23 18:12:32.840 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json
+12-23 18:12:32.840 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json)
+12-23 18:12:32.867 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json
+12-23 18:12:32.867 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json)
+12-23 18:12:32.892 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json
+12-23 18:12:32.892 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json)
+12-23 18:12:32.916 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json
+12-23 18:12:32.916 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json)
+12-23 18:12:32.942 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json
+12-23 18:12:32.942 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json)
+12-23 18:12:32.968 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json
+12-23 18:12:32.968 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json)
+12-23 18:12:32.996 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json
+12-23 18:12:32.996 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json)
+12-23 18:12:33.018 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json
+12-23 18:12:33.018 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json)
+12-23 18:12:33.026 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json
+12-23 18:12:33.026 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json)
+12-23 18:12:33.047 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json
+12-23 18:12:33.047 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json)
+12-23 18:12:33.075 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json
+12-23 18:12:33.075 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json)
+12-23 18:12:33.105 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json
+12-23 18:12:33.105 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json)
+12-23 18:12:33.107 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json
+12-23 18:12:33.107 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json)
+12-23 18:12:33.138 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json
+12-23 18:12:33.138 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json)
+12-23 18:12:33.163 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json
+12-23 18:12:33.163 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json)
+12-23 18:12:33.190 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json
+12-23 18:12:33.190 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json)
+12-23 18:12:33.213 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json
+12-23 18:12:33.213 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json)
+12-23 18:12:33.221 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json
+12-23 18:12:33.221 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json)
+12-23 18:12:33.250 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json
+12-23 18:12:33.250 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json)
+12-23 18:12:33.268 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json
+12-23 18:12:33.268 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json)
+12-23 18:12:33.280 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json
+12-23 18:12:33.280 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json)
+12-23 18:12:33.305 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json
+12-23 18:12:33.305 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json)
+12-23 18:12:33.330 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json
+12-23 18:12:33.330 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json)
+12-23 18:12:33.357 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json
+12-23 18:12:33.357 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json)
+12-23 18:12:33.383 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json
+12-23 18:12:33.383 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json)
+12-23 18:12:33.408 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json
+12-23 18:12:33.408 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json)
+12-23 18:12:33.435 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json
+12-23 18:12:33.435 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json)
+12-23 18:12:33.459 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json
+12-23 18:12:33.459 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json)
+12-23 18:12:33.487 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json
+12-23 18:12:33.487 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json)
+12-23 18:12:33.512 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json
+12-23 18:12:33.512 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json)
+12-23 18:12:33.516 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json
+12-23 18:12:33.516 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json)
+12-23 18:12:33.544 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json
+12-23 18:12:33.544 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json)
+12-23 18:12:33.569 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json
+12-23 18:12:33.569 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json)
+12-23 18:12:33.596 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json
+12-23 18:12:33.596 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json)
+12-23 18:12:33.620 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json
+12-23 18:12:33.621 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json)
+12-23 18:12:33.648 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json
+12-23 18:12:33.648 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json)
+12-23 18:12:33.673 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json
+12-23 18:12:33.673 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json)
+12-23 18:12:33.678 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json
+12-23 18:12:33.678 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json)
+12-23 18:12:33.703 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json
+12-23 18:12:33.703 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json)
+12-23 18:12:33.706 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json
+12-23 18:12:33.706 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json)
+12-23 18:12:33.736 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json
+12-23 18:12:33.736 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json)
+12-23 18:12:33.759 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json
+12-23 18:12:33.759 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json)
+12-23 18:12:33.784 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json
+12-23 18:12:33.784 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json)
+12-23 18:12:33.808 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json
+12-23 18:12:33.809 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json)
+12-23 18:12:33.835 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json
+12-23 18:12:33.835 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json)
+12-23 18:12:33.861 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json
+12-23 18:12:33.861 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json)
+12-23 18:12:33.884 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json
+12-23 18:12:33.885 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json)
+12-23 18:12:33.912 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json
+12-23 18:12:33.912 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json)
+12-23 18:12:33.937 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json
+12-23 18:12:33.937 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json)
+12-23 18:12:33.962 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json
+12-23 18:12:33.962 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json)
+12-23 18:12:33.989 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json
+12-23 18:12:33.989 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json)
+12-23 18:12:34.014 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json
+12-23 18:12:34.014 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json)
+12-23 18:12:34.040 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json
+12-23 18:12:34.040 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json)
+12-23 18:12:34.072 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json
+12-23 18:12:34.072 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json)
+12-23 18:12:34.091 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json
+12-23 18:12:34.091 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json)
+12-23 18:12:34.117 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json
+12-23 18:12:34.118 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json)
+12-23 18:12:34.142 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json
+12-23 18:12:34.142 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json)
+12-23 18:12:34.167 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json
+12-23 18:12:34.167 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json)
+12-23 18:12:34.194 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json
+12-23 18:12:34.194 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json)
+12-23 18:12:34.219 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json
+12-23 18:12:34.219 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json)
+12-23 18:12:34.246 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json
+12-23 18:12:34.246 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json)
+12-23 18:12:34.271 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json
+12-23 18:12:34.271 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json)
+12-23 18:12:34.296 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json
+12-23 18:12:34.297 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json)
+12-23 18:12:34.321 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json
+12-23 18:12:34.321 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json)
+12-23 18:12:34.347 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json
+12-23 18:12:34.347 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json)
+12-23 18:12:34.371 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json
+12-23 18:12:34.371 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json)
+12-23 18:12:34.397 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json
+12-23 18:12:34.397 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json)
+12-23 18:12:34.422 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json
+12-23 18:12:34.422 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json)
+12-23 18:12:34.449 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json
+12-23 18:12:34.449 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json)
+12-23 18:12:34.474 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json
+12-23 18:12:34.474 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json)
+12-23 18:12:34.499 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json
+12-23 18:12:34.499 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json)
+12-23 18:12:34.525 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json
+12-23 18:12:34.525 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json)
+12-23 18:12:34.556 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json
+12-23 18:12:34.556 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json)
+12-23 18:12:34.576 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json
+12-23 18:12:34.576 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json)
+12-23 18:12:34.601 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json
+12-23 18:12:34.601 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json)
+12-23 18:12:34.627 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json
+12-23 18:12:34.627 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json)
+12-23 18:12:34.657 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json
+12-23 18:12:34.657 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json)
+12-23 18:12:34.680 D/eatg    ( 7623): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json
+12-23 18:12:34.680 V/eatg    ( 7623): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json)

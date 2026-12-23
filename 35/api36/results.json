@@ -1,0 +1,82 @@
+{
+ "facts": {
+  "android": "16"
+ },
+ "results": [
+  {
+   "name": "probe-gc",
+   "held": [
+    "2.9s s1/1 u0/1 +254ms",
+    "3.2s s0/2 u1/3 +466ms",
+    "3.4s s0/2 u1/3 +552ms",
+    "3.4s s0/3 u1/4 +634ms",
+    "3.5s s0/3 u1/4 +724ms",
+    "3.7s s0/4 u1/5 +848ms",
+    "3.8s s0/5 u1/6 +933ms",
+    "3.8s s0/5 u1/6 +1s15ms",
+    "3.9s s0/5 u1/6 +1s115ms",
+    "4.0s s0/5 u1/6 +1s228ms",
+    "4.1s s0/5 u1/6 +1s306ms",
+    "4.3s s0/5 u1/6 +1s424ms",
+    "4.4s s0/5 u1/6 +1s561ms",
+    "4.5s s0/5 u1/6 +1s765ms",
+    "4.7s s0/5 u1/6 +1s921ms",
+    "4.9s s0/5 u1/6 +2s37ms",
+    "5.1s s0/5 u1/6 +2s251ms",
+    "5.2s s0/5 u1/6 +2s377ms",
+    "5.3s s0/5 u1/6 +2s500ms",
+    "5.5s s0/5 u1/6 +2s628ms",
+    "5.6s s0/5 u1/6 +2s743ms",
+    "5.7s s0/5 u1/6 +2s886ms",
+    "5.8s s0/5 u1/6 +3s6ms",
+    "6.0s s0/5 u1/6 +3s176ms",
+    "6.2s s0/5 u1/6 +3s338ms",
+    "6.3s s0/5 u1/6 +3s663ms",
+    "6.6s s0/5 u1/6 +3s808ms",
+    "6.7s s0/5 u1/6 +3s892ms",
+    "6.8s s0/5 u1/6 +4s4ms",
+    "6.9s s0/5 u1/6 +4s106ms",
+    "7.1s s0/5 u1/6 +4s269ms",
+    "7.2s s0/5 u1/6 +4s354ms",
+    "7.2s s0/5 u1/6 +4s410ms",
+    "7.3s s0/5 u1/6 +4s511ms",
+    "7.4s s0/5 u1/6 +4s605ms",
+    "7.5s s0/5 u1/6 +4s709ms",
+    "7.7s s0/5 u1/6 +4s897ms",
+    "7.8s s0/5 u1/6 +5s15ms",
+    "8.0s s0/5 u1/6 +5s214ms",
+    "8.2s s0/5 u1/6 +5s438ms",
+    "8.4s s0/5 u1/6 +5s603ms",
+    "8.7s s0/5 u1/6 +6s258ms",
+    "9.2s s0/5 u1/6 +6s391ms",
+    "9.3s s0/5 u1/6 +6s510ms",
+    "9.5s s0/5 u1/6 +6s638ms",
+    "9.6s s0/5 u1/6 +6s830ms",
+    "9.8s s0/5 u1/6 +6s996ms",
+    "9.9s s0/5 u1/6 +7s105ms"
+   ],
+   "alive": {
+    "6": [
+     true
+    ],
+    "8": [
+     true
+    ],
+    "12": [
+     true,
+     true
+    ],
+    "16": [
+     true
+    ],
+    "20": [
+     true
+    ],
+    "35": [
+     true
+    ]
+   },
+   "table": "/data/data/com.kite.editor/cache/WebView:\ntotal 76\ndrwx--S--- 6 u0_a216 u0_a216_cache  4096 2026-12-23 18:09 .\ndrwxrws--x 3 u0_a216 u0_a216_cache  4096 2026-12-23 18:12 ..\ndrwx--S--- 2 u0_a216 u0_a216_cache  4096 2026-12-23 18:09 Crash Reports\ndrwx--S--- 6 u0_a216 u0_a216_cache  4096 2026-12-23 18:09 Crashpad\ndrwx--S--- 3 u0_a216 u0_a216_cache  4096 2026-12-23 18:09 Default\ndrwx--S--- 2 u0_a216 u0_a216_cache  4096 2026-12-23 18:09 SafeBrowsing\n-rw------- 1 u0_a216 u0_a216_cache 22996 2026-12-23 18:09 font_unique_name_table.pb\n\n/data/data/com.kite.editor/files:\ntotal 40\ndrwxrwx--x 4 u0_a216 u0_a216 4096 2026-12-23 18:09 .\ndrwx------ 9 u0_a216 u0_a216 4096 2026-12-23 18:09 ..\ndrwx------ 2 u0_a216 u0_a216 4096 2026-12-23 18:09 Documents\n-rw------- 1 u0_a216 u0_a216   24 2026-12-23 18:09 profileInstalled\ndrwx------ 2 u0_a216 u0_a216 4096 2026-12-23 18:09 public"
+  }
+ ]
+}
