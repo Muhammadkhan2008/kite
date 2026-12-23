@@ -1,4 +1,5 @@
 import * as alpine from "lib/alpine";
+import { toBase64 } from "utils/base64Text";
 
 const MARK = "@@KITE_GIT";
 /** One shell argument may hold 128 KB on Linux; base64 adds a third. */
@@ -94,15 +95,6 @@ function parse(output) {
 		out: fromBase64(out),
 		err: fromBase64(err).trim(),
 	}));
-}
-
-function toBase64(text) {
-	const bytes = new TextEncoder().encode(text);
-	let binary = "";
-	for (let index = 0; index < bytes.length; index += 8192) {
-		binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
-	}
-	return btoa(binary);
 }
 
 function fromBase64(text) {

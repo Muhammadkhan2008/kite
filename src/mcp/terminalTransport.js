@@ -1,4 +1,5 @@
 import { inFolder, quote, start, stop } from "lib/alpine";
+import { toBase64 } from "utils/base64Text";
 
 /** What the script prints when it is there to listen. */
 const READY = "kite-mcp-ready";
@@ -117,9 +118,4 @@ export default function terminalTransport(
 		closed = true;
 		if (id) void stop(id);
 	}
-}
-
-function toBase64(text) {
-	const bytes = new TextEncoder().encode(text);
-	return btoa(String.fromCharCode(...bytes));
 }
