@@ -1,0 +1,74 @@
+{
+	"facts": {
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"image": "user",
+		"bytes": 31762956,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "UP-1",
+			"title": "The previous release starts and gets work",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"inFront": true,
+				"screen": "",
+				"shot": "release-1.png"
+			}
+		},
+		{
+			"id": "UP-2",
+			"title": "The new release installs over it",
+			"status": "PASS",
+			"evidence": {
+				"before": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"after": {
+					"name": "1.0.0",
+					"code": 1042
+				}
+			}
+		},
+		{
+			"id": "UP-3",
+			"title": "Project, unsaved text, settings and API key are still there",
+			"status": "SKIPPED",
+			"evidence": {
+				"skipped": "this phone does not let anyone look into a release",
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Attach pictures |  |  | Change model | Portfolio site |  | Python CLI |  | Express API |  | Snake game |  | Start |  | New file | Ctrl+N |  | Open folder | Ctrl+Shift+O |  | Alpine terminal | Ctrl+` |  | Recent Files |  | Open file | Ctrl+O |  | Commands | Ctrl+Shift+P | Toolkit |  | Extensions | 25 of 25 built-in on · store and GitHub |  |  | Offline AI | Run a model on this phone, no internet needed |  |  | Dev Tools | GitHub, Docker, Ollama, VPS and tokens |  |  | Settings | Editor, terminal, AI and more |  | Theme | Kite | Kite Light | Dracula | Tokyo Night | Catppuccin Mocha | Github Light | Kite |  Cloud | Use the agent without your own API key |  | Show welcome page on startup | Help | About | Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK"
+			}
+		},
+		{
+			"id": "REL-1",
+			"title": "The new release starts on a clean device",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Attach pictures |  |  | Change mo",
+				"shot": "release-2.png"
+			}
+		},
+		{
+			"id": "REL-2",
+			"title": "It is a release build",
+			"status": "PASS",
+			"evidence": {
+				"flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]",
+				"asApp": "run-as: package not debuggable: com.kite.editor",
+				"sockets": "",
+				"isLocked": true
+			}
+		}
+	]
+}
