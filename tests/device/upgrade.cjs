@@ -52,12 +52,13 @@ async function main() {
 			}
 			return { ...(await oldWork.leave(device)), shot: shot() };
 		};
-		const left = await use().catch((error) => {
-			// Google Play services restarts on a new emulator, and up to 1.7.0 that
-			// could end Kite too (LIFE-8). The new release gets no second try.
-			if (sh(`pidof ${APP} || true`)) throw error;
+		const left = await use().catch(async (error) => {
+			// Up to 1.7.0 Kite could hang at its start, or end when Google Play
+			// services restarted. The new release gets no second try.
+			const firstTry = String(error.message).slice(0, 200);
+			const firstShot = shot();
 			uninstall();
-			return use();
+			return { firstTry, firstShot, ...(await use()) };
 		});
 		return { version: version(), ...left };
 	});
