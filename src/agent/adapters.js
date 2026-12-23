@@ -7,7 +7,7 @@ import { buildRequest, readBody, readReply } from "ai/formats";
 import { hasPictures } from "ai/formats/pictures";
 import { readCalls } from "ai/formats/textTools";
 import { tidyCalls } from "ai/formats/toolCalls";
-import providerFetch, { READ_TIMEOUT } from "ai/providerFetch";
+import providerFetch, { MOVED, READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
 import rateLimitWait from "ai/rateLimit";
 
@@ -111,6 +111,7 @@ async function attempts({
 			text = await response.text();
 		} catch (error) {
 			if (signal?.aborted || error?.name === "AbortError") throw error;
+			if (error.code === MOVED) throw error;
 			// It took the request and then said nothing: three more waits like
 			// this one would only look like a hang.
 			if (Date.now() - sent >= READ_TIMEOUT) throw silent(provider, model);
@@ -211,7 +212,7 @@ export function silent(provider, model) {
 
 /** @returns {Error} says which address did not answer */
 export function unreachable(error, provider, url) {
-	if (provider.cloud) return error;
+	if (provider.cloud || error?.code === MOVED) return error;
 	return new Error(
 		`Kite could not reach ${provider.name} at ${url.split("/")[2]} (${error?.message || error}). Check the internet connection, and the Endpoint URL in Settings › AI Agent.`,
 		{ cause: error },

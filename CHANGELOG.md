@@ -142,6 +142,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Models without tool calling can run the agent too**: Kite describes the tools in text and reads the calls from the answer, in the formats of Qwen, Kimi, DeepSeek, Mistral, Llama and others.
 - Kimi, DeepSeek and Gemini 3 get their thoughts and signatures back, which they need to continue after a tool.
 - Endpoint URL accepts what a provider's docs show, with or without `/v1` or `/chat/completions`. The model list comes from the provider.
+- **Your key stays with the server you entered.** When a provider sends Kite on to another server, Kite names it and asks you to enter it. A move on the same server, or from http to https, just works; it failed before.
 - **Test connection** also checks that the agent can use its tools with the model.
 - Claude Code, Codex CLI and Qwen Code can use your custom provider. Codex works again with its current version, which removed an option Kite used.
 - **Long tasks go on with small models.** When a conversation gets too long for the model, Kite leaves out old steps or asks for a shorter answer and carries on. What you asked first and last always stays. It used to stop with an error.

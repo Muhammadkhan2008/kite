@@ -1,8 +1,6 @@
 import { readLine } from "ai/formats/sse";
 import providerFetch from "ai/providerFetch";
 
-const REDIRECTS = [301, 302, 303, 307, 308];
-
 /**
  * Talks to a server at an address (Streamable HTTP): every message is a POST,
  * and the answer comes as JSON or as a stream of events.
@@ -78,20 +76,10 @@ export default function httpTransport({ url, headers }, answer) {
 			},
 			...(message && { body: JSON.stringify(message) }),
 			signal,
-			followRedirects: false,
 		};
 		const response = await providerFetch({}, address, init);
-		if (!REDIRECTS.includes(response.status)) return response;
-		// Tokens are for this server only, so another one never gets them.
-		const next = new URL(response.headers.get("location") || "", address);
-		response.body?.cancel().catch(() => {});
-		if (next.origin !== new URL(address).origin || next.href === address) {
-			throw new Error(
-				`The server moved to ${next.origin}. Enter that address if you trust it.`,
-			);
-		}
-		address = next.href;
-		return providerFetch({}, address, init);
+		address = response.url || address;
+		return response;
 	}
 
 	async function fromStream(body, id) {
