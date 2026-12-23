@@ -1,0 +1,71 @@
+{
+	"facts": {
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"image": "userdebug",
+		"bytes": 31762956,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "UP-1",
+			"title": "The previous release starts and gets work",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"question": "Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK",
+				"shot": "release-1.png"
+			}
+		},
+		{
+			"id": "UP-2",
+			"title": "The new release installs over it",
+			"status": "PASS",
+			"evidence": {
+				"before": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"after": {
+					"name": "1.0.0",
+					"code": 1042
+				}
+			}
+		},
+		{
+			"id": "UP-3",
+			"title": "Project, unsaved text, settings and API key are still there",
+			"status": "FAIL",
+			"evidence": "Error: waited 30 s for () => sh(`pidof ${APP} || true`).split(\" \")[0]\n    at Object.until (/home/runner/work/kite/kite/tests/device/page.cjs:143:8)\n    at async connect (/home/runner/work/kite/kite/tests/device/device.cjs:79:14)\n    at async Object.find (/home/runner/work/kite/kite/tests/device/oldWork.cjs:58:2)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:68:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:104:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:62:2)",
+			"shot": "release-2.png"
+		},
+		{
+			"id": "REL-1",
+			"title": "The new release starts on a clean device",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Attach pictures |  |  | Change mo",
+				"shot": "release-3.png"
+			}
+		},
+		{
+			"id": "REL-2",
+			"title": "It is a release build",
+			"status": "PASS",
+			"evidence": {
+				"flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]",
+				"asApp": "run-as: package not debuggable: com.kite.editor",
+				"sockets": "0000000000000000: 00000002 00000000 00010000 0001 01 75137 @webview_devtools_remote_6535",
+				"isLocked": false
+			}
+		}
+	]
+}

@@ -1,0 +1,482 @@
+12-23 17:03:32.222 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:32.222 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:32.225 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:32.231 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:32.235 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:32.581 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:33.010 D/FastPairService(  521): onReceive: ACTION_BOOT_COMPLETED.
+12-23 17:03:33.359 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:33.402 D/DLObserver(  844): onReceive(); android.intent.action.BOOT_COMPLETED
+12-23 17:03:33.447 I/DialerDialerBootReceiver( 2651): com.android.dialer.bootreceiver.DialerBootReceiver.onReceive:29 received ACTION_BOOT_COMPLETED
+12-23 17:03:33.511 I/DialerVoicemailPowerCycleReceiver( 2651): com.android.voicemail.VoicemailPowerCycleReceiver.onReceive:42 onReceive with intent action: android.intent.action.BOOT_COMPLETED
+12-23 17:03:33.721 I/ImsResolver( 1052): Received BOOT_COMPLETED
+12-23 17:03:33.749 D/PowerNotificationWarningsGoogleImpl(  844): onReceive: android.intent.action.BOOT_COMPLETED
+12-23 17:03:33.749 D/IncompatibleChargerNotification(  844): dispatchIntent: android.intent.action.BOOT_COMPLETED
+12-23 17:03:33.765 I/VvmSimStateTracker( 1052): android.intent.action.BOOT_COMPLETED
+12-23 17:03:34.248 W/ActivityTaskManager(  521):   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-23 17:03:34.248 W/ActivityTaskManager(  521):   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-23 17:03:34.248 I/ActivityManager(  521): Killing 1096:com.google.android.apps.nexuslauncher/u0a169 (adj 0): user request after error
+12-23 17:03:34.268 D/BootBroadcastReceiver( 1053): refresh periodic job from action=android.intent.action.BOOT_COMPLETED
+12-23 17:03:34.608 D/CellBroadcastReceiver( 1250): onReceive Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 17:03:35.125 W/ziparchive( 3767): Unable to open '/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.dm': No such file or directory
+12-23 17:03:35.125 W/ziparchive( 3767): Unable to open '/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.dm': No such file or directory
+12-23 17:03:35.142 I/artd    ( 3767): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk --oat-fd=8 --oat-location=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.7.0,app-version-code:1041,art-version:340818082
+12-23 17:03:35.142 I/artd    ( 3767): Opened FDs: 7:/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk 8:/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/oat/x86_64/base.odex.xXvwOe.tmp 9:/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/oat/x86_64/base.vdex.1Pzfil.tmp 10:/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/oat/x86_64/base.odex.swap.Cc2xRP.tmp 
+12-23 17:03:35.157 D/MediaGrants( 1652): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-23 17:03:35.188 W/dex2oat64( 3793): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk --oat-fd=8 --oat-location=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.7.0,app-version-code:1041,art-version:340818082
+12-23 17:03:35.188 I/dex2oat64( 3793): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.7.0,app-version-code:1041,art-version:340818082
+12-23 17:03:35.335 I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10120; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<d6a1226 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-23 17:03:35.640 D/SystemServerTimingAsync(  521): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService
+12-23 17:03:35.640 V/SystemServerTimingAsync(  521): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 17:03:35.848 D/HeapDumpReceiver( 3802): onReceive(): Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.android.shell/.HeapDumpReceiver (has extras) }
+12-23 17:03:36.628 W/kch     ( 2332): [Gmail] ExchangeUpgradeReceiver: ExchangeUpgradeReceiver: action=android.intent.action.BOOT_COMPLETED data=null [CONTEXT android_log_tag="EasBundling" ]
+12-23 17:03:37.251 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:03:37.457 I/GnpSdk  ( 1853): [ChimeBroadcastReceiver] Intent received for action [android.intent.action.BOOT_COMPLETED] package [com.google.android.googlequicksearchbox].
+12-23 17:03:37.458 I/GnpSdk  ( 1853): [ChimeBroadcastReceiver] Validation OK for action [android.intent.action.BOOT_COMPLETED].
+12-23 17:03:37.460 I/GnpSdk  ( 1853): [ChimeBroadcastReceiver] Executing action in BroadcastReceiver [android.intent.action.BOOT_COMPLETED].
+12-23 17:03:37.763 D/SafetyLabelChangesJobService(  846): Received broadcast with intent action 'android.intent.action.BOOT_COMPLETED'
+12-23 17:03:37.871 I/ArtService(  521): Dexopt result: [packageName = com.kite.editor] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=2660, dex2oatCpuTimeMillis=1050, sizeBytes=22725028, sizeBeforeBytes=0}
+12-23 17:03:37.874 V/BackupManagerService(  521): [UserID:0] restoreAtInstall pkg=com.kite.editor token=1 restoreSet=0
+12-23 17:03:37.876 I/ActivityManager(  521): Killing 3721:com.android.intentresolver/u0a92 (adj 945): change com.android.intentresolver
+12-23 17:03:37.884 I/GH.FzeroReceiver( 4005): Handling intent android.intent.action.BOOT_COMPLETED
+12-23 17:03:38.040 I/ActivityManager(  521): Killing 3764:com.android.nfc/1027 (adj 945): change com.android.nfc
+12-23 17:03:38.132 I/ActivityManager(  521): Killing 2332:com.google.android.gm/u0a140 (adj 0): change com.google.android.gm
+12-23 17:03:38.313 I/A       ( 1853): Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.assistant.platform.contexttrigger.impl.ContextTriggerBroadcastReceiver_Receiver (has extras) }
+12-23 17:03:38.487 D/CarrierSvcBindHelper( 1052): onPackageAdded: com.kite.editor
+12-23 17:03:38.491 D/MediaGrants( 1652): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-23 17:03:38.505 I/SafetyLabelChangedBroadcastReceiver(  846): received broadcast packageName: com.kite.editor, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-23 17:03:38.520 I/SdkSandboxManager(  521): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-23 17:03:38.575 D/ImsResolver( 1052): maybeAddedImsService, packageName: com.kite.editor
+12-23 17:03:38.627 D/CarrierSvcBindHelper( 1052): onPackageModified: com.kite.editor
+12-23 17:03:38.676 D/ImsResolver( 1052): maybeAddedImsService, packageName: com.kite.editor
+12-23 17:03:38.686 I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 17:03:38.746 I/ActivityManager(  521): Start proc 4157:com.kite.editor/u0a192 for next-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 17:03:38.811 D/CoreBackPreview(  521): Window{b44dce3 u0 Splash Screen com.kite.editor}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@61bfec2, mPriority=0, mIsAnimationCallback=false}
+12-23 17:03:39.333 I/ActivityManager(  521): Killing 4076:com.google.android.settings.intelligence/u0a117 (adj 0): change com.google.android.settings.intelligence
+12-23 17:03:39.355 I/com.kite.editor( 4157): Using CollectorTypeCC GC.
+12-23 17:03:39.355 W/com.kite.editor( 4157): Unexpected CPU variant for x86: x86_64.
+12-23 17:03:39.355 W/com.kite.editor( 4157): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 17:03:39.357 E/com.kite.editor( 4157): Not starting debugger since process cannot load the jdwp agent.
+12-23 17:03:39.362 V/WindowManager(  521):     info={id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a266ea5 Task{161bd75 #8 type=standard A=10192:com.kite.editor}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xec76c0f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{b1927a Task{6e82105 #1 type=home}}} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x56fd0c7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{68bab66 token=android.os.Binder@89ee7c1})/@0xa2e0d6e sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 17:03:39.461 I/ActivityManager(  521): Killing 0:com.google.android.settings.intelligence/u0a117 (adj -10000): change com.google.android.settings.intelligence
+12-23 17:03:39.545 W/ActivityManager(  521): ProcessRecord{dc4bf06 0:com.google.android.settings.intelligence/u0a117} start not valid, killing pid=4189, killedByAm=true;No entry in mProcessNames;pendingStart=false;
+12-23 17:03:39.572 D/nativeloader( 4157): Configuring clns-6 for other apk /data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/lib/x86_64:/data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kite.editor
+12-23 17:03:39.577 V/GraphicsEnvironment( 4157): ANGLE GameManagerService for com.kite.editor: false
+12-23 17:03:39.577 V/GraphicsEnvironment( 4157): com.kite.editor is not listed in per-application setting
+12-23 17:03:39.584 I/Launcher.IconCache( 3658): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivityIconDefault}
+12-23 17:03:39.691 I/WebViewFactory( 4157): Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-23 17:03:39.692 W/com.kite.editor( 4157): Entry not found
+12-23 17:03:39.692 D/nativeloader( 4157): Configuring clns-7 for other apk /data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:03:39.693 D/nativeloader( 4157): Configuring clns-8 for other apk /data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:03:39.724 I/cr_VariationsUtils( 4157): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed_new"
+12-23 17:03:39.724 I/cr_VariationsUtils( 4157): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed"
+12-23 17:03:39.871 I/webview_zygote(  990): Background concurrent copying GC freed 9187(402KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1966KB/3933KB, paused 29us,3us total 100.067ms
+12-23 17:03:39.983 D/ConnectivityService(  521): requestNetwork for uid/pid:10192/4157 activeRequest: null callbackRequest: 105 [NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-23 17:03:39.984 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:03:39.984 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:03:39.985 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:03:39.985 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:03:40.051 I/ActivityManager(  521): Start proc 4274:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 17:03:40.083 I/ActivityManager(  521): Start proc 4296:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-23 17:03:40.118 I/BroadcastQueue(  521): BOOT_COMPLETED_BROADCAST_COMPLETION_LATENCY_REPORTED action:android.intent.action.BOOT_COMPLETED dispatchLatency:-38916 completeLatency:9709 dispatchRealLatency:-38916 completeRealLatency:9709 receiversSize:111 userId:0 userType:android.os.usertype.full.SYSTEM
+12-23 17:03:40.119 I/ActivityManager(  521): Finished processing BOOT_COMPLETED for u0
+12-23 17:03:40.130 I/iew:webview_apk( 4296): Using CollectorTypeCC GC.
+12-23 17:03:40.130 W/iew:webview_apk( 4296): Unexpected CPU variant for x86: x86_64.
+12-23 17:03:40.130 W/iew:webview_apk( 4296): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 17:03:40.132 E/iew:webview_apk( 4296): Not starting debugger since process cannot load the jdwp agent.
+12-23 17:03:40.234 D/CoreBackPreview(  521): Window{f0d61ad u0 com.kite.editor/com.foxdebug.acode.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6aa31ea, mPriority=0, mIsAnimationCallback=false}
+12-23 17:03:40.260 W/iew:webview_apk( 4296): Entry not found
+12-23 17:03:40.261 D/nativeloader( 4296): Configuring clns-6 for other apk /data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-23 17:03:40.264 D/nativeloader( 4296): Configuring clns-7 for other apk /data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-23 17:03:40.328 I/cr_WebViewApkApp( 4274): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 17:03:40.421 V/GraphicsEnvironment( 4296): ANGLE GameManagerService for com.google.android.webview: false
+12-23 17:03:40.421 V/GraphicsEnvironment( 4296): com.google.android.webview is not listed in per-application setting
+12-23 17:03:40.471 I/cr_WebViewApkApp( 4296): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
+12-23 17:03:40.507 I/ActivityTaskManager(  521): Displayed com.kite.editor/com.foxdebug.acode.MainActivity for user 0: +1s875ms
+12-23 17:03:40.572 D/CoreBackPreview(  521): Window{b44dce3 u0 Splash Screen com.kite.editor EXITING}: Setting back callback null
+12-23 17:03:40.574 W/InputManager-JNI(  521): Input channel object 'b44dce3 Splash Screen com.kite.editor (client)' was disposed without first being removed with the input manager!
+12-23 17:03:40.747 W/cr_AWNetworkFetcherTask( 4296): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-23 17:03:40.807 I/ImeTracker(  521): com.kite.editor:b8aac071: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 17:03:40.807 I/ImeTracker(  521): com.kite.editor:b8aac071: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 17:03:40.812 I/GoogleInputMethodService( 1557): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kite.editor fieldId=0 fieldName=null extras=null}, false)
+12-23 17:03:41.911 D/PrefCtrlListHelper( 1053): Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
+12-23 17:03:42.268 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:03:42.358 E/JobScheduler.JobStatus(  521): App com.kite.editor became active but still in NEVER bucket
+12-23 17:03:42.500 I/AiAiEcho( 1655): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is added.].
+12-23 17:03:43.288 I/AiAiEcho( 1655): AppFetcherImpl onPackageChanged com.kite.editor.
+12-23 17:03:43.299 I/AiAiEcho( 1655): AppIndexer Package:[com.kite.editor] UserProfile:[0] Enabled:[true].
+12-23 17:03:43.299 I/AiAiEcho( 1655): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is updated.].
+12-23 17:03:45.952 D/ProfileInstaller( 4157): Installing profile for com.kite.editor
+12-23 17:03:46.068 I/BlockstoreStorage( 1464): Clearing Blockstore Data for package com.kite.editor [CONTEXT service_id=258 ]
+12-23 17:03:46.079 D/MyFileObserver( 4157): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 17:03:46.218 D/AcodeWebView( 4157): Failed to adopt document stylesheet, attempting constructed fallback [object DOMException] at https://localhost/build/main.js:345
+12-23 17:03:46.993 I/Auth    ( 1464): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
+12-23 17:03:46.994 W/Auth    ( 1464): [PubsubPeriodicSyncherRuntimeInit] Initializing periodic tasks, IntentAction=android.intent.action.BOOT_COMPLETED, InitRuntimeState=2
+12-23 17:03:47.054 I/Authzen ( 1464): [AuthZenEventHandler] Handling event: android.intent.action.BOOT_COMPLETED
+12-23 17:03:47.063 V/Backup  ( 1464): [AccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+12-23 17:03:47.257 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:03:47.271 I/SyncIntentOperation( 1464): Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-23 17:03:47.811 I/constellation( 1464): [intent_handler] on init with intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-23 17:03:47.831 I/EsimModuleInit( 1464): onHandleIntent action: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=333 ]
+12-23 17:03:48.682 I/MlBenchmarkInstaller( 1464): Intent: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-23 17:03:48.682 I/MlBenchmarkInstaller( 1464): onInitRuntimeState(), intent action=android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-23 17:03:49.490 V/SmartDevice( 1464): [ModuleInitializer] ModuleInitializer got intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
+12-23 17:03:49.556 I/SystemUpdate( 1464): [Control,UpdateReminderDialogControl] Received action: android.intent.action.BOOT_COMPLETED
+12-23 17:03:50.958 D/ActivityManager(  521): freezing 4296 com.google.android.webview:webview_apk
+12-23 17:03:50.959 D/ActivityManager(  521): freezing 3155 com.google.android.webview:webview_service
+12-23 17:03:52.266 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:03:53.014 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:53.809 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:53.811 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:54.555 I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<d6a1226 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-23 17:03:56.018 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:56.019 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:56.327 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.340 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.344 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.355 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.358 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.387 W/.gms.persistent( 1405): Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action android.intent.action.BOOT_COMPLETED (3689) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=1 in void hjm.run() for 3.252s
+12-23 17:03:56.393 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:56.393 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:56.435 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:56.468 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:03:56.472 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:03:56.517 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:56.782 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:57.267 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:03:57.760 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:57.802 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:57.880 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:57.998 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:03:59.198 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:59.202 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:59.239 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:59.446 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:03:59.541 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:59.748 I/ActivityManager(  521): Start proc 5044:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-23 17:03:59.752 I/android.webview( 5044): Using CollectorTypeCC GC.
+12-23 17:03:59.753 W/android.webview( 5044): Unexpected CPU variant for x86: x86_64.
+12-23 17:03:59.753 W/android.webview( 5044): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 17:03:59.754 E/android.webview( 5044): Not starting debugger since process cannot load the jdwp agent.
+12-23 17:03:59.835 W/android.webview( 5044): Entry not found
+12-23 17:03:59.835 D/nativeloader( 5044): Configuring clns-6 for other apk /data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-23 17:03:59.856 D/nativeloader( 5044): Configuring clns-7 for other apk /data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-23 17:03:59.860 V/GraphicsEnvironment( 5044): ANGLE GameManagerService for com.google.android.webview: false
+12-23 17:03:59.860 V/GraphicsEnvironment( 5044): com.google.android.webview is not listed in per-application setting
+12-23 17:03:59.861 I/cr_WebViewApkApp( 5044): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-23 17:03:59.893 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:59.942 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:03:59.980 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:00.014 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:00.179 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:00.186 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:00.333 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:00.353 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:00.441 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:00.458 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:00.505 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:01.511 D/PrefCtrlListHelper( 1053): Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
+12-23 17:04:01.547 I/ActivityManager(  521): Killing 4203:com.google.android.settings.intelligence/u0a117 (adj 0): change com.google.android.settings.intelligence
+12-23 17:04:01.618 D/PrefCtrlListHelper( 1053): Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
+12-23 17:04:01.733 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:01.840 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:02.362 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:02.576 W/TimedProcessReaper( 4956): Scheduling killing of process to refresh configuration
+12-23 17:04:02.638 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:02.920 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:02.944 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:02.946 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:02.955 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:02.992 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:03.391 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:03.765 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:03.960 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:03.962 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:03.975 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:03.995 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.062 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.137 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.157 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:04.307 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.372 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:04.612 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.868 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:04.910 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:04.911 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:04.946 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:05.010 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:05.037 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:05.489 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:05.516 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:05.523 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:05.531 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:05.606 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:05.674 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:05.703 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:05.794 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:05.844 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:05.876 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:05.964 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:05.972 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:05.975 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.025 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.097 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.150 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.165 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:06.201 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:06.250 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:06.431 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.494 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:06.500 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.509 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:06.566 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.597 W/TimedProcessReaper( 4956): Scheduling killing of process to refresh configuration
+12-23 17:04:06.650 W/TimedProcessReaper( 4956): Scheduling killing of process to refresh configuration
+12-23 17:04:06.651 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.685 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:06.778 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:06.805 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.807 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.907 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:06.908 W/TimedProcessReaper( 4885): Scheduling killing of process to refresh configuration
+12-23 17:04:06.982 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:06.982 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:07.091 W/TimedProcessReaper( 4885): Scheduling killing of process to refresh configuration
+12-23 17:04:07.104 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:07.138 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:07.139 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:07.166 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:07.219 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:07.290 I/ActivityTaskManager(  521): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-23 17:04:07.437 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:07.718 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:07.779 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:07.998 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:08.066 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:08.159 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:08.159 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:08.211 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:08.241 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:08.271 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:08.535 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:08.552 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:08.629 V/WindowManager(  521):     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{b1927a Task{6e82105 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x56fd0c7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{a266ea5 Task{161bd75 #8 type=standard A=10192:com.kite.editor}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xec76c0f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{68bab66 token=android.os.Binder@89ee7c1})/@0xa2e0d6e sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 17:04:08.886 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:09.876 D/ActivityManager(  521): freezing 5044 com.google.android.webview
+12-23 17:04:10.643 I/ActivityManager(  521): Force stopping com.kite.editor appid=10192 user=-1: installPackageLI
+12-23 17:04:10.645 I/ActivityManager(  521): Killing 4157:com.kite.editor/u0a192 (adj 700): stop com.kite.editor due to installPackageLI
+12-23 17:04:10.645 I/PackageManager(  521): Update package com.kite.editor code path from /data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA== to /data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==; Retain data and using new
+12-23 17:04:10.671 I/WindowManager(  521): WIN DEATH: Window{f0d61ad u0 com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 17:04:10.671 W/InputManager-JNI(  521): Input channel object 'f0d61ad com.kite.editor/com.foxdebug.acode.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 17:04:10.673 D/ConnectivityService(  521): releasing NetworkRequest [ REQUEST id=106, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ] (release request)
+12-23 17:04:10.767 W/ActivityManager(  521): Exception when unbinding service com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0
+12-23 17:04:10.768 I/ActivityManager(  521): Killing 4274:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 900): isolated not needed
+12-23 17:04:10.771 W/ActivityTaskManager(  521): Force removing ActivityRecord{daaa103 u0 com.kite.editor/com.foxdebug.acode.MainActivity t8 f}}: app died, no saved state
+12-23 17:04:10.774 V/ActivityManager(  521): Got obituary of 4157:com.kite.editor
+12-23 17:04:10.776 W/UsageStatsService(  521): Unexpected activity event reported! (com.kite.editor/com.foxdebug.acode.MainActivity event : 23 instanceId : 27114481)
+12-23 17:04:10.809 W/ziparchive( 5339): Unable to open '/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.dm': No such file or directory
+12-23 17:04:10.809 W/ziparchive( 5339): Unable to open '/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.dm': No such file or directory
+12-23 17:04:10.824 I/artd    ( 5339): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk --oat-fd=8 --oat-location=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:04:10.824 I/artd    ( 5339): Opened FDs: 7:/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk 8:/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.odex.ARLVuo.tmp 9:/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.vdex.3D845H.tmp 10:/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.odex.swap.5ulWxN.tmp 
+12-23 17:04:10.869 W/dex2oat64( 5446): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk --oat-fd=8 --oat-location=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:04:10.869 I/dex2oat64( 5446): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:04:11.935 I/ArtService(  521): Dexopt result: [packageName = com.kite.editor] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=1111, dex2oatCpuTimeMillis=930, sizeBytes=22740964, sizeBeforeBytes=0}
+12-23 17:04:11.941 I/ActivityManager(  521): Force stopping com.kite.editor appid=10192 user=0: pkg removed
+12-23 17:04:12.004 I/Telecom (  521): CarModeTracker: Package com.kite.editor is not tracked.: SSH.oR@APg🔒
+12-23 17:04:12.005 W/PackageConfigPersister(  521): App-specific configuration not found for packageName: com.kite.editor and userId: 0
+12-23 17:04:12.006 W/AlarmManager(  521): Package com.kite.editor, uid 10192 lost permission to set exact alarms!
+12-23 17:04:12.008 D/CarrierSvcBindHelper( 1052): onPackageUpdateFinished: com.kite.editor
+12-23 17:04:12.009 I/SdkSandboxManager(  521): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-23 17:04:12.010 I/SdkSandboxManager(  521): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-23 17:04:12.011 D/CarrierSvcBindHelper( 1052): onPackageModified: com.kite.editor
+12-23 17:04:12.016 I/SafetyLabelChangedBroadcastReceiver(  846): received broadcast packageName: com.kite.editor, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-23 17:04:12.070 D/ImsResolver( 1052): maybeAddedImsService, packageName: com.kite.editor
+12-23 17:04:12.139 V/WindowManagerShell(  844): Transition requested: android.os.BinderProxy@4fb2f01 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=80645 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@30b81a6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{9caf7e7 com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:04:12.140 I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 17:04:12.143 I/AiAiEcho( 1655): AppFetcherImpl onPackageChanged com.kite.editor.
+12-23 17:04:12.144 I/AiAiEcho( 1655): AppIndexer Package:[com.kite.editor] UserProfile:[0] Enabled:[true].
+12-23 17:04:12.145 I/AiAiEcho( 1655): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is updated.].
+12-23 17:04:12.177 I/ActivityManager(  521): Start proc 5477:com.kite.editor/u0a192 for next-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 17:04:12.186 D/CoreBackPreview(  521): Window{3f43f60 u0 Splash Screen com.kite.editor}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@31f76bf, mPriority=0, mIsAnimationCallback=false}
+12-23 17:04:12.248 I/com.kite.editor( 5477): Using CollectorTypeCC GC.
+12-23 17:04:12.251 V/WindowManager(  521): Sent Transition #9 createdAt=12-23 17:04:12.125 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=80645 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6388551 Task{3d93018 #9 type=standard A=10192:com.kite.editor}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{c55a1b6 com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:04:12.251 W/com.kite.editor( 5477): Unexpected CPU variant for x86: x86_64.
+12-23 17:04:12.251 W/com.kite.editor( 5477): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 17:04:12.255 E/com.kite.editor( 5477): Not starting debugger since process cannot load the jdwp agent.
+12-23 17:04:12.255 V/WindowManager(  521):     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6388551 Task{3d93018 #9 type=standard A=10192:com.kite.editor}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xc10b0d5 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{b1927a Task{6e82105 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x56fd0c7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 17:04:12.414 I/com.kite.editor( 5477): Failed to add image file: Failed to find OatDexFile for DexFile /data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk (canonical path /data/app/~~R_MeOdVULkPQ_RbYOhs_ag==/com.kite.editor-CSCO5KLsZkvZ6TJpXqFklA==/base.apk) in OatFile /data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/oat/x86_64/base.odex
+12-23 17:04:12.414 D/nativeloader( 5477): Configuring clns-6 for other apk /data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/lib/x86_64:/data/app/~~yERj-44LyLd2WljGDM2WXg==/com.kite.editor-kDbVPIKC8X7ffHGSsnKJPA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kite.editor
+12-23 17:04:12.420 V/GraphicsEnvironment( 5477): ANGLE GameManagerService for com.kite.editor: false
+12-23 17:04:12.420 V/GraphicsEnvironment( 5477): com.kite.editor is not listed in per-application setting
+12-23 17:04:12.471 I/MediaProvider( 1652): Invalidating LocalCallingIdentity cache for package com.kite.editor. Reason: package android.intent.action.PACKAGE_REMOVED
+12-23 17:04:12.496 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:12.505 I/WebViewFactory( 5477): Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-23 17:04:12.506 W/com.kite.editor( 5477): Entry not found
+12-23 17:04:12.506 D/nativeloader( 5477): Configuring clns-7 for other apk /data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:04:12.507 D/nativeloader( 5477): Configuring clns-8 for other apk /data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:04:12.628 W/SQLiteLog( 1464): (28) double-quoted string literal: "com.kite.editor"
+12-23 17:04:12.643 D/ActivityManager(  521): sync unfroze 3155 com.google.android.webview:webview_service for 6
+12-23 17:04:12.649 D/ConnectivityService(  521): requestNetwork for uid/pid:10192/5477 activeRequest: null callbackRequest: 148 [NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-23 17:04:12.651 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:04:12.651 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:04:12.652 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:04:12.652 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:04:12.653 I/ActivityManager(  521): Start proc 5525:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 17:04:12.674 I/cr_WebViewApkApp( 5525): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 17:04:12.819 D/CoreBackPreview(  521): Window{ccae881 u0 com.kite.editor/com.foxdebug.acode.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4b64ac, mPriority=0, mIsAnimationCallback=false}
+12-23 17:04:13.125 I/ActivityTaskManager(  521): Displayed com.kite.editor/com.foxdebug.acode.MainActivity for user 0: +1s1ms
+12-23 17:04:13.166 D/CoreBackPreview(  521): Window{3f43f60 u0 Splash Screen com.kite.editor EXITING}: Setting back callback null
+12-23 17:04:13.166 W/InputManager-JNI(  521): Input channel object '3f43f60 Splash Screen com.kite.editor (client)' was disposed without first being removed with the input manager!
+12-23 17:04:13.276 I/ImeTracker(  521): com.kite.editor:5eef460a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 17:04:13.276 I/ImeTracker(  521): com.kite.editor:5eef460a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 17:04:13.307 I/GoogleInputMethodService( 1557): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kite.editor fieldId=0 fieldName=null extras=null}, false)
+12-23 17:04:17.357 D/MyFileObserver( 5477): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 17:04:17.887 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:18.495 D/ProfileInstaller( 5477): Installing profile for com.kite.editor
+12-23 17:04:20.743 I/ActivityManager(  521): Killing 2846:com.android.chrome/u0a149 (adj 905): depends on provider com.google.android.gms/.auth.account.be.legacy.AccountContentProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:04:20.753 I/ActivityManager(  521): Killing 5477:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:04:20.768 I/ImeTracker(  521): com.kite.editor:afc274ca: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 17:04:20.769 I/WindowManager(  521): WIN DEATH: Window{ccae881 u0 com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 17:04:20.769 W/InputManager-JNI(  521): Input channel object 'ccae881 com.kite.editor/com.foxdebug.acode.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 17:04:20.769 D/ConnectivityService(  521): releasing NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ] (release request)
+12-23 17:04:20.772 I/ImeTracker(  521): com.kite.editor:afc274ca: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 17:04:20.791 W/ActivityManager(  521): Exception when unbinding service com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0
+12-23 17:04:20.792 I/ActivityManager(  521): Killing 5525:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 900): isolated not needed
+12-23 17:04:20.792 W/ActivityTaskManager(  521): Force removing ActivityRecord{9fc0846 u0 com.kite.editor/com.foxdebug.acode.MainActivity t9}: app died, no saved state
+12-23 17:04:20.795 V/WindowManagerShell(  844): Transition requested: android.os.BinderProxy@5761b1d TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=80810 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4fa9192} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{ff6a763 com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:04:20.908 V/WindowManager(  521): Sent Transition #10 createdAt=12-23 17:04:20.792 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=80810 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6388551 Task{3d93018 #9 type=standard A=10192:com.kite.editor}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{c55a1b6 com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:04:22.946 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:23.295 D/ActivityManager(  521): freezing 3155 com.google.android.webview:webview_service
+12-23 17:04:24.420 W/gle.android.gms( 5701): Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.auth.account.Priority100AuthInitIntentOperation for action android.intent.action.BOOT_COMPLETED (5801) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 2.001s
+12-23 17:04:24.495 I/Auth    ( 5701): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
+12-23 17:04:24.497 W/Auth    ( 5701): [PubsubPeriodicSyncherRuntimeInit] Initializing periodic tasks, IntentAction=android.intent.action.BOOT_COMPLETED, InitRuntimeState=2
+12-23 17:04:24.519 I/Authzen ( 5701): [AuthZenEventHandler] Handling event: android.intent.action.BOOT_COMPLETED
+12-23 17:04:24.605 V/Backup  ( 5701): [AccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+12-23 17:04:24.636 I/SyncIntentOperation( 5701): Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-23 17:04:24.666 I/constellation( 5701): [intent_handler] on init with intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-23 17:04:24.689 I/EsimModuleInit( 5701): onHandleIntent action: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=333 ]
+12-23 17:04:24.865 I/MlBenchmarkInstaller( 5701): Intent: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-23 17:04:24.865 I/MlBenchmarkInstaller( 5701): onInitRuntimeState(), intent action=android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-23 17:04:25.252 V/SmartDevice( 5701): [ModuleInitializer] ModuleInitializer got intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
+12-23 17:04:25.298 I/SystemUpdate( 5701): [Control,UpdateReminderDialogControl] Received action: android.intent.action.BOOT_COMPLETED
+12-23 17:04:27.984 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:32.986 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:33.015 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:33.035 W/TimedProcessReaper( 1597): Scheduling killing of process to refresh configuration
+12-23 17:04:33.122 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:33.123 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:33.171 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.253 W/TimedProcessReaper( 4535): Scheduling killing of process to refresh configuration
+12-23 17:04:33.327 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.390 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.446 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.485 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.510 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:33.544 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.553 W/TimedProcessReaper( 1853): Scheduling killing of process to refresh configuration
+12-23 17:04:33.619 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:33.729 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:33.745 W/TimedProcessReaper( 2651): Scheduling killing of process to refresh configuration
+12-23 17:04:33.842 W/TimedProcessReaper( 1660): Scheduling killing of process to refresh configuration
+12-23 17:04:38.131 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:43.550 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:48.561 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:53.792 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:59.020 I/ActivityManager(  521): Force stopping com.kite.editor appid=10192 user=-1: deletePackageX
+12-23 17:04:59.022 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:04:59.034 I/PermissionManager(  521): Removing permission com.kite.editor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.kite.editor
+12-23 17:04:59.073 I/ActivityManager(  521): Force stopping com.kite.editor appid=10192 user=0: pkg removed
+12-23 17:04:59.120 D/CarrierSvcBindHelper( 1052): onPackageRemoved: com.kite.editor
+12-23 17:04:59.176 V/StorageManagerService(  521): Package com.kite.editor does not have legacy storage
+12-23 17:04:59.181 W/WifiService(  521): Couldn't get PackageInfo for package:com.kite.editor
+12-23 17:04:59.181 D/WifiService(  521): Remove settings for package:com.kite.editor
+12-23 17:04:59.181 D/WifiConfigManager(  521): Remove all networks for app ApplicationInfo{ab04dc5 com.kite.editor}
+12-23 17:04:59.193 I/RollbackManager(  521): broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.kite.editor
+12-23 17:04:59.210 I/Telecom (  521): CarModeTracker: Package com.kite.editor is not tracked.: SSH.oR@ARk🔒
+12-23 17:04:59.227 I/PasspointManager(  521): No app ops listener found for com.kite.editor
+12-23 17:04:59.227 W/WifiService(  521): Couldn't get PackageInfo for package:com.kite.editor
+12-23 17:04:59.227 D/WifiService(  521): Remove settings for package:com.kite.editor
+12-23 17:04:59.227 D/WifiConfigManager(  521): Remove all networks for app ApplicationInfo{ebcf517 com.kite.editor}
+12-23 17:04:59.232 I/PasspointManager(  521): No app ops listener found for com.kite.editor
+12-23 17:04:59.236 I/ConditionProviders(  521): Disallowing condition provider com.kite.editor (userSet: true)
+12-23 17:04:59.260 D/MediaProvider( 1652): Deleted 0 Android/media items belonging to com.kite.editor on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-23 17:04:59.264 D/MediaProvider( 1652): Orphaned 1 items belonging to com.kite.editor on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-23 17:04:59.264 D/MediaGrants( 1652): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Package orphaned
+12-23 17:04:59.343 I/BlockstoreStorage( 5701): Clearing all the Blockstore Data for package com.kite.editor [CONTEXT service_id=258 ]
+12-23 17:04:59.371 I/ProximityAuth( 5681): [RecentAppsMediator] Package removed: (user=UserHandle{0}) com.kite.editor
+12-23 17:04:59.372 E/WorkSourceUtil( 5701): Could not find package: com.kite.editor
+12-23 17:04:59.377 I/Icing   ( 5701): doRemovePackageData com.kite.editor
+12-23 17:04:59.397 W/SQLiteLog( 5701): (28) double-quoted string literal: "com.kite.editor"
+12-23 17:04:59.409 I/AiAiEcho( 1655): AppFetcherImplV2 onPackageRemoved com.kite.editor.
+12-23 17:04:59.435 D/Launcher.Model( 3658): package removed received com.kite.editor
+12-23 17:04:59.436 D/PackageUpdatedTask( 3658): Removing app iconcom.kite.editor
+12-23 17:04:59.476 D/PersistedStoragePackageUninstalledReceiver(  846): Received android.intent.action.PACKAGE_FULLY_REMOVED for com.kite.editor for u0
+12-23 17:04:59.484 D/ModelWriter( 3658): removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[com.kite.editor] removedComponents=[]]
+12-23 17:04:59.727 W/ziparchive( 5339): Unable to open '/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.dm': No such file or directory
+12-23 17:04:59.727 W/ziparchive( 5339): Unable to open '/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.dm': No such file or directory
+12-23 17:04:59.731 I/artd    ( 5339): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk --oat-fd=8 --oat-location=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:04:59.731 I/artd    ( 5339): Opened FDs: 7:/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk 8:/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/oat/x86_64/base.odex.DM9JAL.tmp 9:/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/oat/x86_64/base.vdex.FI3T4H.tmp 10:/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/oat/x86_64/base.odex.swap.X7L9Y9.tmp 
+12-23 17:04:59.736 D/MediaGrants( 1652): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-23 17:04:59.764 W/dex2oat64( 6520): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk --oat-fd=8 --oat-location=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:04:59.765 I/dex2oat64( 6520): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.0.0,app-version-code:1042,art-version:340818082
+12-23 17:05:00.391 I/ArtService(  521): Dexopt result: [packageName = com.kite.editor] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=667, dex2oatCpuTimeMillis=920, sizeBytes=22740964, sizeBeforeBytes=0}
+12-23 17:05:00.392 V/BackupManagerService(  521): [UserID:0] restoreAtInstall pkg=com.kite.editor token=3 restoreSet=0
+12-23 17:05:00.406 I/SdkSandboxManager(  521): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10193, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-23 17:05:00.410 D/CarrierSvcBindHelper( 1052): onPackageAdded: com.kite.editor
+12-23 17:05:00.423 D/ImsResolver( 1052): maybeAddedImsService, packageName: com.kite.editor
+12-23 17:05:00.425 I/SafetyLabelChangedBroadcastReceiver(  846): received broadcast packageName: com.kite.editor, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-23 17:05:00.435 D/MediaGrants( 1652): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-23 17:05:00.445 D/CarrierSvcBindHelper( 1052): onPackageModified: com.kite.editor
+12-23 17:05:00.455 D/ImsResolver( 1052): maybeAddedImsService, packageName: com.kite.editor
+12-23 17:05:00.492 V/WindowManagerShell(  844): Transition requested: android.os.BinderProxy@249974a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=128997 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2aa26bb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{9e1a7d8 com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:05:00.510 I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 17:05:00.523 I/ActivityManager(  521): Start proc 6535:com.kite.editor/u0a193 for next-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-23 17:05:00.524 D/CoreBackPreview(  521): Window{a760f9 u0 Splash Screen com.kite.editor}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@22793ec, mPriority=0, mIsAnimationCallback=false}
+12-23 17:05:00.540 I/AiAiEcho( 1655): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is added.].
+12-23 17:05:00.569 I/com.kite.editor( 6535): Using CollectorTypeCC GC.
+12-23 17:05:00.570 W/com.kite.editor( 6535): Unexpected CPU variant for x86: x86_64.
+12-23 17:05:00.570 W/com.kite.editor( 6535): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 17:05:00.571 E/com.kite.editor( 6535): Not starting debugger since process cannot load the jdwp agent.
+12-23 17:05:00.658 V/WindowManager(  521): Sent Transition #11 createdAt=12-23 17:05:00.477 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity } baseActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} topActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} origActivity=null realActivity=ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivity} numActivities=1 lastActiveTime=128997 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ee9a735 Task{2899fb6 #10 type=standard A=10193:com.kite.editor}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{26c87ca com.foxdebug.acode.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 17:05:00.659 V/WindowManager(  521):     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ee9a735 Task{2899fb6 #10 type=standard A=10193:com.kite.editor}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x402bc79 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{b1927a Task{6e82105 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x56fd0c7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 17:05:00.722 D/nativeloader( 6535): Configuring clns-6 for other apk /data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/lib/x86_64:/data/app/~~bVjboxnjSW-ZiUjL4oPFqQ==/com.kite.editor-qBXO0bfJ1bgXsd0FQwZxfw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kite.editor
+12-23 17:05:00.732 I/AiAiEcho( 1655): AppFetcherImpl onPackageChanged com.kite.editor.
+12-23 17:05:00.733 V/GraphicsEnvironment( 6535): ANGLE GameManagerService for com.kite.editor: false
+12-23 17:05:00.733 V/GraphicsEnvironment( 6535): com.kite.editor is not listed in per-application setting
+12-23 17:05:00.735 I/AiAiEcho( 1655): AppIndexer Package:[com.kite.editor] UserProfile:[0] Enabled:[true].
+12-23 17:05:00.735 I/AiAiEcho( 1655): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is updated.].
+12-23 17:05:00.960 I/WebViewFactory( 6535): Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-23 17:05:00.962 W/com.kite.editor( 6535): Entry not found
+12-23 17:05:00.962 D/nativeloader( 6535): Configuring clns-7 for other apk /data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:05:00.963 D/nativeloader( 6535): Configuring clns-8 for other apk /data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/lib/x86_64:/data/app/~~U18qx9VTGuX1YdDPEH9gJA==/com.google.android.webview-v6MrizZ8XlNqgt54a25VFg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~a0vzhiq-sdO3UA7EYTUfYQ==/com.google.android.trichromelibrary_567263637-CszoWElFsmHt4At9_L7p_Q==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 17:05:00.980 I/BlockstoreStorage( 5701): Clearing Blockstore Data for package com.kite.editor [CONTEXT service_id=258 ]
+12-23 17:05:00.995 I/ProximityAuth( 5681): [RecentAppsMediator] Package added: (user=UserHandle{0}) com.kite.editor
+12-23 17:05:01.009 I/cr_VariationsUtils( 6535): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed_new"
+12-23 17:05:01.009 I/cr_VariationsUtils( 6535): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed"
+12-23 17:05:01.030 D/ActivityManager(  521): sync unfroze 3155 com.google.android.webview:webview_service for 6
+12-23 17:05:01.048 I/ActivityManager(  521): Start proc 6567:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 17:05:01.093 E/chromium( 6535): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kite.editor/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-23 17:05:01.117 D/ConnectivityService(  521): requestNetwork for uid/pid:10193/6535 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-23 17:05:01.119 D/WifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:05:01.119 D/UntrustedWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:05:01.122 D/OemPaidWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:05:01.122 D/MultiInternetWifiNetworkFactory(  521): got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-23 17:05:01.138 I/cr_WebViewApkApp( 6567): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 17:05:01.264 D/CoreBackPreview(  521): Window{243c9d5 u0 com.kite.editor/com.foxdebug.acode.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1a57ac0, mPriority=0, mIsAnimationCallback=false}
+12-23 17:05:01.471 I/ActivityTaskManager(  521): Displayed com.kite.editor/com.foxdebug.acode.MainActivity for user 0: +992ms
+12-23 17:05:01.503 D/CoreBackPreview(  521): Window{a760f9 u0 Splash Screen com.kite.editor}: Setting back callback null
+12-23 17:05:01.504 W/InputManager-JNI(  521): Input channel object 'a760f9 Splash Screen com.kite.editor (client)' was disposed without first being removed with the input manager!
+12-23 17:05:01.511 I/ImeTracker(  521): com.kite.editor:46004a0: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 17:05:01.511 I/ImeTracker(  521): com.kite.editor:46004a0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 17:05:01.547 I/GoogleInputMethodService( 1557): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kite.editor fieldId=0 fieldName=null extras=null}, false)
+12-23 17:05:04.492 D/MyFileObserver( 6535): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-23 17:05:04.591 D/AcodeWebView( 6535): Failed to adopt document stylesheet, attempting constructed fallback [object DOMException] at https://localhost/build/main.js:359
+12-23 17:05:04.702 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:05:06.386 D/ProfileInstaller( 6535): Installing profile for com.kite.editor
+12-23 17:05:10.410 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:05:11.538 D/ActivityManager(  521): freezing 3155 com.google.android.webview:webview_service
+12-23 17:05:16.061 D/OomAdjuster(  521): Not killing cached processes
+12-23 17:05:16.635 D/nativeloader( 6669): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 17:05:19.862 D/nativeloader( 6693): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 17:05:21.378 D/OomAdjuster(  521): Not killing cached processes
