@@ -55,6 +55,8 @@ export default function multiPrompt(message, inputs, help, description) {
 		const $errorMessage = (
 			<span className="error-msg" style={{ display: "block" }} />
 		);
+		/** The fields with a wrong value, and what is wrong with each. */
+		const errors = new Map();
 		const $mask = <span className="mask" />;
 		const $promptDiv = (
 			<form action="#" className="prompt multi" onsubmit={submit}>
@@ -157,6 +159,14 @@ export default function multiPrompt(message, inputs, help, description) {
 			clearSensitiveInputs(inputAr);
 
 			return values;
+		}
+
+		/** One field may be right again while another is still wrong. */
+		function showLastError() {
+			const last = [...errors].pop();
+			okBtn.disabled = Boolean(last);
+			$errorMessage.textContent = last?.[1] || "";
+			last?.[0].after($errorMessage);
 		}
 
 		function clearSensitiveInputs(
@@ -271,19 +281,8 @@ export default function multiPrompt(message, inputs, help, description) {
 				}
 
 				$input.oninput = function () {
-					if (match && !match.test(this.value)) {
-						const $parent = this.parentElement;
-						if ($input.nextElementSibling) {
-							$parent.insertBefore($errorMessage, $input.nextElementSibling);
-						} else {
-							$parent.append($errorMessage);
-						}
-						$errorMessage.textContent = strings["invalid value"];
-						okBtn.disabled = true;
-					} else {
-						okBtn.disabled = false;
-						$errorMessage.textContent = "";
-					}
+					const valid = !match || match.test(this.value);
+					this.setError(valid ? "" : strings["invalid value"]);
 				};
 
 				$input.onfocus = function () {
@@ -300,20 +299,9 @@ export default function multiPrompt(message, inputs, help, description) {
 
 			Object.defineProperty($input, "setError", {
 				value(message) {
-					if (!message) {
-						$errorMessage.textContent = "";
-						okBtn.disabled = false;
-						return;
-					}
-
-					const $parent = this.parentElement;
-					if ($input.nextElementSibling) {
-						$parent.insertBefore($errorMessage, $input.nextElementSibling);
-					} else {
-						$parent.append($errorMessage);
-					}
-					$errorMessage.textContent = message;
-					okBtn.disabled = !!message;
+					errors.delete($input);
+					if (message) errors.set($input, message);
+					showLastError();
 				},
 			});
 

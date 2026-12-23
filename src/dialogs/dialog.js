@@ -3,6 +3,8 @@ import "./style.scss";
 import actionStack from "lib/actionStack";
 import restoreTheme from "lib/restoreTheme";
 
+let nextBoxId = 0;
+
 /**
  * Dialog box
  * @param {string} titleText Title text
@@ -12,6 +14,8 @@ import restoreTheme from "lib/restoreTheme";
  * @returns {PromiseLike}
  */
 function dialog(titleText, html, hideButtonText, cancelButtonText) {
+	const actionId = `box-${++nextBoxId}`;
+	let closed = false;
 	let waitFor = 0,
 		strOK = hideButtonText || strings.ok,
 		_onclick = () => {},
@@ -82,9 +86,9 @@ function dialog(titleText, html, hideButtonText, cancelButtonText) {
 	setTimeout(() => {
 		decTime();
 		actionStack.push({
-			id: "box",
+			id: actionId,
 			action: () => {
-				hideBox();
+				close();
 				_onhide.call(promiseLike);
 			},
 		});
@@ -107,29 +111,27 @@ function dialog(titleText, html, hideButtonText, cancelButtonText) {
 		}
 	}
 
-	function hideBox() {
+	function close() {
+		closed = true;
+		for (const img of box.querySelectorAll("img")) {
+			URL.revokeObjectURL(img.src);
+		}
+		actionStack.remove(actionId);
 		box.classList.add("hide");
 		restoreTheme();
 		setTimeout(() => {
-			document.body.removeChild(box);
-			document.body.removeChild(mask);
+			box.remove();
+			mask.remove();
 		}, 300);
 	}
 
 	function hide() {
-		if (waitFor) return;
-		const imgs = box.getAll("img");
-		if (imgs) {
-			for (let img of imgs) {
-				URL.revokeObjectURL(img.src);
-			}
-		}
-		actionStack.remove("box");
-		hideBox();
+		if (!waitFor && !closed) close();
 	}
 
 	function _hide() {
-		hide();
+		if (waitFor || closed) return;
+		close();
 		_onhide.call(promiseLike);
 	}
 

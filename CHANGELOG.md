@@ -263,6 +263,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### Search, Markdown and extension pages
 - **The search bar finds and writes exactly what you type.** `C:\new` or `"\n"` was not found, and as a replacement it put a line break into your file. The number of the current match is right for matches that touch, and the arrow keys start with your last search instead of the oldest.
 - **Kite knows that the keyboard closed while the phone lies on its side**, and when turning the phone closed it. It took that for an open keyboard, so the editor and the menus did not react. The height comes from Android's public interface now, not from a hidden one that new versions may take away.
+- **The Back key closes the message or list you see**, also when two are open on top of each other. It closed the one below, and then nothing happened.
+- Forms keep OK switched off while any of their fields is wrong, not only the last one you changed.
 - **A held shortcut button stops when you let go.** With "Shortcut key trigger" set to click it went on until the next tap: arrows ran away, Tab and Delete kept changing the file. Buttons that do not repeat now do nothing when held. Enter on a button works from a keyboard.
 - **"Whole word" in Search in files works in every language.** It found nothing for a word in Urdu or for `$price`, and it took "sum" inside "résumé" for a word. With `one|two` as an expression it holds for both.
 - Replacing text in files on a server writes `$&` and `$1` as you typed them, unless you search with an expression.

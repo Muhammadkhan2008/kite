@@ -5,6 +5,8 @@ import actionStack from "lib/actionStack";
 import fileIcons from "lib/fileIcons";
 import restoreTheme from "lib/restoreTheme";
 
+let nextSelectId = 0;
+
 /**
  * @typedef {object} SelectOptions
  * @property {boolean} [hideOnSelect]
@@ -52,6 +54,7 @@ function select(title, items, options = {}) {
 			hideOnSelect = true,
 			rejectOnCancel = false,
 		} = options;
+		const actionId = `select-${++nextSelectId}`;
 		let $defaultVal;
 
 		// elements
@@ -97,7 +100,9 @@ function select(title, items, options = {}) {
 					);
 
 					item.map((o, i) => {
-						if (typeof o === "boolean" && i > 1) itemOptions.disabled = !o;
+						// The sixth value is the checkbox, not whether it is enabled.
+						if (typeof o === "boolean" && i > 1 && i < 5)
+							itemOptions.disabled = !o;
 					});
 				} else {
 					itemOptions = Object.assign({}, itemOptions, item);
@@ -208,7 +213,7 @@ function select(title, items, options = {}) {
 		});
 
 		actionStack.push({
-			id: "select",
+			id: actionId,
 			action: cancel,
 		});
 
@@ -240,7 +245,7 @@ function select(title, items, options = {}) {
 
 		function hide() {
 			if (typeof options.onHide === "function") options.onHide();
-			actionStack.remove("select");
+			actionStack.remove(actionId);
 			hideSelect();
 			let listItems = [...$list.children];
 			listItems.map((item) => (item.onclick = null));

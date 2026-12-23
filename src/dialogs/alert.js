@@ -2,6 +2,8 @@ import DOMPurify from "dompurify";
 import actionStack from "lib/actionStack";
 import restoreTheme from "lib/restoreTheme";
 
+let nextAlertId = 0;
+
 /**
  * Alert dialog
  * @param {string} titleText Title text
@@ -9,6 +11,8 @@ import restoreTheme from "lib/restoreTheme";
  * @param {function():void} [onhide] Callback function
  */
 function alert(titleText, message, onhide) {
+	const actionId = `alert-${++nextAlertId}`;
+	let closed = false;
 	if (!message && titleText) {
 		message = titleText;
 		titleText = "";
@@ -34,7 +38,7 @@ function alert(titleText, message, onhide) {
 	});
 	const okBtn = tag("button", {
 		textContent: strings.ok,
-		onclick: hide,
+		onclick: close,
 	});
 	const alertDiv = tag("div", {
 		className: "prompt alert",
@@ -49,30 +53,28 @@ function alert(titleText, message, onhide) {
 	});
 	const mask = tag("span", {
 		className: "mask",
-		onclick: hide,
+		onclick: close,
 	});
 
 	actionStack.push({
-		id: "alert",
-		action: hideAlert,
+		id: actionId,
+		action: close,
 	});
 
 	app.append(alertDiv, mask);
 	restoreTheme(true);
 
-	function hideAlert() {
+	function close() {
+		if (closed) return;
+		closed = true;
+		actionStack.remove(actionId);
 		alertDiv.classList.add("hide");
 		restoreTheme();
 		setTimeout(() => {
-			app.removeChild(alertDiv);
-			app.removeChild(mask);
+			alertDiv.remove();
+			mask.remove();
 		}, 300);
-	}
-
-	function hide() {
-		if (onhide) onhide();
-		actionStack.remove("alert");
-		hideAlert();
+		onhide?.();
 	}
 }
 

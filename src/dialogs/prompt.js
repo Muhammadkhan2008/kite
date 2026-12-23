@@ -104,15 +104,8 @@ export default function prompt(
 
 		input.oninput = function () {
 			const { match, test } = options;
-			let isValid = true;
-
-			if (match) {
-				isValid = match.test(input.value);
-			}
-
-			if (test) {
-				isValid = test(input.value);
-			}
+			const isValid =
+				(!match || match.test(input.value)) && (!test || test(input.value));
 
 			if (!isValid) {
 				okBtn.disabled = true;
