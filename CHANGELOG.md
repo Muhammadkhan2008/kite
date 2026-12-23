@@ -244,6 +244,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The log stays below 1 MB. It grew to 10 MB, and all of it was read and written again every 30 seconds.
 
 ### Lists, tokens and references
+- Searching the references of a name again in a tab shows the new result. The old list stayed.
+- The sound player shows play or pause as it really is, also after a phone call, and says when a sound cannot be played.
 - The outline and the references open in their place again after you dragged them away. They came back below the edge of the screen, and opened again quickly not at all.
 - A slow search for references no longer shows its result under the name of the next one. Types such as `Map<string>` are shown whole.
 - **Lists show code as it is.** A bookmark or TODO on a line such as `<div class="card">`, a commit called `Use <T>` or a file named `<b>.txt` was empty or cut, because the text was read as HTML.

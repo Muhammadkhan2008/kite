@@ -113,18 +113,12 @@ export async function openReferencesTab(options = {}) {
 	const { symbolName = "", references = [] } = options;
 
 	const tabName = `Refs: ${symbolName}`;
-	const existingFile = editorManager.getFile(tabName, "filename");
-	if (existingFile) {
-		existingFile.makeActive();
-		return existingFile;
-	}
-
 	clearHighlightCache();
 	const flatItems = await buildFlatList(references, symbolName);
 	const stats = getReferencesStats(references);
 
 	const tabView = createReferencesTab({ symbolName, references, flatItems });
-
+	const oldFile = editorManager.getFile(tabName, "filename");
 	const file = new EditorFile(tabName, {
 		type: "terminal",
 		content: tabView.container,
@@ -134,6 +128,8 @@ export async function openReferencesTab(options = {}) {
 
 	file.setCustomTitle(() => stats.text);
 	tabView.init();
+	// The code may have changed since the last search for this name.
+	await oldFile?.remove(true, { ignorePinned: true });
 
 	file.on("close", () => {
 		tabView.destroy();

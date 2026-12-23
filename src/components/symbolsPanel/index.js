@@ -58,6 +58,8 @@ function createSymbolsPanel() {
 		filteredSymbols: [],
 		searchQuery: "",
 		editorView: null,
+		/** Counts the readings, so a slow one cannot replace a newer one. */
+		turn: 0,
 	};
 
 	const $mask = <span className="symbols-panel-mask" />;
@@ -255,6 +257,7 @@ function createSymbolsPanel() {
 	}
 
 	async function loadSymbols() {
+		const turn = ++state.turn;
 		if (!state.editorView) {
 			renderNotSupported();
 			return;
@@ -264,6 +267,8 @@ function createSymbolsPanel() {
 
 		try {
 			const symbols = await fetchDocumentSymbols(state.editorView);
+			// Another file was opened in the meantime.
+			if (turn !== state.turn) return;
 
 			if (symbols === null) {
 				state.loading = false;
@@ -285,6 +290,7 @@ function createSymbolsPanel() {
 				renderSymbolsList();
 			}
 		} catch (error) {
+			if (turn !== state.turn) return;
 			console.error("Failed to load symbols:", error);
 			state.loading = false;
 			setSubtitle("Error");

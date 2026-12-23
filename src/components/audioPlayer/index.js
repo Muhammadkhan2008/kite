@@ -1,11 +1,11 @@
 import "./style.scss";
+import toast from "components/toast";
 import Ref from "html-tag-js/ref";
 
 export default class AudioPlayer {
 	constructor(container) {
 		this.container = container;
 		this.audio = new Audio();
-		this.isPlaying = false;
 		this.elements = {
 			playBtn: Ref(),
 			playIcon: Ref(),
@@ -76,22 +76,37 @@ export default class AudioPlayer {
 			this.toggleMute(),
 		);
 
-		// Audio events
+		// The sound can also stop on its own: at its end, for a call, or when it
+		// cannot be played at all.
+		for (const event of ["play", "pause", "ended", "error"]) {
+			this.audio.addEventListener(event, () => this.showState());
+		}
 		this.audio.addEventListener("timeupdate", () => this.updateProgress());
-		this.audio.addEventListener("ended", () => this.audioEnded());
 	}
 
-	togglePlay() {
+	/** A sound that failed to play is not "paused" for the browser. */
+	get isPlaying() {
+		return !this.audio.paused && !this.audio.error;
+	}
+
+	async togglePlay() {
 		if (this.isPlaying) {
 			this.audio.pause();
-			this.elements.playIcon.el.classList.remove("pause");
-			this.elements.playIcon.el.classList.add("play_arrow");
-		} else {
-			this.audio.play();
-			this.elements.playIcon.el.classList.remove("play_arrow");
-			this.elements.playIcon.el.classList.add("pause");
+			return;
 		}
-		this.isPlaying = !this.isPlaying;
+		try {
+			await this.audio.play();
+		} catch (error) {
+			// Stopped again before it began.
+			if (error.name !== "AbortError") toast("This sound cannot be played");
+		}
+		this.showState();
+	}
+
+	showState() {
+		const { classList } = this.elements.playIcon.el;
+		classList.toggle("pause", this.isPlaying);
+		classList.toggle("play_arrow", !this.isPlaying);
 	}
 
 	seek(e) {
@@ -99,16 +114,19 @@ export default class AudioPlayer {
 		const pos =
 			(e.type.includes("touch") ? e.touches[0].clientX : e.clientX) - rect.left;
 		const percentage = pos / rect.width;
+		// The length is not known before the sound is read.
+		if (!Number.isFinite(this.audio.duration)) return;
 		this.audio.currentTime = percentage * this.audio.duration;
 	}
 
 	updateProgress() {
-		const percentage = (this.audio.currentTime / this.audio.duration) * 100;
+		const { currentTime, duration } = this.audio;
+		const percentage = Number.isFinite(duration)
+			? (currentTime / duration) * 100
+			: 0;
 		this.elements.progress.el.style.width = `${percentage}%`;
 		this.elements.progressHandle.el.style.left = `${percentage}%`;
-		this.elements.timeDisplay.el.textContent = this.formatTime(
-			this.audio.currentTime,
-		);
+		this.elements.timeDisplay.el.textContent = this.formatTime(currentTime);
 	}
 
 	formatTime(seconds) {
@@ -128,40 +146,16 @@ export default class AudioPlayer {
 		}
 	}
 
-	audioEnded() {
-		this.isPlaying = false;
-		this.elements.playIcon.el.classList.remove("pause");
-		this.elements.playIcon.el.classList.add("play_arrow");
-	}
-
 	loadTrack(src) {
 		this.audio.src = src;
 		this.audio.load();
 	}
 
 	cleanup() {
+		const { src } = this.audio;
 		this.audio.pause();
-		this.audio.currentTime = 0;
-		this.isPlaying = false;
-
-		this.elements.playBtn.el.removeEventListener("click", () =>
-			this.togglePlay(),
-		);
-		this.elements.timeline.el.removeEventListener("click", (e) => this.seek(e));
-		this.elements.timeline.el.removeEventListener("touchstart", (e) =>
-			this.seek(e),
-		);
-		this.elements.volumeBtn.el.removeEventListener("click", () =>
-			this.toggleMute(),
-		);
-		this.audio.removeEventListener("timeupdate", () => this.updateProgress());
-		this.audio.removeEventListener("ended", () => this.audioEnded());
-
-		const audioSrc = this.audio.src;
-		this.audio.src = "";
+		this.audio.removeAttribute("src");
 		this.audio.load();
-		if (audioSrc.startsWith("blob:")) {
-			URL.revokeObjectURL(audioSrc);
-		}
+		if (src.startsWith("blob:")) URL.revokeObjectURL(src);
 	}
 }
