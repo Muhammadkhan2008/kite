@@ -14,7 +14,9 @@ import actions, { cancelQuickToolsModifierInput, key } from "./quickTools";
 
 const CONTEXT_MENU_TIMEOUT = 500;
 const MOVE_X_THRESHOLD = 50;
-const TOUCH_EVENT_OPTIONS = { passive: false };
+const EVENT_OPTIONS = { passive: false };
+/** After a long press Android sends no click. */
+const HOLD_ENDS = ["touchend", "touchcancel", "mouseup"];
 
 let time;
 let moveX;
@@ -180,34 +182,27 @@ export default function init() {
 	document.body.append($input);
 	scheduleUpdateQuickToolsState();
 
-	if (
-		appSettings.value.quickToolsTriggerMode ===
-		appSettings.QUICKTOOLS_TRIGGER_MODE_CLICK
-	) {
-		isClickMode = true;
-		$footer.addEventListener("click", onclick);
-		$footer.addEventListener("contextmenu", oncontextmenu, true);
-		$footer.addEventListener("wheel", onwheel, { passive: false });
-	} else {
-		$footer.addEventListener("touchstart", touchstart, TOUCH_EVENT_OPTIONS);
-		$footer.addEventListener("keydown", touchstart);
-	}
+	listen($footer, appSettings.value.quickToolsTriggerMode);
+	appSettings.on("update:quickToolsTriggerMode", (mode) =>
+		listen($footer, mode),
+	);
+}
 
-	appSettings.on("update:quickToolsTriggerMode", (value) => {
-		if (value === appSettings.QUICKTOOLS_TRIGGER_MODE_CLICK) {
-			$footer.removeEventListener("touchstart", touchstart);
-			$footer.removeEventListener("keydown", touchstart);
-			$footer.addEventListener("contextmenu", onclick, true);
-			$footer.addEventListener("click", onclick);
-			$footer.addEventListener("wheel", onwheel, { passive: false });
-		} else {
-			$footer.removeEventListener("contextmenu", onclick, true);
-			$footer.removeEventListener("click", onclick);
-			$footer.removeEventListener("wheel", onwheel);
-			$footer.addEventListener("keydown", touchstart);
-			$footer.addEventListener("touchstart", touchstart, TOUCH_EVENT_OPTIONS);
-		}
-	});
+/**
+ * @param {HTMLElement} $footer
+ * @param {string} mode What makes a button act: "touch" or "click"
+ */
+function listen($footer, mode) {
+	const onTouch = { touchstart, keydown };
+	const onClick = { click: onclick, contextmenu: onhold, wheel: onwheel };
+	isClickMode = mode === appSettings.QUICKTOOLS_TRIGGER_MODE_CLICK;
+	const [now, before] = isClickMode ? [onClick, onTouch] : [onTouch, onClick];
+	for (const [type, handler] of Object.entries(before)) {
+		$footer.removeEventListener(type, handler);
+	}
+	for (const [type, handler] of Object.entries(now)) {
+		$footer.addEventListener(type, handler, EVENT_OPTIONS);
+	}
 }
 
 function onwheel(e) {
@@ -243,6 +238,35 @@ function onclick(e) {
 	click(e.target);
 	hideTooltip();
 	clearTimeout(timeout);
+}
+
+/** A long press while the buttons act on a click. */
+function onhold(e) {
+	const $el = e.target;
+	if ($el instanceof HTMLInputElement) return;
+	e.preventDefault();
+	clearTimeout(timeout);
+	reset();
+	if ($el.disabled) return;
+
+	$touchstart = $el;
+	showTooltip($el, description($el.dataset.id));
+	for (const type of HOLD_ENDS) document.addEventListener(type, endHold);
+	if ($el.dataset.repeat === "true") oncontextmenu(e);
+}
+
+function endHold(e) {
+	for (const type of HOLD_ENDS) document.removeEventListener(type, endHold);
+	touchcancel(e);
+}
+
+/** Enter and Space on a button, from a keyboard. */
+function keydown(e) {
+	const $el = e.target;
+	if (!["Enter", " "].includes(e.key) || !$el.dataset.action) return;
+	e.preventDefault();
+	e.stopPropagation();
+	if (!e.repeat || $el.dataset.repeat === "true") click($el);
 }
 
 function touchstart(e) {
@@ -328,7 +352,8 @@ function touchmove(e) {
 			$row = $row2;
 		}
 
-		slide = Number.parseInt($row.scrollLeft / $row.clientWidth, 10);
+		// The search bar does not slide.
+		if ($row) slide = Math.floor($row.scrollLeft / $row.clientWidth);
 	}
 
 	if ($row) {

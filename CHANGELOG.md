@@ -260,6 +260,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Dev Tools: "Use a server" for Docker stays on for new terminals, and a server on its own port is not added to the known hosts again each time.
 
 ### Search, Markdown and extension pages
+- **The search bar finds and writes exactly what you type.** `C:\new` or `"\n"` was not found, and as a replacement it put a line break into your file. The number of the current match is right for matches that touch, and the arrow keys start with your last search instead of the oldest.
+- **A held shortcut button stops when you let go.** With "Shortcut key trigger" set to click it went on until the next tap: arrows ran away, Tab and Delete kept changing the file. Buttons that do not repeat now do nothing when held. Enter on a button works from a keyboard.
 - **"Whole word" in Search in files works in every language.** It found nothing for a word in Urdu or for `$price`, and it took "sum" inside "résumé" for a word. With `one|two` as an expression it holds for both.
 - Replacing text in files on a server writes `$&` and `$1` as you typed them, unless you search with an expression.
 - **The Markdown preview shows pictures and opens links whose names have spaces, Urdu letters or a `#`**, also SVG pictures and pictures of a README copied from GitHub. A picture that is missing shows its description.

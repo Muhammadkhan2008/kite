@@ -40,6 +40,7 @@ module.exports = {
 	js: page.js,
 	pageErrors: page.errors,
 	tap,
+	hold,
 	keyboardShown,
 	lostTaps,
 	screenshot,
@@ -85,6 +86,18 @@ async function connect() {
 
 /** A real finger tap (adb), on an element of the page. */
 async function tap(selector, text = "") {
+	sh(`input tap ${(await place(selector, text)).join(" ")}`);
+	await page.sleep(400);
+}
+
+/** A real finger that stays on an element. */
+async function hold(selector, ms) {
+	const at = (await place(selector)).join(" ");
+	sh(`input swipe ${at} ${at} ${ms}`);
+}
+
+/** The middle of an element, on the screen. */
+async function place(selector, text = "") {
 	const at = await page.js(
 		`const el = await until(() => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text))), 15000);
 		el.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -102,10 +115,7 @@ async function tap(selector, text = "") {
 		{ selector, text },
 	);
 	const { scale, left, top } = await screenOffset();
-	const x = Math.round(at.x * scale + left);
-	const y = Math.round(at.y * scale + top);
-	sh(`input tap ${x} ${y}`);
-	await page.sleep(400);
+	return [at.x * scale + left, at.y * scale + top].map(Math.round);
 }
 
 /** Where the page starts on the screen: taps once and asks where it landed. */

@@ -14,6 +14,7 @@ const FILES = [
 	"names",
 	"terminal",
 	"work",
+	"keys",
 	"tabs",
 	"looks",
 	"run",
