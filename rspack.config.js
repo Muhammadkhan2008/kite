@@ -158,7 +158,6 @@ module.exports = (env, options) => {
       console: './src/lib/console.js',
       consoleWorker: './src/lib/consoleWorker.js',
       searchInFilesWorker: './src/sidebarApps/searchInFiles/worker.js',
-      searchIndexWorker: './src/sidebarApps/searchInFiles/indexWorker.js',
       htmlLspWorker: './src/cm/lsp/workers/html.worker.ts',
       cssLspWorker: './src/cm/lsp/workers/css.worker.ts',
       jsonLspWorker: './src/cm/lsp/workers/json.worker.ts',
