@@ -44,3 +44,5 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: node --test examples/kharcha/tests/logic.test.mjs
+
+      - run: node examples/kharcha/tests/ui-smoke.mjs
