@@ -46,12 +46,14 @@ export default function Profile() {
 
 	const offProfile = profile.onChange(render);
 	const offAi = aiConfig.onChange(render);
+	const offCloud = cloud.onChange(render);
 	render();
 
 	actionStack.push({ id: "profile", action: page.hide });
 	page.onhide = () => {
 		offProfile();
 		offAi();
+		offCloud();
 		actionStack.remove("profile");
 	};
 	app.append(page);
@@ -93,14 +95,16 @@ export default function Profile() {
 }
 
 function planCard() {
+	const { plan, usage } = cloud.account();
 	return [
 		<div className="profile-card-head">
-			<span className="profile-badge">Free</span>
-			<strong>Bring your own key</strong>
+			<span className="profile-badge">{plan?.name || "Free"}</span>
+			<strong>{plan ? `${brand.name} Cloud` : "Bring your own key"}</strong>
 		</div>,
 		<p>
-			Use the agent with your own provider key. Nothing is charged by{" "}
-			{brand.name}.
+			{plan && usage
+				? `${cloud.requestsLeft()} of ${usage.limitRequests} requests left today. Your own keys work next to it.`
+				: `Use the agent with your own provider key. Nothing is charged by ${brand.name}.`}
 		</p>,
 		<div className="profile-cloud">
 			<div>
