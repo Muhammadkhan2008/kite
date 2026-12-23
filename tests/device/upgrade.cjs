@@ -39,8 +39,10 @@ async function main() {
 	await check("UP-1", "The previous release starts and gets work", async () => {
 		install(old);
 		await start();
-		const screen = await waitFor("Kite");
-		if (isLocked) return { version: version(), screen: screen.slice(0, 200) };
+		if (isLocked) {
+			const screen = await waitFor("Kite");
+			return { version: version(), screen: screen.slice(0, 200) };
+		}
 		const left = await oldWork.leave(device);
 		return { version: version(), ...left, shot: shot() };
 	});
@@ -182,9 +184,12 @@ async function waitFor(text) {
 }
 
 function screen(raw) {
-	sh("uiautomator dump /sdcard/kite-screen.xml >/dev/null 2>&1 || true");
-	const xml = sh("cat /sdcard/kite-screen.xml 2>/dev/null || true");
+	const file = "/sdcard/kite-screen.xml";
+	// Its own words when it fails: a slow phone is not an empty screen.
+	const said = sh(`uiautomator dump ${file} 2>&1 || true`);
+	const xml = sh(`cat ${file} 2>/dev/null || true`);
 	if (raw) return xml;
+	if (!xml) return `(uiautomator: ${said})`;
 	return [...xml.matchAll(/(?:text|content-desc)="([^"]+)"/g)]
 		.map((it) => it[1])
 		.join(" | ");
