@@ -13,6 +13,7 @@ for (const id of [
 	"dialogs/prompt",
 	"dialogs/select",
 	"lib/editorFile",
+	"lib/openFile",
 	"fileSystem",
 	"builtins/terminalRunner",
 ]) {

@@ -170,10 +170,12 @@ function convertColor(text, format) {
 	$probe.style.color = text;
 	if (!$probe.style.color) throw new Error("Select a valid CSS color");
 	document.body.append($probe);
-	const rgb = getComputedStyle($probe)
-		.color.match(/[\d.]+/g)
-		.map(Number);
+	const { color } = getComputedStyle($probe);
 	$probe.remove();
+	// oklch() and color() stay as they are, with numbers of another meaning.
+	if (!color.startsWith("rgb"))
+		throw new Error("This kind of color cannot be converted");
+	const rgb = color.match(/[\d.]+/g).map(Number);
 	const [r, g, b, a = 1] = rgb;
 	if (format === "rgb")
 		return a < 1 ? `rgba(${r}, ${g}, ${b}, ${a})` : `rgb(${r}, ${g}, ${b})`;

@@ -2,6 +2,7 @@ import { activeView, gotoLine, insertAtCursor } from "builtins/editorUtils";
 import toast from "components/toast";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
+import openFile from "lib/openFile";
 
 const BOOKMARKS_STORAGE = "builtin.bookmarks";
 
@@ -98,8 +99,8 @@ export const bookmarks = {
 					const file = editorManager.files.find(
 						(item) => (item.uri || item.id) === bookmark.key,
 					);
-					if (!file) return toast("Open that file first");
-					file.makeActive();
+					if (file) file.makeActive();
+					else await openFile(bookmark.key, { render: true });
 					setTimeout(() => gotoLine(editorManager.editor, bookmark.line), 50);
 				},
 			},
@@ -127,24 +128,18 @@ export const markdownToc = {
 			name: "markdown-toc",
 			description: "Markdown: Insert table of contents",
 			requiresView: false,
-			exec() {
+			async exec() {
 				const view = activeView();
 				if (!view) return;
-				let inFence = false;
-				const toc = [];
-				for (const line of view.state.doc.toString().split("\n")) {
-					if (/^\s*```/.test(line)) inFence = !inFence;
-					const match = !inFence && /^(#{1,6})\s+(.+)$/.exec(line);
-					if (!match) continue;
-					const title = match[2].trim();
-					const slug = title
-						.toLowerCase()
-						.replace(/[^\p{L}\p{N}\s-]/gu, "")
-						.replace(/\s+/g, "-");
-					toc.push(`${"  ".repeat(match[1].length - 1)}- [${title}](#${slug})`);
-				}
-				if (!toc.length) return toast("No headings found");
-				insertAtCursor(view, `${toc.join("\n")}\n`);
+				const { findHeadings } = await import("pages/markdownPreview/renderer");
+				const headings = findHeadings(view.state.doc.toString());
+				if (!headings.length) return toast("No headings found");
+				const top = Math.min(...headings.map(({ level }) => level));
+				const toc = headings.map(({ level, title, id }) => {
+					const text = title.replace(/[\\[\]<>*_`]/g, "\\$&");
+					return `${"  ".repeat(level - top)}- [${text}](#${id})\n`;
+				});
+				insertAtCursor(view, toc.join(""));
 			},
 		});
 	},

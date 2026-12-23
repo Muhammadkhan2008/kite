@@ -3,14 +3,14 @@ import { getDocText } from "cm/editorUtils";
 import tutorial from "components/tutorial";
 import alert from "dialogs/alert";
 import dialog from "dialogs/dialog";
-import markdownIt from "markdown-it";
-import anchor from "markdown-it-anchor";
-import MarkdownItGitHubAlerts from "markdown-it-github-alerts";
 import mimeType from "mime-types";
 import mustache from "mustache";
 import browser from "native/browser";
 import openMarkdownPreview from "pages/markdownPreview";
-import { isMarkdownPath } from "pages/markdownPreview/renderer";
+import {
+	isMarkdownPath,
+	renderPlainMarkdown,
+} from "pages/markdownPreview/renderer";
 import intoHead from "preview/intoHead";
 import previewProblems from "preview/problems";
 import refusal from "preview/refusal";
@@ -378,16 +378,7 @@ async function run(
 
 				case ".md":
 					if (file) {
-						const html = markdownIt({ html: true })
-							.use(MarkdownItGitHubAlerts)
-							.use(anchor, {
-								slugify: (s) =>
-									s
-										.trim()
-										.toLowerCase()
-										.replace(/[^a-z0-9]+/g, "-"),
-							})
-							.render(getDocText(file.session?.doc));
+						const html = renderPlainMarkdown(getDocText(file.session?.doc));
 						const doc = mustache.render($_markdown, {
 							html,
 							filename,

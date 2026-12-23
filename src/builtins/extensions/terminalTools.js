@@ -44,7 +44,12 @@ export const alpinePackages = {
 							"text",
 						);
 					}
-					if (!packages || !/^[\w.+\- ]+$/.test(packages)) return;
+					if (!packages) return;
+					if (!/^[\w.+\- ]+$/.test(packages)) {
+						return toast(
+							"A package name has only letters, digits, . + _ and -",
+						);
+					}
 					runInTerminal(`apk update && apk add ${packages}`, { name: "apk" });
 				},
 			},
@@ -143,7 +148,10 @@ export const gitQuick = {
 						"https://github.com/",
 						"url",
 					);
-					if (!url || !/^(https?:\/\/|git@)[\w.@:/~+-]+$/.test(url)) return;
+					if (!url) return;
+					if (!/^(https?:\/\/|git@)[\w.@:/~+-]+$/.test(url)) {
+						return toast("This is not the address of a repository");
+					}
 					runInTerminal(`cd /public 2>/dev/null || cd ~; git clone ${url}`, {
 						name: "git",
 					});

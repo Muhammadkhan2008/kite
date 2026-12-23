@@ -6,6 +6,10 @@ import {
 } from "builtins/editorUtils";
 import toast from "components/toast";
 import select from "dialogs/select";
+import { fromBase64, toBase64 } from "utils/base64Text";
+import jsonText from "utils/jsonText";
+
+const ENTITY = /&(?:#x[\da-f]+|#\d+|[a-z][\da-z]*);?/gi;
 
 export const base64Tools = {
 	id: "base64",
@@ -15,14 +19,8 @@ export const base64Tools = {
 	category: "Encoding",
 	activate(ctx) {
 		ctx.addCommands([
-			textCommand("base64-encode", "Base64: Encode", (text) =>
-				btoa(String.fromCharCode(...new TextEncoder().encode(text))),
-			),
-			textCommand("base64-decode", "Base64: Decode", (text) =>
-				new TextDecoder().decode(
-					Uint8Array.from(atob(text.trim()), (char) => char.charCodeAt(0)),
-				),
-			),
+			textCommand("base64-encode", "Base64: Encode", toBase64),
+			textCommand("base64-decode", "Base64: Decode", fromBase64),
 		]);
 	},
 };
@@ -60,9 +58,12 @@ export const htmlEntities = {
 				text.replace(/[&<>"']/g, (char) => entities[char]),
 			),
 			textCommand("html-unescape", "HTML: Unescape", (text) => {
-				const $area = document.createElement("textarea");
-				$area.innerHTML = text;
-				return $area.value;
+				// One entity at a time: tags of the text must stay text.
+				const $entity = document.createElement("i");
+				return text.replace(ENTITY, (entity) => {
+					$entity.innerHTML = entity;
+					return $entity.textContent;
+				});
 			}),
 		]);
 	},
@@ -77,13 +78,11 @@ export const jsonTools = {
 	activate(ctx) {
 		ctx.addCommands([
 			textCommand("json-format", "JSON: Format", (text) =>
-				JSON.stringify(JSON.parse(text), null, 2),
+				jsonText(text, { indent: "  " }),
 			),
-			textCommand("json-minify", "JSON: Minify", (text) =>
-				JSON.stringify(JSON.parse(text)),
-			),
+			textCommand("json-minify", "JSON: Minify", (text) => jsonText(text)),
 			textCommand("json-sort-keys", "JSON: Sort keys", (text) =>
-				JSON.stringify(sortKeys(JSON.parse(text)), null, 2),
+				jsonText(text, { indent: "  ", sort: true }),
 			),
 			{
 				name: "json-validate",
@@ -143,16 +142,4 @@ function textCommand(name, description, transform) {
 		requiresView: false,
 		exec: () => transformSelection(transform),
 	};
-}
-
-function sortKeys(value) {
-	if (Array.isArray(value)) return value.map(sortKeys);
-	if (value && typeof value === "object") {
-		return Object.fromEntries(
-			Object.keys(value)
-				.sort()
-				.map((key) => [key, sortKeys(value[key])]),
-		);
-	}
-	return value;
 }

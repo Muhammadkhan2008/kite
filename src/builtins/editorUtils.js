@@ -37,23 +37,14 @@ export function selectedText(view) {
 	return view.state.sliceDoc(from, to);
 }
 
+/** Puts a text in the place of another one and selects it. */
 export function replaceRange(view, from, to, insert) {
-	view.dispatch({
-		changes: { from, to, insert },
-		selection: { anchor: from, head: from + insert.length },
-		scrollIntoView: true,
-	});
-	view.focus();
+	change(view, from, to, insert, true);
 }
 
 export function insertAtCursor(view, text) {
 	const { from, to } = view.state.selection.main;
-	view.dispatch({
-		changes: { from, to, insert: text },
-		selection: { anchor: from + text.length },
-		scrollIntoView: true,
-	});
-	view.focus();
+	change(view, from, to, text, false);
 }
 
 /**
@@ -62,22 +53,42 @@ export function insertAtCursor(view, text) {
  */
 export function transformSelection(transform) {
 	const view = activeView();
-	if (!view) return false;
-	const { from, to, text } = selectionOrDocument(view);
-	try {
-		const result = transform(text);
-		if (typeof result === "string" && result !== text) {
-			replaceRange(view, from, to, result);
-		}
-	} catch (error) {
-		toast(error.message || String(error));
-	}
-	return true;
+	if (view) transformRange(view, selectionOrDocument(view), transform);
 }
 
-/** Applies a transform to each line of the selection, or of the whole file. */
+/**
+ * Applies a text transform to the selection, or the word at the cursor.
+ * @param {(text: string) => string} transform
+ */
+export function transformWord(transform) {
+	const view = activeView();
+	if (!view) return;
+	const { main } = view.state.selection;
+	const range = main.empty ? view.state.wordAt(main.head) : main;
+	if (!range) return toast("Put the cursor on a word, or select some text");
+	transformRange(view, range, transform);
+}
+
+/**
+ * Applies a transform to all lines the selection touches, or to the whole
+ * file. The line break at the end stays: it does not begin another line.
+ * @param {(lines: string[], tabSize: number) => string[]} transform
+ */
 export function transformLines(transform) {
-	return transformSelection((text) => transform(text.split("\n")).join("\n"));
+	const view = activeView();
+	if (!view) return;
+	const { doc, tabSize, selection } = view.state;
+	const { from, to } = selection.main.empty
+		? { from: 0, to: doc.length }
+		: selection.main;
+	const last = doc.lineAt(to);
+	const range = {
+		from: doc.lineAt(from).from,
+		to: to === last.from && to > from ? to - 1 : last.to,
+	};
+	transformRange(view, range, (text) =>
+		transform(text.split("\n"), tabSize).join("\n"),
+	);
 }
 
 export function gotoLine(view, lineNumber) {
@@ -99,4 +110,27 @@ export async function copyText(text) {
 	if (globalThis.Bridge?.clipboard) Bridge.clipboard.copy(text);
 	else await navigator.clipboard?.writeText(text);
 	toast("Copied to clipboard");
+}
+
+function transformRange(view, { from, to }, transform) {
+	const text = view.state.sliceDoc(from, to);
+	try {
+		const result = transform(text);
+		if (result !== text) replaceRange(view, from, to, result);
+	} catch (error) {
+		toast(error.message || String(error));
+	}
+}
+
+function change(view, from, to, insert, select) {
+	if (view.state.readOnly) return toast("This file is read-only");
+	// Windows line breaks count as one place in the editor.
+	const text = view.state.toText(insert);
+	const end = from + text.length;
+	view.dispatch({
+		changes: { from, to, insert: text },
+		selection: { anchor: select ? from : end, head: end },
+		scrollIntoView: true,
+	});
+	view.focus();
 }

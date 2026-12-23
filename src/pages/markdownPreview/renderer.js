@@ -19,14 +19,13 @@ const BEGIN_END_MATH_PATTERN =
 let mathModulesPromise = null;
 let mathMarkdownItPromise = null;
 
+/** The name GitHub gives a heading, so that links work in both places. */
 function slugify(text) {
 	return text
 		.trim()
 		.toLowerCase()
-		.normalize("NFD")
-		.replace(/[\u0300-\u036f]/g, "")
-		.replace(/[^\p{L}\p{N}]+/gu, "-")
-		.replace(/^-+|-+$/g, "");
+		.replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
+		.replace(/ /g, "-");
 }
 
 export function isExternalLink(target = "") {
@@ -194,6 +193,28 @@ async function getMarkdownIt(text = "") {
  */
 export function renderPlainMarkdown(text = "") {
 	return baseMarkdownIt.render(text);
+}
+
+/**
+ * @param {string} text
+ * @returns {Array<{level: number, title: string, id: string}>} the headings
+ * without their formatting, and what a link to them is called
+ */
+export function findHeadings(text) {
+	const tokens = baseMarkdownIt.parse(text, {});
+	return tokens.flatMap((token, index) => {
+		if (token.type !== "heading_open") return [];
+		const inside = tokens[index + 1].children;
+		return {
+			level: Number(token.tag.slice(1)),
+			title: inside
+				.filter(({ type }) => type !== "image")
+				.map(({ content }) => content)
+				.join("")
+				.trim(),
+			id: token.attrGet("id"),
+		};
+	});
 }
 
 /**

@@ -140,6 +140,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A file a command just changed is read again before the agent edits it.
 - With Kite Cloud, text you selected in a secret file such as `.env` is not sent, in Agent and in Ask mode.
 - **Secrets do not follow you to Kite Cloud.** After switching from your own key to Kite Cloud in the middle of a chat, a `.env` file read earlier was sent along. What a command prints of `.env` values and private keys is blanked out too.
+- **Continue after Stop goes on with the task.** The model only read that you had stopped it, and ended the task there. A command that you stopped half way is no longer called "not run".
 
 ### Your choices stay
 - **An editor theme you choose is kept when the app theme is System**, also after a restart. System is the default, so an installed theme was lost each time Kite started, and Settings refused to change it.
@@ -229,6 +230,14 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Pictures, videos and sounds you closed no longer stay in the memory.
 - The explorer no longer misses a file that an agent or the terminal makes right after you open a folder, or while the folder is being read.
 - **Run works for Kotlin files.** Kite asked Alpine for a package that does not exist. It now gets the compiler from Maven Central after you say yes, and checks every file it downloads. For Dart, which has nothing for Alpine, it says so instead of offering a download that fails.
+
+### Text tools
+- JSON: Format, Minify and Sort keys keep every number, text and name as you wrote it. Before, a long id like 12345678901234567890 was rounded and repeated names were dropped.
+- Base64 also works for big files and reads the kind used in web addresses. HTML: Unescape no longer cuts the text at a `</textarea>`.
+- The letter case commands change the word at the cursor instead of turning the whole file into one name, keep lines and indentation, and know letters with accents.
+- Sort, reverse, number and join lines take whole lines and leave the line break at the end of the file alone. Tabs and spaces follow the tab size you set.
+- The Markdown table of contents links to the same names as the preview and GitHub, also for repeated headings.
+- A bookmark opens its file again when it was closed. Commands say so when a file is read-only or a package name or address is wrong.
 
 ### Settings and fonts
 - **The default editor font is really Roboto Mono now.** A limit in its style sheet kept it for a few old Cyrillic letters, so everything else was drawn with the phone's own font.

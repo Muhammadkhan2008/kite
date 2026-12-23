@@ -2,9 +2,10 @@ import {
 	activeView,
 	selectionOrDocument,
 	transformLines,
-	transformSelection,
+	transformWord,
 } from "builtins/editorUtils";
 import toast from "components/toast";
+import letterCase from "utils/letterCase";
 
 export const caseConverter = {
 	id: "case-converter",
@@ -14,26 +15,12 @@ export const caseConverter = {
 	icon: "format_size",
 	category: "Text",
 	activate(ctx) {
-		const cases = {
-			upper: (text) => text.toUpperCase(),
-			lower: (text) => text.toLowerCase(),
-			title: (text) =>
-				text.toLowerCase().replace(/\b\p{L}/gu, (char) => char.toUpperCase()),
-			camel: (text) =>
-				words(text)
-					.map((word, index) => (index ? capitalize(word) : word.toLowerCase()))
-					.join(""),
-			pascal: (text) => words(text).map(capitalize).join(""),
-			snake: (text) => words(text).join("_").toLowerCase(),
-			kebab: (text) => words(text).join("-").toLowerCase(),
-			constant: (text) => words(text).join("_").toUpperCase(),
-		};
 		ctx.addCommands(
-			Object.entries(cases).map(([id, convert]) => ({
+			Object.entries(letterCase).map(([id, convert]) => ({
 				name: `case-${id}`,
 				description: `Case: ${id}`,
 				requiresView: false,
-				exec: () => transformSelection(convert),
+				exec: () => transformWord(convert),
 			})),
 		);
 	},
@@ -86,30 +73,26 @@ export const lineTools = {
 			lineCommand("number-lines", "Number lines", (lines) =>
 				lines.map((line, index) => `${index + 1}. ${line}`),
 			),
-			{
-				name: "join-lines",
-				description: "Join lines",
-				requiresView: false,
-				exec: () =>
-					transformSelection((text) => text.replace(/\s*\n\s*/g, " ")),
-			},
-			{
-				name: "tabs-to-spaces",
-				description: "Convert tabs to spaces",
-				requiresView: false,
-				exec: () => transformSelection((text) => text.replace(/\t/g, "  ")),
-			},
-			{
-				name: "spaces-to-tabs",
-				description: "Convert indentation spaces to tabs",
-				requiresView: false,
-				exec: () =>
-					transformSelection((text) =>
-						text.replace(/^( {2})+/gm, (indent) =>
-							"\t".repeat(indent.length / 2),
-						),
+			lineCommand("join-lines", "Join lines", (lines) => [
+				lines
+					.join("\n")
+					.trimEnd()
+					.replace(/\s*\n\s*/g, " "),
+			]),
+			lineCommand("tabs-to-spaces", "Convert tabs to spaces", (lines, size) =>
+				lines.map((line) => withSpaces(line, size)),
+			),
+			lineCommand(
+				"spaces-to-tabs",
+				"Convert indentation spaces to tabs",
+				(lines, size) =>
+					lines.map((line) =>
+						line.replace(/^[ \t]+/, (indent) => {
+							const width = withSpaces(indent, size).length;
+							return "\t".repeat(width / size) + " ".repeat(width % size);
+						}),
 					),
-			},
+			),
 		]);
 	},
 };
@@ -150,15 +133,14 @@ function lineCommand(name, description, transform) {
 	};
 }
 
-function words(text) {
-	return text
-		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-		.split(/[^\p{L}\p{N}]+/u)
-		.filter(Boolean);
-}
-
-function capitalize(word) {
-	return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+/** A tab goes on to the next stop, so it is not always the same width. */
+function withSpaces(line, size) {
+	let added = 0;
+	return line.replace(/\t/g, (_, at) => {
+		const width = size - ((at + added) % size);
+		added += width - 1;
+		return " ".repeat(width);
+	});
 }
 
 function shuffle(lines) {
