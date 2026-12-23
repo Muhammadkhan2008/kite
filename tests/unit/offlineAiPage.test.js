@@ -2,7 +2,12 @@
 import tag from "html-tag-js";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const phone = vi.hoisted(() => ({ models: [], pulls: new Map(), said: [] }));
+const phone = vi.hoisted(() => ({
+	models: [],
+	pulls: new Map(),
+	said: [],
+	inUse: "",
+}));
 vi.mock("components/page", () => ({
 	default: () => {
 		const page = document.createElement("div");
@@ -19,8 +24,11 @@ vi.mock("components/page", () => ({
 vi.mock("ai/config", () => ({
 	default: {
 		value: { models: {} },
-		activeProvider: () => ({ id: "openai" }),
-		activeModel: () => "",
+		activeProvider: () => ({ id: phone.inUse ? "ollama" : "openai" }),
+		activeModel: () => phone.inUse,
+		async update({ models }) {
+			phone.inUse = models.ollama;
+		},
 	},
 }));
 vi.mock("ai/ollama", () => ({
@@ -34,12 +42,17 @@ vi.mock("ai/ollama", () => ({
 				phone.pulls.set(id, { report, resolve });
 				signal.onabort = () => reject(new Error("aborted"));
 			}),
+		async remove(id) {
+			phone.models = phone.models.filter((name) => name !== id);
+		},
 	},
 }));
 vi.mock("components/toast", () => ({
 	default: (text) => phone.said.push(text),
 }));
-vi.mock("dialogs/confirm", () => ({ default: async () => false }));
+vi.mock("dialogs/confirm", () => ({
+	default: async (title) => title === "Delete model",
+}));
 vi.mock("dialogs/prompt", () => ({ default: async () => "me/own:7b" }));
 vi.mock("lib/actionStack", () => ({ default: { push() {}, remove() {} } }));
 vi.mock("lib/platform", () => ({ default: { localExecution: true } }));
@@ -55,6 +68,7 @@ beforeEach(() => {
 	globalThis.app = document.body;
 	phone.models = [];
 	phone.said.length = 0;
+	phone.inUse = "";
 });
 
 it("shows a download that goes on after the page was closed", async () => {
@@ -83,6 +97,17 @@ it("shows a model that you named yourself while it downloads, with Cancel", asyn
 	button("me/own:7b", "Cancel").click();
 	await vi.waitFor(() => expect(phone.said).toEqual(["Download cancelled"]));
 	expect(card("me/own:7b")).toBeUndefined();
+});
+
+it("uses another model when the one in use is deleted", async () => {
+	phone.models = ["me/own:7b", "qwen:1b"];
+	phone.inUse = "me/own:7b";
+	await open();
+	await vi.waitFor(() => expect(card("me/own:7b")).toBeTruthy());
+	card("me/own:7b").querySelector(".delete").click();
+	await vi.waitFor(() => expect(phone.inUse).toBe("qwen:1b"));
+	card("Qwen 1B").querySelector(".delete").click();
+	await vi.waitFor(() => expect(phone.said.at(-1)).toContain("Choose another"));
 });
 
 async function open() {

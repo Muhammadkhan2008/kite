@@ -79,6 +79,8 @@ export default function offlineAi() {
 		}
 		view.checking = true;
 		view.running = await ollama.isRunning();
+		// It works now, so why it failed before is no news.
+		if (view.running && !installing) installLog = "";
 		view.installed = view.running || (await ollama.isInstalled());
 		view.downloaded = view.installed
 			? (await ollama.models().catch(() => [])).map((model) => model.name)
@@ -103,9 +105,7 @@ export default function offlineAi() {
 		return {
 			job: jobs.get(model.id),
 			have: view.downloaded.some((name) => sameModel(model.id, name)),
-			active:
-				aiConfig.activeProvider().id === "ollama" &&
-				sameModel(aiConfig.activeModel(), model.id),
+			active: isInUse(model.id),
 			onUse: () => use(model.id),
 			onDownload: () => download(model.id),
 			onRemove: () => removeModel(model.id),
@@ -271,13 +271,26 @@ export default function offlineAi() {
 		if (!(await confirm("Delete model", `Delete ${id} from this phone?`))) {
 			return;
 		}
+		const wasInUse = isInUse(id);
 		try {
 			await ollama.remove(id);
 		} catch (error) {
 			toast(helpers.errorMessage(error));
+			await refresh();
+			return;
 		}
 		await refresh();
+		if (!wasInUse) return;
+		if (view.downloaded.length) await use(view.downloaded[0]);
+		else toast("Kite AI used this model. Choose another one in AI settings.");
 	}
+}
+
+function isInUse(id) {
+	return (
+		aiConfig.activeProvider().id === "ollama" &&
+		sameModel(aiConfig.activeModel(), id)
+	);
 }
 
 /** "llama3.2:1b" and "llama3.2:1b:latest" name the same model. */
