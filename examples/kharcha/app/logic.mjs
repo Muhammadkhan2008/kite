@@ -59,7 +59,7 @@ export function csv(entries) {
   const cell = value => {
     let s = String(value);
     if (/^[\s]*[=+@\-]/.test(s) || /^[\t\r\n]/.test(s)) s = "'"+s;
-    return '"'+s.replaceAll('"','""')+'"';
+    return '"'+s.replace(/"/g,'""')+'"';
   };
   return '\ufeff' + [['Date','Amount (INR)','Category','Note'],...entries.map(e=>[e.date,(e.amount/100).toFixed(2),CATEGORIES.find(c=>c.id===e.category).name,e.note])].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }

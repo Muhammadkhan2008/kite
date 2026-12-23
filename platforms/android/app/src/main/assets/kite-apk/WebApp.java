@@ -47,6 +47,7 @@ final class WebApp {
     if (!color.matches("#[0-9a-fA-F]{6}")) throw new BuildError(SETTINGS + ": \"color\" is not like #1f6feb");
     Path assets = work.resolve("web");
     Disk.copyAll(web, assets.resolve("www"), path -> isPartOfApp(web, path));
+    OldPhones.look(assets.resolve("www"));
     project.assets.add(assets);
     project.resources.add(work.resolve("res"));
     writeResources(settings, color);

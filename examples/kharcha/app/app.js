@@ -20,7 +20,7 @@ function render(){
  $('month-total').textContent=money(sum);$('month-count').textContent=selected.length?`${selected.length} expense${selected.length===1?'':'s'} recorded`:'A fresh start. Make it count.';
  $('today-total').textContent=money(total(entries.filter(e=>e.date===today)));$('today-date').textContent=prettyDate(today);$('list-count').textContent=selected.length;
  $('export').disabled=selected.length===0;$('add').disabled=locked;
- const list=$('expense-list');list.replaceChildren();
+ const list=$('expense-list');list.textContent='';
  if(!selected.length){const empty=text('div','','empty');empty.append(text('div','↗','empty-symbol'),text('h3','A fresh page for your spending'),text('p','Add your first expense. Find your everyday rhythm.'));const b=text('button','＋ Add your first expense','text-button');b.onclick=openForm;b.disabled=locked;empty.append(b);list.append(empty);}
  let previous='';
  for(const e of selected){
@@ -35,7 +35,8 @@ function render(){
  renderChart(selected,sum);
 }
 function renderChart(selected,sum){
- const area=$('chart-area'),legend=$('legend');area.replaceChildren();legend.replaceChildren();
+ const area=$('chart-area'),legend=$('legend');area.textContent='';legend.textContent='';
+ document.querySelector('.breakdown').classList.toggle('no-data',!sum);
  if(!sum){const empty=text('div','','empty');empty.append(text('div','◌','empty-symbol'),text('h3','Your story starts here'),text('p','A breakdown will appear as you spend.'));area.append(empty);return;}
  const cats=categoryTotals(selected),wrap=text('div','','chart-wrap');
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 200 200');svg.setAttribute('role','img');svg.setAttribute('aria-label',cats.map(c=>`${c.name}: ${money(c.amount)}`).join(', '));

@@ -57,7 +57,7 @@ module.exports = [
 			adb(["push", KHARCHA, at]);
 			await type(kite, `(kite-apk build ${at}; echo end) > ${log} 2>&1`);
 			const said = await content(kite, log);
-			const apk = `${at}/build/Kharcha-1.0.0.apk`;
+			const apk = `${at}/build/Kharcha-1.0.1.apk`;
 			const answer = sh(`cat ${apk} | pm install -r -S $(stat -c %s ${apk})`);
 			if (!answer.includes("Success")) throw new Error(`${said}: ${answer}`);
 			sh("am start -W -n app.kharcha.offline/.MainActivity");

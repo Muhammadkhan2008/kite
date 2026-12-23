@@ -11,6 +11,7 @@ export const APK_BUILDER = [
 	"MainActivity.java.txt",
 	"Manifest.java",
 	"Names.java",
+	"OldPhones.java",
 	"Project.java",
 	"Resources.java",
 	"Signer.java",

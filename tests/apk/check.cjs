@@ -45,6 +45,31 @@ for (const kind of ["web", "java"]) {
 		}
 	});
 }
+report("says what the WebView of an older phone does not have", () => {
+	const folder = path.join(work, "new web");
+	const page = path.join(folder, "more.js");
+	const quiet = kiteApk("build", folder).output;
+	fs.writeFileSync(
+		page,
+		"// list\nlist.replaceChildren();\nconst id = crypto.randomUUID?.();\n",
+	);
+	const { output } = kiteApk("build", folder);
+	fs.unlinkSync(page);
+	if (
+		quiet.includes("Older phones") ||
+		!/more\.js:2 +replaceChildren\(\) needs WebView 86/.test(output) ||
+		output.includes("randomUUID")
+	)
+		throw new Error(`${quiet}\n${output}`);
+});
+report("the app that Kite's agent wrote fits older phones", () => {
+	const folder = path.join(work, "Kharcha");
+	fs.cpSync(path.join(__dirname, "../../examples/kharcha/app"), folder, {
+		recursive: true,
+	});
+	const { status, output } = kiteApk("build", folder);
+	if (status !== 0 || output.includes("Older phones")) throw new Error(output);
+});
 report("the same key signs an update", () => {
 	const folder = path.join(work, "new web");
 	const signer = () =>

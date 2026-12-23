@@ -11,7 +11,7 @@ Kharcha becomes an app on the phone itself. In Kite's terminal:
 
 ```sh
 kite-apk build kharcha/app
-kite install kharcha/app/build/Kharcha-1.0.0.apk
+kite install kharcha/app/build/Kharcha-1.0.1.apk
 ```
 
 StudyBoard starts with `start.bat` on Windows and `./start.sh` on Linux.

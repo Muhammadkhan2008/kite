@@ -9,6 +9,7 @@ const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 const BODY = '{"name":"چائے $HOME"}';
 const PACKAGES = `{
   "dependencies": {
+    "is-odd": "3.0.0",
     "lodash": "^4.17.20",
     "left-pad": "1.3.0"
   }
@@ -22,14 +23,12 @@ module.exports = [
 		seconds: 400,
 		async run(kite) {
 			const { js, sh, APP } = kite;
+			await closeAll(js);
 			await openStore(js);
 			const slow = [];
 			for (const { name } of extensions) {
-				const isThere = await js(
-					`return $$(".ext-item").some((it) => it.innerText.startsWith(data) && it.querySelector(".ext-more"))`,
-					name,
-				);
-				if (isThere) continue;
+				// Earlier checks installed some of them.
+				if (await isInstalled(js, name)) continue;
 				const { seconds } = await install(js, name);
 				if (seconds > 5) slow.push([name, seconds]);
 			}
@@ -118,6 +117,7 @@ module.exports = [
 			if (
 				dependencies.lodash === "^4.17.20" ||
 				!/^\^4\./.test(dependencies.lodash) ||
+				dependencies["is-odd"] !== "3.0.1" ||
 				dependencies["left-pad"] !== "1.3.0"
 			)
 				throw new Error(JSON.stringify({ found, dependencies }));
@@ -125,6 +125,17 @@ module.exports = [
 		},
 	},
 ];
+
+function isInstalled(js, name) {
+	return js(
+		`const search = $(".ext-header input");
+		search.value = data;
+		search.dispatchEvent(new Event("input", { bubbles: true }));
+		const item = await until(() => $$(".ext-item").find((it) => it.innerText.startsWith(data) && it.querySelector(".ext-more, .ext-action")), 15000);
+		return Boolean(item.querySelector(".ext-more"));`,
+		name,
+	);
+}
 
 /** Commands of the store's extensions that can be used now. */
 function running(js) {
