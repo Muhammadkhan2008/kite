@@ -17,16 +17,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  emulator:
-    name: Android API ${{ matrix.api }}
+  # 30 is Android 11, the oldest phone Kite was reviewed on; 36 is Android 16.
+  # A signed release also goes on an emulator that is locked like a real phone.
+  plan:
     if: github.repository_owner != 'Acode-Foundation'
+    runs-on: ubuntu-latest
+    outputs:
+      devices: ${{ steps.plan.outputs.devices }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DEVICES='{"api":30,"kind":"google_apis"},{"api":34,"kind":"google_apis"},{"api":36,"kind":"google_apis"}'
+          if gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" -q '.tree[].path' | grep -qx Kite.apk; then
+            DEVICES="$DEVICES,"'{"api":34,"kind":"google_apis_playstore"}'
+          fi
+          echo "devices=[$DEVICES]" >> "$GITHUB_OUTPUT"
+
+  emulator:
+    name: Android API ${{ matrix.api }} (${{ matrix.kind }})
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        # 30 is Android 11, the oldest phone Kite was reviewed on; 36 is Android 16.
-        api: [30, 34, 36]
+        include: ${{ fromJSON(needs.plan.outputs.devices) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -59,7 +76,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          target: ${{ matrix.kind }}
           arch: x86_64
           profile: pixel_5
           ram-size: 4096M
@@ -71,6 +88,8 @@ jobs:
       # Kept in a branch, so the pictures can be opened in the browser.
       - name: Keep the evidence
         if: always()
+        env:
+          FOLDER: api${{ matrix.api }}${{ matrix.kind == 'google_apis_playstore' && '-locked' || '' }}
         run: |
           test -d evidence
           git config --global user.name "github-actions[bot]"
@@ -85,8 +104,8 @@ jobs:
               git -C /tmp/store rm -rfq --cached .
               git -C /tmp/store clean -fdxq
             fi
-            mkdir -p "/tmp/store/$GITHUB_RUN_NUMBER/api${{ matrix.api }}"
-            cp -r evidence/. "/tmp/store/$GITHUB_RUN_NUMBER/api${{ matrix.api }}/"
+            mkdir -p "/tmp/store/$GITHUB_RUN_NUMBER/$FOLDER"
+            cp -r evidence/. "/tmp/store/$GITHUB_RUN_NUMBER/$FOLDER/"
             git -C /tmp/store add -A
             git -C /tmp/store commit -qm "Run $GITHUB_RUN_NUMBER, API ${{ matrix.api }}, $GITHUB_SHA"
             git -C /tmp/store push -q origin HEAD:device-evidence && exit 0

@@ -1,14 +1,21 @@
-// Checks the signed release on a device, from the outside: a release build has
-// no DevTools, so this looks at the screen and asks Android.
+// Checks the signed release: the update from the last release, and on its own.
 //   node tests/device/upgrade.cjs <new.apk> <old.apk> <output folder>
-// It installs the old release, leaves work in it, updates it with the new one
-// and then installs the new one on its own. It clears Kite's data.
+// It leaves work in the old release, updates it and looks for that work, then
+// installs the new one on a clean phone. It clears Kite's data.
+//
+// Emulators of the kind "google_apis" open every app's page to DevTools, also
+// of a release. There the work is checked inside the app. The kind with the
+// Play Store is locked like a phone in a shop: it shows that the release opens
+// nothing by itself, and is looked at from the outside.
 const fs = require("node:fs");
 const path = require("node:path");
-const { APP, adb, sh, sleep, screenshot } = require("./device.cjs");
+const device = require("./device.cjs");
+const fakeProvider = require("./fakeProvider.cjs");
+const oldWork = require("./oldWork.cjs");
 
+const { APP, adb, sh, sleep, screenshot } = device;
 const [next, old, out = "release-evidence"] = process.argv.slice(2);
-const NOTE = "/sdcard/Kite-check/upgrade-note.txt";
+const provider = fakeProvider(oldWork.PROVIDER_PORT);
 const results = [];
 let shots = 0;
 
@@ -19,54 +26,69 @@ main().catch((error) => {
 
 async function main() {
 	fs.mkdirSync(out, { recursive: true });
+	await provider.start();
+	const isLocked = sh("getprop ro.debuggable") === "0";
+	const inside = "this phone does not let anyone look into a release";
+	// A slow emulator says "Launcher isn't responding" on top of Kite. Kite's
+	// own crashes are found in the log.
+	sh("settings put global hide_error_dialogs 1");
 	uninstall();
-	await writeNote();
+	await storageOpen();
 	adb(["logcat", "-c"]);
 
-	await check("UP-1", "The previous release starts", async () => {
+	await check("UP-1", "The previous release starts and gets work", async () => {
 		install(old);
-		await start(
-			`-a android.intent.action.VIEW -t text/plain -d file://${NOTE}`,
-		);
-		await answerQuestion();
-		const screen = await waitFor("upgrade-note");
-		return { version: version(), screen: screen.slice(0, 200), shot: shot() };
+		await start();
+		const screen = await waitFor("Kite");
+		if (isLocked) return { version: version(), screen: screen.slice(0, 200) };
+		const left = await oldWork.leave(device);
+		return { version: version(), ...left, shot: shot() };
 	});
 	await check("UP-2", "The new release installs over it", async () => {
 		const before = version();
 		sh("input keyevent 3");
 		await sleep(3000);
+		device.disconnect();
 		adb(["install", "-r", next], { timeout: 170000 });
 		const after = version();
 		if (before.code >= after.code) throw new Error(JSON.stringify(after));
 		return { before, after };
 	});
-	await check("UP-3", "Its open file is still there after it", async () => {
-		await start("");
-		const screen = await waitFor("upgrade-note");
-		return { screen: screen.slice(0, 300), shot: shot() };
-	});
+	await check(
+		"UP-3",
+		"Project, unsaved text, settings and API key are still there",
+		async () => {
+			await start();
+			if (isLocked) return { skipped: inside, screen: await waitFor("Kite") };
+			const found = await oldWork.find(device, provider);
+			return { ...found, shot: shot() };
+		},
+	);
 	await check("REL-1", "The new release starts on a clean device", async () => {
+		device.disconnect();
 		uninstall();
 		install(next);
-		await start("");
-		const screen = await waitFor("Kite");
-		const picture = shot();
-		return { version: version(), screen: screen.slice(0, 300), shot: picture };
+		await start();
+		const screen = await waitFor("What should we build?");
+		if (/undefined|NaN|\[object/.test(screen)) throw new Error(screen);
+		return { version: version(), screen: screen.slice(0, 300), shot: shot() };
 	});
 	await check("REL-2", "It is a release build", async () => {
-		const flags = sh(`dumpsys package ${APP} | grep -m1 flags=`);
-		let asApp = "";
-		try {
-			asApp = sh(`run-as ${APP} id 2>&1 || true`);
-		} catch (error) {
-			asApp = String(error.message);
-		}
+		const flags = sh(`dumpsys package ${APP} | grep -m1 " flags=\\["`);
+		const asApp = sh(`run-as ${APP} id 2>&1 || true`);
 		const sockets = sh("cat /proc/net/unix | grep webview_devtools || true");
-		if (/DEBUGGABLE/.test(flags) || /uid=/.test(asApp) || sockets)
-			throw new Error(JSON.stringify({ flags, asApp, sockets }));
-		return { flags, asApp, devTools: "none" };
+		const evidence = { flags, asApp, sockets, isLocked };
+		if (
+			!/ HAS_CODE/.test(flags) ||
+			/DEBUGGABLE/.test(flags) ||
+			/uid=/.test(asApp)
+		)
+			throw new Error(JSON.stringify(evidence));
+		if (isLocked && sockets) throw new Error(JSON.stringify(evidence));
+		return evidence;
 	});
+	provider.stop();
+	device.disconnect();
 	finish();
 }
 
@@ -75,6 +97,7 @@ async function check(id, title, run) {
 	const result = { id, title, status: "PASS" };
 	try {
 		result.evidence = await run();
+		if (result.evidence.skipped) result.status = "SKIPPED";
 	} catch (error) {
 		result.status = "FAIL";
 		result.evidence = String(error.stack || error).slice(0, 1200);
@@ -88,11 +111,14 @@ function finish() {
 	const log = adb(["logcat", "-d", "-v", "time"], { timeout: 60000 });
 	const crashes = log
 		.split("\n")
-		.filter((line) => /FATAL EXCEPTION|ANR in com\.kite/.test(line));
+		.filter((line) =>
+			/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),
+		);
 	const facts = {
 		android: sh("getprop ro.build.version.release"),
 		api: sh("getprop ro.build.version.sdk"),
 		device: sh("getprop ro.product.model"),
+		image: sh("getprop ro.build.type"),
 		bytes: fs.statSync(next).size,
 		crashes,
 	};
@@ -100,7 +126,7 @@ function finish() {
 		path.join(out, "results.json"),
 		JSON.stringify({ facts, results }, null, "\t"),
 	);
-	const failed = results.filter((it) => it.status !== "PASS");
+	const failed = results.filter((it) => it.status === "FAIL");
 	console.log(
 		`\n${results.length - failed.length} of ${results.length}`,
 		facts,
@@ -109,10 +135,10 @@ function finish() {
 }
 
 /** The storage of a phone that just started opens a little after its screen. */
-async function writeNote() {
+async function storageOpen() {
 	for (let tries = 1; ; tries++) {
 		try {
-			sh(`mkdir -p /sdcard/Kite-check; echo "note from before" > ${NOTE}`);
+			oldWork.makeProject(sh);
 			return;
 		} catch (error) {
 			if (tries === 30) throw error;
@@ -132,8 +158,8 @@ function install(apk) {
 	sh(`appops set ${APP} MANAGE_EXTERNAL_STORAGE allow || true`);
 }
 
-async function start(how) {
-	sh(`am start -W ${how} -n ${APP}/com.foxdebug.acode.MainActivity`);
+async function start() {
+	sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
 	await sleep(15000);
 }
 
@@ -143,17 +169,6 @@ function version() {
 		name: text.match(/versionName=(\S+)/)?.[1],
 		code: Number(text.match(/versionCode=(\d+)/)?.[1]),
 	};
-}
-
-/** Says no to the question about update checks of the first start. */
-async function answerQuestion() {
-	const cancel = screen(true).match(
-		/text="cancel"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i,
-	);
-	if (!cancel) return;
-	const [left, top, right, bottom] = cancel.slice(1).map(Number);
-	sh(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`);
-	await sleep(1500);
 }
 
 /** All text on the screen, once `text` is part of it. */
