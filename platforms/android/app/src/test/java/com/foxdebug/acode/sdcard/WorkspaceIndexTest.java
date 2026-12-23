@@ -8,6 +8,7 @@ import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
+import com.foxdebug.acode.runtime.ClosedPages;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -32,6 +33,9 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class WorkspaceIndexTest {
+
+  @Rule
+  public final ClosedPages closedPages = new ClosedPages();
 
   @Rule
   public TemporaryFolder folder = new TemporaryFolder();

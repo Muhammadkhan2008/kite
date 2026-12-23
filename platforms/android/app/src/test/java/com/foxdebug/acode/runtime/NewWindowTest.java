@@ -13,6 +13,7 @@ import java.time.Duration;
 import org.json.JSONArray;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -22,10 +23,13 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowWebView;
 
-/** What happens to the page when Android wants a new window. */
+/** What happens to the page when its window goes. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class NewWindowTest {
+
+    @Rule
+    public final ClosedPages closedPages = new ClosedPages();
 
     private final Thread.UncaughtExceptionHandler handler = Thread.getDefaultUncaughtExceptionHandler();
     private ActivityController<MainActivity> controller;
@@ -38,7 +42,6 @@ public class NewWindowTest {
     @After
     public void end() {
         controller.close();
-        later(4000);
         Thread.setDefaultUncaughtExceptionHandler(handler);
     }
 
@@ -96,7 +99,20 @@ public class NewWindowTest {
         assertTrue(server.execute("start", new JSONArray().put(port), new Callback(1, page)));
         assertThrows(java.net.BindException.class, () -> new ServerSocket(port).close());
         controller.pause().stop().destroy();
+        answer(page, "true");
         new ServerSocket(port).close();
+    }
+
+    @Test
+    public void leavingTheAppWaitsForTheTextToo() {
+        AppWebView page = page();
+        controller.get().finish();
+        controller.pause().stop().destroy();
+        answer(page, "false");
+        assertFalse(shadow(page).wasDestroyCalled());
+        later(60);
+        answer(page, "true");
+        assertTrue(shadow(page).wasDestroyCalled());
     }
 
     private AppWebView page() {

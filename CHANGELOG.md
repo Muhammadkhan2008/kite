@@ -36,7 +36,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### Kite stays open when the phone changes
 - **Another text size, display size, language direction, SIM card, mouse or dock no longer restarts Kite.** The whole app loaded again each time.
 - A new wallpaper or theme on Android 12 and newer still makes a new window, which no app can decline. What you typed just before is now saved first, and the new window waits for it.
+- The same when you leave Kite with Back right after typing: the window closes when the text is safe.
 - The preview's servers free their ports when a window closes, so the next one can use them.
+- The **Problems** button at the edge grows with the phone's text size. Its text ran out of the screen.
 
 ### Run page
 - **Pages called `a#b.html` or `50%.html` open in the preview.** They ended in "File not found".

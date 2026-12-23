@@ -5,6 +5,7 @@ import android.os.Looper
 import com.foxdebug.acode.MainActivity
 import com.foxdebug.acode.runtime.webview.AppWebView
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -16,6 +17,9 @@ import java.util.concurrent.TimeUnit
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], application = Application::class)
 class RestrictedBackupStartupTest {
+    @get:Rule
+    val closedPages = ClosedPages()
+
     @Test
     fun startsAndCompletesNativeCallsWithThePlainApplication() {
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()

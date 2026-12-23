@@ -7,6 +7,7 @@ import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
+import com.foxdebug.acode.runtime.ClosedPages;
 import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Method;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -35,6 +37,9 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class NanoHTTPDWebserverTest {
+
+    @Rule
+    public final ClosedPages closedPages = new ClosedPages();
 
     private NanoHTTPDWebserver server;
     private ActivityController<BaseWebActivity> controller;

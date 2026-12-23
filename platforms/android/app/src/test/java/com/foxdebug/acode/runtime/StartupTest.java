@@ -6,6 +6,7 @@ import android.os.Looper;
 import com.foxdebug.acode.BuildConfig;
 import com.foxdebug.acode.runtime.webview.AppWebView;
 
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -16,6 +17,9 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class StartupTest {
+
+  @Rule
+  public final ClosedPages closedPages = new ClosedPages();
 
   @Test
   public void startsAndResumesWithoutReloadingTheEditor() throws Exception {

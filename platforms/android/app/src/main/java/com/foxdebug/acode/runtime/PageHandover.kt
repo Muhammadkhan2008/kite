@@ -5,9 +5,10 @@ import android.os.Looper
 import com.foxdebug.acode.runtime.webview.AppWebView
 
 /**
- * Android closes the window and makes a new one for some changes, such as a new
- * wallpaper, and no app can decline that. The page in the old window keeps its
- * unsaved text first. The new page starts after it, so that it finds the text.
+ * The page keeps its unsaved text before its window goes: when the user leaves
+ * with Back, and when Android makes a new window, which it does for a new
+ * wallpaper and no app can decline. The next page starts after it, so that it
+ * finds the text.
  */
 internal object PageHandover {
     private const val PATIENCE_MS = 3000L

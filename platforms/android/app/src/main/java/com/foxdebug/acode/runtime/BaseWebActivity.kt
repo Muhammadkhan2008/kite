@@ -233,11 +233,10 @@ open class BaseWebActivity : AppCompatActivity() {
         acodeChromeClient?.reset()
         appWebView?.let { page ->
             content!!.removeView(page)
-            val destroy = Runnable {
+            PageHandover.leave(page) {
                 bridge!!.destroy()
                 page.destroy()
             }
-            if (isChangingConfigurations) PageHandover.leave(page, destroy) else destroy.run()
         }
         super.onDestroy()
     }

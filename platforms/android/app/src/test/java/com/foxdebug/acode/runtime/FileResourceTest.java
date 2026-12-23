@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -22,6 +23,9 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class FileResourceTest {
+
+  @Rule
+  public final ClosedPages closedPages = new ClosedPages();
 
   @Test
   public void servesEncodedFileNamesWithoutReinterpretingTheirCharacters()

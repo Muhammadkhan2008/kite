@@ -11,6 +11,7 @@ import okhttp3.WebSocket;
 import okio.ByteString;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -20,10 +21,15 @@ import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.BaseWebActivity;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
+import com.foxdebug.acode.runtime.ClosedPages;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class WebSocketInstanceTest {
+
+    @Rule
+    public final ClosedPages closedPages = new ClosedPages();
+
     @Test
     @SuppressWarnings("unchecked")
     public void deliversEarlyOpenMessageAndCloseInOrder() throws Exception {

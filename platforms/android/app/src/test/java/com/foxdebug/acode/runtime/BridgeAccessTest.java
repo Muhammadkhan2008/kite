@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -26,6 +27,9 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class BridgeAccessTest {
+
+    @Rule
+    public final ClosedPages closedPages = new ClosedPages();
 
     private ActivityController<BaseWebActivity> controller;
     private AppWebView view;
