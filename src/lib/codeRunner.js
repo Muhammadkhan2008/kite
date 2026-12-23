@@ -3,14 +3,22 @@ import terminalPanel from "components/terminalPanel";
 import toast from "components/toast";
 import ensureAllFilesAccess from "lib/storageAccess";
 import Url from "utils/Url";
+import kotlinCompiler from "./kotlinCompiler";
 
 /** Each run builds into its own file, so two runs never overwrite each other. */
 const BUILD = '"$KITE_OUT"';
 
 /**
- * How each language runs in the Alpine terminal: the Alpine package that
- * provides it, the program to look for, and the command for a file path.
- * @type {Record<string, {pkg: string, bin: string, cmd: (file: string) => string}>}
+ * @typedef {object} Runner
+ * @property {string} bin the program to look for
+ * @property {(file: string) => string} cmd
+ * @property {string} [pkg] the Alpine package that has it
+ * @property {{needs: string, install: string}} [setup] when no package has it
+ */
+
+/**
+ * How each language runs in the Alpine terminal.
+ * @type {Record<string, Runner>}
  */
 const RUNNERS = {
 	py: { pkg: "python3", bin: "python3", cmd: (f) => `python3 ${f}` },
@@ -38,7 +46,7 @@ const RUNNERS = {
 	},
 	java: { pkg: "openjdk17", bin: "java", cmd: (f) => `java ${f}` },
 	kt: {
-		pkg: "kotlin",
+		setup: kotlinCompiler,
 		bin: "kotlinc",
 		cmd: (f) =>
 			`kotlinc ${f} -include-runtime -d ${BUILD}.jar && java -jar ${BUILD}.jar`,
@@ -48,7 +56,8 @@ const RUNNERS = {
 	lua: { pkg: "lua5.4", bin: "lua5.4", cmd: (f) => `lua5.4 ${f}` },
 	pl: { pkg: "perl", bin: "perl", cmd: (f) => `perl ${f}` },
 	r: { pkg: "R", bin: "Rscript", cmd: (f) => `Rscript ${f}` },
-	dart: { pkg: "dart", bin: "dart", cmd: (f) => `dart run ${f}` },
+	// Dart publishes nothing for Alpine: it runs when the user has built it.
+	dart: { bin: "dart", cmd: (f) => `dart run ${f}` },
 };
 RUNNERS.cc = RUNNERS.cpp;
 RUNNERS.cxx = RUNNERS.cpp;
@@ -117,11 +126,20 @@ export default async function runFileInTerminal(file) {
 	const slash = path.lastIndexOf("/");
 	const dir = quote(path.slice(0, slash) || "/");
 	const name = quote(path.slice(slash + 1));
-	// Downloads only after the user says yes in the terminal.
-	const install = `command -v ${runner.bin} >/dev/null 2>&1 || { printf '%s is not installed. Download the Alpine package "${runner.pkg}" now? [y/N] ' ${quote(runner.bin)}; read -r answer; case "$answer" in y|Y|yes) apk add ${runner.pkg} || exit;; *) echo "Not installed. Nothing was run."; exit 1;; esac; }`;
-	const command = `clear; (${install}; KITE_OUT=/tmp/kite-run-$(date +%s)-$$-$RANDOM; cd ${dir} && ${runner.cmd(name)}; status=$?; rm -f "$KITE_OUT" "$KITE_OUT.jar"; exit $status)`;
+	const command = `clear; (${ensureInstalled(runner)}; KITE_OUT=/tmp/kite-run-$(date +%s)-$$-$RANDOM; cd ${dir} && ${runner.cmd(name)}; status=$?; rm -f "$KITE_OUT" "$KITE_OUT.jar"; exit $status)`;
 	await terminalPanel.run(command);
 	return true;
+}
+
+/** Downloads only after the user says yes in the terminal. */
+function ensureInstalled({ bin, pkg, setup }) {
+	const missing = `command -v ${bin} >/dev/null 2>&1 ||`;
+	if (!pkg && !setup) {
+		return `${missing} { echo "${bin} is not installed, and Alpine Linux has no package for it. Nothing was run."; exit 1; }`;
+	}
+	const needs = setup?.needs || `the Alpine package "${pkg}"`;
+	const install = setup?.install || `apk add ${pkg}`;
+	return `${missing} { printf '%s is not installed. Download ${needs} now? [y/N] ' ${bin}; read -r answer; case "$answer" in y|Y|yes) { ${install}; } || exit;; *) echo "Not installed. Nothing was run."; exit 1;; esac; }`;
 }
 
 function extension(filename = "") {

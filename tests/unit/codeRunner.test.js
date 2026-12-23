@@ -58,6 +58,24 @@ describe("running a file in the terminal", () => {
 		expect(command).toMatch(/Download the Alpine package "python3" now\?/);
 	});
 
+	it("gets Kotlin without a package that Alpine does not have", async () => {
+		const uri = "file:///storage/emulated/0/a.kt";
+		await runFileInTerminal({ filename: "a.kt", uri });
+		const [command] = run.mock.calls[0];
+		expect(command).not.toContain("apk add kotlin");
+		expect(command).toMatch(/Download Kotlin [\d.]+ .+ "openjdk17" now\?/);
+		expect(command).toContain("sha256sum -c");
+	});
+
+	it("says that there is no Dart instead of offering a download", async () => {
+		const uri = "file:///storage/emulated/0/a.dart";
+		await runFileInTerminal({ filename: "a.dart", uri });
+		const [command] = run.mock.calls[0];
+		expect(command).toContain("Alpine Linux has no package for it");
+		expect(command).not.toContain("apk add");
+		expect(command).toContain("dart run 'a.dart'");
+	});
+
 	it("runs nothing for a file the terminal cannot reach", async () => {
 		await runFileInTerminal({ filename: "a.py", uri: "sftp://host/a.py" });
 		expect(run).not.toHaveBeenCalled();
