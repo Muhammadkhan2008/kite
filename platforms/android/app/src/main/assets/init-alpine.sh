@@ -126,6 +126,7 @@ Kite terminal · Alpine Linux
   kite-install <x> install a package or command
   apk search <q>   find a package
   kite <path>      open in the editor
+  kite-apk help    make an Android app
   Missing a command? Kite offers to install it.
 
 EOF
@@ -208,6 +209,17 @@ INSTALL
             mkdir -p "$ALPINE_ROOT/usr/local/bin"
             cp "$PREFIX/kite.sh" "$KITE_BIN" && chmod +x "$KITE_BIN"
         fi
+    fi
+
+    # The kite-apk command, which makes Android apps, and its source.
+    if [ -f "$PREFIX/kite-apk-kite-apk.sh" ]; then
+        mkdir -p "$ALPINE_ROOT/usr/local/share/kite-apk"
+        for part in "$PREFIX"/kite-apk-*; do
+            to="$ALPINE_ROOT/usr/local/share/kite-apk/${part##*/kite-apk-}"
+            cmp -s "$part" "$to" || cp "$part" "$to"
+        done
+        cp "$PREFIX/kite-apk-kite-apk.sh" "$ALPINE_ROOT/usr/local/bin/kite-apk" &&
+            chmod +x "$ALPINE_ROOT/usr/local/bin/kite-apk"
     fi
 
     # Create initrc if it doesn't exist

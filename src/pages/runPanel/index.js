@@ -1,13 +1,14 @@
 import "./style.scss";
 import servers from "runPanel/servers";
 import detectTasks from "runPanel/tasks";
-import { askWorkspace } from "agent/workspace";
 import Page from "components/page";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import actionStack from "lib/actionStack";
+import androidApp from "lib/androidApp";
+import currentWorkspace from "lib/currentWorkspace";
 import platform from "lib/platform";
 import helpers from "utils/helpers";
 import createCard from "./card";
@@ -38,6 +39,9 @@ export default function runPanel({ task } = {}) {
 				</button>
 				<button type="button" onclick={runCustom}>
 					<span className="icon terminal" /> Custom command
+				</button>
+				<button type="button" onclick={androidApp}>
+					<span className="icon android" /> Android app (APK)
 				</button>
 			</div>
 			{$list}
@@ -187,19 +191,5 @@ export default function runPanel({ task } = {}) {
 	async function stop(server) {
 		const ok = await servers.stop(server.id);
 		if (!ok) toast("Kite could not confirm the server stopped.");
-	}
-}
-
-async function currentWorkspace(needsTerminal = true) {
-	try {
-		const workspace = await askWorkspace();
-		if (needsTerminal && !workspace.terminalPath) {
-			toast(`"${workspace.name}" is not reachable from the terminal.`);
-			return null;
-		}
-		return workspace;
-	} catch (error) {
-		toast(helpers.errorMessage(error));
-		return null;
 	}
 }

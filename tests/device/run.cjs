@@ -21,6 +21,7 @@ const FILES = [
 	"outside",
 	"pictures",
 	"extensions",
+	"apk",
 	"pages",
 	"restart",
 	"trouble",

@@ -5,6 +5,7 @@ import http from "../http/advanced-http";
 import runtime from "../runtime";
 import system from "../system";
 import Alpine from "./Alpine";
+import { APK_BUILDER } from "./apkBuilder";
 import { pack, remove, replace, unpack } from "./backup";
 import Executor from "./Executor";
 
@@ -45,6 +46,14 @@ const Terminal = {
 		await writeText(`${filesDir}/init-alpine.sh`, initAlpine);
 		await writeText(`${filesDir}/init-sandbox.sh`, initSandbox);
 		await writeText(`${filesDir}/kite.sh`, kite);
+		await Promise.all(
+			APK_BUILDER.map(async (name) =>
+				writeText(
+					`${filesDir}/kite-apk-${name}`,
+					await readAsset(`kite-apk/${name}`),
+				),
+			),
+		);
 		await deleteFile(`${filesDir}/alpine/bin/rm`).catch(() => {});
 		await writeText(`${filesDir}/alpine/bin/rm`, rmWrapper);
 		await setExec(`${filesDir}/alpine/bin/rm`, true);

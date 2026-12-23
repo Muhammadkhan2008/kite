@@ -42,6 +42,8 @@ describe("openFile cancellation", () => {
 	let loaderVisible;
 	let languageLoads;
 	let recommendModePlugin;
+	let select;
+	let installApk;
 	let alert;
 	let toast;
 
@@ -64,6 +66,8 @@ describe("openFile cancellation", () => {
 		detectEncoding = vi.fn().mockResolvedValue("UTF-8");
 		handler = { getFileHandler: vi.fn() };
 		recommendModePlugin = vi.fn();
+		select = vi.fn();
+		installApk = vi.fn();
 		alert = vi.fn();
 		toast = vi.fn();
 		vi.stubGlobal("toast", toast);
@@ -85,6 +89,8 @@ describe("openFile cancellation", () => {
 			"components/audioPlayer": {},
 			"dialogs/alert": { default: alert },
 			"dialogs/confirm": {},
+			"dialogs/select": { default: select },
+			"lib/installApk": { default: installApk },
 			"dialogs/loader": {
 				default: titleLoader,
 			},
@@ -150,6 +156,22 @@ describe("openFile cancellation", () => {
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:picture");
 		delete EventTarget.prototype.append;
 		vi.unstubAllGlobals();
+	});
+
+	it("offers to install an app instead of showing its bytes", async () => {
+		stat.mockResolvedValue({ name: "my.apk", length: 10 });
+		await openFile("my.apk", { render: true });
+		expect(installApk).not.toHaveBeenCalled();
+
+		select.mockResolvedValue("install");
+		await openFile("my.apk", { render: true });
+		expect(installApk).toHaveBeenCalledWith("my.apk");
+		expect(readFile).not.toHaveBeenCalled();
+		expect(createEditor).not.toHaveBeenCalled();
+
+		select.mockResolvedValue("open");
+		await openFile("my.apk", { render: true });
+		expect(createEditor).toHaveBeenCalledOnce();
 	});
 
 	it("starts loading the file's language before reading it", async () => {

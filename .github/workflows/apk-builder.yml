@@ -1,0 +1,30 @@
+name: APK builder
+
+# Builds real apps with kite-apk, the command that makes APKs on the phone, and
+# compares them with what Google's own tools make.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "platforms/android/app/src/main/assets/kite-apk/**"
+      - "tests/apk/**"
+      - ".github/workflows/apk-builder.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository_owner != 'Acode-Foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: node tests/apk/check.cjs

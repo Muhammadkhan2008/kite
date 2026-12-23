@@ -72,6 +72,16 @@ export default async function detectTasks(folderUrl) {
 		tasks.push({ command: "cargo run", label: "cargo run" });
 	}
 	if (await has("Makefile")) tasks.push({ command: "make", label: "make" });
+	if (
+		(await has("kite-app.json")) ||
+		(await has("AndroidManifest.xml")) ||
+		(await has("app/src/main/AndroidManifest.xml"))
+	) {
+		tasks.push(
+			{ command: "kite-apk install", label: "Android app: build and install" },
+			{ command: "kite-apk build", label: "Android app: build the APK" },
+		);
+	}
 	return tasks;
 }
 

@@ -192,6 +192,19 @@ describe("kite in a terminal", () => {
 		expect(confirm).not.toHaveBeenCalled();
 	});
 
+	it("hands an app to Android's installer, and nothing else", async () => {
+		const install = vi.fn((_file, done) => done());
+		vi.stubGlobal("system", { ...globalThis.system, installApk: install });
+		writeFileSync(join(project, "my app.apk"), "apk");
+		const { code, out } = await shell(["install", "my app.apk"]);
+		expect(out).toContain("Android asks now whether to install my app.apk");
+		expect(code).toBe(0);
+		expect(install.mock.calls[0][0]).toBe(`file://${project}/my app.apk`);
+		const other = await shell(["install", "src/اردو app.js"]);
+		expect(other.code).toBe(1);
+		expect(install).toHaveBeenCalledTimes(1);
+	});
+
 	it("asks before a dangerous command and passes the no on", async () => {
 		confirm.mockResolvedValue({ confirmed: false, checked: false });
 		const { code, err } = await shell(["run", "rm -rf /sdcard/*"]);

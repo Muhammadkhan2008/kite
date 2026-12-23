@@ -1,4 +1,5 @@
-import { absolute } from "./places";
+import installApk from "lib/installApk";
+import { absolute, locate } from "./places";
 import tools from "./tools";
 
 const HELP = `kite controls the Kite editor from a terminal.
@@ -8,6 +9,7 @@ const HELP = `kite controls the Kite editor from a terminal.
   kite src/app.js:12        open it at line 12
   kite run "npm run dev"    run a command in a new terminal tab
   kite preview 5173         show a page or a local port in Kite's browser
+  kite install app.apk      open Android's installer for an app
   kite problems             errors in the open files and the preview
   kite status               what is open in Kite
   kite connect              give Kite's tools to the coding agents installed here
@@ -64,6 +66,13 @@ export default async function command(body, caller) {
 				if (!/^https?:\/\//.test(url))
 					throw new Error("Try: kite preview 5173");
 				return use("preview_page", { url, show: true });
+			}
+			case "install": {
+				const { word = "", path } = words[1] || {};
+				if (!/\.apk$/i.test(word)) throw new Error("Try: kite install app.apk");
+				const file = await locate(path || absolute(word, cwd));
+				await installApk(file.url);
+				return `Android asks now whether to install ${file.name}.`;
 			}
 			default:
 				return openAll();

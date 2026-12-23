@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a comment -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:gravity="center_horizontal|top" tools:context=".MainActivity">
+  <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hello" android:textSize="22.5sp" android:textColor="?android:textColorPrimary" android:textStyle="bold|italic" tools:text="x"/>
+  <EditText android:id="@+id/name" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1.5" android:hint="Don\'t be shy\n\u0041 \@you" android:inputType="textPersonName|textCapWords" android:labelFor="@id/go"/>
+  <Button android:id="@+id/go" style="@style/Big" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="123" android:onClick="go" android:background="#80ff0000" android:enabled="true" android:maxLines="2"/>
+  <TextView android:id="@+id/count" android:layout_width="fill_parent" android:layout_height="@dimen/gap" android:text="\?why" android:contentDescription=" two  spaces " android:background="@android:color/holo_blue_light"/>
+</LinearLayout>

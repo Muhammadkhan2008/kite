@@ -3,6 +3,7 @@ import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
 import brand from "lib/brand";
+import installApk from "lib/installApk";
 import settings from "lib/settings";
 
 const LAST_CHECK = "kite.update.lastCheck";
@@ -151,21 +152,16 @@ export async function install(manifest) {
 			throw new Error("the download does not match its SHA-256 checksum");
 		}
 		dialog.destroy();
-		await openInstaller(file);
+		await installApk(file);
 	} catch (error) {
 		dialog.destroy();
 		await fsOperation(file)
 			.delete()
 			.catch(() => {});
-		const message = error?.message || String(error);
-		if (message === "needs-permission") {
-			alert(
-				"Updates",
-				`Allow "Install unknown apps" for ${brand.name} in the screen that opened, then check for updates again.`,
-			);
-			return;
-		}
-		alert("Updates", `The update was not installed: ${message}`);
+		alert(
+			"Updates",
+			`The update was not installed: ${error?.message || error}`,
+		);
 	}
 }
 
@@ -180,14 +176,6 @@ function download(url, file) {
 	return new Promise((resolve, reject) => {
 		globalThis.Bridge.http.downloadFile(url, {}, {}, file, resolve, (error) =>
 			reject(new Error(error?.error || error?.message || "download failed")),
-		);
-	});
-}
-
-function openInstaller(file) {
-	return new Promise((resolve, reject) => {
-		globalThis.system.installApk(file, resolve, (error) =>
-			reject(new Error(String(error))),
 		);
 	});
 }

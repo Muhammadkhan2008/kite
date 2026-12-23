@@ -1,0 +1,358 @@
+package APP_PACKAGE;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.GeolocationPermissions;
+import android.webkit.MimeTypeMap;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** Shows the web app in assets/www. Made by kite-apk. */
+public final class MainActivity extends Activity {
+
+  /** Reserved by Google for files inside an app, so no website can own it. */
+  private static final String HOST = "appassets.androidplatform.net";
+  private static final String START = "https://" + HOST + "/";
+  private static final int BACKGROUND = 0xffffffff;
+  private static final int FILES = 1;
+  private static final int PERMISSIONS = 2;
+
+  /** Remembers the name of a file the page saves, which WebView does not tell. */
+  private static final String SAVE_NAMES =
+    "if(!window.__save){window.__save={};document.addEventListener('click',e=>{const a=e.target.closest&&" +
+    "e.target.closest('a[download]');if(a)__save.name=a.download},true);const c=HTMLAnchorElement.prototype.click;" +
+    "HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download'))__save.name=this.download;" +
+    "return c.call(this)};const r=URL.revokeObjectURL;URL.revokeObjectURL=u=>setTimeout(()=>r.call(URL,u),20000)}";
+
+  private FrameLayout root;
+  private WebView web;
+  private View video;
+  private WebChromeClient.CustomViewCallback videoClosed;
+  private ValueCallback<Uri[]> chosen;
+  private Runnable afterPermissions;
+
+  @Override
+  protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    root = new FrameLayout(this);
+    root.setBackgroundColor(BACKGROUND);
+    web = new WebView(this);
+    web.setBackgroundColor(BACKGROUND);
+    root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+    setContentView(root);
+    if (Build.VERSION.SDK_INT >= 30) keepClearOfBars();
+    WebSettings settings = web.getSettings();
+    settings.setJavaScriptEnabled(true);
+    settings.setDomStorageEnabled(true);
+    settings.setAllowFileAccess(false);
+    settings.setAllowContentAccess(false);
+    web.setWebViewClient(new Pages());
+    web.setWebChromeClient(new Windows());
+    web.setDownloadListener((url, agent, disposition, type, length) -> save(url, type));
+    if (state == null || web.restoreState(state) == null) web.loadUrl(START);
+  }
+
+  @Override
+  protected void onSaveInstanceState(Bundle state) {
+    super.onSaveInstanceState(state);
+    web.saveState(state);
+  }
+
+  @Override
+  public void onBackPressed() {
+    if (video != null) closeVideo();
+    else if (web.canGoBack()) web.goBack();
+    else super.onBackPressed();
+  }
+
+  @Override
+  protected void onPause() {
+    super.onPause();
+    web.onPause();
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    web.onResume();
+  }
+
+  @Override
+  protected void onDestroy() {
+    root.removeView(web);
+    web.destroy();
+    super.onDestroy();
+  }
+
+  @Override
+  protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    if (request != FILES || chosen == null) return;
+    Uri[] files = WebChromeClient.FileChooserParams.parseResult(result, data);
+    if (result == RESULT_OK && data != null && data.getClipData() != null) {
+      files = new Uri[data.getClipData().getItemCount()];
+      for (int i = 0; i < files.length; i++) files[i] = data.getClipData().getItemAt(i).getUri();
+    }
+    chosen.onReceiveValue(files);
+    chosen = null;
+  }
+
+  @Override
+  public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+    if (request != PERMISSIONS || afterPermissions == null) return;
+    Runnable next = afterPermissions;
+    afterPermissions = null;
+    next.run();
+  }
+
+  private void keepClearOfBars() {
+    getWindow().setDecorFitsSystemWindows(false);
+    int parts = (BACKGROUND >> 16 & 255) * 3 + (BACKGROUND >> 8 & 255) * 6 + (BACKGROUND & 255);
+    int dark = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+      WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+    getWindow().getInsetsController().setSystemBarsAppearance(parts > 1275 ? dark : 0, dark);
+    root.setOnApplyWindowInsetsListener((view, insets) -> {
+      android.graphics.Insets space = video != null
+        ? android.graphics.Insets.NONE
+        : insets.getInsets(
+          WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()
+        );
+      view.setPadding(space.left, space.top, space.right, space.bottom);
+      return WindowInsets.CONSUMED;
+    });
+  }
+
+  /** Runs `next` when the user answered about the permissions the app declares. */
+  private void ask(List<String> wanted, Runnable next) {
+    List<String> missing = new ArrayList<>();
+    for (String name : wanted) if (!has(name)) missing.add(name);
+    if (missing.isEmpty() || afterPermissions != null) next.run();
+    else {
+      afterPermissions = next;
+      requestPermissions(missing.toArray(new String[0]), PERMISSIONS);
+    }
+  }
+
+  private boolean has(String permission) {
+    return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+  }
+
+  private void open(Uri address) {
+    try {
+      startActivity(new Intent(Intent.ACTION_VIEW, address).addCategory(Intent.CATEGORY_BROWSABLE));
+    } catch (ActivityNotFoundException error) {
+      Toast.makeText(this, "No app can open " + address, Toast.LENGTH_LONG).show();
+    }
+  }
+
+  private void save(String url, String type) {
+    if (!url.startsWith("blob:") && !url.startsWith("data:")) {
+      open(Uri.parse(url));
+      return;
+    }
+    String quoted = org.json.JSONObject.quote(url);
+    web.evaluateJavascript(
+      "__save.data=null;fetch(" + quoted + ").then(r=>r.blob()).then(b=>{const f=new FileReader();" +
+      "f.onload=()=>__save.data=(__save.name||'download')+'\\n'+f.result;f.readAsDataURL(b)})",
+      null
+    );
+    web.postDelayed(() -> collect(type, 100), 100);
+  }
+
+  /** The page puts the file in a variable: no object of the app is open to it. */
+  private void collect(String type, int tries) {
+    web.evaluateJavascript("__save.data", value -> {
+      if ("null".equals(value) && tries > 0) web.postDelayed(() -> collect(type, tries - 1), 100);
+      else write(type, value);
+    });
+  }
+
+  private void write(String type, String value) {
+    try {
+      String text = new org.json.JSONArray("[" + value + "]").getString(0);
+      String name = text.substring(0, text.indexOf('\n')).replaceAll("[/\\\\]", "_");
+      byte[] bytes = Base64.decode(text.substring(text.indexOf(',', text.indexOf('\n')) + 1), Base64.DEFAULT);
+      if (Build.VERSION.SDK_INT < 29) throw new IOException("Android 10 or newer is needed");
+      ContentValues file = new ContentValues();
+      file.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+      if (type != null && type.contains("/")) file.put(MediaStore.MediaColumns.MIME_TYPE, type.replaceAll(";.*", ""));
+      Uri place = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, file);
+      try (OutputStream output = getContentResolver().openOutputStream(place)) {
+        output.write(bytes);
+      }
+      Toast.makeText(this, "Saved in Downloads: " + name, Toast.LENGTH_LONG).show();
+    } catch (Exception error) {
+      Toast.makeText(this, "The file was not saved: " + error.getMessage(), Toast.LENGTH_LONG).show();
+    }
+  }
+
+  private void closeVideo() {
+    root.removeView(video);
+    video = null;
+    web.setVisibility(View.VISIBLE);
+    root.requestApplyInsets();
+    videoClosed.onCustomViewHidden();
+  }
+
+  private final class Pages extends WebViewClient {
+
+    @Override
+    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+      Uri address = request.getUrl();
+      if (!HOST.equals(address.getHost())) return null;
+      String path = address.getPath() == null ? "/" : address.getPath();
+      if (path.endsWith("/")) path += "index.html";
+      InputStream file = read(path);
+      // Routes of a single-page app have no file of their own.
+      if (file == null && request.isForMainFrame() && !path.substring(path.lastIndexOf('/')).contains(".")) {
+        path = "/index.html";
+        file = read(path);
+      }
+      Map<String, String> headers = Map.of("Cache-Control", "no-cache");
+      if (file == null) {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, new ByteArrayInputStream(new byte[0]));
+      }
+      String type = typeOf(path);
+      return new WebResourceResponse(type, isText(type) ? "utf-8" : null, 200, "OK", headers, file);
+    }
+
+    @Override
+    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+      Uri address = request.getUrl();
+      if (HOST.equals(address.getHost()) || !request.isForMainFrame()) return false;
+      open(address);
+      return true;
+    }
+
+    @Override
+    public void onPageFinished(WebView view, String url) {
+      view.evaluateJavascript(SAVE_NAMES, null);
+    }
+
+    private InputStream read(String path) {
+      try {
+        return getAssets().open("www" + path);
+      } catch (IOException error) {
+        return null;
+      }
+    }
+
+    private String typeOf(String path) {
+      String ending = path.substring(path.lastIndexOf('.') + 1).toLowerCase();
+      switch (ending) {
+        case "js":
+        case "mjs":
+          return "text/javascript";
+        case "json":
+        case "map":
+          return "application/json";
+        case "wasm":
+          return "application/wasm";
+        case "svg":
+          return "image/svg+xml";
+        case "webmanifest":
+          return "application/manifest+json";
+        default:
+          String type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ending);
+          return type == null ? "application/octet-stream" : type;
+      }
+    }
+
+    private boolean isText(String type) {
+      return type.startsWith("text/") || type.endsWith("json") || type.endsWith("xml");
+    }
+  }
+
+  private final class Windows extends WebChromeClient {
+
+    @Override
+    public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams wanted) {
+      if (chosen != null) chosen.onReceiveValue(null);
+      chosen = callback;
+      Intent intent = wanted.createIntent();
+      if (wanted.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+      }
+      try {
+        startActivityForResult(intent, FILES);
+        return true;
+      } catch (ActivityNotFoundException error) {
+        chosen = null;
+        return false;
+      }
+    }
+
+    @Override
+    public void onPermissionRequest(PermissionRequest request) {
+      if (!HOST.equals(request.getOrigin().getHost())) {
+        request.deny();
+        return;
+      }
+      List<String> names = new ArrayList<>();
+      for (String part : request.getResources()) {
+        if (part.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) names.add(Manifest.permission.CAMERA);
+        if (part.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) names.add(Manifest.permission.RECORD_AUDIO);
+      }
+      ask(names, () -> {
+        boolean allowed = !names.isEmpty();
+        for (String name : names) allowed &= has(name);
+        if (allowed) request.grant(request.getResources());
+        else request.deny();
+      });
+    }
+
+    @Override
+    public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+      String name = Manifest.permission.ACCESS_FINE_LOCATION;
+      String rough = Manifest.permission.ACCESS_COARSE_LOCATION;
+      if (!HOST.equals(Uri.parse(origin).getHost())) callback.invoke(origin, false, false);
+      else ask(List.of(name, rough), () -> callback.invoke(origin, has(name) || has(rough), false));
+    }
+
+    @Override
+    public void onShowCustomView(View view, CustomViewCallback callback) {
+      if (video != null) {
+        callback.onCustomViewHidden();
+        return;
+      }
+      video = view;
+      videoClosed = callback;
+      web.setVisibility(View.GONE);
+      root.addView(view, new ViewGroup.LayoutParams(-1, -1));
+      root.requestApplyInsets();
+    }
+
+    @Override
+    public void onHideCustomView() {
+      if (video != null) closeVideo();
+    }
+  }
+}

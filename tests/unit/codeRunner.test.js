@@ -63,8 +63,8 @@ describe("running a file in the terminal", () => {
 		await runFileInTerminal({ filename: "a.kt", uri });
 		const [command] = run.mock.calls[0];
 		expect(command).not.toContain("apk add kotlin");
-		expect(command).toMatch(/Download Kotlin [\d.]+ .+ "openjdk17" now\?/);
-		expect(command).toContain("sha256sum -c");
+		expect(command).toMatch(/Download Kotlin [\d.]+ .+ "openjdk17-jdk" now\?/);
+		expect(command).toContain("sh /usr/local/share/kite-apk/kotlin.sh");
 	});
 
 	it("says that there is no Dart instead of offering a download", async () => {

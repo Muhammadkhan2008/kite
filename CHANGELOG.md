@@ -79,6 +79,12 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Tokens are encrypted on the phone and never go to another server than the one you entered.
 - Not supported yet: signing in with a browser window (OAuth), and servers with the old SSE connection.
 
+### Make Android apps on the phone
+- **New: `kite-apk` makes a real, signed APK in Kite's terminal**, without Android Studio, Gradle or a computer. Any folder with an `index.html` becomes an app; Java and Kotlin projects with layouts, texts and pictures work too.
+- Start one with **Run › Android app (APK)** or `kite-apk new web my-app`, build it with `kite-apk build`, and `kite-apk install` opens Android's installer. A small app is about 25 KB.
+- The first time it asks before it downloads Java and Google's Android parts (about 240 MB). Libraries from Gradle, such as androidx, are not supported, and it says so.
+- Tap an `.apk` file in the explorer to install it, or type `kite install app.apk`. Android always asks you first.
+
 ### Project rules
 - **The agent follows your project's own rules.** Put them in `AGENTS.md` in the project's folder, and the agent and Ask read them before every task. `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` and `.cursor/rules` work too, so a project from Cursor or Claude Code keeps its rules.
 - The chat says which file is followed, with a button to open it. "Write project rules" in a new chat lets the agent write one for you.

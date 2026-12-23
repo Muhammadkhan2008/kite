@@ -5,6 +5,8 @@ import AudioPlayer from "components/audioPlayer";
 import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
+import select from "dialogs/select";
+import installApk from "lib/installApk";
 import { reopenWithNewEncoding } from "palettes/changeEncoding";
 import { decode } from "utils/encodings";
 import fileObjectUrl from "utils/fileObjectUrl";
@@ -492,10 +494,21 @@ export default async function openFile(file, options = {}) {
 			return;
 		}
 
+		const isApp = !options.external && /\.apk$/i.test(name);
+		if (isApp) {
+			const choice = await select(name, [
+				["install", "Install this app"],
+				["open", "Open as text"],
+			]);
+			if (choice === "install") await installApk(uri);
+			if (choice !== "open" || signal?.aborted) return;
+		}
+
 		// Files from other apps that fail to open already get a dialog that
 		// links to plugins.
 		if (
 			!options.external &&
+			!isApp &&
 			(helpers.isBinary(name) || helpers.isBinary(uri))
 		) {
 			recommendModePlugin(name);
@@ -522,7 +535,7 @@ export default async function openFile(file, options = {}) {
 		) {
 			throw Object.assign(new Error("Unsupported file"), { filename: name });
 		}
-		if (helpers.isBinary(uri)) {
+		if (helpers.isBinary(uri) && !isApp) {
 			const confirmation = await confirm(strings.info, strings["binary file"]);
 			if (!confirmation || signal?.aborted) return;
 		}

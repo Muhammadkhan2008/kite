@@ -64,6 +64,19 @@ A connected agent can open files and projects in Kite, read the problems, run co
 Terminals keep running in the background. Use the notification to stop them or keep the device awake for long builds.`,
 	},
 	{
+		q: "Make an Android app (APK) on the phone",
+		a: `Open **Run** and tap **Android app (APK)**, or use the terminal:
+
+- \`kite-apk new web my-app\` starts an app made of HTML, CSS and JavaScript; \`java\` and \`kotlin\` work too
+- \`kite-apk build my-app\` makes the APK, \`kite-apk install my-app\` also opens Android's installer
+
+The first time it asks to download Java and Google's Android parts (about 240 MB). Any folder with an \`index.html\` can become an app; its name, icon, version and permissions are in \`kite-app.json\`.
+
+It builds with Android's own classes and the .jar files in \`libs/\`. Projects that need Gradle libraries such as androidx still need Android Studio, and so does an upload to the Play Store (AAB).
+
+The app is signed with your own key in \`~/.kite-apk\`. **Keep a copy of that folder**: without it you cannot update an app that is already installed.`,
+	},
+	{
 		q: "Extensions and themes",
 		a: `Open **Extensions** in the sidebar.
 
