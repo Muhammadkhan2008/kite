@@ -18,6 +18,11 @@ control. Bring your own API key or sign in to Kite Cloud; nothing is charged by 
 - Three permission levels: **Ask first**, **Auto-edit**, **Full auto**. Approvals
   show the exact command with Deny / Always / Allow. Paths cannot leave the workspace.
 - Installs the Alpine terminal automatically the first time a command needs it.
+- Reads the project's own rules (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.cursor/rules`), looks at
+  pictures you add, and uses tools of [MCP](https://modelcontextprotocol.io) servers you connect.
+- Goes on after a lost connection, a busy provider or a restart of the phone, with the finished steps kept.
+  Every edit can be compared, accepted, rejected or undone.
+- **AI Tab**: suggestions while you type, accepted with Tab.
 - **Ask** mode for quick questions about the open file or selection, plus code actions:
   explain, review, write tests, refactor, fix, document, convert language, commit message.
 
@@ -25,6 +30,10 @@ control. Bring your own API key or sign in to Kite Cloud; nothing is charged by 
 Install Codex CLI, Claude Code, OpenCode or Gemini CLI from **Extensions → Agent CLIs**.
 Kite installs them in Alpine in the background and adds a chat for each one to the
 sidebar; replies stream back from the CLI running in the open folder.
+
+Agents that run in the terminal, also in Termux, can control Kite once you connect them
+(`kite connect`): they open files and folders in the editor, read its problems, run
+commands in a terminal you see and show the preview. `kite .` opens a folder from any shell.
 
 ### Bring your own key
 OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Ollama
@@ -57,6 +66,11 @@ sidebar, with Git in Alpine.
 
 ### Terminal
 Alpine Linux on proot with `apk`, a shared `/public` folder and storage access.
+
+### Android apps on the phone
+`kite-apk new` and `kite-apk build` make a signed APK in the terminal, from a web page or from
+Java or Kotlin code, without Gradle or Android Studio. [`examples/kharcha`](examples/kharcha) is
+an app that Kite's agent made and built this way.
 
 ## Download
 
