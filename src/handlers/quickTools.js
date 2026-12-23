@@ -22,6 +22,7 @@ import {
 	mapQuickToolShiftText,
 } from "cm/quickToolsModifierKeys";
 import { runQuickToolKey } from "cm/quickToolsNavigation";
+import searchQuery, { countMatches } from "cm/searchQuery";
 import quickTools from "components/quickTools";
 import { focusedPanelTerminal } from "components/terminalPanel/state";
 import actionStack from "lib/actionStack";
@@ -1046,24 +1047,9 @@ function updateSearchState() {
 		return;
 	}
 
-	const cursor = query.getCursor(editor.state.doc);
-	let total = 0;
-	let before = 0;
-	let limited = false;
-	const cursorPos = editor.state.selection.main.head;
-	for (cursor.next(); !cursor.done; cursor.next()) {
-		total++;
-		if (cursorPos >= cursor.value.from) {
-			before = Math.min(total, MAX_COUNT);
-		}
-		if (total === MAX_COUNT) {
-			cursor.next();
-			limited = !cursor.done;
-			break;
-		}
-	}
-	$searchTotal.textContent = limited ? "999+" : String(total);
-	$searchPos.textContent = String(before);
+	const found = countMatches(editor.state, query, MAX_COUNT);
+	$searchTotal.textContent = `${found.total}${found.limited ? "+" : ""}`;
+	$searchPos.textContent = String(found.position);
 }
 
 /**
@@ -1251,17 +1237,11 @@ function setRefValue(ref, value) {
 
 function applySearchQuery(editor, searchValue, replaceValue) {
 	if (!editor) return null;
-	const options = appSettings?.value?.search ?? {};
-	const queryConfig = {
-		search: String(searchValue ?? ""),
-		caseSensitive: !!options.caseSensitive,
-		regexp: !!options.regExp,
-		wholeWord: !!options.wholeWord,
-	};
-	if (replaceValue !== undefined) {
-		queryConfig.replace = String(replaceValue ?? "");
-	}
-	const query = new SearchQuery(queryConfig);
+	const query = searchQuery(
+		searchValue,
+		appSettings.value.search,
+		replaceValue,
+	);
 	editor.dispatch({ effects: setSearchQuery.of(query) });
 	return query;
 }

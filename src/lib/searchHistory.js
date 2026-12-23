@@ -50,13 +50,11 @@ class SearchHistory {
 			return;
 		}
 
-		const trimmedItem = item.trim();
-
 		// Remove existing item if present
-		this.history = this.history.filter((h) => h !== trimmedItem);
+		this.history = this.history.filter((h) => h !== item);
 
 		// Add to beginning
-		this.history.unshift(trimmedItem);
+		this.history.unshift(item);
 
 		// Limit history size
 		this.history = this.history.slice(0, MAX_HISTORY_ITEMS);
@@ -91,10 +89,8 @@ class SearchHistory {
 		// Store current value if we're at the beginning
 		if (this.searchIndex === -1) {
 			this.tempSearchValue = currentValue;
-			this.searchIndex = this.history.length - 1;
-		} else if (this.searchIndex > 0) {
-			this.searchIndex--;
 		}
+		if (this.searchIndex < this.history.length - 1) this.searchIndex++;
 
 		return this.history[this.searchIndex] || currentValue;
 	}
@@ -109,13 +105,10 @@ class SearchHistory {
 			return currentValue;
 		}
 
-		this.searchIndex++;
+		this.searchIndex--;
 
-		// If we've gone past the end, return to original value
-		if (this.searchIndex >= this.history.length) {
-			this.searchIndex = -1;
-			return this.tempSearchValue;
-		}
+		// Newer than the newest one is what was typed.
+		if (this.searchIndex === -1) return this.tempSearchValue;
 
 		return this.history[this.searchIndex];
 	}
@@ -131,10 +124,8 @@ class SearchHistory {
 		// Store current value if we're at the beginning
 		if (this.replaceIndex === -1) {
 			this.tempReplaceValue = currentValue;
-			this.replaceIndex = this.history.length - 1;
-		} else if (this.replaceIndex > 0) {
-			this.replaceIndex--;
 		}
+		if (this.replaceIndex < this.history.length - 1) this.replaceIndex++;
 
 		return this.history[this.replaceIndex] || currentValue;
 	}
@@ -149,13 +140,10 @@ class SearchHistory {
 			return currentValue;
 		}
 
-		this.replaceIndex++;
+		this.replaceIndex--;
 
-		// If we've gone past the end, return to original value
-		if (this.replaceIndex >= this.history.length) {
-			this.replaceIndex = -1;
-			return this.tempReplaceValue;
-		}
+		// Newer than the newest one is what was typed.
+		if (this.replaceIndex === -1) return this.tempReplaceValue;
 
 		return this.history[this.replaceIndex];
 	}
