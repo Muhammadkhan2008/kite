@@ -1,7 +1,6 @@
 import {
 	affordableTokens,
 	requestError,
-	retryAfterSeconds,
 	sleep,
 	unreachable,
 } from "agent/adapters";
@@ -14,6 +13,7 @@ import { hasPictures } from "./formats/pictures";
 import { readLine } from "./formats/sse";
 import providerFetch from "./providerFetch";
 import learner from "./quirks";
+import rateLimitWait from "./rateLimit";
 
 /**
  * @typedef {{role: "user"|"assistant"|"system", content: string, images?: string[]}} ChatMessage
@@ -108,7 +108,9 @@ async function request({
 			maxTokens = affordable;
 			continue;
 		}
-		const wait = retryAfterSeconds(response, message);
+		const wait = provider.cloud
+			? 0
+			: rateLimitWait(status, response.headers, message);
 		if (attempt === 0 && wait) {
 			await sleep(wait * 1000, signal);
 			continue;

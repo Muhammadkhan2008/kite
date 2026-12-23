@@ -9,6 +9,7 @@ import { readCalls } from "ai/formats/textTools";
 import { tidyCalls } from "ai/formats/toolCalls";
 import providerFetch, { READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
+import rateLimitWait from "ai/rateLimit";
 
 const MAX_ATTEMPTS = 4;
 /** What a thinking model gets when its first try was all thoughts. */
@@ -80,7 +81,6 @@ async function attempts({
 	const server = learner(provider, baseUrl, model, hasPictures(messages));
 	let { maxTokens } = aiConfig.value;
 	let fixedTokens = false;
-	let waitedForLimit = false;
 	const wakeUntil = Date.now() + WAKE_LIMIT;
 	let waking = false;
 	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -160,9 +160,11 @@ async function attempts({
 			maxTokens = affordable;
 			continue;
 		}
-		const wait = retryAfterSeconds(response, message);
-		if (!waitedForLimit && wait) {
-			waitedForLimit = true;
+		const wait = provider.cloud
+			? 0
+			: rateLimitWait(status, response.headers, message, attempt);
+		if (wait && attempt < MAX_ATTEMPTS) {
+			onRetry?.(attempt, "rate limit");
 			await sleep(wait * 1000, signal);
 			continue;
 		}
@@ -233,18 +235,6 @@ export function affordableTokens(status, message) {
 	const match = /can only afford (\d+)/i.exec(message);
 	const tokens = match ? Math.floor(Number(match[1]) * 0.9) : 0;
 	return tokens >= 256 ? tokens : 0;
-}
-
-/**
- * Seconds to wait before retrying a rate-limited (429) request, when the
- * wait is short enough to do it for the user.
- */
-export function retryAfterSeconds(response, message) {
-	if (response.status !== 429) return 0;
-	const header = Number(response.headers?.get?.("retry-after"));
-	const match = /retry (?:in|after) (\d+(?:\.\d+)?) ?s/i.exec(message);
-	const seconds = header || (match ? Number(match[1]) : 0);
-	return seconds > 0 && seconds <= 20 ? Math.ceil(seconds) : 0;
 }
 
 /** 1.5 s, 4 s, 8 s: long enough for a gateway to recover. */

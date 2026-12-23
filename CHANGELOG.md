@@ -89,6 +89,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Start one with **Run › Android app (APK)** or `kite-apk new web my-app`, build it with `kite-apk build`, and `kite-apk install` opens Android's installer. A small app is about 25 KB.
 - The first time it asks before it downloads Java and Google's Android parts (about 240 MB). Libraries from Gradle, such as androidx, are not supported, and it says so.
 - Tap an `.apk` file in the explorer to install it, or type `kite install app.apk`. Android always asks you first.
+- The build names what a page uses that older phones do not know, with file and line. Such an app works on your phone and stays empty on another one.
 
 ### Project rules
 - **The agent follows your project's own rules.** Put them in `AGENTS.md` in the project's folder, and the agent and Ask read them before every task. `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` and `.cursor/rules` work too, so a project from Cursor or Claude Code keeps its rules.
@@ -144,6 +145,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - When a gateway gives up on a slow model (504, 524), Kite asks for a stream, which such gateways let through.
 - The AI settings no longer stay open twice when you tap the next row while a slow phone still saves the last change.
 - **Test connection** ends after a minute, and Stop works at once while Kite waits for a rate limit.
+- **A busy provider no longer ends the agent's task.** When it says "rate limit" without a time, Kite waits a little and goes on, up to three times. A used up quota is told at once.
+- Some relays send such an error inside of an answer. The agent called it an "invalid response", and Ask showed an empty answer.
 
 ### The agent uses your app (new)
 - After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.

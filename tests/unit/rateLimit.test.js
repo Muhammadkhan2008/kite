@@ -1,0 +1,129 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+vi.mock("ai/config", () => ({
+	default: {
+		value: { maxTokens: 4096, temperature: 0.2, systemPrompt: "" },
+		activeProvider: () => ({
+			id: "own",
+			name: "Relay",
+			format: "openai",
+			editableUrl: true,
+		}),
+		isReady: () => true,
+		activeModel: () => "m",
+		activeBaseUrl: () => "https://relay.example/v1",
+		getKey: () => "dummy-key",
+	},
+}));
+
+const { default: complete } = await import("agent/adapters");
+const { default: chat } = await import("ai/client");
+
+const messages = [{ role: "user", content: "Hi" }];
+const LIMITED = {
+	error: {
+		message: "Upstream rate limit exceeded, please retry later",
+		type: "rate_limit_error",
+		param: "",
+		code: null,
+	},
+};
+/** As a relay sent it: HTTP 200, a stream, and an error without "data:". */
+const BARE = `: PING\n\n: PING\n\n${JSON.stringify(LIMITED)}`;
+let sent;
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
+});
+
+it("goes on by itself when a busy provider has room again", async () => {
+	provider(stream(BARE), json(429, LIMITED), said("Done"));
+	const { reply, notes, seconds } = await agent();
+	expect(reply.text).toBe("Done");
+	expect(notes).toEqual(["rate limit", "rate limit"]);
+	expect(seconds).toBeGreaterThanOrEqual(15);
+});
+
+it("says that it is the rate limit when the provider stays busy", async () => {
+	provider(stream(BARE));
+	const { error } = await agent();
+	expect(error.message).toMatch(
+		/^Relay rate limit reached\..*Upstream rate limit exceeded/,
+	);
+	expect(sent).toBe(4);
+});
+
+it("says so in Ask mode too, where the answer looked empty", async () => {
+	provider(stream(BARE));
+	await expect(chat({ messages })).rejects.toThrow(/rate limit reached/);
+});
+
+it.each([
+	["You exceeded your current quota, please check your plan and billing"],
+	["Rate limit exceeded: free-models-per-day. Add 10 credits to unlock more"],
+	["Rate limit reached. Please try again in 12m30s"],
+])("does not wait for what a minute does not change: %s", async (message) => {
+	provider(json(429, { error: { message } }));
+	const { error } = await agent();
+	expect(error.message).toContain(message);
+	expect(sent).toBe(1);
+});
+
+it("waits as long as the provider says", async () => {
+	provider(
+		json(429, { error: { message: "Please try again in 6.2s." } }),
+		said("Done"),
+	);
+	const { reply, seconds } = await agent();
+	expect(reply.text).toBe("Done");
+	expect(seconds).toBe(7);
+});
+
+/** One answer after the other; the last one stays. */
+function provider(...answers) {
+	sent = 0;
+	vi.stubGlobal("fetch", async () => {
+		const answer = answers[Math.min(sent++, answers.length - 1)];
+		return new Response(answer.body, answer.init);
+	});
+}
+
+function json(status, data) {
+	const headers = { "content-type": "application/json" };
+	return { body: JSON.stringify(data), init: { status, headers } };
+}
+
+function said(content) {
+	return json(200, {
+		choices: [{ message: { content }, finish_reason: "stop" }],
+	});
+}
+
+function stream(body) {
+	return { body, init: { headers: { "content-type": "text/event-stream" } } };
+}
+
+async function agent() {
+	const notes = [];
+	const began = Date.now();
+	const ended = complete({
+		system: "",
+		messages,
+		tools: [],
+		onRetry: (_, reason) => notes.push(reason),
+	}).then(
+		(reply) => ({ reply }),
+		(error) => ({ error }),
+	);
+	let result;
+	ended.then((it) => {
+		result = { ...it, notes, seconds: (Date.now() - began) / 1000 };
+	});
+	for (let i = 0; i < 200 && !result; i++) {
+		await vi.advanceTimersByTimeAsync(1000);
+	}
+	return result;
+}

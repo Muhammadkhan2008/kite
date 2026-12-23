@@ -12,8 +12,9 @@ export default function readEvents(text) {
 
 /** @param {(event: object) => void} onEvent */
 export function readLine(line, onEvent) {
-	if (!line.startsWith("data:")) return;
-	const payload = line.slice(5).trim();
+	// Some relays put their error into the stream as it is, without "data:".
+	if (!/^(data:|\{)/.test(line)) return;
+	const payload = line.replace(/^data:/, "").trim();
 	if (!payload || payload === "[DONE]") return;
 	let event;
 	try {

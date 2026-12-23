@@ -1,3 +1,5 @@
+import { isRateLimit } from "./rateLimit";
+
 /**
  * What went wrong, from the many shapes providers and relays answer in.
  * @param {number} status
@@ -48,7 +50,10 @@ export function hiddenFailure(text, data) {
 	const answered = data.choices || data.output || data.content;
 	if (!data.error || answered || data.candidates) return null;
 	const code = Number(data.error.code || data.error.status);
-	return readFailure(code >= 400 && code < 600 ? code : 502, text, data);
+	const failure = readFailure(code, text, data);
+	if (code >= 400 && code < 600) return failure;
+	const limited = isRateLimit(`${failure.code} ${failure.message}`);
+	return { ...failure, status: limited ? 429 : 502 };
 }
 
 /** True when the provider only lets other companies' own apps in. */
