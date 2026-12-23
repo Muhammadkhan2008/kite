@@ -75,7 +75,7 @@ module.exports = [
 		},
 	},
 ];
-module.exports.editorColor = editorColor;
+Object.assign(module.exports, { editorColor, openStore, install });
 
 function editorColor(js) {
 	return js("getComputedStyle($('.cm-editor')).backgroundColor");

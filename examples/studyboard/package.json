@@ -1,0 +1,11 @@
+{
+  "name": "studyboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free study kanban board for Node.js 18+",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}

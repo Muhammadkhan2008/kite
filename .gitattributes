@@ -1,2 +1,4 @@
 *.sh text eol=lf
 config.xml text eol=lf
+# Windows reads a .bat file with its own line ends.
+*.bat text eol=crlf

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<title>Kharcha · Everyday, accounted for</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<header class="header"><a class="brand" href="./"><img src="icon.svg" width="42" height="42" alt=""><span>kharcha<span class="brand-dot">.</span><small>EVERYDAY, ACCOUNTED FOR</small></span></a><button class="icon-button" id="theme" aria-label="Switch to dark mode" title="Change theme">☾</button></header>
+<main>
+<div class="page-heading"><div><p class="eyebrow">YOUR MONEY, AT A GLANCE</p><h1>A little clarity.<br>A lot more control.</h1></div><span class="local-badge"><span></span> On-device & offline</span></div>
+<div class="month-bar"><div class="month-picker"><button id="prev" class="icon-button" aria-label="Previous month">‹</button><label class="month-label"><span id="month-title"></span><input type="month" id="month" min="1900-01" max="9999-12" aria-label="Select month"></label><button id="next" class="icon-button" aria-label="Next month">›</button></div><button class="text-button" id="current">This month ↗</button></div>
+<div class="summary"><section class="month-card"><div class="card-label">MONTHLY SPENDING <span>↗</span></div><div class="big-amount" id="month-total">₹0.00</div><div class="card-footer"><span id="month-count">No expenses yet</span><span class="mini-bars" aria-hidden="true">▂ ▅ ▃ ▆ ▄ ▇</span></div></section><section class="today-card"><div class="card-label">TODAY <span class="sun">☀</span></div><div class="today-amount" id="today-total">₹0.00</div><p id="today-date"></p><small>One day at a time.</small></section></div>
+<div class="content-grid"><section class="panel breakdown"><div class="section-title"><div><p class="eyebrow">THE BIGGER PICTURE</p><h2>Where it went</h2></div><span class="pill">By category</span></div><div id="chart-area"></div><div id="legend"></div></section>
+<section class="panel transactions"><div class="section-title"><div><p class="eyebrow">THE LITTLE THINGS ADD UP</p><h2>Expenses <span id="list-count" class="count">0</span></h2></div><button id="export" class="text-button" title="Export selected month as CSV">↓ Export CSV</button></div><div id="expense-list"></div></section></div>
+<p class="privacy">♧ Your spending is your business. Saved only on this device.</p>
+</main>
+<footer class="bottom-bar"><span><strong>Make every rupee count.</strong><small>A small habit. A clearer tomorrow.</small></span><button class="primary" id="add">＋ Add expense</button></footer>
+</div>
+<dialog id="expense-dialog" aria-labelledby="dialog-title"><form id="expense-form"><div class="dialog-heading"><div><p class="eyebrow">A SMALL MOMENT OF MINDFULNESS</p><h2 id="dialog-title">Add an expense</h2></div><button type="button" id="close-dialog" class="icon-button" aria-label="Close">×</button></div><label class="field">Amount <span class="input-wrap"><span>₹</span><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0.00" maxlength="14" required autocomplete="off"></span></label><label class="field">Category<select id="category" required></select></label><label class="field">Note <span class="optional">optional</span><input id="note" placeholder="What was it for?" maxlength="200"></label><label class="field">Date<input type="date" id="date" min="1900-01-01" max="9999-12-31" required></label><p id="form-error" class="error" role="alert"></p><button type="submit" class="primary full">Save expense ↗</button><p class="form-hint">Just for you. Always on your device.</p></form></dialog>
+<div id="snackbar" role="status" aria-live="polite" hidden><span id="snack-text"></span><button id="undo">Undo</button><button id="dismiss-snack" aria-label="Dismiss notification">×</button></div>
+<div id="storage-error" class="storage-error" role="alert" hidden></div>
+</body></html>

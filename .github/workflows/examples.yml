@@ -1,0 +1,46 @@
+name: Examples
+
+# Runs the apps in examples/ on the systems they are made for.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/**"
+      - ".github/workflows/examples.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  studyboard:
+    if: github.repository_owner != 'Acode-Foundation'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/studyboard
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 18
+
+      - run: node --test
+
+      - name: Start it like a user
+        run: node ../start-check.js
+
+  kharcha:
+    if: github.repository_owner != 'Acode-Foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: node --test examples/kharcha/tests/logic.test.mjs

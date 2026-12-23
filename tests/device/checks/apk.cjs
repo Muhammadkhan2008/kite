@@ -1,6 +1,8 @@
 // Apps made on the phone itself: kite-apk in Kite's terminal, then installed
 // and used like any other app.
+const path = require("node:path");
 const { type, content } = require("../shell.cjs");
+const KHARCHA = path.join(__dirname, "../../../examples/kharcha/app");
 const APPS = [
 	["web", "My-Habits", "com.example.myhabits"],
 	["java", "Counter", "com.example.counter"],
@@ -40,6 +42,41 @@ module.exports = [
 				shots.push(kite.shot(`made-app-${name}`));
 			}
 			return { minutes, builds, shots };
+		},
+	},
+	{
+		id: "APK-3",
+		title:
+			"The app that Kite's agent wrote is built on the phone and keeps its data",
+		seconds: 200,
+		async run(kite) {
+			const { sh, adb, dir } = kite;
+			const at = `${dir}/apps/Kharcha`;
+			const log = `${dir}/kharcha.txt`;
+			sh(`mkdir -p ${dir}/apps`);
+			adb(["push", KHARCHA, at]);
+			await type(kite, `(kite-apk build ${at}; echo end) > ${log} 2>&1`);
+			const said = await content(kite, log);
+			const apk = `${at}/build/Kharcha-1.0.0.apk`;
+			const answer = sh(`cat ${apk} | pm install -r -S $(stat -c %s ${apk})`);
+			if (!answer.includes("Success")) throw new Error(`${said}: ${answer}`);
+			sh("am start -W -n app.kharcha.offline/.MainActivity");
+			await tapOn(kite, '[^"]{0,3}Add expense');
+			await kite.sleep(1500);
+			sh("input text 250.50");
+			sh("input keyevent ENTER");
+			await find(kite, "₹250.50");
+			const shots = [kite.shot("kharcha-saved")];
+			sh("am force-stop app.kharcha.offline");
+			sh("am start -W -n app.kharcha.offline/.MainActivity");
+			await find(kite, "₹250.50");
+			shots.push(kite.shot("kharcha-restarted"));
+			const about = sh("dumpsys package app.kharcha.offline");
+			if (about.includes("android.permission.INTERNET")) {
+				throw new Error("It asks for the internet");
+			}
+			sh("am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity");
+			return { said, shots };
 		},
 	},
 	{

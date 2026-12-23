@@ -25,6 +25,7 @@ const FILES = [
 	"pages",
 	"restart",
 	"trouble",
+	"store",
 ];
 const only = process.env.CHECKS?.split(",");
 

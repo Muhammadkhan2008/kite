@@ -10,6 +10,7 @@ extend-exclude = [
     "*.gradle",
     "plugins",
     "platforms",
+    "examples",
     "src/lang/ar-ye.json",
     "src/lang/az-az.json",
     "src/lang/be-by.json",

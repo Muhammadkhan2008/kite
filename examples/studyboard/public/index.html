@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>StudyBoard — a little focus, a lot of progress</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%234d6556'/%3E%3Cpath d='M10 12h5v16h-5zm8 0h5v11h-5zm8 0h5v7h-5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="StudyBoard home"><span class="logo" aria-hidden="true">▥</span> StudyBoard<span class="brand-dot">.</span></a>
+    <div class="top-actions"><span class="local-label"><span class="connection-dot"></span> Your space, saved locally</span><button id="theme" class="icon-button" aria-label="Switch to dark theme" title="Switch theme">☾</button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">MAKE ROOM FOR LEARNING</p><h1>Small steps. Real progress.</h1><p class="subtitle">Clear your mind, map your tasks, and keep moving forward.</p></div>
+      <button id="add-task" class="primary"><span aria-hidden="true">＋</span> New task</button>
+    </section>
+    <section class="overview" aria-label="Study progress"><div><span class="progress-icon" aria-hidden="true">✓</span><div><strong id="progress-title">Let’s make a little progress</strong><p id="progress-text">Loading your study space…</p></div></div><div class="progress-right"><span id="progress-percent">0%</span><div class="progress-track"><div id="progress-fill"></div></div></div></section>
+    <section class="board-toolbar"><div class="board-title"><h2>Your study board</h2><span id="total" class="pill">0 tasks</span></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search your tasks…" aria-label="Search your tasks" maxlength="160"><kbd>/</kbd></label></section>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="board" id="board">
+      <section class="column" data-status="todo" aria-labelledby="todo-title"><header class="column-header"><h3 id="todo-title"><i class="status-dot todo"></i>To do <span id="todo-count">0</span></h3><button class="column-add" data-add="todo" aria-label="Add to To do">＋</button></header><p class="column-description">A fresh start for your next idea.</p><div class="task-list" id="todo-list"></div><button class="add-another" data-add="todo">＋ Add a task</button></section>
+      <section class="column" data-status="doing" aria-labelledby="doing-title"><header class="column-header"><h3 id="doing-title"><i class="status-dot doing"></i>Doing <span id="doing-count">0</span></h3><button class="column-add" data-add="doing" aria-label="Add to Doing">＋</button></header><p class="column-description">One thing at a time. You’ve got this.</p><div class="task-list" id="doing-list"></div><button class="add-another" data-add="doing">＋ Add a task</button></section>
+      <section class="column" data-status="done" aria-labelledby="done-title"><header class="column-header"><h3 id="done-title"><i class="status-dot done"></i>Done <span id="done-count">0</span></h3><button class="column-add" data-add="done" aria-label="Add to Done">＋</button></header><p class="column-description">Little wins worth celebrating.</p><div class="task-list" id="done-list"></div><button class="add-another" data-add="done">＋ Add a task</button></section>
+    </div>
+    <footer><span>↔ Drag tasks between columns, or use the move buttons.</span><span>A little focus goes a long way. <span aria-hidden="true">✧</span></span></footer>
+  </main>
+  <dialog id="task-dialog"><form id="task-form"><div class="dialog-heading"><h2 id="dialog-title">New study task</h2><button type="button" id="close-dialog" class="icon-button" aria-label="Close">×</button></div><label>Task title<input id="title" name="title" required maxlength="160" placeholder="What would you like to work on?"></label><label>Notes <span class="optional">optional</span><textarea id="notes" name="notes" maxlength="5000" rows="4" placeholder="Break it down, add a little detail…"></textarea></label><div class="form-row"><label>Due date <span class="optional">optional</span><input id="due" type="date" name="due" min="0001-01-01" max="9999-12-31"></label><label>Column<select id="status" name="status"><option value="todo">To do</option><option value="doing">Doing</option><option value="done">Done</option></select></label></div><p id="form-error" class="error" role="alert" hidden></p><div class="dialog-actions"><button type="button" id="cancel-dialog" class="secondary">Cancel</button><button type="submit" id="save-task" class="primary">Create task</button></div></form></dialog>
+  <dialog id="delete-dialog"><h2>Delete this task?</h2><p id="delete-description"></p><p>This can’t be undone.</p><div class="dialog-actions"><button id="cancel-delete" class="secondary">Keep task</button><button id="confirm-delete" class="danger">Delete task</button></div></dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

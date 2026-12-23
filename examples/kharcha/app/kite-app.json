@@ -1,0 +1,12 @@
+{
+  "name": "Kharcha",
+  "id": "app.kharcha.offline",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "web": ".",
+  "icon": "icon.svg",
+  "iconColor": "#174c3c",
+  "color": "#f6f7f2",
+  "orientation": "any",
+  "permissions": []
+}
