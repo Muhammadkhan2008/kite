@@ -18,6 +18,7 @@ vi.mock("@codemirror/language", async (importOriginal) => ({
 	syntaxTreeAvailable: parsing.syntaxTreeAvailable,
 }));
 
+const { ensureSyntaxTree } = await vi.importActual("@codemirror/language");
 const { foldAllCodeBlocks, unfoldAllCodeBlocks } = await import(
 	"cm/foldingCommands"
 );
@@ -33,6 +34,9 @@ function createView() {
 		].join("\n"),
 		extensions: [javascript(), codeFolding()],
 	});
+	// A new state gets 20 ms for this, which is too short on a busy machine.
+	ensureSyntaxTree(state, state.doc.length, 10000);
+	state = state.update({}).state;
 
 	return {
 		get state() {
