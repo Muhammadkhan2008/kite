@@ -38,7 +38,6 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A new wallpaper or theme on Android 12 and newer still makes a new window, which no app can decline. What you typed just before is now saved first, and the new window waits for it.
 - The same when you leave Kite with Back right after typing: the window closes when the text is safe.
 - **Text typed into a file that another app opened in Kite is back after Android ended Kite.** It was lost, because such a tab does not come back by itself.
-- **An update of Google Play services no longer closes Kite.** Kite's styles asked for a font of the phone, although it has its own. Android ends every app that holds one when Play services restarts: a terminal or the agent stopped in the middle of its work.
 - The preview's servers free their ports when a window closes, so the next one can use them.
 - The **Problems** button at the edge grows with the phone's text size. Its text ran out of the screen.
 
