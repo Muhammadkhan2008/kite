@@ -51,8 +51,8 @@ sidebar, with Git in Alpine.
   scratchpad, TODO tree, bookmarks, markdown outline, regex tester, JSON/Base64/URL/hash
   tools, UUID/lorem/password/date/colour generators, Alpine package presets, project
   runner and git quick actions.
-- **Extension store** with 30 extensions, backed by [`extensions/registry.json`](extensions/README.md):
-  all 30 are Kite-made (10 themes and 20 tools) and bundled with the app, so they install offline.
+- **Extension store** with 31 extensions, backed by [`extensions/registry.json`](extensions/README.md):
+  all 31 are Kite-made (10 themes and 21 tools) and bundled with the app, so they install offline.
 - Install any extension from GitHub (`owner/repo`), a `.zip` link or a file on the device.
 
 ### Terminal

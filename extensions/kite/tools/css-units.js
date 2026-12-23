@@ -1,46 +1,64 @@
 // CSS Unit Converter: converts px values to rem and back in the selection.
-(() => {
-	const ID = "kite.tools.cssunits";
-	const KEY = "kite.cssunits.base";
-	const base = () => Number(localStorage.getItem(KEY)) || 16;
-	const round = (n) => Number.parseFloat(n.toFixed(4)).toString();
-	const commands = {
-		"kite-px-to-rem": ["Convert px to rem", (text) => text.replace(/(-?\d*\.?\d+)px\b/g, (_, n) => `${round(Number(n) / base())}rem`)],
-		"kite-rem-to-px": ["Convert rem to px", (text) => text.replace(/(-?\d*\.?\d+)rem\b/g, (_, n) => `${round(Number(n) * base())}px`)],
-	};
-	if (!window.acode) return;
+import { transformSelection } from "builtins/editorUtils";
+import toast from "components/toast";
+
+const ID = "kite.tools.cssunits";
+const KEY = "kite.cssunits.base";
+/** A size, but not the end of a name like .mt-10px. */
+const size = (unit) =>
+	new RegExp(`(?<![\\w.#-])(?<![\\w]-)(-?\\d*\\.?\\d+)${unit}\\b`, "g");
+const COMMANDS = {
+	"kite-px-to-rem": [
+		"Convert px to rem",
+		(text) => convert(text, "px", "rem", 1 / base()),
+	],
+	"kite-rem-to-px": [
+		"Convert rem to px",
+		(text) => convert(text, "rem", "px", base()),
+	],
+};
+
+if (window.acode) {
 	acode.setPluginInit(ID, () => {
-		for (const [name, [description, convert]] of Object.entries(commands)) {
+		for (const [name, [description, change]] of Object.entries(COMMANDS)) {
 			acode.addCommand({
 				name,
 				description,
-				readOnly: false,
-				exec(view) {
-					const main = view.state.selection.main;
-					const from = main.empty ? 0 : main.from;
-					const to = main.empty ? view.state.doc.length : main.to;
-					const before = view.state.sliceDoc(from, to);
-					const after = convert(before);
-					if (after === before) {
-						window.toast?.("No values to convert");
-						return true;
-					}
-					view.dispatch({ changes: { from, to, insert: after } });
-					return true;
-				},
+				requiresView: false,
+				exec: () => transformSelection(change),
 			});
 		}
 		acode.addCommand({
 			name: "kite-css-base-size",
 			description: "Set rem base size",
 			requiresView: false,
-			async exec() {
-				const value = await acode.prompt("Root font size in px", String(base()), "number");
-				if (Number(value) > 0) localStorage.setItem(KEY, String(Number(value)));
-			},
+			exec: askBase,
 		});
 	});
 	acode.setPluginUnmount(ID, () => {
-		for (const name of [...Object.keys(commands), "kite-css-base-size"]) acode.removeCommand(name);
+		for (const name of Object.keys(COMMANDS)) acode.removeCommand(name);
+		acode.removeCommand("kite-css-base-size");
 	});
-})();
+}
+
+function convert(text, from, to, factor) {
+	const result = text.replace(size(from), (_, number) => {
+		const value = Number.parseFloat((Number(number) * factor).toFixed(4));
+		return `${value}${to}`;
+	});
+	if (result === text) toast("No values to convert");
+	return result;
+}
+
+function base() {
+	return Number(localStorage.getItem(KEY)) || 16;
+}
+
+async function askBase() {
+	const value = await acode.prompt(
+		"Root font size in px",
+		String(base()),
+		"number",
+	);
+	if (Number(value) > 0) localStorage.setItem(KEY, String(Number(value)));
+}

@@ -19,11 +19,18 @@
 			description: "Share local server with a public link",
 			requiresView: false,
 			async exec() {
-				const port = await acode.prompt("Port of your server", localStorage.getItem("kite.share.port") || "3000", "number");
+				const port = await acode.prompt(
+					"Port of your server",
+					localStorage.getItem("kite.share.port") || "3000",
+					"number",
+				);
 				if (!port || !/^\d{2,5}$/.test(String(port))) return false;
 				localStorage.setItem("kite.share.port", String(port));
-				const ok = await acode.require("terminal").run?.(`clear; sh -c '${SCRIPT(port).replace(/'/g, "'\"'\"'")}'`);
-				if (ok === undefined) window.toast?.("Update Kite to use this extension");
+				const ok = await acode
+					.require("terminal")
+					.run?.(`clear; sh -c '${SCRIPT(port).replace(/'/g, "'\"'\"'")}'`);
+				if (ok === undefined)
+					window.toast?.("Update Kite to use this extension");
 				return true;
 			},
 		});

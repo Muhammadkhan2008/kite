@@ -30,9 +30,16 @@ The `.zip` must contain `plugin.json` and the main script at its root.
 node dev/scripts/packExtensions.js
 ```
 
-Their registry entries use `bundled:<file>` for `download` and `icon`.
 Themes are generated from `kite/themes.json` with `kite/theme.template.js`;
-tools live in `kite/tools/` and are listed in `kite/tools/tools.json`.
+tools live in `kite/tools/` and are listed in `kite/tools/tools.json`. A tool is
+a module: it can import from `kite/shared/` and small helpers of the app
+(`builtins/editorUtils`, `utils/…`), which the script packs into its `main.js`.
+
+After a change, raise the version in `registry.json` and run the script. The app
+installs the version it was built with from its own files, and a newer one from
+the `download` link, so a fix reaches people without a new version of Kite.
+`tests/unit/storeTools.test.js` runs every packed tool and fails when `dist/` is
+older than the source.
 
 Extensions in the store must target the CodeMirror 6 editor API
 (`acode.require("editorThemes")`, `acode.addCommand`, ...). Plugins written for the

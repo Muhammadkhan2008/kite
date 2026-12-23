@@ -178,5 +178,14 @@
   "description": "Lines, code lines, words, characters and reading time for the file or selection.",
   "glyph": "123",
   "color": "#7cb7ff"
+ },
+ {
+  "file": "package-updates.js",
+  "id": "kite.tools.updates",
+  "name": "Package Updates",
+  "category": "Tools",
+  "description": "Shows newer versions of the packages in package.json or requirements.txt and writes them into the file.",
+  "glyph": "\u2191",
+  "color": "#5fcfa8"
  }
 ]

@@ -110,6 +110,14 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - Links show where they lead, also relative and broken ones. Names with `+`, `%`, quotes and backticks work.
 
 ### Extensions and zip files
+- **New: Package Updates.** It shows newer versions of the packages in `package.json` or `requirements.txt`, says which ones may need changes in your code or are no longer maintained, and writes the versions you pick into the file.
+- **HTTP Client works on phones.** The lines of an answer were glued together, so the status was 0 and the headers and the text were lost. Addresses with `[ ]` or `{ }` work, a request can be stopped, and the list of recent requests can be cleared.
+- **A newer version of Kite's own extensions can arrive without an app update.** The version in the app still installs without internet.
+- A CSS file could run its own script inside Kite when you previewed its animation. The preview is now closed off.
+- Regex Tester: a pattern that would run for hours no longer freezes Kite; it says so after a moment.
+- JSON Tools keep big numbers, `1.0` and repeated names as they are. CSS Units no longer changes names such as `.mt-10px`. The line, case and encoder tools work with Windows line breaks, accents and other scripts, and none of the tools changes a read-only file.
+- Code Snapshot works on Android 11 with an old WebView. File Stats counts files with hundreds of thousands of lines and words in Hindi and similar scripts. TODO Finder goes on after a file it cannot read.
+- The Coding Pet walks above the quick tools. It sat on the Esc key.
 - **An update that does not work leaves you the old version.** It deleted the extension before. The old one is put back and runs on.
 - On a full phone an extension was called installed although files were missing, and installing it again did not help. Kite now says so, and installing again repairs every file.
 - **Cancel stops an installation**, also while it still downloads. An empty or wrong download says what is wrong with it.

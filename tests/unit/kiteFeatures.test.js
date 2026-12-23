@@ -24,26 +24,48 @@ describe("extension store", () => {
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
-	it("resolves bundled downloads and icons inside the app", async () => {
+	it("installs its own extensions from inside the app", async () => {
 		globalThis.ASSETS_DIRECTORY = "file:///android_asset/bundle";
-		const entry = registry.extensions.find((item) =>
-			item.download.startsWith("bundled:"),
-		);
-		expect(await extensionStore.resolveDownload(entry)).toBe(
-			`file:///android_asset/bundle/extensions/${entry.id}.zip`,
-		);
+		const [entry] = extensionStore.cached();
+		const zip = `file:///android_asset/bundle/extensions/${entry.id}.zip`;
+		expect(await extensionStore.resolveDownload(entry)).toBe(zip);
 		expect(extensionStore.iconUrl(entry)).toBe(
 			`extensions/icons/${entry.id}.png`,
+		);
+		const old = { ...entry, version: "0.1.0", download: "bundled:x.zip" };
+		expect(await extensionStore.resolveDownload(old)).toBe(zip);
+	});
+
+	it("takes a newer version of its own extensions from the internet", async () => {
+		const [entry, other] = registry.extensions;
+		save([
+			{ ...entry, version: "99.0.0" },
+			{ ...other, version: "0.0.1" },
+			{ ...entry, id: "someone.else", icon: "https://example.com/i.png" },
+		]);
+		const listed = Object.fromEntries(
+			extensionStore.cached().map((item) => [item.id, item]),
+		);
+		expect(await extensionStore.resolveDownload(listed[entry.id])).toBe(
+			entry.download,
+		);
+		expect(listed[other.id].version).toBe(other.version);
+		expect(extensionStore.iconUrl(listed["someone.else"])).toBe(
+			"https://example.com/i.png",
 		);
 	});
 
 	it("keeps bundled entries listed when a saved registry is older", () => {
-		localStorage.setItem(
-			"kite.extensionRegistry",
-			JSON.stringify({ version: 1, extensions: [registry.extensions.at(-1)] }),
-		);
+		save([registry.extensions.at(-1)]);
 		expect(extensionStore.cached()).toHaveLength(registry.extensions.length);
 	});
+
+	function save(extensions) {
+		localStorage.setItem(
+			"kite.extensionRegistry",
+			JSON.stringify({ version: 1, extensions }),
+		);
+	}
 });
 
 describe("profile", () => {

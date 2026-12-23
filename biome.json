@@ -85,6 +85,8 @@
 			"dev/**/*.js",
 			"src/lang/**/*.json",
 			"tests/**",
+			"extensions/kite/**/*.js",
+			"!extensions/kite/theme.template.js",
 			"!fastlane/**/*",
 			"!platforms/**/*"
 		]

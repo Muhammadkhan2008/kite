@@ -6,6 +6,7 @@ import {
 } from "builtins/editorUtils";
 import toast from "components/toast";
 import letterCase from "utils/letterCase";
+import shuffle from "utils/shuffle";
 
 export const caseConverter = {
 	id: "case-converter",
@@ -141,13 +142,4 @@ function withSpaces(line, size) {
 		added += width - 1;
 		return " ".repeat(width);
 	});
-}
-
-function shuffle(lines) {
-	const result = [...lines];
-	for (let index = result.length - 1; index > 0; index--) {
-		const swap = Math.floor(Math.random() * (index + 1));
-		[result[index], result[swap]] = [result[swap], result[index]];
-	}
-	return result;
 }

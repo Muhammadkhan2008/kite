@@ -7,9 +7,9 @@ import {
 import toast from "components/toast";
 import select from "dialogs/select";
 import { fromBase64, toBase64 } from "utils/base64Text";
+import escapeHtml from "utils/escapeHtml";
 import jsonText from "utils/jsonText";
-
-const ENTITY = /&(?:#x[\da-f]+|#\d+|[a-z][\da-z]*);?/gi;
+import unescapeHtml from "utils/unescapeHtml";
 
 export const base64Tools = {
 	id: "base64",
@@ -46,25 +46,9 @@ export const htmlEntities = {
 	icon: "html5",
 	category: "Encoding",
 	activate(ctx) {
-		const entities = {
-			"&": "&amp;",
-			"<": "&lt;",
-			">": "&gt;",
-			'"': "&quot;",
-			"'": "&#39;",
-		};
 		ctx.addCommands([
-			textCommand("html-escape", "HTML: Escape", (text) =>
-				text.replace(/[&<>"']/g, (char) => entities[char]),
-			),
-			textCommand("html-unescape", "HTML: Unescape", (text) => {
-				// One entity at a time: tags of the text must stay text.
-				const $entity = document.createElement("i");
-				return text.replace(ENTITY, (entity) => {
-					$entity.innerHTML = entity;
-					return $entity.textContent;
-				});
-			}),
+			textCommand("html-escape", "HTML: Escape", escapeHtml),
+			textCommand("html-unescape", "HTML: Unescape", unescapeHtml),
 		]);
 	},
 };

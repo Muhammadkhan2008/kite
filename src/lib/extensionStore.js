@@ -1,8 +1,10 @@
 import Url from "utils/Url";
+import { isVersionGreater } from "utils/version";
 import bundledRegistry from "../../extensions/registry.json";
 import brand from "./brand";
 
 const CACHE_KEY = "kite.extensionRegistry";
+/** How older versions of the list named the zips inside the app. */
 const BUNDLED = "bundled:";
 const GITHUB_REPO =
 	/^(?:https?:\/\/github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i;
@@ -72,12 +74,9 @@ async function find(id) {
  */
 async function resolveDownload(source) {
 	if (typeof source === "object") {
-		if (source.download?.startsWith(BUNDLED)) {
-			return Url.join(
-				ASSETS_DIRECTORY,
-				"extensions",
-				source.download.slice(BUNDLED.length),
-			);
+		const { id, version, download } = source;
+		if (shipped(id)?.version === version || download?.startsWith(BUNDLED)) {
+			return Url.join(ASSETS_DIRECTORY, "extensions", `${id}.zip`);
 		}
 		return source.download || resolveDownload(source.repository);
 	}
@@ -129,20 +128,29 @@ async function install(source) {
  * @param {StoreExtension} extension
  */
 function iconUrl(extension) {
-	const { icon } = extension;
-	if (!icon?.startsWith(BUNDLED)) return icon || "";
-	return `extensions/${icon.slice(BUNDLED.length)}`;
+	const { id, icon } = extension;
+	return shipped(id) ? `extensions/icons/${id}.png` : icon || "";
 }
 
 /**
- * Keeps the extensions that ship with this version listed even when a saved
- * or published registry predates them.
+ * Adds the extensions that ship with this version of Kite where the given
+ * list does not have them, or only an older one.
  * @param {StoreExtension[]} extensions
  */
 function withBundled(extensions) {
 	const ids = new Set(extensions.map((item) => item.id));
-	const missing = validate(bundledRegistry).filter((item) => !ids.has(item.id));
-	return [...missing, ...extensions];
+	return [
+		...validate(bundledRegistry).filter((item) => !ids.has(item.id)),
+		...extensions.map((item) => {
+			const own = shipped(item.id);
+			return own && !isVersionGreater(item.version, own.version) ? own : item;
+		}),
+	];
+}
+
+/** The copy of an extension inside the app: it installs without internet. */
+function shipped(id) {
+	return bundledRegistry.extensions.find((item) => item.id === id);
 }
 
 /** @returns {StoreExtension[]} */

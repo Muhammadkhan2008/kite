@@ -17,7 +17,13 @@ body.${CLASS} .kite-zen-exit { display: flex; }
 	acode.setPluginInit(ID, () => {
 		document.head.append(style);
 		document.body.append(exit);
-		acode.addCommand({ name: "kite-zen-mode", description: "Toggle Zen mode", bindKey: { win: "Ctrl-Alt-Z" }, requiresView: false, exec: toggle });
+		acode.addCommand({
+			name: "kite-zen-mode",
+			description: "Toggle Zen mode",
+			bindKey: { win: "Ctrl-Alt-Z" },
+			requiresView: false,
+			exec: toggle,
+		});
 	});
 	acode.setPluginUnmount(ID, () => {
 		document.body.classList.remove(CLASS);
