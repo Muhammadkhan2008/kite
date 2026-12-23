@@ -42,7 +42,9 @@ export default function saveState() {
 	files.forEach((file) => {
 		if (file.type !== "editor") return;
 		if (file.id === config.DEFAULT_FILE_SESSION) return;
-		if (file.persistInSession === false) return;
+		// Android lets Kite read a file from another app only once, so the tab
+		// does not come back. Its unsaved text exists nowhere else.
+		if (file.persistInSession === false && !file.isUnsaved) return;
 
 		// Selection per file:
 		// - Active file uses live EditorView selection
@@ -91,6 +93,7 @@ export default function saveState() {
 			type: file.type,
 			filename: file.filename,
 			pinned: file.pinned,
+			persistInSession: file.persistInSession,
 			isUnsaved: file.isUnsaved,
 			docVersion: file.docVersion,
 			savedVersion: file.savedVersion,

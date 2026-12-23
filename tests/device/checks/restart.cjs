@@ -108,4 +108,47 @@ module.exports = [
 			return { theme, background, shot: kite.shot("matcha-after-restart") };
 		},
 	},
+	{
+		id: "LIFE-7",
+		title: "Text typed into a file from another app survives a killed app",
+		seconds: 150,
+		async run(kite) {
+			const { js, sh, dir, APP } = kite;
+			const file = `${dir}/shared-note.txt`;
+			const text = `return await until(() => { const it = editorManager.files.find((f) => f.filename === "shared-note.txt" && f.loaded); return it?.session.doc.toString(); }, 30000);`;
+			sh(`echo "from another app" > ${file}`);
+			sh(
+				`${START} -a android.intent.action.VIEW -t text/plain -d file://${file}`,
+			);
+			await js(text);
+			await js(
+				`editorManager.editor.dispatch({ changes: { from: 0, insert: "typed in Kite\\n" } });
+				await sleep(2500);
+				return 1;`,
+			);
+			sh("input keyevent 3");
+			await kite.sleep(2500);
+			sh(`am force-stop ${APP}`);
+			await kite.sleep(1500);
+			sh(START);
+			await kite.connect();
+			await started(js);
+			const kept = await js(text);
+			const shot = kite.shot("other-app-after-kill");
+			await js(
+				`const it = editorManager.files.find((f) => f.filename === "shared-note.txt");
+				it.makeActive();
+				await it.save();
+				await it.remove(true);
+				return 1;`,
+			);
+			const onDisk = sh(`cat ${file}`);
+			if (
+				kept !== "typed in Kite\nfrom another app\n" ||
+				kept !== `${onDisk}\n`
+			)
+				throw new Error(JSON.stringify({ kept, onDisk }));
+			return { kept, onDisk, shot };
+		},
+	},
 ];

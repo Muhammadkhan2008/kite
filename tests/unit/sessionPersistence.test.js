@@ -113,6 +113,25 @@ describe("file session persistence", () => {
 		expect(restoredUris).toEqual([selectedUri]);
 	});
 
+	it("keeps what was typed in a file from another app until it is saved", async () => {
+		const uri = "content://external-app/shared/temporary";
+		await HandleIntent({ action: "android.intent.action.VIEW", data: uri });
+		const [file] = editorManager.files;
+		const saved = () => {
+			saveState();
+			return JSON.parse(localStorage.files);
+		};
+		expect(saved()).toEqual([]);
+
+		file.isUnsaved = true;
+		expect(saved()).toMatchObject([
+			{ uri, isUnsaved: true, persistInSession: false },
+		]);
+
+		file.isUnsaved = false;
+		expect(saved()).toEqual([]);
+	});
+
 	it("promotes an intent tab when the same document is later selected", async () => {
 		const uri = "content://documents/document/shared";
 
