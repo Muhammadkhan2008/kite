@@ -1,0 +1,180 @@
+{
+ "facts": {
+  "android": "14"
+ },
+ "results": [
+  {
+   "name": "probe-before",
+   "held": [
+    "4.5s s1/1 u0/1 +41ms",
+    "4.7s s1/2 u1/3 +241ms",
+    "4.9s s1/2 u1/3 +708ms",
+    "5.3s s1/2 u1/3 +1s438ms",
+    "6.1s s1/2 u1/3 +1s759ms",
+    "6.4s s1/2 u1/3 +1s953ms",
+    "6.6s s1/2 u1/3 +2s192ms",
+    "6.8s s1/2 u1/3 +2s581ms",
+    "7.3s s1/2 u1/3 +2s845ms",
+    "7.5s s1/2 u1/3 +3s227ms",
+    "8.0s s1/2 u1/3 +3s665ms",
+    "8.4s s1/2 u1/3 +4s176ms",
+    "8.8s s1/2 u1/3 +4s479ms",
+    "9.2s s1/2 u1/3 +4s804ms",
+    "9.4s s1/2 u1/3 +4s908ms",
+    "9.5s s1/2 u1/3 +5s217ms",
+    "9.9s s1/2 u0/3 +5s949ms",
+    "10.7s s1/2 u1/7 +6s504ms",
+    "11.1s s1/2 u0/8 +6s942ms",
+    "11.6s s0/2 u1/9 +7s221ms",
+    "11.8s s0/2 u1/9 +7s339ms",
+    "12.0s s0/2 u1/9 +7s947ms",
+    "12.6s s0/2 u1/9 +8s359ms",
+    "13.0s s0/2 u1/9 +8s551ms",
+    "13.2s s0/2 u1/9 +8s779ms",
+    "13.5s s0/2 u1/9 +9s39ms",
+    "13.7s s0/2 u1/9 +9s221ms",
+    "13.9s s0/2 u1/9 +9s795ms",
+    "14.4s s0/2 u1/9 +10s50ms",
+    "14.7s s0/2 u1/9 +10s243ms",
+    "14.9s s0/2 u1/9 +10s418ms",
+    "15.1s s0/2 u1/9 +10s607ms",
+    "15.3s s0/2 u1/9 +10s955ms",
+    "15.6s s0/2 u1/9 +11s144ms",
+    "15.8s s0/2 u1/9 +11s368ms",
+    "16.1s s0/2 u1/9 +11s653ms",
+    "16.3s s0/2 u1/9 +11s913ms",
+    "16.6s s0/2 u1/9 +12s148ms",
+    "16.8s s0/2 u1/9 +12s409ms",
+    "17.1s s0/2 u1/9 +12s643ms",
+    "17.5s s0/2 u1/9 +13s99ms",
+    "17.8s s0/2 u1/9 +13s553ms",
+    "18.3s s0/2 u1/9 +13s856ms",
+    "18.5s s0/2 u1/9 +14s430ms",
+    "19.2s s0/2 u1/9 +14s886ms",
+    "19.5s s0/2 u1/9 +15s207ms",
+    "19.8s s0/2 u1/9 +15s538ms",
+    "20.2s s0/2 u1/9 +15s757ms",
+    "20.4s s0/2 u1/9 +16s82ms",
+    "20.7s s0/2 u1/9 +16s284ms",
+    "20.9s s0/2 u1/9 +16s442ms",
+    "21.2s s0/2 u1/9 +16s691ms",
+    "21.3s s0/2 u1/9 +16s881ms",
+    "21.5s s0/2 u1/9 +17s60ms",
+    "21.7s s0/2 u1/9 +17s184ms",
+    "21.8s s0/2 u1/9 +17s316ms",
+    "21.9s s0/2 u1/9 +17s426ms"
+   ],
+   "alive": {
+    "2": [
+     false
+    ],
+    "3": [
+     false,
+     false
+    ],
+    "5": [
+     false,
+     false
+    ],
+    "8": [
+     false
+    ],
+    "12": [
+     true
+    ],
+    "20": [
+     true
+    ]
+   },
+   "table": "/data/data/com.kite.editor/cache/WebView:\ntotal 76\ndrwx--S--- 6 u0_a192 u0_a192_cache  4096 2026-12-23 17:57 .\ndrwxrws--x 3 u0_a192 u0_a192_cache  4096 2026-12-23 18:00 ..\ndrwx--S--- 2 u0_a192 u0_a192_cache  4096 2026-12-23 17:57 Crash Reports\ndrwx--S--- 6 u0_a192 u0_a192_cache  4096 2026-12-23 17:57 Crashpad\ndrwx--S--- 3 u0_a192 u0_a192_cache  4096 2026-12-23 17:57 Default\ndrwx--S--- 2 u0_a192 u0_a192_cache  4096 2026-12-23 17:57 SafeBrowsing\n-rw------- 1 u0_a192 u0_a192_cache 23912 2026-12-23 17:57 font_unique_name_table.pb\n\n/data/data/com.kite.editor/files:\ntotal 40\ndrwxrwx--x 4 u0_a192 u0_a192 4096 2026-12-23 17:57 .\ndrwx------ 9 u0_a192 u0_a192 4096 2026-12-23 17:57 ..\ndrwx------ 2 u0_a192 u0_a192 4096 2026-12-23 17:57 Documents\n-rw------- 1 u0_a192 u0_a192   24 2026-12-23 17:57 profileInstalled\ndrwx------ 2 u0_a192 u0_a192 4096 2026-12-23 17:57 public"
+  },
+  {
+   "name": "probe-both",
+   "held": [
+    "1.8s s1/2 u0/5 +35ms",
+    "1.9s s1/2 u0/8 +226ms",
+    "2.1s s1/2 u0/8 +352ms",
+    "2.3s s1/2 u0/8 +590ms",
+    "2.5s s1/2 u0/8 +812ms",
+    "2.7s s1/2 u0/8 +951ms",
+    "2.8s s1/2 u0/8 +1s61ms",
+    "2.9s s1/2 u0/8 +1s213ms",
+    "3.0s s1/2 u0/8 +1s304ms",
+    "3.1s s1/2 u0/8 +1s403ms",
+    "3.2s s1/2 u0/8 +1s559ms",
+    "3.4s s1/2 u0/8 +1s712ms",
+    "3.7s s1/2 u0/8 +1s992ms",
+    "3.9s s1/2 u0/8 +2s157ms",
+    "4.2s s1/2 u0/8 +2s466ms",
+    "4.4s s1/2 u0/8 +2s640ms",
+    "4.6s s1/2 u0/8 +2s898ms",
+    "5.0s s1/2 u0/8 +3s299ms",
+    "5.2s s1/2 u0/8 +3s541ms",
+    "5.5s s1/2 u0/8 +3s823ms",
+    "5.6s s1/2 u0/8 +3s915ms",
+    "5.7s s1/2 u0/8 +4s1ms",
+    "5.9s s1/2 u0/8 +4s287ms",
+    "6.3s s1/2 u0/8 +4s593ms",
+    "6.6s s1/2 u0/8 +4s860ms",
+    "6.8s s1/2 u0/8 +5s95ms",
+    "7.1s s1/2 u0/8 +5s411ms",
+    "7.3s s1/2 u0/8 +5s608ms",
+    "7.5s s1/2 u0/8 +5s787ms",
+    "7.6s s1/2 u0/8 +5s921ms",
+    "7.8s s1/2 u0/8 +6s103ms",
+    "7.9s s1/2 u0/8 +6s226ms",
+    "8.0s s1/2 u0/8 +6s324ms",
+    "8.2s s1/2 u0/8 +6s525ms",
+    "8.4s s1/2 u0/8 +6s645ms",
+    "8.5s s1/2 u0/8 +6s761ms",
+    "8.6s s1/2 u0/8 +6s861ms",
+    "8.7s s1/2 u0/8 +6s951ms",
+    "8.8s s1/2 u0/8 +7s64ms",
+    "8.9s s1/2 u0/8 +7s159ms",
+    "9.0s s1/2 u0/8 +7s259ms",
+    "9.1s s1/2 u0/8 +7s411ms",
+    "9.4s s1/2 u0/8 +7s656ms",
+    "9.5s s1/2 u0/8 +7s776ms",
+    "9.6s s1/2 u0/8 +7s857ms",
+    "9.7s s1/2 u0/8 +7s988ms",
+    "9.8s s1/2 u0/8 +8s85ms",
+    "9.9s s1/2 u0/8 +8s220ms",
+    "10.0s s1/2 u0/8 +8s326ms",
+    "10.2s s1/2 u0/8 +8s457ms",
+    "10.3s s1/2 u0/8 +8s567ms",
+    "10.4s s1/2 u0/8 +8s668ms",
+    "10.5s s1/2 u0/8 +8s792ms",
+    "10.6s s1/2 u0/8 +8s927ms",
+    "10.8s s1/2 u0/8 +9s57ms",
+    "10.9s s1/2 u0/8 +9s199ms",
+    "11.0s s1/2 u0/8 +9s318ms",
+    "11.2s s1/2 u0/8 +9s437ms",
+    "11.3s s1/2 u0/8 +9s535ms",
+    "11.4s s1/2 u0/8 +9s650ms"
+   ],
+   "alive": {
+    "2": [
+     false
+    ],
+    "3": [
+     false,
+     false
+    ],
+    "5": [
+     false,
+     false
+    ],
+    "8": [
+     false
+    ],
+    "12": [
+     false
+    ],
+    "20": [
+     false
+    ]
+   },
+   "table": "/data/data/com.kite.editor/cache/WebView:\ntotal 76\ndrwx--S--- 6 u0_a193 u0_a193_cache  4096 2026-12-23 18:00 .\ndrwxrws--x 3 u0_a193 u0_a193_cache  4096 2026-12-23 18:03 ..\ndrwx--S--- 2 u0_a193 u0_a193_cache  4096 2026-12-23 18:00 Crash Reports\ndrwx--S--- 6 u0_a193 u0_a193_cache  4096 2026-12-23 18:00 Crashpad\ndrwx--S--- 3 u0_a193 u0_a193_cache  4096 2026-12-23 18:00 Default\ndrwx--S--- 2 u0_a193 u0_a193_cache  4096 2026-12-23 18:00 SafeBrowsing\n-rw------- 1 u0_a193 u0_a193_cache 23912 2026-12-23 18:00 font_unique_name_table.pb\n\n/data/data/com.kite.editor/files:\ntotal 40\ndrwxrwx--x 4 u0_a193 u0_a193 4096 2026-12-23 18:00 .\ndrwx------ 9 u0_a193 u0_a193 4096 2026-12-23 18:00 ..\ndrwx------ 2 u0_a193 u0_a193 4096 2026-12-23 18:00 Documents\n-rw------- 1 u0_a193 u0_a193   24 2026-12-23 18:00 profileInstalled\ndrwx------ 2 u0_a193 u0_a193 4096 2026-12-23 18:00 public"
+  }
+ ]
+}

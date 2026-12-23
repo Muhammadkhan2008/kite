@@ -1,0 +1,153 @@
+12-23 17:56:26.670 I/init    (    0): Encryption policy of /data/fonts set to afbe4027cd429888c33f0d7c8e6acb73 v2 modes 1/4 flags 0x2
+12-23 17:56:31.211 I/Typeface(  337): Preloading /system/fonts/Roboto-Regular.ttf
+12-23 17:56:31.211 I/Typeface(  337): Preloading /system/fonts/RobotoStatic-Regular.ttf
+12-23 17:56:49.576 D/SystemServerTiming(  520): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:49.576 V/SystemServerTiming(  520): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:49.621 D/SystemServerTiming(  520): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:49.621 V/SystemServerTiming(  520): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:49.779 D/SystemServerTiming(  520): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:49.779 V/SystemServerTiming(  520): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:49.868 D/SystemServerTiming(  520): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:49.868 V/SystemServerTiming(  520): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:50.501 D/SystemServerTiming(  520): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:50.501 V/SystemServerTiming(  520): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:50.857 D/SystemServerTimingAsync(  520): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:50.857 V/SystemServerTimingAsync(  520): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:54.816 D/ActivityManagerTiming(  520): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:54.816 V/ActivityManagerTiming(  520): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:56:55.340 D/SystemServerTimingAsync(  520): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:56:55.340 V/SystemServerTimingAsync(  520): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:57:05.484 I/SnapshotHandler( 1400): Unable to retrieve flag snapshot for com.google.android.gms.fonts, using defaults.
+12-23 17:57:05.498 I/FontLog ( 1400): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:05.506 I/FontLog ( 1400): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:05.508 I/FontLog ( 1400): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:05.821 I/FontLog ( 1400): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:05.863 I/FontLog ( 1400): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:06.196 I/FontLog ( 1400): Received query Google Sans:700, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:11.469 D/SystemServerTimingAsync(  520): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:57:11.469 V/SystemServerTimingAsync(  520): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:57:15.527 I/FontLog ( 1400): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:16.541 I/FontLog ( 1400): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:16.682 I/FontLog ( 1400): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:17.210 D/SystemServerTimingAsync(  520): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 17:57:17.210 V/SystemServerTimingAsync(  520): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 17:57:17.597 W/bwft    ( 1400): Succeeded but not registered: com.google.android.gms.fonts [CONTEXT service_id=51 ]
+12-23 17:57:26.653 W/FontsContract( 1814): Platform version of downloadable fonts is deprecated. Please use androidx version instead.
+12-23 17:57:27.036 I/FontLog ( 1400): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:29.548 I/FontLog ( 1400): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:29.675 I/FontLog ( 1400): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:29.868 I/FontLog ( 1400): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:167)
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-23 17:57:35.597 D/StrictMode( 4017): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 17:57:35.635 I/FontLog ( 1400): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:36.017 I/FontLog ( 1400): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:40.107 I/FontLog ( 1400): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:53.969 I/FontLog ( 1400): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:54.214 I/FontLog ( 1400): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:55.026 I/FontLog ( 1400): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:57:55.901 I/FontLog ( 1400): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:12.327 I/FontLog ( 1400): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:12.388 I/FontLog ( 1400): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:12.402 I/FontLog ( 1400): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:12.439 I/FontLog ( 1400): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:13.575 I/ActivityManager(  520): Killing 5969:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:58:16.008 I/FontLog ( 6080): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:24.265 I/FontLog ( 6080): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:24.350 I/FontLog ( 6080): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:24.444 I/FontLog ( 6080): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:24.491 I/FontLog ( 6080): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:26.044 I/ActivityManager(  520): Killing 6813:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:58:37.030 I/FontLog ( 6993): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:37.062 I/FontLog ( 6993): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:37.077 I/FontLog ( 6993): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:37.114 I/FontLog ( 6993): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:40.632 I/ActivityManager(  520): Killing 7385:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:58:42.374 I/SP      ( 1544): Requesting download of URL https://www.gstatic.com/android/keyboard/dynamic_art/20220108002302/fonts.zip to 305f81355a729e382ea9f374dd286d9f.zip.fetched (constraints: m:b:u:l)
+12-23 17:58:45.360 I/SP      ( 1544): Requesting download of URL https://www.gstatic.com/android/keyboard/dynamic_art/20220108002302/fonts.zip to 305f81355a729e382ea9f374dd286d9f.zip.fetched (constraints: m:b:u:l)
+12-23 17:58:45.500 I/FontLog ( 7622): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:51.197 I/FontLog ( 7622): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:51.315 I/FontLog ( 7622): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:51.390 I/FontLog ( 7622): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:51.452 I/FontLog ( 7622): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:58:55.945 E/bwfc    ( 7622): bwdx: 29501: Stale snapshot for com.google.android.gms.fonts(change count changed - expected 1  but was 0)
+12-23 17:58:55.958 W/AsyncOperation( 7622): OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.fonts(change count changed - expected 1  but was 0), resolution=null}]
+12-23 17:58:55.963 W/MobStoreFlagStore( 7622): Failed to commit due to stale snapshot for com.google.android.gms.fonts, triggering flag update. Experiments may be delayed til next app start.
+12-23 17:58:58.085 I/ActivityManager(  520): Killing 8063:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 17:59:00.179 I/FontLog ( 8325): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:00.183 I/FontLog ( 8325): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:03.425 I/FontLog ( 8325): Received query Google Sans Text, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:08.562 I/FontLog ( 8325): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:08.843 I/FontLog ( 8325): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:10.679 I/FontLog ( 8325): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:10.753 I/FontLog ( 8325): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:31.160 I/FontLog ( 9210): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:31.203 I/FontLog ( 9210): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:31.217 I/FontLog ( 9210): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:31.244 I/FontLog ( 9210): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:38.026 I/FontLog ( 9210): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:59.659 I/FontLog (10001): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:59.702 I/FontLog (10001): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:59.722 I/FontLog (10001): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 17:59:59.732 I/FontLog (10001): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:01.851 I/ActivityManager(  520): Killing 10272:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:00:12.154 I/FontLog (10391): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:12.166 I/FontLog (10391): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:12.171 I/FontLog (10391): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:12.175 I/FontLog (10391): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:16.201 I/ActivityManager(  520): Killing 10624:com.kite.editor/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:00:29.064 I/FontLog (10738): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:29.073 I/FontLog (10738): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:29.078 I/FontLog (10738): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:29.081 I/FontLog (10738): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:53.792 I/FontLog (10738): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:53.799 I/FontLog (10738): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:53.822 I/FontLog (10738): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:00:53.855 I/FontLog (10738): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:05.833 I/FontLog (10738): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:05.854 I/FontLog (10738): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:05.860 I/FontLog (10738): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:05.865 I/FontLog (10738): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:27.585 I/FontLog (10738): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:27.591 I/FontLog (10738): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:27.610 I/FontLog (10738): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:27.618 I/FontLog (10738): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:28.745 I/ActivityManager(  520): Killing 12246:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:01:38.878 I/FontLog (12355): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:38.899 I/FontLog (12355): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:38.917 I/FontLog (12355): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:38.936 I/FontLog (12355): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:41.002 I/ActivityManager(  520): Killing 12596:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:01:51.316 I/FontLog (12702): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:51.323 I/FontLog (12702): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:51.328 I/FontLog (12702): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:51.332 I/FontLog (12702): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:01:55.208 I/ActivityManager(  520): Killing 12934:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:02:05.489 I/FontLog (13060): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:05.526 I/FontLog (13060): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:05.531 I/FontLog (13060): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:05.602 I/FontLog (13060): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:12.379 I/ActivityManager(  520): Killing 13290:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:02:22.517 I/FontLog (13414): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:22.543 I/FontLog (13414): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:22.608 I/FontLog (13414): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:22.613 I/FontLog (13414): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:33.549 I/ActivityManager(  520): Killing 13644:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:02:44.015 I/FontLog (13767): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:44.052 I/FontLog (13767): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:44.104 I/FontLog (13767): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:02:44.131 I/FontLog (13767): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:02.930 I/ActivityManager(  520): Killing 13999:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:03:13.363 I/FontLog (14119): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:13.486 I/FontLog (14119): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:13.594 I/FontLog (14119): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:13.623 I/FontLog (14119): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:15.136 I/ActivityManager(  520): Killing 14353:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-23 18:03:25.362 I/FontLog (14458): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:25.423 I/FontLog (14458): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:25.459 I/FontLog (14458): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:25.470 I/FontLog (14458): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:03:29.391 I/ActivityManager(  520): Killing 14684:com.kite.editor/u0a193 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
