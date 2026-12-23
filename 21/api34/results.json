@@ -1,0 +1,62 @@
+{
+	"facts": {
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"bytes": 31762956,
+		"crashes": [
+			"12-23 16:33:28.037 E/AndroidRuntime( 6980): FATAL EXCEPTION: UiAutomation"
+		]
+	},
+	"results": [
+		{
+			"id": "UP-1",
+			"title": "The previous release starts",
+			"status": "FAIL",
+			"evidence": "Error: \"upgrade-note\" is not on the screen: Pixel Launcher isn't responding | Close app | Wait\n    at waitFor (/home/runner/work/kite/kite/tests/device/upgrade.cjs:153:8)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:32:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:77:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:26:2)",
+			"shot": "release-1.png"
+		},
+		{
+			"id": "UP-2",
+			"title": "The new release installs over it",
+			"status": "PASS",
+			"evidence": {
+				"before": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"after": {
+					"name": "1.0.0",
+					"code": 1042
+				}
+			}
+		},
+		{
+			"id": "UP-3",
+			"title": "Its open file is still there after it",
+			"status": "FAIL",
+			"evidence": "Error: \"upgrade-note\" is not on the screen: Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | undefined (closed) | Agent permissions |  | Auto-edit | Attach pictures |  |  | Change model | Portfolio site |  | Python CLI |  | Express API |  | Snake game |  | Start |  | New file | Ctrl+N |  | Open folder | Ctrl+Shift+O |  | Alpine terminal | Ctrl+` |  | Recent Fi\n    at waitFor (/home/runner/work/kite/kite/tests/device/upgrade.cjs:153:8)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:46:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:77:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:44:2)",
+			"shot": "release-2.png"
+		},
+		{
+			"id": "REL-1",
+			"title": "The new release starts on a clean device",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | undefined (closed) | Agent permissions |  | Auto-edit | Attach pictures |  | ",
+				"shot": "release-3.png"
+			}
+		},
+		{
+			"id": "REL-2",
+			"title": "It is a release build",
+			"status": "FAIL",
+			"evidence": "Error: {\"flags\":\"flags=0x0\",\"asApp\":\"run-as: package not debuggable: com.kite.editor\",\"sockets\":\"0000000000000000: 00000002 00000000 00010000 0001 01 84939 @webview_devtools_remote_7580\"}\n    at /home/runner/work/kite/kite/tests/device/upgrade.cjs:67:10\n    at check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:77:27)\n    at main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:57:8)",
+			"shot": "release-4.png"
+		}
+	]
+}
