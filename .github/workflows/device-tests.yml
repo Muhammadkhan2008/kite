@@ -29,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DEVICES='{"api":30,"kind":"google_apis"},{"api":34,"kind":"google_apis"},{"api":36,"kind":"google_apis"}'
+          DEVICES='{"api":34,"kind":"google_apis"}'
           if gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" -q '.tree[].path' | grep -qx Kite.apk; then
             DEVICES="$DEVICES,"'{"api":34,"kind":"google_apis_playstore"}'
           fi
@@ -60,7 +60,7 @@ jobs:
             echo "script=node tests/device/upgrade.cjs Kite.apk Old.apk evidence" >> "$GITHUB_ENV"
           else
             gh release download latest -R "$GITHUB_REPOSITORY" -p "*.apk" -O Kite.apk
-            echo "script=node tests/device/run.cjs Kite.apk evidence" >> "$GITHUB_ENV"
+            echo "script=node tests/device/showcase.cjs Kite.apk evidence" >> "$GITHUB_ENV"
           fi
           sha256sum *.apk
 

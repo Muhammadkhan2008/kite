@@ -1,0 +1,1 @@
+Make a habit tracker for my phone: index.html, style.css and app.js, no libraries. A ring shows how much of today is done, each habit has its streak, a tap checks it off, and it is saved on the phone. Start with four example habits, two of them done. Warm colours. Check app.js with a small node test; I open the page myself.
