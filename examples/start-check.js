@@ -1,6 +1,6 @@
 // Starts StudyBoard with the file a user double-clicks, saves a task, starts
 // it again and looks for the task.
-const { spawn, execSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -23,10 +23,10 @@ async function main() {
 		body: JSON.stringify({ title: "پڑھائی on this PC" }),
 	});
 	if (answer.status !== 201) throw new Error(`${answer.status}`);
-	stop();
+	await stop();
 	stop = await start();
 	const tasks = await (await fetch(API)).json();
-	stop();
+	await stop();
 	if (!tasks.some(({ title }) => title === "پڑھائی on this PC")) {
 		throw new Error("The task is gone after a restart");
 	}
@@ -34,7 +34,7 @@ async function main() {
 	process.exit(0);
 }
 
-/** @returns {Promise<() => void>} stops it again */
+/** @returns {Promise<() => Promise<void>>} stops it again */
 async function start() {
 	const env = { ...process.env, PORT: "4123", DATA_DIR };
 	const child = isWindows
@@ -43,12 +43,31 @@ async function start() {
 	child.stdout.pipe(process.stdout);
 	child.stderr.pipe(process.stderr);
 	for (let i = 0; i < 100; i++) {
-		if (await fetch(API).catch(() => null)) {
-			return isWindows
-				? () => execSync(`taskkill /pid ${child.pid} /t /f`)
-				: () => child.kill();
-		}
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		if (await answers()) return () => stop(child);
+		await pause();
 	}
 	throw new Error("It did not start in 10 seconds");
+}
+
+async function stop(child) {
+	// The browser the app opened belongs to it too, and Windows may refuse to
+	// end that one. What counts is that the app is gone.
+	if (isWindows) spawnSync("taskkill", ["/pid", `${child.pid}`, "/t", "/f"]);
+	else child.kill();
+	for (let i = 0; i < 50; i++) {
+		if (!(await answers())) return;
+		await pause();
+	}
+	throw new Error("It still runs 5 seconds after it was stopped");
+}
+
+function answers() {
+	return fetch(API).then(
+		() => true,
+		() => false,
+	);
+}
+
+function pause() {
+	return new Promise((resolve) => setTimeout(resolve, 100));
 }
