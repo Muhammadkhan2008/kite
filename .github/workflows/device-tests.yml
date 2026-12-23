@@ -8,6 +8,10 @@ on:
   push:
     branches: [device-tests]
   workflow_dispatch:
+    inputs:
+      checks:
+        description: "Only these files of tests/device/checks, with commas between them"
+        default: ""
 
 permissions:
   contents: write
@@ -73,6 +77,8 @@ jobs:
       - name: Drive the app
         id: drive
         continue-on-error: true
+        env:
+          CHECKS: ${{ inputs.checks }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

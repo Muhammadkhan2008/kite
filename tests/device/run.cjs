@@ -29,7 +29,7 @@ const FILES = [
 	"trouble",
 	"store",
 ];
-const only = process.env.CHECKS?.split(",");
+const only = (process.env.CHECKS || FILES.join()).split(",");
 
 main().catch((error) => {
 	console.error(error);
@@ -58,7 +58,7 @@ async function main() {
 		},
 	};
 	for (const name of FILES) {
-		if (only && name !== "start" && !only.includes(name)) continue;
+		if (name !== "start" && !only.includes(name)) continue;
 		for (const check of require(`./checks/${name}.cjs`)) {
 			results.push(await runCheck(check, context, out));
 			save(results, context, out);

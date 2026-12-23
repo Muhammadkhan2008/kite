@@ -82,4 +82,36 @@ module.exports = [
 			}
 		},
 	},
+	{
+		id: "LIFE-8",
+		title: "Kite stays open when Google Play services restarts for an update",
+		async run(kite) {
+			const { js, sh, APP } = kite;
+			const pid = sh(`pidof ${APP}`);
+			// Android ends every app that holds on to a provider of an app that ends.
+			const held = holds(sh, "com.google.android.gms");
+			sh("am force-stop com.google.android.gms");
+			await kite.sleep(4000);
+			const now = sh(`pidof ${APP} || true`);
+			if (now === pid) return { held, stayedOpen: true };
+			sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
+			await kite.connect();
+			await started(js);
+			throw new Error(`Android ended Kite: ${JSON.stringify(held)}`);
+		},
+	},
 ];
+
+/** What Kite holds on to in this app: "s1" is one strong hold. */
+function holds(sh, owner) {
+	const lines = sh("dumpsys activity providers").split("\n");
+	const found = [];
+	let provider = "";
+	for (const line of lines) {
+		provider =
+			line.match(/ContentProviderRecord\{\S+ \S+ (\S+)\}/)?.[1] || provider;
+		if (provider.startsWith(owner) && /-> \d+:com\.kite/.test(line))
+			found.push(`${provider} ${line.trim()}`);
+	}
+	return [...new Set(found)];
+}
