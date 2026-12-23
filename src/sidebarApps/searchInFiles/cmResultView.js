@@ -269,16 +269,8 @@ export function createSearchResultView(
 			buildDecos(view) {
 				const builder = [];
 				if (isGhostText) return Decoration.none;
-				let searchRegex = null;
-				if (typeof getRegex === "function") {
-					const r = getRegex();
-					if (r && r.source) {
-						const flags = (r.ignoreCase ? "i" : "") + "g";
-						try {
-							searchRegex = new RegExp(r.source, flags);
-						} catch {}
-					}
-				}
+				const wanted = getRegex?.();
+				const searchRegex = wanted ? new RegExp(wanted) : null;
 				const words = searchRegex ? [] : (getWords?.() || []).filter(Boolean);
 
 				let wordRegex = null;
