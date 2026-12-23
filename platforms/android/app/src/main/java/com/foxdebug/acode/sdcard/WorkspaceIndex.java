@@ -17,6 +17,7 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -712,6 +713,8 @@ class WorkspaceIndex {
 
       addEntry(callback, job.id, batch, entry, stats, emitEntries);
       if (isDir) {
+        // A link may lead back to a folder above it.
+        if (Files.isSymbolicLink(child.toPath())) continue;
         if (shouldSkipDirectory(rootUrl, url, path, exclude)) continue;
         try {
           scanFileDir(

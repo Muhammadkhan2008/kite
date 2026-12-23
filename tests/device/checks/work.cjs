@@ -251,4 +251,45 @@ module.exports = [
 			return { seen, log, shots };
 		},
 	},
+	{
+		id: "LINK-1",
+		title: "Deleting node_modules leaves the code its links point to",
+		async run(kite) {
+			const { js } = kite;
+			await closeAll(js);
+			const inLinux = (command) =>
+				js(
+					`return Executor.BackgroundExecutor.execute("sh -c '" + data + "'", true)`,
+					command,
+				);
+			await inLinux(
+				"mkdir -p /home/linked/copies /home/linked/app/node_modules /home/linked/app/packages/ui; cd /home/linked/app; echo my own code > packages/ui/index.js; ln -s ../packages/ui node_modules/ui; ln -s . itself; ln -s /usr/bin/nothing-here python3; echo echo it runs > run.sh; chmod +x run.sh",
+			);
+			await js(
+				`const home = "file:///data/user/0/com.kite.editor/files/public/linked";
+				await acode.require("fs")(home + "/app").copyTo(home + "/copies");
+				for (const it of [...addedFolder]) it.remove?.();
+				await acode.require("openfolder")(home + "/app", { name: "app" });
+				await sleep(1500);
+				if (!$("#sidebar")?.offsetParent) acode.exec("toggle-sidebar");
+				const row = (find) => until(() => $$("li, #sidebar [data-url]").find((it) => it.offsetParent && find(it)), 10000);
+				(await row((it) => it.dataset.name === "node_modules")).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+				(await row((it) => /^delete$/i.test(it.innerText.trim()))).click();
+				await sleep(900);
+				$$(".prompt button").find((it) => /^ok$/i.test(it.innerText.trim())).click();
+				await sleep(2500);
+				return 1;`,
+			);
+			const shot = kite.shot("links-kept");
+			const left = await inLinux(
+				"cd /home/linked/app; ls; cat packages/ui/index.js; cd ../copies/app; readlink itself; readlink node_modules/ui; readlink python3; cat node_modules/ui/index.js; ./run.sh",
+			);
+			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
+			await openFolder(kite, "shop");
+			const wanted =
+				"itself packages python3 run.sh my own code . ../packages/ui /usr/bin/nothing-here my own code it runs";
+			if (left.trim().replace(/\s+/g, " ") !== wanted) throw new Error(left);
+			return { left: left.trim().split("\n"), shot };
+		},
+	},
 ];

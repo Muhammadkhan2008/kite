@@ -416,6 +416,7 @@ function createFs(url) {
 					url,
 					isDirectory: entry.isDirectory,
 					isFile: entry.isFile,
+					isLink: entry.isLink,
 				});
 			});
 

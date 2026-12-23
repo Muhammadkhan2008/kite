@@ -67,6 +67,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - New project: with a name that was taken, "Loading..." stayed for good and the Back key was dead. The next free name is now proposed.
 - A new file or folder with a name that is taken says so. A folder tapped twice opens once.
 - Deleting a folder in Termux or in the terminal's storage never follows a link out of it.
+- **Deleting a folder leaves what its links point to.** Deleting `node_modules` of a project with workspaces emptied the source folders of the packages it links to.
+- A copy has the same links and runnable programs as the original. A link back to its own folder was copied again and again, and a Python `venv` could not be copied at all.
 - A file is never copied over another one in a folder whose name has a space.
 - Folders such as `C# Projects` and `50% off` work everywhere: changes from outside show up there, and the terminal and the agent can use them.
 
@@ -163,6 +165,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A download goes on showing its progress after you leave the page and come back. The numbers stood still.
 - A model you name yourself is in the list while it downloads, with **Cancel**.
 - Downloaded models are listed also while Ollama is stopped. They looked as if they were gone.
+- When you delete the model you were using, another downloaded one takes over, or Kite asks you to choose.
 
 ### Your choices stay
 - **An editor theme you choose is kept when the app theme is System**, also after a restart. System is the default, so an installed theme was lost each time Kite started, and Settings refused to change it.

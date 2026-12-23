@@ -67,6 +67,11 @@ vi.mock("fileSystem", () => ({
 			async readFile() {
 				return entry.content;
 			},
+			async copyTo(target) {
+				const createdUrl = `${target}/${entry.name}`;
+				fileSystem.created.push({ type: "whole", url: createdUrl });
+				return createdUrl;
+			},
 			async createDirectory(name) {
 				const createdUrl = `${url}/${name}`;
 				fileSystem.created.push({ type: "directory", url: createdUrl });
@@ -120,18 +125,66 @@ describe("copyEntry", () => {
 	});
 
 	it("does not prepare or replace the target for an excluded source", async () => {
-		const onBeforeCopy = vi.fn();
 		const result = await copyEntry(
 			"/source/node_modules/package.json",
 			"/target",
 			{
 				excludePatterns: ["**/node_modules/**"],
-				onBeforeCopy,
 			},
 		);
 
 		expect(result).toEqual({ url: null, copied: 0, skipped: 1 });
-		expect(onBeforeCopy).not.toHaveBeenCalled();
 		expect(fileSystem.created).toEqual([]);
+	});
+
+	it("goes through a link to a folder once, it may lead back", async () => {
+		fileSystem.entries.set("sftp://pc/app", {
+			name: "app",
+			isDirectory: true,
+			children: ["sftp://pc/app/a.js", "sftp://pc/app/itself"],
+		});
+		fileSystem.entries.set("sftp://pc/app/a.js", { name: "a.js" });
+		fileSystem.entries.set("sftp://pc/app/itself", {
+			...fileSystem.entries.get("sftp://pc/app"),
+			name: "itself",
+			isLink: true,
+		});
+		await copyEntry("sftp://pc/app", "/target");
+		expect(fileSystem.created.map(({ url }) => url)).toEqual([
+			"/target/app",
+			"/target/app/a.js",
+			"/target/app/itself",
+			"/target/app/itself/a.js",
+		]);
+	});
+
+	it("lets Android copy files and links of the phone", async () => {
+		fileSystem.entries.set("file:///home/app", {
+			name: "app",
+			isDirectory: true,
+			children: [
+				"file:///home/app/run.sh",
+				"file:///home/app/shared",
+				"file:///home/app/node_modules",
+			],
+		});
+		fileSystem.entries.set("file:///home/app/run.sh", { name: "run.sh" });
+		fileSystem.entries.set("file:///home/app/shared", {
+			name: "shared",
+			isDirectory: true,
+			isLink: true,
+		});
+		fileSystem.entries.set("file:///home/app/node_modules", {
+			name: "node_modules",
+			isDirectory: true,
+		});
+		await copyEntry("file:///home/app", "file:///copies", {
+			excludePatterns: ["**/node_modules/**"],
+		});
+		expect(fileSystem.created).toEqual([
+			{ type: "directory", url: "file:///copies/app" },
+			{ type: "whole", url: "file:///copies/app/run.sh" },
+			{ type: "whole", url: "file:///copies/app/shared" },
+		]);
 	});
 });

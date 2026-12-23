@@ -173,7 +173,7 @@ public class LocalFilesystem extends Filesystem {
         File fp = new File(filesystemPathForURL(inputURL));
 
         // You can't delete a directory that is not empty
-        if (fp.isDirectory() && fp.list().length > 0) {
+        if (fp.isDirectory() && !FolderFiles.isLink(fp) && fp.list().length > 0) {
             throw new InvalidModificationException("You can't delete a directory that is not empty.");
         }
 
@@ -183,7 +183,7 @@ public class LocalFilesystem extends Filesystem {
     @Override
     public boolean exists(LocalFilesystemURL inputURL) {
         File fp = new File(filesystemPathForURL(inputURL));
-        return fp.exists();
+        return FolderFiles.isThere(fp);
     }
 
     @Override
@@ -193,22 +193,25 @@ public class LocalFilesystem extends Filesystem {
 
     @Override
     public boolean recursiveRemoveFileAtLocalURL(LocalFilesystemURL inputURL) throws FileExistsException {
-        File directory = new File(filesystemPathForURL(inputURL));
-        return removeDirRecursively(directory);
+        try {
+            FolderFiles.delete(new File(filesystemPathForURL(inputURL)));
+            return true;
+        } catch (IOException error) {
+            throw new FileExistsException(error.getMessage());
+        }
     }
 
-    protected boolean removeDirRecursively(File directory) throws FileExistsException {
-        if (directory.isDirectory()) {
-            for (File file : directory.listFiles()) {
-                removeDirRecursively(file);
-            }
+    /** Lists tell which entries are links, so nobody walks in circles. */
+    @Override
+    public JSONObject makeEntryForURL(LocalFilesystemURL inputURL) {
+        JSONObject entry = super.makeEntryForURL(inputURL);
+        try {
+            File file = new File(filesystemPathForURL(inputURL));
+            if (entry != null) entry.put("isLink", FolderFiles.isLink(file));
+        } catch (JSONException error) {
+            throw new RuntimeException(error);
         }
-
-        if (!directory.delete()) {
-            throw new FileExistsException("could not delete: " + directory.getName());
-        } else {
-            return true;
-        }
+        return entry;
     }
 
     @Override
@@ -237,7 +240,7 @@ public class LocalFilesystem extends Filesystem {
     public JSONObject getFileMetadataForLocalURL(LocalFilesystemURL inputURL) throws FileNotFoundException {
         File file = new File(filesystemPathForURL(inputURL));
 
-        if (!file.exists()) {
+        if (!FolderFiles.isThere(file)) {
             throw new FileNotFoundException("File at " + inputURL.uri + " does not exist.");
         }
 
@@ -265,6 +268,11 @@ public class LocalFilesystem extends Filesystem {
                 }
                 // Trying to rename the file failed.  Possibly because we moved across file system on the device.
             }
+        }
+
+        if (copyOnPhone(srcFs, srcURL, destFile)) {
+            if (move) srcFs.removeFileAtLocalURL(srcURL);
+            return;
         }
 
         ResourceApi.OpenForReadResult offr = resourceApi.openForRead(srcFs.toNativeUri(srcURL));
@@ -295,6 +303,11 @@ public class LocalFilesystem extends Filesystem {
             }
         }
 
+        if (copyOnPhone(srcFs, srcURL, dstDir)) {
+            if (move) srcFs.recursiveRemoveFileAtLocalURL(srcURL);
+            return;
+        }
+
         if (dstDir.exists()) {
             if (dstDir.list().length > 0) {
                 throw new InvalidModificationException("directory is not empty");
@@ -319,6 +332,17 @@ public class LocalFilesystem extends Filesystem {
         if (move) {
             srcFs.recursiveRemoveFileAtLocalURL(srcURL);
         }
+    }
+
+    /** @return false when the source is not a file of the phone */
+    private static boolean copyOnPhone(Filesystem srcFs, LocalFilesystemURL srcURL, File target) throws IOException, InvalidModificationException {
+        if (!(srcFs instanceof LocalFilesystem)) return false;
+        String[] there = target.isDirectory() ? target.list() : null;
+        if (there != null && there.length > 0) {
+            throw new InvalidModificationException("directory is not empty");
+        }
+        new FolderFiles().copy(new File(srcFs.filesystemPathForURL(srcURL)), target);
+        return true;
     }
 
     @Override
@@ -461,6 +485,6 @@ public class LocalFilesystem extends Filesystem {
     public boolean canRemoveFileAtLocalURL(LocalFilesystemURL inputURL) {
         String path = filesystemPathForURL(inputURL);
         File file = new File(path);
-        return file.exists();
+        return FolderFiles.isThere(file);
     }
 }

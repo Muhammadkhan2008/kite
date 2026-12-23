@@ -12,6 +12,7 @@ export interface EntryData {
 	fullPath?: string;
 	nativeURL?: string;
 	isDirectory?: boolean;
+	isLink?: boolean;
 	filesystemName?: string;
 	filesystem?: { name: string } | number;
 }
@@ -21,6 +22,8 @@ export interface FileFlags {
 }
 
 export class Entry {
+	/** A symbolic link, as in node_modules. iOS does not tell. */
+	isLink = false;
 	constructor(
 		public isFile = false,
 		public isDirectory = false,
@@ -314,9 +317,11 @@ export class FileSystem {
 }
 
 export function createEntry(data: EntryData, filesystem: FileSystem): Entry {
-	return data.isDirectory
+	const entry = data.isDirectory
 		? new DirectoryEntry(data.name, data.fullPath, filesystem, data.nativeURL)
 		: new FileEntry(data.name, data.fullPath, filesystem, data.nativeURL);
+	entry.isLink = !!data.isLink;
+	return entry;
 }
 export function fileExec<T>(
 	action: string,

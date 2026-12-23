@@ -11,13 +11,13 @@ import Url from "./Url";
  * @param {string} [options.name]
  * @param {object} [options.stat]
  * @param {string[]} [options.excludePatterns]
- * @param {(entry: {name: string, stat: object}) => Promise<boolean>} [options.onBeforeCopy]
+ * @param {boolean} [options.inLink] this folder was reached through a link
  * @returns {Promise<{url: string|null, copied: number, skipped: number}>}
  */
 export default async function copyEntry(
 	sourceUrl,
 	targetDirUrl,
-	{ name, stat: sourceStat, excludePatterns = [], onBeforeCopy } = {},
+	{ name, stat: sourceStat, excludePatterns = [], inLink = false } = {},
 ) {
 	if (isExcludedFileOperationPath(sourceUrl, excludePatterns)) {
 		return { url: null, copied: 0, skipped: 1 };
@@ -27,11 +27,13 @@ export default async function copyEntry(
 	const stat = sourceStat || (await sourceFs.stat());
 	const entryName = name || stat.name || Url.basename(sourceUrl);
 
-	if (
-		typeof onBeforeCopy === "function" &&
-		(await onBeforeCopy({ name: entryName, stat })) === false
-	) {
-		return { url: null, copied: 0, skipped: 0 };
+	if (isOnPhone(sourceUrl) && isOnPhone(targetDirUrl)) {
+		// Android keeps a link a link and a program a program.
+		const isWhole = stat.isLink || !stat.isDirectory;
+		if (isWhole && entryName === Url.basename(sourceUrl)) {
+			const url = await sourceFs.copyTo(targetDirUrl);
+			return { url, copied: 1, skipped: 0 };
+		}
 	}
 
 	if (!stat.isDirectory) {
@@ -39,6 +41,9 @@ export default async function copyEntry(
 		const url = await fsOperation(targetDirUrl).createFile(entryName, content);
 		return { url, copied: 1, skipped: 0 };
 	}
+
+	// A link inside of a link may lead back to where the copy began.
+	if (stat.isLink && inLink) return { url: null, copied: 0, skipped: 1 };
 
 	const url = await fsOperation(targetDirUrl).createDirectory(entryName);
 	const result = { url, copied: 1, skipped: 0 };
@@ -49,10 +54,15 @@ export default async function copyEntry(
 			name: entry.name || Url.basename(entry.url),
 			stat: entry,
 			excludePatterns,
+			inLink: inLink || !!stat.isLink,
 		});
 		result.copied += child.copied;
 		result.skipped += child.skipped;
 	}
 
 	return result;
+}
+
+function isOnPhone(url) {
+	return /^file:/.test(url);
 }
