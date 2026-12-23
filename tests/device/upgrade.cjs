@@ -42,8 +42,14 @@ async function main() {
 	await check("UP-1", "The previous release starts and gets work", async () => {
 		const use = async () => {
 			install(old);
-			await start();
-			if (isLocked) return { screen: (await waitFor(HOME)).slice(0, 200) };
+			const pid = await start();
+			if (isLocked) {
+				// uiautomator cannot always read this old release: "could not get
+				// idle state". The picture shows its page then.
+				stillRuns(pid);
+				if (!inFront().includes(`${APP}/`)) throw new Error(inFront());
+				return { inFront: true, screen: screen().slice(0, 200), shot: shot() };
+			}
 			return { ...(await oldWork.leave(device)), shot: shot() };
 		};
 		const left = await use().catch((error) => {
@@ -185,6 +191,10 @@ async function start() {
 	return pid;
 }
 
+function inFront() {
+	return sh("dumpsys activity activities | grep -m2 Resumed || true");
+}
+
 /** As it does after each of its updates. */
 function restartPlayServices() {
 	sh("am force-stop com.google.android.gms");
@@ -213,9 +223,8 @@ async function waitFor(text) {
 		if (all.includes(text)) return all;
 		await sleep(2000);
 	}
-	const front = sh("dumpsys activity activities | grep -m2 Resumed || true");
 	throw new Error(
-		`"${text}" is not on the screen: ${screen().slice(0, 300)}\nIn front: ${front}\nKite's process: ${sh(`pidof ${APP} || true`)}`,
+		`"${text}" is not on the screen: ${screen().slice(0, 300)}\nIn front: ${inFront()}\nKite's process: ${sh(`pidof ${APP} || true`)}`,
 	);
 }
 
