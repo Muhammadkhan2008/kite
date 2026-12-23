@@ -173,7 +173,7 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		const regexp = new RegExp(escapeRegExp(toTest), "i");
 		hints.forEach((hint) => {
 			const { value, text } = hint;
-			if (regexp.test(value) || regexp.test(text)) {
+			if (regexp.test(value) || regexp.test(text?.replace(/<[^>]*>/g, ""))) {
 				matched.push(hint);
 			}
 		});

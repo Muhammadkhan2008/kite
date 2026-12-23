@@ -116,32 +116,25 @@ const internalFs = {
 
 		return new Promise((resolve, reject) => {
 			reject = setMessage(reject, filename);
-			window.resolveLocalFileSystemURL(
-				filename,
-				(fileEntry) => {
-					(async () => {
-						const url = fileEntry.toInternalURL();
-						try {
-							const data = await ajax({
-								url: url,
-								responseType: "arraybuffer",
-							});
+			window.resolveLocalFileSystemURL(filename, read, reject);
 
-							resolve({ data });
-						} catch (error) {
-							fileEntry.file((file) => {
-								const fileReader = new FileReader();
-								fileReader.onerror = reject;
-								fileReader.readAsArrayBuffer(file);
-								fileReader.onloadend = () => {
-									resolve({ data: fileReader.result });
-								};
-							}, reject);
-						}
-					})();
-				},
-				reject,
-			);
+			async function read(fileEntry) {
+				if (fileEntry.isDirectory) {
+					reject({ code: 11 });
+					return;
+				}
+				try {
+					const url = fileEntry.toInternalURL();
+					resolve({ data: await ajax({ url, responseType: "arraybuffer" }) });
+				} catch {
+					fileEntry.file((file) => {
+						const reader = new FileReader();
+						reader.onload = () => resolve({ data: reader.result });
+						reader.onerror = () => reject(reader.error);
+						reader.readAsArrayBuffer(file);
+					}, reject);
+				}
+			}
 		});
 	},
 

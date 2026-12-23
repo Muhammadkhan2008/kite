@@ -49,6 +49,17 @@ describe("local file writes", () => {
 		expect(fixture.written).toEqual([]);
 	});
 
+	it("says that a folder cannot be read as a file, instead of waiting forever", async () => {
+		const fixture = setup(true);
+		fixture.resolve.mockImplementation((url, success) =>
+			success({ isDirectory: true, toInternalURL: () => url }),
+		);
+		await expect(fixture.fs.readFile(fixture.url)).rejects.toMatchObject({
+			code: 11,
+			message: "Type mismatch",
+		});
+	});
+
 	it("retains the type-mismatch error when the path is a directory", async () => {
 		const fixture = setup(true);
 		fixture.resolve.mockImplementation((url, success) =>
