@@ -114,6 +114,18 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_provider" />
         </provider>
+        <!-- Kite's text is in a WebView, which has its own emoji. This library
+             asks Google Play services for an emoji font at every start, and
+             Android ends every app that holds on to a service that restarts. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
         <provider
             android:name="com.foxdebug.acode.terminal.AlpineDocumentProvider"
             android:authorities="${applicationId}.documents"

@@ -87,31 +87,38 @@ module.exports = [
 		title: "Kite stays open when Google Play services restarts for an update",
 		async run(kite) {
 			const { js, sh, APP } = kite;
-			const pid = sh(`pidof ${APP}`);
-			// Android ends every app that holds on to a provider of an app that ends.
-			const held = holds(sh, "com.google.android.gms");
-			sh("am force-stop com.google.android.gms");
-			await kite.sleep(4000);
-			const now = sh(`pidof ${APP} || true`);
-			if (now === pid) return { held, stayedOpen: true };
-			sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
+			const app = `${APP}/com.foxdebug.acode.MainActivity`;
+			// Android ends every app that holds a provider of an app that ends.
+			sh(`am force-stop ${APP}`);
+			const held = sh(
+				`am start -n ${app} >/dev/null; for i in $(seq 40); do dumpsys activity providers | grep -E "ContentProviderRecord|-> .*${APP}" | grep -B1 -- "-> " | grep -A1 "google.android.gms"; sleep 0.2; done`,
+				{ timeout: 90000 },
+			);
 			await kite.connect();
 			await started(js);
-			throw new Error(`Android ended Kite: ${JSON.stringify(held)}`);
+			const pid = sh(`pidof ${APP}`);
+			sh("am force-stop com.google.android.gms");
+			await kite.sleep(4000);
+			const evidence = {
+				held: [...new Set(held.split("\n").map(plain).filter(Boolean))],
+				stayedOpen: sh(`pidof ${APP} || true`) === pid,
+			};
+			if (!evidence.stayedOpen) {
+				sh(`am start -W -n ${app}`);
+				await kite.connect();
+				await started(js);
+			}
+			if (evidence.held.length || !evidence.stayedOpen)
+				throw new Error(JSON.stringify(evidence));
+			return evidence;
 		},
 	},
 ];
 
-/** What Kite holds on to in this app: "s1" is one strong hold. */
-function holds(sh, owner) {
-	const lines = sh("dumpsys activity providers").split("\n");
-	const found = [];
-	let provider = "";
-	for (const line of lines) {
-		provider =
-			line.match(/ContentProviderRecord\{\S+ \S+ (\S+)\}/)?.[1] || provider;
-		if (provider.startsWith(owner) && /-> \d+:com\.kite/.test(line))
-			found.push(`${provider} ${line.trim()}`);
-	}
-	return [...new Set(found)];
+/** A line of dumpsys without what differs each time. */
+function plain(line) {
+	return line
+		.trim()
+		.replace(/\b[0-9a-f]{5,8} /g, "")
+		.replace(/ \+\S+$/, "");
 }

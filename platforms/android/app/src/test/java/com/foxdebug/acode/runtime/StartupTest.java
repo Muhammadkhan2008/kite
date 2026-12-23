@@ -54,6 +54,31 @@ public class StartupTest {
     }
   }
 
+  /**
+   * It asks Google Play services for a font at every start, and Android ends
+   * Kite when Play services restarts while Kite holds on to it.
+   */
+  @Test
+  public void doesNotLoadAnEmojiFont() throws Exception {
+    android.app.Application app = org.robolectric.RuntimeEnvironment.getApplication();
+    android.os.Bundle started = app
+      .getPackageManager()
+      .getProviderInfo(
+        new android.content.ComponentName(
+          app,
+          "androidx.startup.InitializationProvider"
+        ),
+        android.content.pm.PackageManager.GET_META_DATA
+      )
+      .metaData;
+    assertTrue(
+      started.containsKey("androidx.profileinstaller.ProfileInstallerInitializer")
+    );
+    assertFalse(
+      started.containsKey("androidx.emoji2.text.EmojiCompatInitializer")
+    );
+  }
+
   @Test
   public void exposesEveryTransportKeyOnce() {
     java.util.HashSet<String> keys = new java.util.HashSet<>();
