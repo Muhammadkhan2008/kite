@@ -11,6 +11,9 @@ import helpers from "utils/helpers";
  * @typedef {import('components/inputhints').HintModification} HintModification
  */
 
+/** Marks the entry of an open file that was never saved: it has no url. */
+const TAB = "tab:";
+
 /**@type {HintModification} */
 let hintsModification;
 
@@ -54,7 +57,7 @@ export default async function findFile() {
 			}
 
 			if (uri) seen.add(uri);
-			list.push(hintItem(name, location, uri));
+			list.push(hintItem(name, location, uri || TAB + file.id));
 		});
 
 		files().forEach((file) => {
@@ -86,6 +89,10 @@ export default async function findFile() {
 
 	function onselect(value) {
 		if (!value) return;
+		if (value.startsWith(TAB)) {
+			editorManager.switchFile(value.slice(TAB.length));
+			return;
+		}
 		openFile(value);
 	}
 }
@@ -120,13 +127,13 @@ function hintItem(name, path, url) {
 		({ name, path, url } = name);
 	}
 	const recent = recents.files.find((file) => file === url);
-	let subText = (path || url) ?? strings["new file"];
+	let subText = path || (url?.startsWith(TAB) ? strings["new file"] : url);
 	if (subText.length > 50) {
 		subText = `...${subText.slice(-50)}`;
 	}
 	return {
 		text: `<div style="display: flex; flex-direction: column;">
-        <strong ${recent ? `data-str='${strings["recently used"]}'` : ""} style="font-size: 1rem;">${escapeHtml(name)}</strong>
+        <strong ${recent ? `data-str="${escapeHtml(strings["recently used"])}"` : ""} style="font-size: 1rem;">${escapeHtml(name)}</strong>
         <span style="font-size: 0.8rem; opacity: 0.8;">${escapeHtml(subText)}</span>
       <div>`,
 		value: url,

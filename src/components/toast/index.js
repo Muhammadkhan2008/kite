@@ -13,6 +13,7 @@ const toastQueue = [];
  */
 export default function toast(message, duration = 0, bgColor, color) {
 	const $oldToast = tag.get("#toast");
+	let closing = false;
 	const isRepeat = [$oldToast, ...toastQueue].some(
 		($queued) => typeof message === "string" && $queued?.message === message,
 	);
@@ -39,6 +40,8 @@ export default function toast(message, duration = 0, bgColor, color) {
 		message: { value: message },
 		hide: {
 			value() {
+				if (closing) return;
+				closing = true;
 				animate(
 					this,
 					{ opacity: 0, transform: "translateY(15px) scale(0.95)" },

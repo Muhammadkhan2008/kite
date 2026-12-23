@@ -263,6 +263,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 ### Search, Markdown and extension pages
 - **The search bar finds and writes exactly what you type.** `C:\new` or `"\n"` was not found, and as a replacement it put a line break into your file. The number of the current match is right for matches that touch, and the arrow keys start with your last search instead of the oldest.
 - **Kite knows that the keyboard closed while the phone lies on its side**, and when turning the phone closed it. It took that for an open keyboard, so the editor and the menus did not react. The height comes from Android's public interface now, not from a hidden one that new versions may take away.
+- **Enter in the command palette and in Find file runs what you typed.** Pressed quickly, it ran the first entry of the older list, for example the command you used last. The palette also shows the last used command first.
+- **The tap that closes a menu does nothing else.** A slightly longer tap also pressed what lay below the menu, such as Run or a tab's close button.
+- Searching a list for `c++` or `(` works; it stopped with an error. Notifications show text with `<` and `&` as it is, two short messages no longer lie on top of each other, and the recent files keep ten entries.
 - **The Back key closes the message or list you see**, also when two are open on top of each other. It closed the one below, and then nothing happened.
 - File info counts lines and words right: blank lines count, the end of the file is not a word. It no longer leaves a copy of a server's file in Kite's cache.
 - Forms keep OK switched off while any of their fields is wrong, not only the last one you changed.

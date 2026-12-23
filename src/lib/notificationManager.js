@@ -149,8 +149,6 @@ class NotificationManager {
 		}
 
 		const safeIcon = this.#parseIcon(notification.icon);
-		const safeTitle = this.#sanitizeText(notification.title);
-		const safeMessage = this.#sanitizeText(notification.message);
 		const elementRef = Ref();
 
 		if (typeof notification.loading === "function" && notification.loading()) {
@@ -189,7 +187,7 @@ class NotificationManager {
 				<div className="notification-header">
 					<div className="notification-icon">{safeIcon}</div>
 					<div className="notification-title">
-						{safeTitle}
+						{String(notification.title ?? "")}
 						{type === "notification" && (
 							<small className="notification-time">
 								{this.#formatTime(notification.time)}
@@ -201,7 +199,10 @@ class NotificationManager {
 						onclick={onDismiss}
 					/>
 				</div>
-				<div className="notification-message">{safeMessage}</div>
+				<div
+					className="notification-message"
+					textContent={String(notification.message ?? "")}
+				/>
 				{Array.isArray(notification.actions) &&
 					notification.actions.length > 0 && (
 						<div className="notification-actions">
@@ -215,7 +216,7 @@ class NotificationManager {
 									}}
 								>
 									{action.icon && <span className={`icon ${action.icon}`} />}
-									<span>{this.#sanitizeText(action.text)}</span>
+									<span>{String(action.text ?? "")}</span>
 								</button>
 							))}
 						</div>
@@ -324,13 +325,6 @@ class NotificationManager {
 			return <img src={icon} alt="notification" width="16" height="16" />;
 		}
 		return <span className={`icon ${icon}`} />;
-	}
-
-	#sanitizeText(text) {
-		return DOMPurify.sanitize(String(text ?? ""), {
-			ALLOWED_TAGS: [],
-			ALLOWED_ATTR: [],
-		});
 	}
 
 	#sanitizeIcon(iconMarkup) {

@@ -14,23 +14,24 @@ export default async function commandPalette() {
 	});
 
 	function generateHints() {
-		const registeredCommands = getRegisteredCommands();
-		const hints = [];
+		const recent = recentCommands.commands;
+		const rank = ({ name }) => {
+			const index = recent.indexOf(name);
+			return index < 0 ? recent.length : index;
+		};
 
-		registeredCommands.forEach(({ name, description, key }) => {
-			const keyLabel = key ? key.split("|")[0] : "";
-			const item = (recentlyUsed) => ({
-				value: name,
-				text: `<span ${recentlyUsed ? `data-str='${strings["recently used"]}'` : ""}>${escapeHtml(description ?? name)}</span><small>${keyLabel}</small>`,
+		return [...getRegisteredCommands()]
+			.sort((a, b) => rank(a) - rank(b))
+			.map(({ name, description, key }) => {
+				const label = recent.includes(name)
+					? ` data-str="${escapeHtml(strings["recently used"])}"`
+					: "";
+				const keyLabel = key ? key.split("|")[0] : "";
+				return {
+					value: name,
+					text: `<span${label}>${escapeHtml(description ?? name)}</span><small>${escapeHtml(keyLabel)}</small>`,
+				};
 			});
-			if (recentCommands.commands.includes(name)) {
-				hints.unshift(item(true));
-				return;
-			}
-			hints.push(item(false));
-		});
-
-		return hints;
 	}
 
 	function onselect(value) {

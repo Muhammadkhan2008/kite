@@ -30,25 +30,16 @@ const recents = {
 	 * @param {string} file
 	 */
 	addFile(file) {
-		let files = this.files;
-		if (files.length >= this.MAX) files.pop();
-		files = files.filter((i) => i !== file);
-		files.unshift(file);
-		this.files = files;
+		const others = this.files.filter((i) => i !== file);
+		this.files = [file, ...others].slice(0, this.MAX);
 	},
 	addFolder(url, opts) {
 		if (url.slice(-1) === "/") {
 			url = url.slice(0, -1);
 		}
 
-		let folders = this.folders;
-		if (folders.length >= this.MAX) folders.pop();
-		folders = folders.filter((i) => i.url !== url);
-		folders.unshift({
-			url,
-			opts,
-		});
-		this.folders = folders;
+		const others = this.folders.filter((i) => i.url !== url);
+		this.folders = [{ url, opts }, ...others].slice(0, this.MAX);
 	},
 
 	removeFolder(url) {

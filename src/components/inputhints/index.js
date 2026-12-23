@@ -45,6 +45,11 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	let hintProvider = null;
 	let dynamicUpdateTimeout = 0;
 	let dynamicUpdateVersion = 0;
+	/** The text has changed since the list was made. */
+	let outdated = false;
+	let updateListNow = null;
+	let chooseWhenReady = false;
+	let typed = $input.value;
 
 	$input.addEventListener("focus", onfocus);
 
@@ -102,13 +107,25 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	function handleKeypress(e) {
 		if (e.key !== "Enter") return;
 
+		if (outdated) updateListNow?.();
+		if (loading || outdated) {
+			chooseWhenReady = true;
+			e.preventDefault();
+			e.stopPropagation();
+			return;
+		}
+		if (!chooseActive()) return;
 		e.preventDefault();
 		e.stopPropagation();
-		const activeHint = $ul.get(".active");
-		if (!activeHint) return;
-		const value = activeHint.getAttribute("value");
+	}
+
+	/** @returns {boolean} false when nothing in the list matches */
+	function chooseActive() {
+		const value = $ul.get(".active")?.getAttribute("value");
+		if (!value) return false;
 		if (onSelect) onSelect(value);
 		else $input.value = value;
+		return true;
 	}
 
 	/**
@@ -153,6 +170,10 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 */
 	function oninput() {
 		const { value: toTest } = this;
+		outdated = true;
+		// The event also comes when only the files behind the list changed.
+		if (toTest !== typed) chooseWhenReady = false;
+		typed = toTest;
 		if (options.dynamic && hintProvider) {
 			clearTimeout(dynamicUpdateTimeout);
 			const version = ++dynamicUpdateVersion;
@@ -172,8 +193,8 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		const matched = [];
 		const regexp = new RegExp(escapeRegExp(toTest), "i");
 		hints.forEach((hint) => {
-			const { value, text } = hint;
-			if (regexp.test(value) || regexp.test(text?.replace(/<[^>]*>/g, ""))) {
+			const { value = hint, text = "" } = hint;
+			if (regexp.test(value) || regexp.test(text.replace(/<[^>]*>/g, ""))) {
 				matched.push(hint);
 			}
 		});
@@ -208,6 +229,8 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	/** Takes the list away, also when its hints are still on their way. */
 	function close() {
 		opened = false;
+		outdated = false;
+		chooseWhenReady = false;
 		clearTimeout(updateUlTimeout);
 		clearTimeout(dynamicUpdateTimeout);
 		dynamicUpdateVersion += 1;
@@ -332,7 +355,9 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 */
 	function updateUlDebounce(hints) {
 		clearTimeout(updateUlTimeout);
-		updateUlTimeout = setTimeout(updateUlNow, 300, hints);
+		updateListNow = () => updateUlNow(hints);
+		updateUlTimeout = setTimeout(updateListNow, 300);
+		if (chooseWhenReady) updateListNow();
 	}
 
 	/**
@@ -341,7 +366,11 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 	 * @param {number} page
 	 */
 	function updateUlNow(hints, page = 0) {
-		// render only first 500 hints
+		if (!page) {
+			clearTimeout(updateUlTimeout);
+			updateListNow = null;
+			outdated = false;
+		}
 		currentHints = hints;
 		const offset = page * LIMIT;
 		const end = offset + LIMIT;
@@ -368,6 +397,10 @@ export default function inputhints($input, hints, onSelect, options = {}) {
 		app.append($ul);
 		$ul.scrollTop = scrollTop;
 		position(); // Update the position of the new list
+		if (chooseWhenReady) {
+			chooseWhenReady = false;
+			chooseActive();
+		}
 	}
 
 	return {

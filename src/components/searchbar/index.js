@@ -127,10 +127,9 @@ function searchBar(
 	 * @returns
 	 */
 	function filterList(val) {
-		return children.filter((child) => {
-			const text = child.textContent.toLowerCase();
-			return text.match(val, "i");
-		});
+		return children.filter((child) =>
+			child.textContent.toLowerCase().includes(val),
+		);
 	}
 
 	/**

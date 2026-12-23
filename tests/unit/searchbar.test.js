@@ -41,7 +41,27 @@ it("completes search cleanup once even when the caller's close callback throws",
 	expect(document.querySelector("#search-bar")).toBeNull();
 });
 
-function setup(onhide) {
+it("finds names with signs such as c++ and (", async () => {
+	vi.useFakeTimers();
+	const { list, children } = setup(vi.fn(), false);
+	children[0].textContent = "C++ (GCC)";
+	children[1].textContent = "Python";
+	const input = document.querySelector("#search-bar input");
+	for (const [typed, found] of [
+		["c++", 1],
+		["(gc", 1],
+		["[", 0],
+		["p.thon", 0],
+		["python", 1],
+	]) {
+		input.value = typed;
+		input.dispatchEvent(new Event("input"));
+		await vi.advanceTimersByTimeAsync(500);
+		expect([typed, list.children.length]).toEqual([typed, found]);
+	}
+});
+
+function setup(onhide, withSearch = true) {
 	const list = document.createElement("div");
 	const children = [
 		document.createElement("div"),
@@ -68,7 +88,7 @@ function setup(onhide) {
 			hide = callback;
 		},
 		onhide,
-		search,
+		withSearch ? search : undefined,
 		false,
 	);
 	return { hide, list, children, search, remove };

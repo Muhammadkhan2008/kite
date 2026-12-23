@@ -34,3 +34,22 @@ it("skips a text toast that is already showing or queued", async () => {
 		),
 	);
 });
+
+it("shows the next one only once when a toast is closed twice", async () => {
+	const { default: toast } = loadSourceModule(
+		"src/components/toast/index.js",
+		{ "./style.scss": {}, motion: { animate: () => Promise.resolve() } },
+		{ tag, app: document.body, document },
+	);
+	toast("one");
+	toast("two");
+	toast("three");
+	// By hand, and then by its own timer.
+	const $one = document.querySelector("#toast");
+	$one.hide();
+	$one.hide();
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	expect(
+		[...document.querySelectorAll("#toast")].map(($) => $.textContent.trim()),
+	).toEqual(["two"]);
+});

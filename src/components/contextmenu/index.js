@@ -63,10 +63,12 @@ export default function Contextmenu(content, options) {
 			transformOrigin: options.transformOrigin,
 		},
 	});
+	let removal;
 	const $mask = tag("span", {
 		className: "mask",
-		ontouchstart: hide,
-		onmousedown: hide,
+		// Not at the touch's start: the mask would be gone when the finger lifts,
+		// and what is below it would get the click.
+		onclick: hide,
 	});
 
 	if (Array.isArray(options.items)) {
@@ -78,6 +80,8 @@ export default function Contextmenu(content, options) {
 	if (!options.innerHTML) addTabindex();
 
 	function show() {
+		clearTimeout(removal);
+		removal = null;
 		actionStack.push({
 			id: "main-menu",
 			action: hide,
@@ -107,18 +111,20 @@ export default function Contextmenu(content, options) {
 	}
 
 	function hide() {
+		if (removal || !$el.isConnected) return;
 		actionStack.remove("main-menu");
 		$el.onhide();
 		$el.classList.add("hide");
-		setTimeout(() => {
+		removal = setTimeout(() => {
+			removal = null;
 			$mask.remove();
 			$el.remove();
 		}, 100);
 	}
 
 	function toggle() {
-		if ($el.parentElement) return hide();
-		show();
+		if ($el.isConnected && !removal) hide();
+		else show();
 	}
 
 	/**
