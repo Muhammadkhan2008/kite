@@ -44,8 +44,11 @@ module.exports = [
 			"A new window for a new theme of the phone keeps what was just typed",
 		seconds: 150,
 		async run(kite) {
-			const { js, sh, uri } = kite;
+			const { js, sh, dir, uri } = kite;
 			await closeAll(js);
+			sh(
+				`mkdir -p ${dir}/blog && { [ -f ${dir}/blog/index.html ] || echo "<h1>Blog</h1>" > ${dir}/blog/index.html; }`,
+			);
 			const overlay = sh("cmd overlay list android").match(
 				/\[ \] (\S*navbar\S*)/,
 			)?.[1];
@@ -113,7 +116,49 @@ module.exports = [
 			return evidence;
 		},
 	},
+	{
+		id: "LIFE-9",
+		title: "Kite loads again every time, also while the phone is busy",
+		seconds: 420,
+		async run(kite) {
+			const { js, sh, dir, uri } = kite;
+			sh(`dd if=/dev/zero of=${dir}/heavy.bin bs=1048576 count=6 2>/dev/null`);
+			const stuck = [];
+			const seconds = [];
+			for (let n = 0; n < 10; n++) {
+				const began = Date.now();
+				// Long answers keep Android's main thread busy while the next page
+				// makes its first calls. Android then tells of its start too late.
+				await js(
+					`window.lastPage = true;
+					const file = acode.require("fs")(data.uri + "/heavy.bin");
+					for (let i = 0; i < 24; i++) file.readFile().catch(() => {});
+					setTimeout(() => location.reload(), data.wait);
+					return 1;`,
+					{ uri, wait: 100 + n * 150 },
+				);
+				await kite.sleep(1500);
+				const waits = await loadedAgain(kite);
+				if (waits) stuck.push({ n, waits });
+				seconds.push(Math.round((Date.now() - began) / 1000));
+			}
+			sh(`rm -f ${dir}/heavy.bin`);
+			await started(js);
+			if (stuck.length) throw new Error(JSON.stringify({ stuck, seconds }));
+			return { reloads: seconds.length, seconds };
+		},
+	},
 ];
+
+/** Waits for the page after a reload: null, or what it still waits for. */
+async function loadedAgain({ js, sleep }) {
+	const isThere = `!window.lastPage && !!window.acode && !!$("#root header") && !document.body.matches(".loading, .splash")`;
+	for (let i = 0; i < 40; i++) {
+		if (await js(isThere).catch(() => false)) return null;
+		await sleep(700);
+	}
+	return js("Bridge.pendingCalls().map((it) => it.name)");
+}
 
 /** A line of dumpsys without what differs each time. */
 function plain(line) {

@@ -42,7 +42,6 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         icon: Bitmap?
     ) {
         (view as AppWebView).resetChrome()
-        bridge.reset()
         super.onPageStarted(view, url, icon)
     }
 
@@ -105,20 +104,20 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         }
     }
 
-    /** The app's document, with the secret its native calls need. */
+    /** The app's document, with the key its native calls need. */
     private fun appPage(): WebResourceResponse {
         val html = activity.getAssets().open("bundle/index.html")
             .use { stream -> stream.readBytes().toString(Charsets.UTF_8) }
         return WebResourceResponse(
-            "text/html", "UTF-8", withSecret(html, bridge.secret).byteInputStream()
+            "text/html", "UTF-8", withKey(html, bridge.keyForNextPage()).byteInputStream()
         )
     }
 
     companion object {
         /** src/platforms/android/index.ts takes it out again. */
         @JvmStatic
-        fun withSecret(html: String, secret: String): String =
-            html.replaceFirst("<head>", "<head><meta name=\"kite-bridge\" content=\"$secret\">")
+        fun withKey(html: String, key: String): String =
+            html.replaceFirst("<head>", "<head><meta name=\"kite-bridge\" content=\"$key\">")
 
         private fun missing(): WebResourceResponse {
             return WebResourceResponse(

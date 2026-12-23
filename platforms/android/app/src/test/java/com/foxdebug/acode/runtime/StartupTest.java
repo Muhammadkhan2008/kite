@@ -161,7 +161,7 @@ public class StartupTest {
         .getContentView()
         .getChildAt(0);
       Callback old = new Callback(42, view);
-      view.getBridge().reset();
+      view.getBridge().reset(1);
       String before = Shadows.shadowOf(view).getLastEvaluatedJavascript();
       old.success("stale");
       Shadows.shadowOf(Looper.getMainLooper()).idle();

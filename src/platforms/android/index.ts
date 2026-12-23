@@ -6,7 +6,7 @@ import {
 
 export interface AndroidHost {
 	exec(
-		secret: string,
+		key: string,
 		service: string,
 		action: string,
 		args: string,
@@ -16,19 +16,25 @@ export interface AndroidHost {
 }
 
 export default function setup(): NativeTransport {
-	const secret = takeSecret();
+	const key = takeKey();
+	const page = Number.parseInt(key, 10);
 	const transport = createTransport((...args) =>
-		window.Android.exec(secret, ...args),
+		window.Android.exec(key, ...args),
 	);
-	window.Android.callback = transport.receive;
+	window.Android.callback = (reply) => {
+		// Meant for the page before a reload, which counted its calls the same way.
+		if (reply.generation !== undefined && reply.generation < page) return;
+		transport.receive(reply);
+	};
 	return transport;
 }
 
 /**
- * AcodeWebViewClient.kt puts the secret of the native bridge into the app's own
- * document. It is taken out so it does not stay readable in the page.
+ * AcodeWebViewClient.kt puts the key of the native bridge into the app's own
+ * document: the number of this page and a secret. It is taken out so it does
+ * not stay readable in the page.
  */
-function takeSecret() {
+function takeKey() {
 	const $meta = document.querySelector<HTMLMetaElement>(
 		'meta[name="kite-bridge"]',
 	);

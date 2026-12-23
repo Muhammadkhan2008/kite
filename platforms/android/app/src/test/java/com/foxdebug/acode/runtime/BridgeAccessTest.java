@@ -54,19 +54,23 @@ public class BridgeAccessTest {
     public void refusesCallsWithoutTheAppsSecret() {
         assertFalse(bridge.exec(null, "System", "getAndroidVersion", "[]", 1));
         assertFalse(bridge.exec("", "System", "getAndroidVersion", "[]", 1));
-        assertFalse(bridge.exec(bridge.getSecret().replace(bridge.getSecret().charAt(0), 'x'),
-            "System", "getAndroidVersion", "[]", 1));
-        assertTrue(bridge.exec(bridge.getSecret(), "System", "getAndroidVersion", "[]", 1));
+        String key = bridge.keyForNextPage();
+        String secret = key.substring(key.indexOf('-') + 1);
+        for (String wrong : new String[] {
+            "1-" + secret.replace(secret.charAt(0), 'x'), "1-" + secret.substring(1), "1-", "1", "x-" + secret, secret,
+        }) assertFalse(wrong, bridge.exec(wrong, "System", "getAndroidVersion", "[]", 1));
+        assertTrue(bridge.exec(key, "System", "getAndroidVersion", "[]", 1));
     }
 
     @Test
     public void tellsTheSecretToTheAppsOwnDocumentOnly() throws Exception {
-        assertTrue(bridge.getSecret().matches("[0-9a-f]{48}"));
+        String key = bridge.keyForNextPage();
+        assertTrue(key.matches("[0-9]+-[0-9a-f]{48}"));
         // Tests run in platforms/android/app.
         Path page = Paths.get("../../../src/index.html");
         String html = new String(Files.readAllBytes(page), StandardCharsets.UTF_8);
-        String served = AcodeWebViewClient.withSecret(html, bridge.getSecret());
-        int meta = served.indexOf("<meta name=\"kite-bridge\" content=\"" + bridge.getSecret() + "\">");
+        String served = AcodeWebViewClient.withKey(html, key);
+        int meta = served.indexOf("<meta name=\"kite-bridge\" content=\"" + key + "\">");
         assertTrue(meta > 0 && meta < served.indexOf("<script"));
     }
 

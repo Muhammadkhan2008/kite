@@ -80,6 +80,24 @@ describe("Kite bridge", () => {
 		);
 	});
 
+	test("leaves out answers for the page before a reload", async () => {
+		const { window } = await createBridge(
+			"paid",
+			false,
+			"android",
+			false,
+			"3-app",
+		);
+		const answers = [];
+		window.Bridge.exec((it) => answers.push(it), null, "System", "test", []);
+		const id = window.Bridge.pendingCalls().length;
+		const reply = { id, status: 1 };
+		window.Android.callback({ ...reply, generation: 2, data: "old" });
+		expect(answers).toEqual([]);
+		window.Android.callback({ ...reply, generation: 3, data: "mine" });
+		expect(answers).toEqual(["mine"]);
+	});
+
 	test.each([
 		"android",
 		"ios",
@@ -1083,6 +1101,7 @@ async function createBridge(
 	fdroid = false,
 	platform = "android",
 	missingFromEntries = false,
+	key = "app",
 ) {
 	const window = new Window({ url: "https://localhost/index.html" });
 	// Chromium exposes these FileSystem constants as read-only Window properties.
@@ -1096,12 +1115,12 @@ async function createBridge(
 		"deviceready",
 		() => window.earlyReadyCount++,
 	);
-	window.document.head.innerHTML = '<meta name="kite-bridge" content="app">';
+	window.document.head.innerHTML = `<meta name="kite-bridge" content="${key}">`;
 	if (platform === "android")
 		window.Android = {
 			exec(secret, service, action, args, id) {
 				// Like Bridge.kt: only the app's own page knows the secret.
-				if (secret !== "app") return false;
+				if (secret !== key) return false;
 				pending.push({ service, action, args, id });
 				return true;
 			},

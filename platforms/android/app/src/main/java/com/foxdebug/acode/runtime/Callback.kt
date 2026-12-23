@@ -4,9 +4,11 @@ import android.util.Log
 import com.foxdebug.acode.runtime.webview.AppWebView
 import org.json.JSONException
 
-open class Callback(private val id: Long, private val webView: AppWebView) {
+open class Callback @JvmOverloads constructor(
+    private val id: Long,
+    private val webView: AppWebView,
     private val generation: Long = webView.bridge!!.generation
-
+) {
     @get:Synchronized
     var isFinished: Boolean = false
         private set
@@ -37,7 +39,7 @@ open class Callback(private val id: Long, private val webView: AppWebView) {
             val json = payload.toJSON(id, generation).toString()
             val bridge = webView.bridge!!
             bridge.postToMain {
-                if (generation == bridge.generation) {
+                if (generation >= bridge.generation) {
                     webView.evaluateJavascript(
                         "window.Android.callback($json);",
                         null

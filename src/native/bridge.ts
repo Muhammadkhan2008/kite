@@ -11,6 +11,8 @@ export type NativeExec = (
 ) => void;
 export interface NativeReply {
 	id: number;
+	/** The page this is for. Android counts them; a reload makes the next one. */
+	generation?: number;
 	keep?: boolean;
 	status: number;
 	data?: unknown;
