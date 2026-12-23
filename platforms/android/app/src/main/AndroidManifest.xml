@@ -115,8 +115,8 @@
                 android:resource="@xml/file_provider" />
         </provider>
         <!-- Kite's text is in a WebView, which has its own emoji. This library
-             asks Google Play services for an emoji font at every start, and
-             Android ends every app that holds on to a service that restarts. -->
+             would load another emoji font from Google Play services at every
+             start. See BorrowedFonts.kt for why Kite stays away from them. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

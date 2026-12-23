@@ -42,6 +42,7 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         icon: Bitmap?
     ) {
         (view as AppWebView).resetChrome()
+        BorrowedFonts.giveBack(view)
         super.onPageStarted(view, url, icon)
     }
 

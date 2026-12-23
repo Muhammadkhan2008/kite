@@ -54,10 +54,7 @@ public class StartupTest {
     }
   }
 
-  /**
-   * It asks Google Play services for a font at every start, and Android ends
-   * Kite when Play services restarts while Kite holds on to it.
-   */
+  /** Nothing in Kite needs it, and it comes from Google Play services. */
   @Test
   public void doesNotLoadAnEmojiFont() throws Exception {
     android.app.Application app = org.robolectric.RuntimeEnvironment.getApplication();

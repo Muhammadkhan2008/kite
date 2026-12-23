@@ -91,19 +91,23 @@ module.exports = [
 		async run(kite) {
 			const { js, sh, APP } = kite;
 			const app = `${APP}/com.foxdebug.acode.MainActivity`;
-			// Android ends every app that holds a provider of an app that ends.
+			// WebView opens fonts of Play services at the start, and Android ends
+			// every app that still holds a provider of an app that ends.
 			sh(`am force-stop ${APP}`);
-			const held = sh(
-				`am start -n ${app} >/dev/null; for i in $(seq 40); do dumpsys activity providers | grep -E "ContentProviderRecord|-> .*${APP}" | grep -B1 -- "-> " | grep -A1 "google.android.gms"; sleep 0.2; done`,
-				{ timeout: 90000 },
-			);
+			sh(`am start -n ${app}`);
 			await kite.connect();
 			await started(js);
+			await kite.sleep(14000);
+			const held = sh(
+				`dumpsys activity providers | grep -E "ContentProviderRecord|-> .*${APP}" | grep -B1 -- "-> " | grep -A1 "google.android.gms" || true`,
+			);
 			const pid = sh(`pidof ${APP}`);
 			sh("am force-stop com.google.android.gms");
 			await kite.sleep(4000);
 			const evidence = {
-				held: [...new Set(held.split("\n").map(plain).filter(Boolean))],
+				// "s0/4": no strong hold now, four since the start.
+				held: held.match(/\bs[1-9]\d*\/\d+/g) || [],
+				before: held.match(/\bs0\/\d+/g) || [],
 				stayedOpen: sh(`pidof ${APP} || true`) === pid,
 			};
 			if (!evidence.stayedOpen) {
@@ -158,12 +162,4 @@ async function loadedAgain({ js, sleep }) {
 		await sleep(700);
 	}
 	return js("Bridge.pendingCalls().map((it) => it.name)");
-}
-
-/** A line of dumpsys without what differs each time. */
-function plain(line) {
-	return line
-		.trim()
-		.replace(/\b[0-9a-f]{5,8} /g, "")
-		.replace(/ \+\S+$/, "");
 }
