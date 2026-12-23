@@ -40,14 +40,20 @@ async function main() {
 	adb(["logcat", "-c"]);
 
 	await check("UP-1", "The previous release starts and gets work", async () => {
-		install(old);
-		await start();
-		if (isLocked) {
-			const screen = await waitFor(HOME);
-			return { version: version(), screen: screen.slice(0, 200) };
-		}
-		const left = await oldWork.leave(device);
-		return { version: version(), ...left, shot: shot() };
+		const use = async () => {
+			install(old);
+			await start();
+			if (isLocked) return { screen: (await waitFor(HOME)).slice(0, 200) };
+			return { ...(await oldWork.leave(device)), shot: shot() };
+		};
+		const left = await use().catch((error) => {
+			// Google Play services restarts on a new emulator, and up to 1.7.0 that
+			// could end Kite too (LIFE-8). The new release gets no second try.
+			if (sh(`pidof ${APP} || true`)) throw error;
+			uninstall();
+			return use();
+		});
+		return { version: version(), ...left };
 	});
 	await check("UP-2", "The new release installs over it", async () => {
 		const before = version();
@@ -63,9 +69,10 @@ async function main() {
 		"UP-3",
 		"Project, unsaved text, settings and API key are still there",
 		async () => {
-			await start();
+			const pid = await start();
 			if (isLocked) return { skipped: inside, screen: await waitFor(HOME) };
 			const found = await oldWork.find(device, provider);
+			stillRuns(pid);
 			return { ...found, shot: shot() };
 		},
 	);
@@ -73,8 +80,11 @@ async function main() {
 		device.disconnect();
 		uninstall();
 		install(next);
-		await start();
+		const pid = await start();
 		const screen = await waitFor(HOME);
+		restartPlayServices();
+		await sleep(5000);
+		stillRuns(pid);
 		if (/undefined|NaN|\[object/.test(screen)) throw new Error(screen);
 		return { version: version(), screen: screen.slice(0, 300), shot: shot() };
 	});
@@ -170,7 +180,22 @@ function install(apk) {
 
 async function start() {
 	sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
+	const pid = sh(`pidof ${APP} || true`);
 	await sleep(15000);
+	return pid;
+}
+
+/** As it does after each of its updates. */
+function restartPlayServices() {
+	sh("am force-stop com.google.android.gms");
+}
+
+function stillRuns(pid) {
+	const now = sh(`pidof ${APP} || true`);
+	if (!pid || now !== pid)
+		throw new Error(
+			`Kite ended: process ${pid || "none"}, now ${now || "none"}`,
+		);
 }
 
 function version() {
