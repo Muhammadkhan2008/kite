@@ -1,0 +1,94 @@
+{
+ "facts": {
+  "android": "14"
+ },
+ "results": [
+  {
+   "name": "probe-gc",
+   "held": [
+    "1.8s s1/2 u1/7 +95ms",
+    "2.0s s1/2 u1/8 +234ms",
+    "2.1s s1/2 u0/8 +319ms",
+    "2.2s s1/2 u0/8 +442ms",
+    "2.5s s1/2 u0/8 +754ms",
+    "2.6s s1/2 u0/8 +847ms",
+    "2.7s s1/2 u0/8 +942ms",
+    "2.8s s1/2 u0/8 +1s82ms",
+    "2.9s s1/2 u0/8 +1s217ms",
+    "3.1s s1/2 u0/8 +1s346ms",
+    "3.2s s1/2 u0/8 +1s472ms",
+    "3.3s s1/2 u0/8 +1s602ms",
+    "3.5s s1/2 u0/8 +1s742ms",
+    "3.6s s1/2 u0/8 +1s859ms",
+    "3.8s s1/2 u0/8 +2s106ms",
+    "4.0s s1/2 u0/8 +2s282ms",
+    "4.2s s1/2 u0/8 +2s477ms",
+    "4.4s s1/2 u0/8 +2s800ms",
+    "4.7s s1/2 u0/8 +2s943ms",
+    "4.8s s1/2 u0/8 +3s83ms",
+    "4.9s s1/2 u0/8 +3s221ms",
+    "5.1s s1/2 u0/8 +3s384ms",
+    "5.2s s1/2 u0/8 +3s528ms",
+    "5.4s s0/2 u1/9 +3s689ms",
+    "5.6s s0/2 u1/9 +3s901ms",
+    "5.8s s0/2 u1/9 +4s158ms",
+    "6.2s s0/2 u1/9 +4s481ms",
+    "6.3s s0/2 u1/9 +4s621ms",
+    "6.5s s0/2 u1/9 +4s782ms",
+    "6.6s s0/2 u1/9 +4s917ms",
+    "6.8s s0/2 u1/9 +5s81ms",
+    "6.9s s0/2 u1/9 +5s193ms",
+    "7.1s s0/2 u1/9 +5s382ms",
+    "7.3s s0/2 u1/9 +5s531ms",
+    "7.5s s0/2 u1/9 +5s755ms",
+    "7.6s s0/2 u1/9 +5s891ms",
+    "7.8s s0/2 u1/9 +6s91ms",
+    "8.0s s0/2 u1/9 +6s329ms",
+    "8.1s s0/2 u1/9 +6s429ms",
+    "8.3s s0/2 u1/9 +6s527ms",
+    "8.4s s0/2 u1/9 +6s627ms",
+    "8.5s s0/2 u1/9 +6s744ms",
+    "8.6s s0/2 u1/9 +6s874ms",
+    "8.7s s0/2 u1/9 +6s985ms",
+    "8.8s s0/2 u1/9 +7s111ms",
+    "9.0s s0/2 u1/9 +7s236ms",
+    "9.0s s0/2 u1/9 +7s302ms",
+    "9.1s s0/2 u1/9 +7s434ms",
+    "9.3s s0/2 u1/9 +7s572ms",
+    "9.4s s0/2 u1/9 +7s707ms",
+    "9.6s s0/2 u1/9 +7s875ms",
+    "9.7s s0/2 u1/9 +7s993ms",
+    "9.8s s0/2 u1/9 +8s142ms",
+    "10.0s s0/2 u1/9 +8s281ms",
+    "10.3s s0/2 u1/9 +8s614ms",
+    "10.4s s0/2 u1/9 +8s696ms",
+    "10.5s s0/2 u1/9 +8s755ms",
+    "10.6s s0/2 u1/9 +8s819ms",
+    "10.6s s0/2 u1/9 +8s887ms",
+    "10.7s s0/2 u1/9 +8s957ms"
+   ],
+   "alive": {
+    "6": [
+     true
+    ],
+    "8": [
+     true
+    ],
+    "12": [
+     true,
+     true
+    ],
+    "16": [
+     true
+    ],
+    "20": [
+     true
+    ],
+    "35": [
+     true
+    ]
+   },
+   "table": "/data/data/com.kite.editor/cache/WebView:\ntotal 76\ndrwx--S--- 6 u0_a192 u0_a192_cache  4096 2026-12-23 18:09 .\ndrwxrws--x 3 u0_a192 u0_a192_cache  4096 2026-12-23 18:12 ..\ndrwx--S--- 2 u0_a192 u0_a192_cache  4096 2026-12-23 18:09 Crash Reports\ndrwx--S--- 6 u0_a192 u0_a192_cache  4096 2026-12-23 18:09 Crashpad\ndrwx--S--- 3 u0_a192 u0_a192_cache  4096 2026-12-23 18:09 Default\ndrwx--S--- 2 u0_a192 u0_a192_cache  4096 2026-12-23 18:09 SafeBrowsing\n-rw------- 1 u0_a192 u0_a192_cache 23912 2026-12-23 18:09 font_unique_name_table.pb\n\n/data/data/com.kite.editor/files:\ntotal 40\ndrwxrwx--x 4 u0_a192 u0_a192 4096 2026-12-23 18:09 .\ndrwx------ 9 u0_a192 u0_a192 4096 2026-12-23 18:09 ..\ndrwx------ 2 u0_a192 u0_a192 4096 2026-12-23 18:09 Documents\n-rw------- 1 u0_a192 u0_a192   24 2026-12-23 18:09 profileInstalled\ndrwx------ 2 u0_a192 u0_a192 4096 2026-12-23 18:09 public"
+  }
+ ]
+}

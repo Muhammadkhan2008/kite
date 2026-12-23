@@ -1,0 +1,915 @@
+12-23 18:08:29.364 I/init    (    0): Encryption policy of /data/fonts set to 90341f99d2130cd72109ba622702c736 v2 modes 1/4 flags 0x2
+12-23 18:08:33.277 I/Typeface(  337): Preloading /system/fonts/Roboto-Regular.ttf
+12-23 18:08:33.277 I/Typeface(  337): Preloading /system/fonts/RobotoStatic-Regular.ttf
+12-23 18:08:47.116 D/SystemServerTiming(  520): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:47.116 V/SystemServerTiming(  520): OnBootPhase_480_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:47.164 D/SystemServerTiming(  520): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:47.164 V/SystemServerTiming(  520): OnBootPhase_500_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:47.302 D/SystemServerTiming(  520): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:47.302 V/SystemServerTiming(  520): OnBootPhase_520_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:47.357 D/SystemServerTiming(  520): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:47.357 V/SystemServerTiming(  520): OnBootPhase_550_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:47.877 D/SystemServerTiming(  520): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:47.877 V/SystemServerTiming(  520): OnBootPhase_600_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:48.109 D/SystemServerTimingAsync(  520): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:48.109 V/SystemServerTimingAsync(  520): ssm.onStartUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:51.243 D/ActivityManagerTiming(  520): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:51.243 V/ActivityManagerTiming(  520): OnBootPhase_1000_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:51.788 D/SystemServerTimingAsync(  520): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:51.788 V/SystemServerTimingAsync(  520): ssm.onUnlockingUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:08:56.207 D/SystemServerTimingAsync(  520): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:08:56.207 V/SystemServerTimingAsync(  520): ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:01.321 D/SystemServerTimingAsync(  520): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-23 18:09:01.321 V/SystemServerTimingAsync(  520): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-23 18:09:03.377 I/SnapshotHandler( 1402): Unable to retrieve flag snapshot for com.google.android.gms.fonts, using defaults.
+12-23 18:09:03.709 I/FontLog ( 1402): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:03.709 I/FontLog ( 1402): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:03.861 I/FontLog ( 1402): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:04.560 I/FontLog ( 1402): Received query Google Sans:700, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:05.223 I/FontLog ( 1402): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:05.226 I/FontLog ( 1402): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:05.803 W/FontsContract( 1794): Platform version of downloadable fonts is deprecated. Please use androidx version instead.
+12-23 18:09:05.810 I/FontLog ( 1402): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:06.304 W/FontsContract( 1794): Remote font fetch timed out: com.google.android.gms.fonts/Google Sans:500
+12-23 18:09:06.311 W/FontsContract( 1794): Platform version of downloadable fonts is deprecated. Please use androidx version instead.
+12-23 18:09:06.381 I/FontLog ( 1402): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:07.872 I/FontLog ( 1402): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:08.164 I/FontLog ( 1402): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:09.735 W/bwft    ( 1402): Succeeded but not registered: com.google.android.gms.fonts [CONTEXT service_id=51 ]
+12-23 18:09:13.739 D/StrictMode( 1822): 	at com.google.android.gms.fonts.service.FontsChimeraProvider.onCreate(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 18:09:13.739 D/StrictMode( 1822): 	at com.google.android.gms.fonts.service.FontsChimeraProvider.onCreate(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 18:09:13.739 D/StrictMode( 1822): 	at com.google.android.gms.fonts.service.FontsChimeraProvider.onCreate(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 18:09:13.743 I/FontLog ( 1402): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:17.546 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:167)
+12-23 18:09:17.546 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 18:09:17.547 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-23 18:09:17.547 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 18:09:17.547 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-23 18:09:17.547 D/StrictMode( 1822): 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-23 18:09:17.610 I/FontLog ( 1402): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:17.670 I/FontLog ( 1402): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:20.072 I/FontLog ( 1402): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:32.025 I/FontLog ( 1402): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:32.072 I/FontLog ( 1402): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:32.083 I/FontLog ( 1402): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:32.174 I/FontLog ( 1402): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:43.905 I/FontLog ( 1402): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:43.928 I/FontLog ( 1402): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:43.974 I/FontLog ( 1402): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:44.010 I/FontLog ( 1402): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:09:49.465 I/SP      ( 1517): Requesting download of URL https://www.gstatic.com/android/keyboard/dynamic_art/20220108002302/fonts.zip to 305f81355a729e382ea9f374dd286d9f.zip.fetched (constraints: m:b:u:l)
+12-23 18:10:08.425 I/FontLog ( 6096): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:08.575 I/FontLog ( 6096): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:08.594 I/FontLog ( 6096): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:08.778 I/FontLog ( 6096): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.620 I/FontLog ( 6728): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.621 I/FontLog ( 6728): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.971 I/FontLog ( 6728): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.976 I/FontLog ( 6728): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.981 I/FontLog ( 6728): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:23.986 I/FontLog ( 6728): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:41.174 I/FontLog ( 7462): Received query Google Sans Text, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:41.574 I/FontLog ( 7462): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:41.606 I/FontLog ( 7462): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:42.740 I/FontLog ( 7462): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:42.784 I/FontLog ( 7462): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:45.909 I/FontLog ( 7462): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:10:48.171 W/PhenotypeConfigurationU( 7462): Update for unknown DeviceConfig package com.google.android.gms.fonts [CONTEXT service_id=204 ]
+12-23 18:10:48.171 W/PhenotypeConfigurationU( 7462): bwix: No package exists for config package: com.google.android.gms.fonts
+12-23 18:11:02.973 I/FontLog ( 8163): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.063 I/FontLog ( 8163): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.071 I/FontLog ( 8163): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:03.161 I/FontLog ( 8163): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.062 I/FontLog ( 8935): Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.405 I/FontLog ( 8935): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.458 I/FontLog ( 8935): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.462 I/FontLog ( 8935): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:24.465 I/FontLog ( 8935): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:34.231 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f600/lottie.json
+12-23 18:11:34.231 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f600/lottie.json)
+12-23 18:11:34.238 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f603/lottie.json
+12-23 18:11:34.238 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f603/lottie.json)
+12-23 18:11:34.289 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f604/lottie.json
+12-23 18:11:34.289 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f604/lottie.json)
+12-23 18:11:34.293 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f601/lottie.json
+12-23 18:11:34.293 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f601/lottie.json)
+12-23 18:11:34.305 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f606/lottie.json
+12-23 18:11:34.305 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f606/lottie.json)
+12-23 18:11:34.312 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f605/lottie.json
+12-23 18:11:34.312 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f605/lottie.json)
+12-23 18:11:34.321 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f602/lottie.json
+12-23 18:11:34.322 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f602/lottie.json)
+12-23 18:11:34.330 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f923/lottie.json
+12-23 18:11:34.330 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f923/lottie.json)
+12-23 18:11:34.338 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62d/lottie.json
+12-23 18:11:34.338 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62d/lottie.json)
+12-23 18:11:34.349 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f609/lottie.json
+12-23 18:11:34.349 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f609/lottie.json)
+12-23 18:11:34.357 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f617/lottie.json
+12-23 18:11:34.357 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f617/lottie.json)
+12-23 18:11:34.365 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f619/lottie.json
+12-23 18:11:34.365 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f619/lottie.json)
+12-23 18:11:34.371 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61a/lottie.json
+12-23 18:11:34.371 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61a/lottie.json)
+12-23 18:11:34.381 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f618/lottie.json
+12-23 18:11:34.381 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f618/lottie.json)
+12-23 18:11:34.386 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f970/lottie.json
+12-23 18:11:34.386 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f970/lottie.json)
+12-23 18:11:34.399 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60d/lottie.json
+12-23 18:11:34.399 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60d/lottie.json)
+12-23 18:11:34.402 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f929/lottie.json
+12-23 18:11:34.402 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f929/lottie.json)
+12-23 18:11:34.416 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f973/lottie.json
+12-23 18:11:34.416 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f973/lottie.json)
+12-23 18:11:34.419 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae0/lottie.json
+12-23 18:11:34.419 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae0/lottie.json)
+12-23 18:11:34.436 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f643/lottie.json
+12-23 18:11:34.436 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f643/lottie.json)
+12-23 18:11:34.444 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f642/lottie.json
+12-23 18:11:34.444 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f642/lottie.json)
+12-23 18:11:34.453 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f972/lottie.json
+12-23 18:11:34.453 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f972/lottie.json)
+12-23 18:11:34.459 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f979/lottie.json
+12-23 18:11:34.459 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f979/lottie.json)
+12-23 18:11:34.470 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60a/lottie.json
+12-23 18:11:34.470 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60a/lottie.json)
+12-23 18:11:34.475 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/263a_fe0f/lottie.json
+12-23 18:11:34.475 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/263a_fe0f/lottie.json)
+12-23 18:11:34.486 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60c/lottie.json
+12-23 18:11:34.486 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60c/lottie.json)
+12-23 18:11:34.491 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60f/lottie.json
+12-23 18:11:34.491 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60f/lottie.json)
+12-23 18:11:34.504 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f924/lottie.json
+12-23 18:11:34.504 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f924/lottie.json)
+12-23 18:11:34.506 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60b/lottie.json
+12-23 18:11:34.506 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60b/lottie.json)
+12-23 18:11:34.522 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61b/lottie.json
+12-23 18:11:34.522 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61b/lottie.json)
+12-23 18:11:34.523 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61d/lottie.json
+12-23 18:11:34.523 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61d/lottie.json)
+12-23 18:11:34.540 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61c/lottie.json
+12-23 18:11:34.540 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61c/lottie.json)
+12-23 18:11:34.541 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92a/lottie.json
+12-23 18:11:34.541 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92a/lottie.json)
+12-23 18:11:34.559 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f974/lottie.json
+12-23 18:11:34.559 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f974/lottie.json)
+12-23 18:11:34.561 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f614/lottie.json
+12-23 18:11:34.561 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f614/lottie.json)
+12-23 18:11:34.575 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f97a/lottie.json
+12-23 18:11:34.575 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f97a/lottie.json)
+12-23 18:11:34.578 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62c/lottie.json
+12-23 18:11:34.578 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62c/lottie.json)
+12-23 18:11:34.592 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f611/lottie.json
+12-23 18:11:34.592 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f611/lottie.json)
+12-23 18:11:34.596 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f610/lottie.json
+12-23 18:11:34.596 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f610/lottie.json)
+12-23 18:11:34.608 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636/lottie.json
+12-23 18:11:34.609 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636/lottie.json)
+12-23 18:11:34.612 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636_200d_1f32b_fe0f/lottie.json
+12-23 18:11:34.612 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f636_200d_1f32b_fe0f/lottie.json)
+12-23 18:11:34.624 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae5/lottie.json
+12-23 18:11:34.625 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae5/lottie.json)
+12-23 18:11:34.633 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f910/lottie.json
+12-23 18:11:34.633 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f910/lottie.json)
+12-23 18:11:34.641 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae1/lottie.json
+12-23 18:11:34.641 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae1/lottie.json)
+12-23 18:11:34.650 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f914/lottie.json
+12-23 18:11:34.650 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f914/lottie.json)
+12-23 18:11:34.656 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92b/lottie.json
+12-23 18:11:34.656 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92b/lottie.json)
+12-23 18:11:34.668 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae2/lottie.json
+12-23 18:11:34.668 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae2/lottie.json)
+12-23 18:11:34.672 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92d/lottie.json
+12-23 18:11:34.672 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92d/lottie.json)
+12-23 18:11:34.686 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f971/lottie.json
+12-23 18:11:34.686 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f971/lottie.json)
+12-23 18:11:34.693 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f917/lottie.json
+12-23 18:11:34.693 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f917/lottie.json)
+12-23 18:11:34.710 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae3/lottie.json
+12-23 18:11:34.710 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae3/lottie.json)
+12-23 18:11:34.715 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f631/lottie.json
+12-23 18:11:34.716 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f631/lottie.json)
+12-23 18:11:34.734 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f928/lottie.json
+12-23 18:11:34.734 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f928/lottie.json)
+12-23 18:11:34.736 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9d0/lottie.json
+12-23 18:11:34.736 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9d0/lottie.json)
+12-23 18:11:34.749 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f612/lottie.json
+12-23 18:11:34.749 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f612/lottie.json)
+12-23 18:11:34.752 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f644/lottie.json
+12-23 18:11:34.752 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f644/lottie.json)
+12-23 18:11:34.765 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e_200d_1f4a8/lottie.json
+12-23 18:11:34.765 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e_200d_1f4a8/lottie.json)
+12-23 18:11:34.771 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f624/lottie.json
+12-23 18:11:34.771 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f624/lottie.json)
+12-23 18:11:34.785 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f620/lottie.json
+12-23 18:11:34.785 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f620/lottie.json)
+12-23 18:11:34.792 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f621/lottie.json
+12-23 18:11:34.792 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f621/lottie.json)
+12-23 18:11:34.801 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92c/lottie.json
+12-23 18:11:34.801 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92c/lottie.json)
+12-23 18:11:34.809 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61e/lottie.json
+12-23 18:11:34.809 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61e/lottie.json)
+12-23 18:11:34.819 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f613/lottie.json
+12-23 18:11:34.819 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f613/lottie.json)
+12-23 18:11:34.826 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61f/lottie.json
+12-23 18:11:34.826 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f61f/lottie.json)
+12-23 18:11:34.834 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f625/lottie.json
+12-23 18:11:34.834 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f625/lottie.json)
+12-23 18:11:34.844 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f622/lottie.json
+12-23 18:11:34.844 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f622/lottie.json)
+12-23 18:11:34.850 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2639_fe0f/lottie.json
+12-23 18:11:34.850 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2639_fe0f/lottie.json)
+12-23 18:11:34.861 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f641/lottie.json
+12-23 18:11:34.861 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f641/lottie.json)
+12-23 18:11:34.865 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae4/lottie.json
+12-23 18:11:34.865 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae4/lottie.json)
+12-23 18:11:34.878 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f615/lottie.json
+12-23 18:11:34.878 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f615/lottie.json)
+12-23 18:11:34.880 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f630/lottie.json
+12-23 18:11:34.880 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f630/lottie.json)
+12-23 18:11:34.895 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f628/lottie.json
+12-23 18:11:34.895 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f628/lottie.json)
+12-23 18:11:34.898 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json
+12-23 18:11:34.898 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f627/lottie.json)
+12-23 18:11:34.912 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json
+12-23 18:11:34.912 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f626/lottie.json)
+12-23 18:11:34.913 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json
+12-23 18:11:34.913 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62e/lottie.json)
+12-23 18:11:34.928 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json
+12-23 18:11:34.928 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62f/lottie.json)
+12-23 18:11:34.930 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json
+12-23 18:11:34.930 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f632/lottie.json)
+12-23 18:11:34.946 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json
+12-23 18:11:34.946 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f633/lottie.json)
+12-23 18:11:34.948 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92f/lottie.json
+12-23 18:11:34.948 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92f/lottie.json)
+12-23 18:11:34.967 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f616/lottie.json
+12-23 18:11:34.967 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f616/lottie.json)
+12-23 18:11:34.969 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json
+12-23 18:11:34.969 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f623/lottie.json)
+12-23 18:11:34.982 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json
+12-23 18:11:34.982 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f629/lottie.json)
+12-23 18:11:34.985 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json
+12-23 18:11:34.985 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62b/lottie.json)
+12-23 18:11:34.999 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json
+12-23 18:11:34.999 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635/lottie.json)
+12-23 18:11:35.003 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json
+12-23 18:11:35.003 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f635_200d_1f4ab/lottie.json)
+12-23 18:11:35.015 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json
+12-23 18:11:35.015 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae8/lottie.json)
+12-23 18:11:35.021 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json
+12-23 18:11:35.021 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f976/lottie.json)
+12-23 18:11:35.030 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f975/lottie.json
+12-23 18:11:35.030 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f975/lottie.json)
+12-23 18:11:35.037 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f922/lottie.json
+12-23 18:11:35.037 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f922/lottie.json)
+12-23 18:11:35.047 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92e/lottie.json
+12-23 18:11:35.047 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f92e/lottie.json)
+12-23 18:11:35.055 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f634/lottie.json
+12-23 18:11:35.055 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f634/lottie.json)
+12-23 18:11:35.064 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62a/lottie.json
+12-23 18:11:35.064 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f62a/lottie.json)
+12-23 18:11:35.072 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f927/lottie.json
+12-23 18:11:35.072 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f927/lottie.json)
+12-23 18:11:35.080 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f912/lottie.json
+12-23 18:11:35.080 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f912/lottie.json)
+12-23 18:11:35.091 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f915/lottie.json
+12-23 18:11:35.091 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f915/lottie.json)
+12-23 18:11:35.095 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f637/lottie.json
+12-23 18:11:35.095 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f637/lottie.json)
+12-23 18:11:35.106 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f925/lottie.json
+12-23 18:11:35.106 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f925/lottie.json)
+12-23 18:11:35.114 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f607/lottie.json
+12-23 18:11:35.114 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f607/lottie.json)
+12-23 18:11:35.131 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f920/lottie.json
+12-23 18:11:35.131 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f920/lottie.json)
+12-23 18:11:35.132 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f911/lottie.json
+12-23 18:11:35.132 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f911/lottie.json)
+12-23 18:11:35.150 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f913/lottie.json
+12-23 18:11:35.151 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f913/lottie.json)
+12-23 18:11:35.151 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60e/lottie.json
+12-23 18:11:35.151 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f60e/lottie.json)
+12-23 18:11:35.166 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f978/lottie.json
+12-23 18:11:35.166 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f978/lottie.json)
+12-23 18:11:35.168 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f921/lottie.json
+12-23 18:11:35.168 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f921/lottie.json)
+12-23 18:11:35.181 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a9/lottie.json
+12-23 18:11:35.181 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a9/lottie.json)
+12-23 18:11:35.183 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f608/lottie.json
+12-23 18:11:35.183 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f608/lottie.json)
+12-23 18:11:35.200 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47f/lottie.json
+12-23 18:11:35.201 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47f/lottie.json)
+12-23 18:11:35.203 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47b/lottie.json
+12-23 18:11:35.203 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47b/lottie.json)
+12-23 18:11:35.217 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f480/lottie.json
+12-23 18:11:35.217 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f480/lottie.json)
+12-23 18:11:35.225 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f383/lottie.json
+12-23 18:11:35.225 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f383/lottie.json)
+12-23 18:11:35.242 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f916/lottie.json
+12-23 18:11:35.242 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f916/lottie.json)
+12-23 18:11:35.243 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47d/lottie.json
+12-23 18:11:35.243 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f47d/lottie.json)
+12-23 18:11:35.262 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31e/lottie.json
+12-23 18:11:35.262 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31e/lottie.json)
+12-23 18:11:35.264 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31b/lottie.json
+12-23 18:11:35.264 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31b/lottie.json)
+12-23 18:11:35.278 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31c/lottie.json
+12-23 18:11:35.278 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31c/lottie.json)
+12-23 18:11:35.281 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63a/lottie.json
+12-23 18:11:35.281 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63a/lottie.json)
+12-23 18:11:35.293 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f638/lottie.json
+12-23 18:11:35.293 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f638/lottie.json)
+12-23 18:11:35.297 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f639/lottie.json
+12-23 18:11:35.297 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f639/lottie.json)
+12-23 18:11:35.310 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63b/lottie.json
+12-23 18:11:35.310 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63b/lottie.json)
+12-23 18:11:35.315 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63c/lottie.json
+12-23 18:11:35.315 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63c/lottie.json)
+12-23 18:11:35.327 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63d/lottie.json
+12-23 18:11:35.327 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63d/lottie.json)
+12-23 18:11:35.331 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f640/lottie.json
+12-23 18:11:35.331 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f640/lottie.json)
+12-23 18:11:35.342 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63f/lottie.json
+12-23 18:11:35.342 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63f/lottie.json)
+12-23 18:11:35.347 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63e/lottie.json
+12-23 18:11:35.347 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f63e/lottie.json)
+12-23 18:11:35.358 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f648/lottie.json
+12-23 18:11:35.359 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f648/lottie.json)
+12-23 18:11:35.364 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f649/lottie.json
+12-23 18:11:35.364 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f649/lottie.json)
+12-23 18:11:35.374 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64a/lottie.json
+12-23 18:11:35.374 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64a/lottie.json)
+12-23 18:11:35.382 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31f/lottie.json
+12-23 18:11:35.382 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f31f/lottie.json)
+12-23 18:11:35.389 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2728/lottie.json
+12-23 18:11:35.389 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2728/lottie.json)
+12-23 18:11:35.398 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26a1/lottie.json
+12-23 18:11:35.399 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26a1/lottie.json)
+12-23 18:11:35.406 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a5/lottie.json
+12-23 18:11:35.406 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a5/lottie.json)
+12-23 18:11:35.418 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f525/lottie.json
+12-23 18:11:35.418 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f525/lottie.json)
+12-23 18:11:35.422 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4af/lottie.json
+12-23 18:11:35.422 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4af/lottie.json)
+12-23 18:11:35.441 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f389/lottie.json
+12-23 18:11:35.441 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f389/lottie.json)
+12-23 18:11:35.443 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f38a/lottie.json
+12-23 18:11:35.443 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f38a/lottie.json)
+12-23 18:11:35.462 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f/lottie.json
+12-23 18:11:35.462 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f/lottie.json)
+12-23 18:11:35.464 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9e1/lottie.json
+12-23 18:11:35.464 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9e1/lottie.json)
+12-23 18:11:35.479 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49b/lottie.json
+12-23 18:11:35.479 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49b/lottie.json)
+12-23 18:11:35.480 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49a/lottie.json
+12-23 18:11:35.480 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49a/lottie.json)
+12-23 18:11:35.495 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa75/lottie.json
+12-23 18:11:35.495 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa75/lottie.json)
+12-23 18:11:35.496 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f499/lottie.json
+12-23 18:11:35.496 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f499/lottie.json)
+12-23 18:11:35.510 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49c/lottie.json
+12-23 18:11:35.511 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49c/lottie.json)
+12-23 18:11:35.512 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90e/lottie.json
+12-23 18:11:35.512 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90e/lottie.json)
+12-23 18:11:35.526 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f5a4/lottie.json
+12-23 18:11:35.526 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f5a4/lottie.json)
+12-23 18:11:35.527 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa76/lottie.json
+12-23 18:11:35.527 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa76/lottie.json)
+12-23 18:11:35.540 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90d/lottie.json
+12-23 18:11:35.540 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f90d/lottie.json)
+12-23 18:11:35.542 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa77/lottie.json
+12-23 18:11:35.542 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa77/lottie.json)
+12-23 18:11:35.555 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f498/lottie.json
+12-23 18:11:35.555 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f498/lottie.json)
+12-23 18:11:35.557 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49d/lottie.json
+12-23 18:11:35.557 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49d/lottie.json)
+12-23 18:11:35.576 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f496/lottie.json
+12-23 18:11:35.576 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f496/lottie.json)
+12-23 18:11:35.579 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f497/lottie.json
+12-23 18:11:35.579 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f497/lottie.json)
+12-23 18:11:35.590 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f493/lottie.json
+12-23 18:11:35.590 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f493/lottie.json)
+12-23 18:11:35.594 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49e/lottie.json
+12-23 18:11:35.594 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49e/lottie.json)
+12-23 18:11:35.605 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f495/lottie.json
+12-23 18:11:35.605 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f495/lottie.json)
+12-23 18:11:35.611 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48c/lottie.json
+12-23 18:11:35.611 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48c/lottie.json)
+12-23 18:11:35.621 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49f/lottie.json
+12-23 18:11:35.621 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f49f/lottie.json)
+12-23 18:11:35.627 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2763_fe0f/lottie.json
+12-23 18:11:35.627 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2763_fe0f/lottie.json)
+12-23 18:11:35.637 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1fa79/lottie.json
+12-23 18:11:35.637 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1fa79/lottie.json)
+12-23 18:11:35.644 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f494/lottie.json
+12-23 18:11:35.644 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f494/lottie.json)
+12-23 18:11:35.655 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1f525/lottie.json
+12-23 18:11:35.656 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2764_fe0f_200d_1f525/lottie.json)
+12-23 18:11:35.662 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48b/lottie.json
+12-23 18:11:35.662 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48b/lottie.json)
+12-23 18:11:35.671 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f463/lottie.json
+12-23 18:11:35.671 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f463/lottie.json)
+12-23 18:11:35.678 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fac0/lottie.json
+12-23 18:11:35.678 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fac0/lottie.json)
+12-23 18:11:35.686 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa78/lottie.json
+12-23 18:11:35.686 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa78/lottie.json)
+12-23 18:11:35.695 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a0/lottie.json
+12-23 18:11:35.695 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a0/lottie.json)
+12-23 18:11:35.702 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f440/lottie.json
+12-23 18:11:35.702 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f440/lottie.json)
+12-23 18:11:35.710 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f441_fe0f/lottie.json
+12-23 18:11:35.710 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f441_fe0f/lottie.json)
+12-23 18:11:35.718 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae6/lottie.json
+12-23 18:11:35.718 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae6/lottie.json)
+12-23 18:11:35.728 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9bf/lottie.json
+12-23 18:11:35.728 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9bf/lottie.json)
+12-23 18:11:35.733 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9be/lottie.json
+12-23 18:11:35.733 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9be/lottie.json)
+12-23 18:11:35.745 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa/lottie.json
+12-23 18:11:35.745 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa/lottie.json)
+12-23 18:11:35.748 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fb/lottie.json
+12-23 18:11:35.748 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fb/lottie.json)
+12-23 18:11:35.765 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fc/lottie.json
+12-23 18:11:35.765 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fc/lottie.json)
+12-23 18:11:35.766 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fd/lottie.json
+12-23 18:11:35.766 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fd/lottie.json)
+12-23 18:11:35.786 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fe/lottie.json
+12-23 18:11:35.786 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3fe/lottie.json)
+12-23 18:11:35.793 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3ff/lottie.json
+12-23 18:11:35.793 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4aa_1f3ff/lottie.json)
+12-23 18:11:35.806 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f/lottie.json
+12-23 18:11:35.806 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f/lottie.json)
+12-23 18:11:35.811 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fb/lottie.json
+12-23 18:11:35.811 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fb/lottie.json)
+12-23 18:11:35.825 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fc/lottie.json
+12-23 18:11:35.825 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fc/lottie.json)
+12-23 18:11:35.836 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fd/lottie.json
+12-23 18:11:35.836 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fd/lottie.json)
+12-23 18:11:35.846 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fe/lottie.json
+12-23 18:11:35.846 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3fe/lottie.json)
+12-23 18:11:35.857 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3ff/lottie.json
+12-23 18:11:35.857 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44f_1f3ff/lottie.json)
+12-23 18:11:35.867 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d/lottie.json
+12-23 18:11:35.867 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d/lottie.json)
+12-23 18:11:35.878 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fb/lottie.json
+12-23 18:11:35.878 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fb/lottie.json)
+12-23 18:11:35.883 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fc/lottie.json
+12-23 18:11:35.883 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fc/lottie.json)
+12-23 18:11:35.896 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fd/lottie.json
+12-23 18:11:35.896 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fd/lottie.json)
+12-23 18:11:35.901 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fe/lottie.json
+12-23 18:11:35.901 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3fe/lottie.json)
+12-23 18:11:35.913 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3ff/lottie.json
+12-23 18:11:35.913 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44d_1f3ff/lottie.json)
+12-23 18:11:35.918 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e/lottie.json
+12-23 18:11:35.918 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e/lottie.json)
+12-23 18:11:35.931 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fb/lottie.json
+12-23 18:11:35.931 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fb/lottie.json)
+12-23 18:11:35.935 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fc/lottie.json
+12-23 18:11:35.935 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fc/lottie.json)
+12-23 18:11:35.948 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fd/lottie.json
+12-23 18:11:35.948 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fd/lottie.json)
+12-23 18:11:35.951 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fe/lottie.json
+12-23 18:11:35.951 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3fe/lottie.json)
+12-23 18:11:35.968 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3ff/lottie.json
+12-23 18:11:35.968 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44e_1f3ff/lottie.json)
+12-23 18:11:35.969 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c/lottie.json
+12-23 18:11:35.969 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c/lottie.json)
+12-23 18:11:35.986 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fb/lottie.json
+12-23 18:11:35.986 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fb/lottie.json)
+12-23 18:11:35.989 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fc/lottie.json
+12-23 18:11:35.989 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fc/lottie.json)
+12-23 18:11:36.004 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fd/lottie.json
+12-23 18:11:36.004 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fd/lottie.json)
+12-23 18:11:36.006 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fe/lottie.json
+12-23 18:11:36.006 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3fe/lottie.json)
+12-23 18:11:36.028 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3ff/lottie.json
+12-23 18:11:36.028 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64c_1f3ff/lottie.json)
+12-23 18:11:36.031 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b/lottie.json
+12-23 18:11:36.031 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b/lottie.json)
+12-23 18:11:36.048 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fb/lottie.json
+12-23 18:11:36.048 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fb/lottie.json)
+12-23 18:11:36.051 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fc/lottie.json
+12-23 18:11:36.051 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fc/lottie.json)
+12-23 18:11:36.066 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fd/lottie.json
+12-23 18:11:36.066 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fd/lottie.json)
+12-23 18:11:36.070 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fe/lottie.json
+12-23 18:11:36.070 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3fe/lottie.json)
+12-23 18:11:36.083 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3ff/lottie.json
+12-23 18:11:36.083 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f44b_1f3ff/lottie.json)
+12-23 18:11:36.087 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_fe0f/lottie.json
+12-23 18:11:36.087 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_fe0f/lottie.json)
+12-23 18:11:36.100 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fb/lottie.json
+12-23 18:11:36.100 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fb/lottie.json)
+12-23 18:11:36.105 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fc/lottie.json
+12-23 18:11:36.105 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fc/lottie.json)
+12-23 18:11:36.118 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fd/lottie.json
+12-23 18:11:36.118 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fd/lottie.json)
+12-23 18:11:36.123 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fe/lottie.json
+12-23 18:11:36.123 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3fe/lottie.json)
+12-23 18:11:36.135 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3ff/lottie.json
+12-23 18:11:36.135 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270c_1f3ff/lottie.json)
+12-23 18:11:36.141 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e/lottie.json
+12-23 18:11:36.141 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e/lottie.json)
+12-23 18:11:36.152 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fb/lottie.json
+12-23 18:11:36.152 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fb/lottie.json)
+12-23 18:11:36.162 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fc/lottie.json
+12-23 18:11:36.162 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fc/lottie.json)
+12-23 18:11:36.172 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fd/lottie.json
+12-23 18:11:36.172 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fd/lottie.json)
+12-23 18:11:36.182 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fe/lottie.json
+12-23 18:11:36.182 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3fe/lottie.json)
+12-23 18:11:36.191 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3ff/lottie.json
+12-23 18:11:36.191 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f91e_1f3ff/lottie.json)
+12-23 18:11:36.202 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_fe0f/lottie.json
+12-23 18:11:36.202 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_fe0f/lottie.json)
+12-23 18:11:36.209 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fb/lottie.json
+12-23 18:11:36.209 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fb/lottie.json)
+12-23 18:11:36.217 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fc/lottie.json
+12-23 18:11:36.217 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fc/lottie.json)
+12-23 18:11:36.225 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fd/lottie.json
+12-23 18:11:36.225 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fd/lottie.json)
+12-23 18:11:36.232 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fe/lottie.json
+12-23 18:11:36.232 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3fe/lottie.json)
+12-23 18:11:36.239 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3ff/lottie.json
+12-23 18:11:36.239 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/261d_1f3ff/lottie.json)
+12-23 18:11:36.249 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f/lottie.json
+12-23 18:11:36.249 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f/lottie.json)
+12-23 18:11:36.254 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fb/lottie.json
+12-23 18:11:36.254 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fb/lottie.json)
+12-23 18:11:36.267 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fc/lottie.json
+12-23 18:11:36.267 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fc/lottie.json)
+12-23 18:11:36.271 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fd/lottie.json
+12-23 18:11:36.271 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fd/lottie.json)
+12-23 18:11:36.286 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fe/lottie.json
+12-23 18:11:36.286 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3fe/lottie.json)
+12-23 18:11:36.289 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3ff/lottie.json
+12-23 18:11:36.289 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f64f_1f3ff/lottie.json)
+12-23 18:11:36.305 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483/lottie.json
+12-23 18:11:36.305 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483/lottie.json)
+12-23 18:11:36.308 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fb/lottie.json
+12-23 18:11:36.308 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fb/lottie.json)
+12-23 18:11:36.337 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fc/lottie.json
+12-23 18:11:36.337 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fc/lottie.json)
+12-23 18:11:36.339 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fd/lottie.json
+12-23 18:11:36.339 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fd/lottie.json)
+12-23 18:11:36.364 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fe/lottie.json
+12-23 18:11:36.364 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3fe/lottie.json)
+12-23 18:11:36.367 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3ff/lottie.json
+12-23 18:11:36.367 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f483_1f3ff/lottie.json)
+12-23 18:11:36.391 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f339/lottie.json
+12-23 18:11:36.391 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f339/lottie.json)
+12-23 18:11:36.395 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f940/lottie.json
+12-23 18:11:36.395 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f940/lottie.json)
+12-23 18:11:36.408 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f342/lottie.json
+12-23 18:11:36.408 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f342/lottie.json)
+12-23 18:11:36.411 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f331/lottie.json
+12-23 18:11:36.411 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f331/lottie.json)
+12-23 18:11:36.422 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f343/lottie.json
+12-23 18:11:36.422 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f343/lottie.json)
+12-23 18:11:36.427 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f340/lottie.json
+12-23 18:11:36.427 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f340/lottie.json)
+12-23 18:11:36.439 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2744_fe0f/lottie.json
+12-23 18:11:36.439 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2744_fe0f/lottie.json)
+12-23 18:11:36.445 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30b/lottie.json
+12-23 18:11:36.445 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30b/lottie.json)
+12-23 18:11:36.455 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f305/lottie.json
+12-23 18:11:36.455 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f305/lottie.json)
+12-23 18:11:36.464 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f304/lottie.json
+12-23 18:11:36.464 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f304/lottie.json)
+12-23 18:11:36.471 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f308/lottie.json
+12-23 18:11:36.471 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f308/lottie.json)
+12-23 18:11:36.480 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae7/lottie.json
+12-23 18:11:36.480 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fae7/lottie.json)
+12-23 18:11:36.487 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30a/lottie.json
+12-23 18:11:36.487 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30a/lottie.json)
+12-23 18:11:36.496 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32c_fe0f/lottie.json
+12-23 18:11:36.496 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32c_fe0f/lottie.json)
+12-23 18:11:36.503 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32a_fe0f/lottie.json
+12-23 18:11:36.503 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f32a_fe0f/lottie.json)
+12-23 18:11:36.515 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a7/lottie.json
+12-23 18:11:36.515 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a7/lottie.json)
+12-23 18:11:36.522 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f327_fe0f/lottie.json
+12-23 18:11:36.522 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f327_fe0f/lottie.json)
+12-23 18:11:36.532 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f329_fe0f/lottie.json
+12-23 18:11:36.532 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f329_fe0f/lottie.json)
+12-23 18:11:36.538 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30d/lottie.json
+12-23 18:11:36.538 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30d/lottie.json)
+12-23 18:11:36.551 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30e/lottie.json
+12-23 18:11:36.551 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30e/lottie.json)
+12-23 18:11:36.556 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30f/lottie.json
+12-23 18:11:36.556 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f30f/lottie.json)
+12-23 18:11:36.578 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2604_fe0f/lottie.json
+12-23 18:11:36.578 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2604_fe0f/lottie.json)
+12-23 18:11:36.581 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42e/lottie.json
+12-23 18:11:36.581 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42e/lottie.json)
+12-23 18:11:36.597 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f984/lottie.json
+12-23 18:11:36.597 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f984/lottie.json)
+12-23 18:11:36.598 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98e/lottie.json
+12-23 18:11:36.598 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98e/lottie.json)
+12-23 18:11:36.618 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f409/lottie.json
+12-23 18:11:36.618 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f409/lottie.json)
+12-23 18:11:36.620 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f996/lottie.json
+12-23 18:11:36.620 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f996/lottie.json)
+12-23 18:11:36.640 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f995/lottie.json
+12-23 18:11:36.640 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f995/lottie.json)
+12-23 18:11:36.642 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f422/lottie.json
+12-23 18:11:36.642 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f422/lottie.json)
+12-23 18:11:36.661 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40a/lottie.json
+12-23 18:11:36.661 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40a/lottie.json)
+12-23 18:11:36.663 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40d/lottie.json
+12-23 18:11:36.663 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40d/lottie.json)
+12-23 18:11:36.681 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f438/lottie.json
+12-23 18:11:36.681 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f438/lottie.json)
+12-23 18:11:36.683 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f407/lottie.json
+12-23 18:11:36.683 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f407/lottie.json)
+12-23 18:11:36.698 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f400/lottie.json
+12-23 18:11:36.698 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f400/lottie.json)
+12-23 18:11:36.700 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f429/lottie.json
+12-23 18:11:36.700 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f429/lottie.json)
+12-23 18:11:36.714 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415/lottie.json
+12-23 18:11:36.714 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415/lottie.json)
+12-23 18:11:36.720 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ae/lottie.json
+12-23 18:11:36.720 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ae/lottie.json)
+12-23 18:11:36.731 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415_200d_1f9ba/lottie.json
+12-23 18:11:36.731 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f415_200d_1f9ba/lottie.json)
+12-23 18:11:36.736 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json
+12-23 18:11:36.736 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f416/lottie.json)
+12-23 18:11:36.749 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json
+12-23 18:11:36.749 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40e/lottie.json)
+12-23 18:11:36.755 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json
+12-23 18:11:36.755 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1facf/lottie.json)
+12-23 18:11:36.766 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json
+12-23 18:11:36.766 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f402/lottie.json)
+12-23 18:11:36.772 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json
+12-23 18:11:36.772 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f410/lottie.json)
+12-23 18:11:36.782 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json
+12-23 18:11:36.782 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f998/lottie.json)
+12-23 18:11:36.793 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json
+12-23 18:11:36.793 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f405/lottie.json)
+12-23 18:11:36.800 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json
+12-23 18:11:36.800 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f412/lottie.json)
+12-23 18:11:36.819 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json
+12-23 18:11:36.819 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98d/lottie.json)
+12-23 18:11:36.821 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json
+12-23 18:11:36.821 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a7/lottie.json)
+12-23 18:11:36.841 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json
+12-23 18:11:36.841 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43f_fe0f/lottie.json)
+12-23 18:11:36.842 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json
+12-23 18:11:36.842 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9a6/lottie.json)
+12-23 18:11:36.859 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json
+12-23 18:11:36.859 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f987/lottie.json)
+12-23 18:11:36.861 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json
+12-23 18:11:36.861 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426/lottie.json)
+12-23 18:11:36.874 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json
+12-23 18:11:36.874 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f426_200d_2b1b/lottie.json)
+12-23 18:11:36.880 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json
+12-23 18:11:36.880 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f413/lottie.json)
+12-23 18:11:36.896 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json
+12-23 18:11:36.896 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f423/lottie.json)
+12-23 18:11:36.899 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json
+12-23 18:11:36.899 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f424/lottie.json)
+12-23 18:11:36.911 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json
+12-23 18:11:36.911 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f425/lottie.json)
+12-23 18:11:36.915 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json
+12-23 18:11:36.915 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f985/lottie.json)
+12-23 18:11:36.926 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json
+12-23 18:11:36.926 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f54a_fe0f/lottie.json)
+12-23 18:11:36.938 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json
+12-23 18:11:36.938 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabf/lottie.json)
+12-23 18:11:36.945 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json
+12-23 18:11:36.945 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99a/lottie.json)
+12-23 18:11:36.959 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json
+12-23 18:11:36.959 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f9ad/lottie.json)
+12-23 18:11:36.965 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json
+12-23 18:11:36.965 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f988/lottie.json)
+12-23 18:11:36.984 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json
+12-23 18:11:36.984 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f42c/lottie.json)
+12-23 18:11:36.986 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json
+12-23 18:11:36.986 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f433/lottie.json)
+12-23 18:11:37.004 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json
+12-23 18:11:37.004 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f421/lottie.json)
+12-23 18:11:37.006 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json
+12-23 18:11:37.006 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f980/lottie.json)
+12-23 18:11:37.022 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json
+12-23 18:11:37.022 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f419/lottie.json)
+12-23 18:11:37.024 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json
+12-23 18:11:37.024 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fabc/lottie.json)
+12-23 18:11:37.044 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json
+12-23 18:11:37.044 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f577_fe0f/lottie.json)
+12-23 18:11:37.046 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json
+12-23 18:11:37.046 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f40c/lottie.json)
+12-23 18:11:37.059 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json
+12-23 18:11:37.059 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41c/lottie.json)
+12-23 18:11:37.063 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json
+12-23 18:11:37.063 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f99f/lottie.json)
+12-23 18:11:37.075 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json
+12-23 18:11:37.075 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab3/lottie.json)
+12-23 18:11:37.080 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json
+12-23 18:11:37.080 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab0/lottie.json)
+12-23 18:11:37.092 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json
+12-23 18:11:37.092 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41d/lottie.json)
+12-23 18:11:37.098 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json
+12-23 18:11:37.098 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41e/lottie.json)
+12-23 18:11:37.114 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json
+12-23 18:11:37.114 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f98b/lottie.json)
+12-23 18:11:37.119 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json
+12-23 18:11:37.119 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f41b/lottie.json)
+12-23 18:11:37.137 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json
+12-23 18:11:37.137 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fab1/lottie.json)
+12-23 18:11:37.138 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json
+12-23 18:11:37.138 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f43e/lottie.json)
+12-23 18:11:37.156 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json
+12-23 18:11:37.156 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f345/lottie.json)
+12-23 18:11:37.159 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json
+12-23 18:11:37.159 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f373/lottie.json)
+12-23 18:11:37.175 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json
+12-23 18:11:37.175 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35d/lottie.json)
+12-23 18:11:37.175 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json
+12-23 18:11:37.175 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f35c/lottie.json)
+12-23 18:11:37.194 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json
+12-23 18:11:37.194 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37f/lottie.json)
+12-23 18:11:37.197 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json
+12-23 18:11:37.197 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2615/lottie.json)
+12-23 18:11:37.212 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json
+12-23 18:11:37.212 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37b/lottie.json)
+12-23 18:11:37.214 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json
+12-23 18:11:37.214 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f942/lottie.json)
+12-23 18:11:37.230 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json
+12-23 18:11:37.230 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f37e/lottie.json)
+12-23 18:11:37.231 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json
+12-23 18:11:37.231 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f377/lottie.json)
+12-23 18:11:37.245 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json
+12-23 18:11:37.245 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f379/lottie.json)
+12-23 18:11:37.247 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json
+12-23 18:11:37.247 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a7/lottie.json)
+12-23 18:11:37.261 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json
+12-23 18:11:37.261 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a8/lottie.json)
+12-23 18:11:37.265 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json
+12-23 18:11:37.265 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6b2/lottie.json)
+12-23 18:11:37.276 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json
+12-23 18:11:37.276 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6f8/lottie.json)
+12-23 18:11:37.281 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json
+12-23 18:11:37.281 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f680/lottie.json)
+12-23 18:11:37.296 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json
+12-23 18:11:37.296 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6eb/lottie.json)
+12-23 18:11:37.302 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json
+12-23 18:11:37.302 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ec/lottie.json)
+12-23 18:11:37.311 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json
+12-23 18:11:37.311 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3a2/lottie.json)
+12-23 18:11:37.318 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json
+12-23 18:11:37.318 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d5_fe0f/lottie.json)
+12-23 18:11:37.327 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json
+12-23 18:11:37.327 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f388/lottie.json)
+12-23 18:11:37.338 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json
+12-23 18:11:37.338 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f382/lottie.json)
+12-23 18:11:37.342 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json
+12-23 18:11:37.342 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f381/lottie.json)
+12-23 18:11:37.356 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json
+12-23 18:11:37.356 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json)
+12-23 18:11:37.360 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json
+12-23 18:11:37.360 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json)
+12-23 18:11:37.375 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json
+12-23 18:11:37.375 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json)
+12-23 18:11:37.382 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json
+12-23 18:11:37.382 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json)
+12-23 18:11:37.394 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json
+12-23 18:11:37.394 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json)
+12-23 18:11:37.398 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json
+12-23 18:11:37.399 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json)
+12-23 18:11:37.414 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json
+12-23 18:11:37.414 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json)
+12-23 18:11:37.418 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json
+12-23 18:11:37.418 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json)
+12-23 18:11:37.431 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json
+12-23 18:11:37.431 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json)
+12-23 18:11:37.435 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json
+12-23 18:11:37.435 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json)
+12-23 18:11:37.451 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json
+12-23 18:11:37.451 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json)
+12-23 18:11:37.452 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json
+12-23 18:11:37.452 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json)
+12-23 18:11:37.465 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json
+12-23 18:11:37.465 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json)
+12-23 18:11:37.468 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json
+12-23 18:11:37.468 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json)
+12-23 18:11:37.481 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json
+12-23 18:11:37.481 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json)
+12-23 18:11:37.484 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json
+12-23 18:11:37.484 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json)
+12-23 18:11:37.497 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json
+12-23 18:11:37.497 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json)
+12-23 18:11:37.500 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json
+12-23 18:11:37.500 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json)
+12-23 18:11:37.512 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json
+12-23 18:11:37.512 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json)
+12-23 18:11:37.514 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json
+12-23 18:11:37.514 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json)
+12-23 18:11:37.531 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json
+12-23 18:11:37.531 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json)
+12-23 18:11:37.531 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json
+12-23 18:11:37.532 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json)
+12-23 18:11:37.546 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json
+12-23 18:11:37.546 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json)
+12-23 18:11:37.547 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json
+12-23 18:11:37.547 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json)
+12-23 18:11:37.561 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json
+12-23 18:11:37.561 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json)
+12-23 18:11:37.563 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json
+12-23 18:11:37.563 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json)
+12-23 18:11:37.577 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json
+12-23 18:11:37.577 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json)
+12-23 18:11:37.583 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json
+12-23 18:11:37.583 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json)
+12-23 18:11:37.594 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json
+12-23 18:11:37.594 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json)
+12-23 18:11:37.599 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json
+12-23 18:11:37.599 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json)
+12-23 18:11:37.609 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json
+12-23 18:11:37.609 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json)
+12-23 18:11:37.615 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json
+12-23 18:11:37.615 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json)
+12-23 18:11:37.631 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json
+12-23 18:11:37.631 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json)
+12-23 18:11:37.632 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json
+12-23 18:11:37.632 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json)
+12-23 18:11:37.649 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json
+12-23 18:11:37.649 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json)
+12-23 18:11:37.651 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json
+12-23 18:11:37.651 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json)
+12-23 18:11:37.664 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json
+12-23 18:11:37.664 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json)
+12-23 18:11:37.666 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json
+12-23 18:11:37.666 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json)
+12-23 18:11:37.680 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json
+12-23 18:11:37.680 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json)
+12-23 18:11:37.683 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json
+12-23 18:11:37.683 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json)
+12-23 18:11:37.697 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json
+12-23 18:11:37.697 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json)
+12-23 18:11:37.699 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json
+12-23 18:11:37.699 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json)
+12-23 18:11:37.713 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json
+12-23 18:11:37.713 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json)
+12-23 18:11:37.717 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json
+12-23 18:11:37.717 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json)
+12-23 18:11:37.728 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json
+12-23 18:11:37.728 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json)
+12-23 18:11:37.734 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json
+12-23 18:11:37.734 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json)
+12-23 18:11:37.743 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json
+12-23 18:11:37.743 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json)
+12-23 18:11:37.752 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json
+12-23 18:11:37.752 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json)
+12-23 18:11:37.758 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json
+12-23 18:11:37.758 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json)
+12-23 18:11:37.768 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json
+12-23 18:11:37.768 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json)
+12-23 18:11:37.774 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json
+12-23 18:11:37.774 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json)
+12-23 18:11:37.785 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json
+12-23 18:11:37.785 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json)
+12-23 18:11:37.790 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json
+12-23 18:11:37.790 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json)
+12-23 18:11:37.800 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json
+12-23 18:11:37.800 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json)
+12-23 18:11:37.805 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json
+12-23 18:11:37.805 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json)
+12-23 18:11:37.816 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json
+12-23 18:11:37.816 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json)
+12-23 18:11:37.820 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json
+12-23 18:11:37.821 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json)
+12-23 18:11:37.833 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json
+12-23 18:11:37.833 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json)
+12-23 18:11:37.836 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json
+12-23 18:11:37.836 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json)
+12-23 18:11:37.848 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json
+12-23 18:11:37.848 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json)
+12-23 18:11:37.850 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json
+12-23 18:11:37.850 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json)
+12-23 18:11:37.864 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json
+12-23 18:11:37.864 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json)
+12-23 18:11:37.866 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json
+12-23 18:11:37.866 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json)
+12-23 18:11:37.879 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json
+12-23 18:11:37.879 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json)
+12-23 18:11:37.881 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json
+12-23 18:11:37.881 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json)
+12-23 18:11:37.894 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json
+12-23 18:11:37.894 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json)
+12-23 18:11:37.897 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json
+12-23 18:11:37.897 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json)
+12-23 18:11:37.909 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json
+12-23 18:11:37.909 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6a9/lottie.json)
+12-23 18:11:37.919 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json
+12-23 18:11:37.919 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f4/lottie.json)
+12-23 18:11:37.926 D/cevx    ( 9153): Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json
+12-23 18:11:37.926 V/cevx    ( 9153): Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f3_fe0f/lottie.json)
+12-23 18:11:49.881 I/FontLog ( 9373): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:49.889 I/FontLog ( 9373): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:49.896 I/FontLog ( 9373): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:11:49.901 I/FontLog ( 9373): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.192 I/FontLog ( 9728): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.216 I/FontLog ( 9728): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.231 I/FontLog ( 9728): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-23 18:12:19.253 I/FontLog ( 9728): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
