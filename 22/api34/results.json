@@ -1,0 +1,65 @@
+{
+	"facts": {
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"image": "userdebug",
+		"bytes": 31762956,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "UP-1",
+			"title": "The previous release starts and gets work",
+			"status": "FAIL",
+			"evidence": "Error: \"Kite\" is not on the screen: \n    at waitFor (/home/runner/work/kite/kite/tests/device/upgrade.cjs:181:8)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:42:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:99:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:39:2)",
+			"shot": "release-1.png"
+		},
+		{
+			"id": "UP-2",
+			"title": "The new release installs over it",
+			"status": "PASS",
+			"evidence": {
+				"before": {
+					"name": "1.7.0",
+					"code": 1041
+				},
+				"after": {
+					"name": "1.0.0",
+					"code": 1042
+				}
+			}
+		},
+		{
+			"id": "UP-3",
+			"title": "Project, unsaved text, settings and API key are still there",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => { const chat = $(\".ai-messages\").innerText; return chat.includes(data) && chat; }\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:92:9)\n    at async Object.find (/home/runner/work/kite/kite/tests/device/oldWork.cjs:75:2)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:63:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:99:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:57:2)",
+			"shot": "release-2.png"
+		},
+		{
+			"id": "REL-1",
+			"title": "The new release starts on a clean device",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Attach pictures |  |  | Change mo",
+				"shot": "release-3.png"
+			}
+		},
+		{
+			"id": "REL-2",
+			"title": "It is a release build",
+			"status": "PASS",
+			"evidence": {
+				"flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]",
+				"asApp": "run-as: package not debuggable: com.kite.editor",
+				"sockets": "0000000000000000: 00000002 00000000 00010000 0001 01 73809 @webview_devtools_remote_6948",
+				"isLocked": false
+			}
+		}
+	]
+}
