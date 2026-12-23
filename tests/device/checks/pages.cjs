@@ -15,7 +15,7 @@ const PAGES = [
 const TITLES = `return $$("wc-page:not(#root)").map((it) => it.querySelector("header")?.innerText.trim() || "?");`;
 const WIDER = `
 	const wide = $$("body *").filter((it) => it.offsetParent && it.getBoundingClientRect().right > innerWidth + 2 && !it.closest(".kite-panel-tabs, .open-file-list, .cm-editor, pre, .xterm, #quick-tools, footer, .scroll-x"));
-	return wide.slice(0, 5).map((it) => it.tagName + "." + it.className);`;
+	return wide.slice(0, 5).map((it) => [it.tagName, it.className, it.textContent.trim().slice(0, 30), it.parentElement.className].join(" | "));`;
 
 module.exports = [
 	{
