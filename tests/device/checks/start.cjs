@@ -1,6 +1,6 @@
 // Install, first start, and who may call native code.
 const fs = require("node:fs");
-const { started } = require("../app.cjs");
+const { checkSaved, started } = require("../app.cjs");
 
 module.exports = [
 	{
@@ -32,6 +32,7 @@ module.exports = [
 			);
 			facts.apkBytes = fs.statSync(kite.apk).size;
 			await kite.sleep(3000);
+			await checkSaved(js);
 			return { ...facts, shot: kite.shot("first-start") };
 		},
 	},

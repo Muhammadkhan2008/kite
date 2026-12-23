@@ -48,8 +48,8 @@ async function takeFromAddresses() {
 	const found = {};
 	const changed = [];
 	for (const list of LISTS) {
-		const text = localStorage.getItem(list);
-		const clean = text?.replace(ADDRESS, (address, start, end) => {
+		const text = localStorage.getItem(list) || "";
+		const clean = text.replace(ADDRESS, (address, start, end) => {
 			found[loginOf(address)] = Url.decodeUrl(address).password;
 			return start + end;
 		});

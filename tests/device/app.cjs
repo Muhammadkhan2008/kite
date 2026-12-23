@@ -7,6 +7,7 @@ module.exports = {
 	answer,
 	find,
 	ask,
+	checkSaved,
 	says,
 	scene,
 };
@@ -43,6 +44,14 @@ async function openFolder({ js, uri }, name) {
 		return 1;`,
 		{ uri: `${uri}/${name}`, name },
 	);
+}
+
+/** Fails when a saved setting is only the word for "nothing there". */
+async function checkSaved(js) {
+	const wrong = await js(
+		`return Object.keys(localStorage).filter((key) => ["undefined", "NaN", "[object Object]"].includes(localStorage[key]));`,
+	);
+	if (wrong.length) throw new Error(`saved as "undefined": ${wrong}`);
 }
 
 /** Cancels an open question, for example the one about updates. */

@@ -71,6 +71,15 @@ describe("addresses of older versions", () => {
 		expect(ftpLogins.passwordOf("ftp://eve@web:21/other")).toBe("two");
 	});
 
+	it("leave lists alone that do not exist yet", async () => {
+		await ftpLogins.takeFromAddresses();
+		expect({ ...localStorage }).toEqual({});
+
+		localStorage.storageList = JSON.stringify([{ url: OLD }]);
+		await ftpLogins.takeFromAddresses();
+		expect(Object.keys(localStorage)).toEqual(["storageList"]);
+	});
+
 	it("stay as they are when the password could not be kept", async () => {
 		localStorage.recentFolders = JSON.stringify([OLD]);
 		const { default: secrets } = await import("lib/secrets");

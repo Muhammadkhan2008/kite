@@ -1,5 +1,5 @@
 // What survives when Android ends the app.
-const { ask, closeAll, says, started } = require("../app.cjs");
+const { ask, checkSaved, closeAll, says, started } = require("../app.cjs");
 const { editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
 
@@ -37,6 +37,7 @@ module.exports = [
 			if (!text.startsWith("<!-- not saved -->"))
 				throw new Error(`unsaved text is gone: ${text.slice(0, 80)}`);
 			if (onDisk.includes("not saved")) throw new Error("it was written");
+			await checkSaved(js);
 			return { unsavedKept: true, provider, shot };
 		},
 	},
