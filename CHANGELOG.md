@@ -227,6 +227,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - An extension without a README, an author or a picture has a page again, with the button that removes it. Its page shows its own pictures.
 - **An extension can need another one from Kite's own store.** Kite looked only in the store of the original editor. That store is no longer told an id of your phone when something is installed from it.
 - Pictures, videos and sounds you closed no longer stay in the memory.
+- The explorer no longer misses a file that an agent or the terminal makes right after you open a folder, or while the folder is being read.
 - **Run works for Kotlin files.** Kite asked Alpine for a package that does not exist. It now gets the compiler from Maven Central after you say yes, and checks every file it downloads. For Dart, which has nothing for Alpine, it says so instead of offering a download that fails.
 
 ### Settings and fonts

@@ -110,8 +110,9 @@ module.exports = [
 					await sleep(wait);
 					const view = editorManager.editor;
 					const box = view.scrollDOM;
-					// The rows of a new tab are measured later: a row can move to another height.
-					const top = () => view.state.doc.lineAt(view.lineBlockAtHeight(box.scrollTop - view.documentPadding.top).from).number;
+					// The rows of a new tab are measured later, which moves the scroll position
+					// so that the same line stays at the top. So measure first, then read.
+					const top = () => view.lineBlockAtHeight(0) && view.state.doc.lineAt(view.lineBlockAtHeight(box.scrollTop - view.documentPadding.top).from).number;
 					box.dispatchEvent(new Event("touchstart", { bubbles: true }));
 					box.scrollTop += 5000;
 					const put = top();

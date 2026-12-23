@@ -130,6 +130,59 @@ describe("the explorer follows the disk", () => {
 		}
 	});
 
+	it("finds one that came right after the folder was opened", async () => {
+		vi.useFakeTimers();
+		try {
+			disk.set("file:///p", { time: 1 });
+			const onChange = vi.fn();
+			const stop = watchFolder("file:///p", onChange);
+			await vi.advanceTimersByTimeAsync(1000);
+			disk.set("file:///p", { time: 2 });
+			await vi.advanceTimersByTimeAsync(11000);
+			expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+			stop();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("does not lose a file when an older reading of the folder ends later", async () => {
+		const answers = [];
+		const tree = new FileTree(document.createElement("ul"), {
+			getEntries: () => new Promise((resolve) => answers.push(resolve)),
+			watch: (url, call) => sdcard.watchFolder(url, call).unwatch,
+		});
+		const loaded = tree.load("file:///p");
+		answers[0]([file("a.js")]);
+		await loaded;
+		changed("file:///p", ["a.js"]);
+		changed("file:///p", ["b.js"]);
+		await settle();
+		answers[2]?.([file("a.js"), file("b.js")]);
+		await settle();
+		answers[1]([file("a.js")]);
+		await settle();
+		answers[2]([file("a.js"), file("b.js")]);
+		await settle();
+		expect(names(tree)).toEqual(["a.js", "b.js"]);
+	});
+
+	it("shows a file that was made while the folder was being read", async () => {
+		const answers = [];
+		const tree = new FileTree(document.createElement("ul"), {
+			getEntries: () => new Promise((resolve) => answers.push(resolve)),
+			watch: (url, call) => sdcard.watchFolder(url, call).unwatch,
+		});
+		const loaded = tree.load("file:///p");
+		changed("file:///p", ["b.js"]);
+		answers[0]([file("a.js")]);
+		await loaded;
+		await settle();
+		answers[1]?.([file("a.js"), file("b.js")]);
+		await settle();
+		expect(names(tree)).toEqual(["a.js", "b.js"]);
+	});
+
 	it("stays as it is while a folder cannot be read", async () => {
 		let entries = [file("a.js")];
 		const tree = new FileTree(document.createElement("ul"), {

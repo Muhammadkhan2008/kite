@@ -39,6 +39,8 @@ export default class FileTree {
 		// late can tell it's stale and skip rendering.
 		this.generation = 0;
 		this.unwatch = null;
+		this.isSyncing = false;
+		this.changedMeanwhile = false;
 	}
 
 	/**
@@ -53,6 +55,10 @@ export default class FileTree {
 
 		try {
 			this.clear();
+			// Before the folder is read, so nothing falls between the two.
+			this.unwatch?.();
+			this.changedMeanwhile = false;
+			this.unwatch = this.options.watch?.(url, () => this.sync()) || null;
 
 			const entries = await this.options.getEntries(url);
 			// Destroyed (e.g. the folder collapsed) while listing.
@@ -67,19 +73,34 @@ export default class FileTree {
 			} else {
 				this.renderWithFragment();
 			}
-			this.unwatch?.();
-			this.unwatch = this.options.watch?.(url, () => this.sync()) || null;
 		} finally {
 			this.isLoading = false;
 		}
+		if (this.changedMeanwhile) void this.sync();
 	}
 
 	/**
 	 * Shows what was added to or removed from the folder on disk. Nothing else
 	 * moves: open folders stay open and the scroll position stays.
+	 *
+	 * One reading at a time: an older one that ends later would take away what
+	 * a newer one found.
 	 */
 	async sync() {
-		if (this.isLoading || !this.currentUrl) return;
+		this.changedMeanwhile = true;
+		if (this.isLoading || this.isSyncing || !this.currentUrl) return;
+		this.isSyncing = true;
+		try {
+			while (this.changedMeanwhile && !this.isLoading) {
+				this.changedMeanwhile = false;
+				await this.readAgain();
+			}
+		} finally {
+			this.isSyncing = false;
+		}
+	}
+
+	async readAgain() {
 		const { generation } = this;
 		const found = await this.options
 			.getEntries(this.currentUrl)

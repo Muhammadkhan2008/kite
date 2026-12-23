@@ -46,8 +46,10 @@ it("watches folders whose name has a # or a space", async () => {
 		"file:///sdcard/My%20App",
 	]);
 	await vi.advanceTimersByTimeAsync(5000);
-	// The file system encodes the address itself.
-	expect(looked).toEqual([`${SDCARD}/C# Projects`, "file:///sdcard/My App"]);
+	// The file system encodes the address itself. Looked at once at the start
+	// and once after five seconds.
+	const folders = [`${SDCARD}/C# Projects`, "file:///sdcard/My App"];
+	expect(looked).toEqual([...folders, ...folders]);
 	for (const stop of stops) stop();
 });
 

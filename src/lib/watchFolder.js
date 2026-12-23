@@ -36,6 +36,7 @@ export default function watchFolder(url, onChange) {
 	);
 	const entry = { folder, time: null, tell: () => stopped || onChange([]) };
 	watches.add(entry);
+	void look(entry);
 	timer ||= setInterval(lookAgain, LOOK_AGAIN);
 	return () => {
 		if (stopped) return;
@@ -58,14 +59,16 @@ export function realFolder(url) {
 
 async function lookAgain() {
 	if (document.visibilityState === "hidden") return;
-	for (const entry of [...watches]) {
-		const stat = await fsOperation(entry.folder)
-			?.stat?.()
-			.catch(() => null);
-		const time = helpers.getStatMtime(stat);
-		if (time == null || time === entry.time) continue;
-		const first = entry.time == null;
-		entry.time = time;
-		if (!first) entry.tell();
-	}
+	for (const entry of [...watches]) await look(entry);
+}
+
+async function look(entry) {
+	const stat = await fsOperation(entry.folder)
+		?.stat?.()
+		.catch(() => null);
+	const time = helpers.getStatMtime(stat);
+	if (time == null || time === entry.time) return;
+	const first = entry.time == null;
+	entry.time = time;
+	if (!first) entry.tell();
 }
