@@ -1,0 +1,12 @@
+{
+	"facts": {
+		"startMs": 22408,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39381076
+	},
+	"failed": []
+}
