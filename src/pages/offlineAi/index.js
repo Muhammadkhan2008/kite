@@ -12,6 +12,8 @@ import modelCard from "./modelCard";
 
 /** Background jobs survive closing the page, so reopening shows progress. */
 const jobs = new Map();
+/** The page that is open now, which may not be the one that began a job. */
+let shown = null;
 let installLog = "";
 let installing = false;
 
@@ -29,7 +31,6 @@ export default function offlineAi() {
 		running: false,
 		downloaded: [],
 	};
-	let closed = false;
 
 	page.body = (
 		<main className="main scroll offline-ai">
@@ -58,10 +59,11 @@ export default function offlineAi() {
 
 	actionStack.push({ id: "offline-ai", action: page.hide });
 	page.onhide = () => {
-		closed = true;
+		shown = null;
 		actionStack.remove("offline-ai");
 	};
 	app.append(page);
+	shown = { render, refresh };
 	render();
 	refresh();
 	return page;
@@ -78,7 +80,7 @@ export default function offlineAi() {
 		view.checking = true;
 		view.running = await ollama.isRunning();
 		view.installed = view.running || (await ollama.isInstalled());
-		view.downloaded = view.running
+		view.downloaded = view.installed
 			? (await ollama.models().catch(() => [])).map((model) => model.name)
 			: [];
 		view.checking = false;
@@ -86,17 +88,15 @@ export default function offlineAi() {
 	}
 
 	function render() {
-		if (closed) return;
 		$status.replaceChildren(...statusCard());
-		$models.replaceChildren(
-			...OFFLINE_MODELS.map((model) => modelCard(model, cardState(model))),
-		);
-		for (const name of view.downloaded) {
-			if (!OFFLINE_MODELS.some((model) => sameModel(model.id, name))) {
-				const model = { id: name, name, note: "Downloaded" };
-				$models.append(modelCard(model, cardState(model)));
-			}
+		const models = [...OFFLINE_MODELS];
+		for (const id of [...jobs.keys(), ...view.downloaded]) {
+			if (models.some((model) => sameModel(model.id, id))) continue;
+			models.push({ id, name: id, note: jobs.has(id) ? "" : "Downloaded" });
 		}
+		$models.replaceChildren(
+			...models.map((model) => modelCard(model, cardState(model))),
+		);
 	}
 
 	function cardState(model) {
@@ -161,24 +161,21 @@ export default function offlineAi() {
 		);
 		if (!ok) return;
 		installing = true;
-		installLog = "Preparing Alpine…";
-		render();
+		const say = (line) => {
+			installLog = line.slice(0, 140);
+			shown?.render();
+		};
+		say("Preparing Alpine…");
 		try {
-			await ollama.install((line) => {
-				installLog = line.slice(0, 140);
-				render();
-			});
-			await ollama.ensureRunning((line) => {
-				installLog = line;
-				render();
-			});
+			await ollama.install(say);
+			await ollama.ensureRunning(say);
 			installLog = "";
 			toast("Ollama is ready. Download a model below.");
 		} catch (error) {
 			installLog = helpers.errorMessage(error);
 		} finally {
 			installing = false;
-			await refresh();
+			await shown?.refresh();
 		}
 	}
 
@@ -207,6 +204,7 @@ export default function offlineAi() {
 			toast("Install Ollama first");
 			return;
 		}
+		if ([...jobs.keys()].some((other) => sameModel(other, id))) return;
 		const controller = new AbortController();
 		const job = {
 			progress: 0,
@@ -224,12 +222,12 @@ export default function offlineAi() {
 						progress !== null
 							? `${Math.round(job.progress * 100)}% · ${status}`
 							: status;
-					render();
+					job.show?.();
 				},
 				controller.signal,
 			);
 			jobs.delete(id);
-			await refresh();
+			await shown?.refresh();
 			if (
 				await confirm("Model ready", `Use ${id} for Kite AI now?`, false, {
 					aboveOverlay: true,
@@ -244,7 +242,7 @@ export default function offlineAi() {
 					? "Download cancelled"
 					: helpers.errorMessage(error),
 			);
-			await refresh();
+			await shown?.refresh();
 		}
 	}
 
@@ -266,7 +264,7 @@ export default function offlineAi() {
 			models: { ...settings.models, ollama: id },
 		});
 		toast(`Kite AI now uses ${id} offline`);
-		render();
+		shown?.render();
 	}
 
 	async function removeModel(id) {

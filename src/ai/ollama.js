@@ -101,7 +101,9 @@ async function startServer(onLog) {
 	}
 	let log = "";
 	const { id, done } = await start(
-		`export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_ORIGINS='*' OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_KEEP_ALIVE=10m\nexec ollama serve`,
+		// No OLLAMA_ORIGINS: Kite's own page is allowed anyway, and any website in
+		// the phone's browser could use and delete the models.
+		`export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_KEEP_ALIVE=10m\nexec ollama serve`,
 		(text) => {
 			log = `${log}${text}`.slice(-2000);
 		},
@@ -153,8 +155,9 @@ function redact(text) {
 		.replace(/\/data\/(user\/0|data)\/[^/\s]+/g, "…");
 }
 
-/** @returns {Promise<{name: string, size: number}[]>} downloaded models */
+/** @returns {Promise<{name: string, size?: number}[]>} downloaded models */
 async function models() {
+	if (!(await isRunning())) return modelsOnDisk();
 	const response = await fetchWithTimeout(`${HOST}/api/tags`, {}, 4000);
 	if (!response.ok) throw new Error(`Ollama: HTTP ${response.status}`);
 	const data = await response.json();
@@ -162,6 +165,23 @@ async function models() {
 		name: model.name,
 		size: model.size,
 	}));
+}
+
+/** A stopped Ollama still has its models: each has one file named after it. */
+async function modelsOnDisk() {
+	const { output } = await capture(
+		"cd ~/.ollama/models/manifests 2>/dev/null && find . -type f",
+	);
+	return output
+		.split("\n")
+		.filter((line) => line.startsWith("./"))
+		.map((line) => {
+			const [tag, ...parts] = line.slice(2).split("/").reverse();
+			const name = parts.reverse().join("/");
+			return {
+				name: `${name.replace(/^registry\.ollama\.ai\/(library\/)?/, "")}:${tag}`,
+			};
+		});
 }
 
 /**
@@ -220,6 +240,7 @@ function report(line, onProgress) {
 }
 
 async function remove(model) {
+	await ensureRunning();
 	const response = await fetch(`${HOST}/api/delete`, {
 		method: "DELETE",
 		headers: { "Content-Type": "application/json" },

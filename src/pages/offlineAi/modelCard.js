@@ -58,12 +58,24 @@ export default function modelCard(
 				)}
 				{action}
 			</div>
-			{job && (
-				<div className="oa-progress">
-					<span style={{ width: `${Math.round(job.progress * 100)}%` }} />
-					<small>{job.status}</small>
-				</div>
-			)}
+			{job && progressBar(job)}
+		</div>
+	);
+}
+
+/** Changes in place: Cancel stays the same button while a finger is on it. */
+function progressBar(job) {
+	const $bar = <span />;
+	const $status = <small />;
+	job.show = () => {
+		$bar.style.width = `${Math.round(job.progress * 100)}%`;
+		$status.textContent = job.status;
+	};
+	job.show();
+	return (
+		<div className="oa-progress">
+			{$bar}
+			{$status}
 		</div>
 	);
 }
