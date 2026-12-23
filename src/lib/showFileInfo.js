@@ -25,7 +25,6 @@ export default async function showFileInfo(url) {
 		length = filesize(length);
 		lastModified = new Date(lastModified).toLocaleString();
 
-		const protocol = Url.getProtocol(url);
 		const fileType = String(type || "").toLowerCase();
 		const options = {
 			name: name.slice(0, name.length - Url.extname(name).length),
@@ -42,17 +41,8 @@ export default async function showFileInfo(url) {
 
 		if (options.isEditor) {
 			const value = await fs.readFile(settings.value.defaultFileEncoding);
-			options.lineCount = value.split(/\n+/).length;
-			options.wordCount = value.split(/\s+|\n+/).length;
-
-			if (/s?ftp:/.test(protocol)) {
-				options.shareUri = Url.join(CACHE_STORAGE, name);
-				const fs = fsOperation(options.shareUri);
-				if (await fs.exists()) {
-					await fs.delete();
-				}
-				await fsOperation(CACHE_STORAGE).createFile(name, value);
-			}
+			options.lineCount = value.split(/\r\n?|\n/).length;
+			options.wordCount = value.match(/\S+/g)?.length ?? 0;
 		}
 
 		dialog("", mustache.render($_fileInfo, options), true).onclick((e) => {
