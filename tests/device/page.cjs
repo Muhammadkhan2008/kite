@@ -38,7 +38,11 @@ async function open() {
 	socket.addEventListener("message", (event) => onMessage(event.data));
 	await new Promise((resolve, reject) => {
 		socket.addEventListener("open", resolve);
-		socket.addEventListener("error", () => reject(new Error("DevTools")));
+		socket.addEventListener("error", () => {
+			// Or it would count as connected, and nobody would try again.
+			if (socket === opened) close();
+			reject(new Error("DevTools"));
+		});
 	});
 	opened.addEventListener("close", () => {
 		if (socket === opened) close();

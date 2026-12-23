@@ -70,6 +70,7 @@ async function firstPage(kite) {
 			return;
 		} catch (error) {
 			if (tries === 4 || kite.isConnected()) throw error;
+			await kite.sleep(1500);
 		}
 	}
 }
