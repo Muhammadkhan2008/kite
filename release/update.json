@@ -1,10 +1,10 @@
 {
-  "version": "1.7.0",
-  "versionCode": 1041,
-  "notes": "Fixes from the tester's fourth review, a review card for the agent's edits, Kite Cloud, release signing and in-app updates.",
+  "version": "1.0.0",
+  "versionCode": 1042,
+  "notes": "The first public release of Kite. It follows beta 1.7.0; the build number is 1042, so it installs over it as an update.",
   "apk": {
-    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.7.0/Kite-1.7.0.apk",
-    "sha256": "ebdc139de60215aed9045e7ad4da5b332963f2469b1594e17b62c43f5961c0f6",
-    "size": 33586481
+    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.0.0/Kite-1.0.0.apk",
+    "sha256": "5ce6363350b288087f6626802b6dca7965eb2b54eeab1cdec60966d393c7bbd7",
+    "size": 31762956
   }
 }
