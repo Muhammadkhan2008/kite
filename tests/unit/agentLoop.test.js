@@ -265,6 +265,45 @@ describe("agent loop", () => {
 		expect(agent.canResume).toBe(true);
 	});
 
+	it("says after Stop that the user wants it to go on", async () => {
+		const controller = new AbortController();
+		state.onRun = () => controller.abort();
+		const calls = [call("1", "read_file"), call("2", "write_file")];
+		state.replies = [{ text: "", toolCalls: calls }];
+		const agent = new Agent();
+		await expect(
+			agent.run("task", events(), controller.signal),
+		).rejects.toThrow();
+		state.onRun = null;
+		// A model that only reads "the user stopped the task" ends it there.
+		await expect(agent.resume(events())).rejects.toThrow();
+		const { messages } = complete.mock.lastCall[0];
+		expect(messages.at(-1)).toMatchObject({ role: "user", auto: true });
+		expect(messages.at(-1).content).toMatch(/interrupted.+wants you to go on/);
+		// Trying again does not say it twice.
+		state.replies = [{ text: "done", toolCalls: [] }];
+		await agent.resume(events());
+		expect(agent.messages.filter(({ auto }) => auto)).toHaveLength(1);
+	});
+
+	it("does not call a command that was cut off half way not run", async () => {
+		const controller = new AbortController();
+		state.onRun = () => {
+			controller.abort();
+			throw Object.assign(new Error("Stopped"), { name: "AbortError" });
+		};
+		const calls = [call("1", "read_file"), call("2", "write_file")];
+		state.replies = [{ text: "", toolCalls: calls }];
+		const agent = new Agent();
+		await expect(
+			agent.run("task", events(), controller.signal),
+		).rejects.toThrow();
+		state.onRun = null;
+		const [first, second] = agent.messages.at(-1).results;
+		expect(first.content).toMatch(/^Stopped by the user while it ran\. Check/);
+		expect(second.content).toBe("Not run: the user stopped the task.");
+	});
+
 	it("resumes after a failed request without repeating finished tools", async () => {
 		state.replies = [{ text: "", toolCalls: [call("1", "write_file")] }];
 		const agent = new Agent();

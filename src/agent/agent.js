@@ -21,6 +21,12 @@ const MAX_STEPS = 60;
 /** Times an answer cut off at the token limit is continued for the user. */
 const MAX_CONTINUES = 2;
 
+const NOT_RUN = "Not run: the user stopped the task.";
+const CUT_OFF =
+	"Stopped by the user while it ran. Check what it did before you run it again.";
+const GO_ON =
+	"[Kite: the task was interrupted, and the user now wants you to go on. Continue from the last finished step and do not repeat what is done.]";
+
 /**
  * @typedef {"ask"|"edits"|"auto"} PermissionMode
  * ask: every edit and command needs approval; edits: file edits run without
@@ -130,6 +136,10 @@ export default class Agent {
 			);
 		}
 		this.project = workspace.url;
+		// After "the user stopped the task" a model would just say goodbye.
+		if (this.messages.at(-1).cutOff) {
+			this.messages.push({ role: "user", auto: true, content: GO_ON });
+		}
 		await this.#reviewed(workspace, events, signal);
 	}
 
@@ -252,6 +262,7 @@ export default class Agent {
 			}
 
 			const results = [];
+			let unfinished = NOT_RUN;
 			try {
 				for (const call of reply.toolCalls) {
 					throwIfAborted(signal);
@@ -265,15 +276,22 @@ export default class Agent {
 					result.content += guard.check(call, result);
 					results.push(result);
 				}
+			} catch (error) {
+				if (error.whileRunning) unfinished = CUT_OFF;
+				throw error;
 			} finally {
 				// Every call gets a result, so the conversation stays valid and a
 				// resume never repeats a finished action.
+				const cutOff = results.length < reply.toolCalls.length;
 				for (const call of reply.toolCalls.slice(results.length)) {
-					results.push(
-						toolResult(call, "Not run: the user stopped the task.", true),
-					);
+					results.push(toolResult(call, unfinished, true));
+					unfinished = NOT_RUN;
 				}
-				this.messages.push({ role: "tool", results });
+				this.messages.push({
+					role: "tool",
+					results,
+					...(cutOff && { cutOff }),
+				});
 			}
 		}
 		events.onText(
@@ -343,7 +361,10 @@ export default class Agent {
 					call,
 					toolResult(call, error?.message || "Stopped.", true),
 				);
-				throw error?.name === "AbortError" ? error : abortError();
+				throw Object.assign(
+					error?.name === "AbortError" ? error : abortError(),
+					{ whileRunning: true },
+				);
 			}
 			result = toolResult(call, `Error: ${error?.message || error}`, true);
 		}
@@ -406,7 +427,7 @@ function withResults(messages) {
 	const text =
 		"Unknown: Kite was closed while this ran. Check what it did before you run it again.";
 	const results = calls.map((call) => toolResult(call, text, true));
-	return [...messages, { role: "tool", results }];
+	return [...messages, { role: "tool", results, cutOff: true }];
 }
 
 function systemPrompt(workspace, rules, outside) {
