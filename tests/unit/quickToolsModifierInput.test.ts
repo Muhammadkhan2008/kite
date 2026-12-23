@@ -12,7 +12,7 @@ import quickToolsModifierInput, {
 	type QuickToolsModifierInputContext,
 	setQuickToolsModifierInputHandler,
 } from "cm/quickToolsModifierInput";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 function createView(
 	doc = "abcdef",
@@ -125,18 +125,21 @@ describe("quick-tools modifier input", () => {
 			return true;
 		});
 		view.focus();
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		// The colors come when the parser had time, later on a busy computer.
+		const textNode = await vi.waitFor(() => {
+			const stringSpan = Array.from(
+				view.contentDOM.querySelectorAll("span"),
+			).find((element) => element.textContent?.includes("codemirror"));
+			if (!stringSpan?.firstChild) throw new Error("not highlighted yet");
+			return stringSpan.firstChild;
+		});
 		const startState = view.state;
-		const stringSpan = Array.from(
-			view.contentDOM.querySelectorAll("span"),
-		).find((element) => element.textContent?.includes("codemirror"));
-		const textNode = stringSpan?.firstChild;
-		expect(textNode).not.toBeNull();
 
-		if (textNode) textNode.nodeValue = '"@c/commands"';
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		textNode.nodeValue = '"@c/commands"';
+		await vi.waitFor(() =>
+			expect(receivedInput).toEqual({ from, to, text: "c" }),
+		);
 
-		expect(receivedInput).toEqual({ from, to, text: "c" });
 		expect(view.state).toBe(startState);
 		expect(view.state.doc.toString()).toBe(doc);
 		expect(view.contentDOM.textContent).toBe(doc);
