@@ -1,13 +1,14 @@
-const MAX_MESSAGES_PER_SECOND = 100;
-const MESSAGE_WINDOW_MS = 1000;
+/** So many messages at once; after that, so many a second. */
+const MAX_BURST = 5000;
+const REFILL_PER_SECOND = 200;
 const MAX_PROPERTIES = 100;
 const MAX_DEPTH = 4;
 const MAX_SNAPSHOT_VALUES = 500;
 
 let activeCommandId = 0;
-let messageWindowStartedAt = 0;
-let emittedInWindow = 0;
-let suppressedInWindow = 0;
+let allowance = MAX_BURST;
+let refilledAt = 0;
+let dropped = 0;
 const counts = new Map();
 const timers = new Map();
 
@@ -30,7 +31,7 @@ function snapshot(
 	if (type === "function")
 		return `[Function${value.name ? `: ${value.name}` : ""}]`;
 	if (budget.remaining-- <= 0) return "[Truncated]";
-	if (value instanceof Error) return snapshotError(value);
+	if (value instanceof Error) return cloneableError(value);
 	if (value instanceof Date) return value.toISOString();
 	if (value instanceof RegExp) return value.toString();
 	if (value instanceof Promise) return "Promise { <pending> }";
@@ -74,24 +75,40 @@ function snapshotError(error) {
 	};
 }
 
-function discardSuppressedMessages() {
-	suppressedInWindow = 0;
+/** An error that keeps its class, name and stack on the way to the page. */
+function cloneableError(error) {
+	const { name, message, stack } = snapshotError(error);
+	const Kind = self[name]?.prototype instanceof Error ? self[name] : Error;
+	const known = Kind !== Error || name === "Error";
+	const copy = new Kind(known ? message : `${name}: ${message}`);
+	copy.stack = stack;
+	return copy;
 }
 
 function emitMessage(message) {
 	const now = performance.now();
-	if (now - messageWindowStartedAt >= MESSAGE_WINDOW_MS) {
-		discardSuppressedMessages();
-		messageWindowStartedAt = now;
-		emittedInWindow = 0;
-	}
+	const refill = ((now - refilledAt) / 1000) * REFILL_PER_SECOND;
+	allowance = Math.min(MAX_BURST, allowance + refill);
+	refilledAt = now;
 
-	if (emittedInWindow >= MAX_MESSAGES_PER_SECOND) {
-		suppressedInWindow++;
+	if (allowance < 1) {
+		dropped++;
 		return;
 	}
+	reportDropped();
+	allowance--;
+	post(message);
+}
 
-	emittedInWindow++;
+/** The page cannot show endless output, but the user has to know. */
+function reportDropped() {
+	if (!dropped) return;
+	const text = `${dropped} more messages are not shown: there were too many at once.`;
+	dropped = 0;
+	post({ level: "warn", args: [text] });
+}
+
+function post(message) {
 	self.postMessage({ type: "console", id: activeCommandId, ...message });
 }
 
@@ -100,6 +117,10 @@ function emit(level, args) {
 		level,
 		args: args.map((value) => snapshot(value)),
 	});
+}
+
+function emitGroup(args) {
+	emitMessage({ action: "group", args: args.map((value) => snapshot(value)) });
 }
 
 self.console = {
@@ -121,9 +142,11 @@ self.console = {
 	dir: (...args) => emit("log", args),
 	dirxml: (...args) => emit("log", args),
 	error: (...args) => emit("error", args),
-	group: (...args) => emit("log", args),
-	groupCollapsed: (...args) => emit("log", args),
-	groupEnd() {},
+	group: (...args) => emitGroup(args),
+	groupCollapsed: (...args) => emitGroup(args),
+	groupEnd() {
+		emitMessage({ action: "groupEnd" });
+	},
 	info: (...args) => emit("info", args),
 	log: (...args) => emit("log", args),
 	table: (...args) => emit("table", args),
@@ -151,18 +174,17 @@ self.console = {
 
 self.onmessage = ({ data: { id, code } }) => {
 	activeCommandId = id;
-	messageWindowStartedAt = performance.now();
-	emittedInWindow = 0;
-	suppressedInWindow = 0;
+	allowance = MAX_BURST;
+	refilledAt = performance.now();
 
 	try {
 		// Intentional: this local REPL runs the command in its isolated worker.
 		// codeql[js/code-injection]
 		const value = (0, eval)(code);
-		discardSuppressedMessages();
+		reportDropped();
 		self.postMessage({ type: "result", id, value: snapshot(value) });
 	} catch (error) {
-		discardSuppressedMessages();
+		reportDropped();
 		self.postMessage({ type: "error", id, error: snapshotError(error) });
 	}
 };

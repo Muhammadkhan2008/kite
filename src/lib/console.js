@@ -5,6 +5,7 @@ import { parse } from "acorn";
 import { VariableVirtualList } from "components/virtualList";
 import css from "styles/console.m.scss";
 import loadPolyFill from "utils/polyfill";
+import { applyStyle, formatMessage, preview, tableOf } from "./consoleFormat";
 import ConsoleExecutor, {
 	applyConsoleViewport,
 	executeConsoleCommand,
@@ -165,26 +166,26 @@ import ConsoleExecutor, {
 			once: true,
 		});
 	}
-	const counter = {};
-	const timers = {};
+	const counter = Object.create(null);
+	const timers = new Map();
+	let groupLevel = 0;
 	const executor = new ConsoleExecutor({
 		workerUrl: window.__consoleWorkerScript || "build/consoleWorker.js",
 		onConsole(message) {
-			if (message.action === "clear") {
-				window.console.clear();
+			if (message.action) {
+				window.console[message.action](...(message.args ?? []));
 				return;
 			}
 			log(message.level, {}, ...message.args);
 		},
 	});
 
-	if (!window.__objs) window.__objs = {};
-
 	if (!tag.get("c-console")) {
 		const $style = tag("style");
 		$style.textContent = css;
 		document.head.append($style);
 		window.addEventListener("error", onError);
+		window.addEventListener("unhandledrejection", onRejection);
 		assignCustomConsole();
 
 		if (isStandaloneConsole) {
@@ -266,11 +267,15 @@ import ConsoleExecutor, {
 
 	function assignCustomConsole() {
 		window.console = {
-			assert(condition, msg, ...substitution) {
-				originalConsole.assert(condition, msg, ...substitution);
-				if (!condition) {
-					log("error", getStack(new Error()), msg, ...substitution);
-				}
+			assert(condition, ...args) {
+				originalConsole.assert(condition, ...args);
+				if (condition) return;
+				const [text, ...rest] = args;
+				const message =
+					typeof text === "string"
+						? [`Assertion failed: ${text}`, ...rest]
+						: ["Assertion failed", ...args];
+				log("error", getStack(new Error()), ...message);
 			},
 			clear() {
 				clearConsole();
@@ -284,7 +289,7 @@ import ConsoleExecutor, {
 				}
 				log("log", getStack(new Error()), `${hash}: ${counter[hash]}`);
 			},
-			countReset(hash) {
+			countReset(hash = "default") {
 				originalConsole.countReset(hash);
 				delete counter[hash];
 			},
@@ -307,66 +312,63 @@ import ConsoleExecutor, {
 			group(...args) {
 				originalConsole.group(...args);
 				log("log", getStack(new Error()), ...args);
+				groupLevel++;
 			},
 			groupCollapsed(...args) {
 				originalConsole.groupCollapsed(...args);
 				log("log", getStack(new Error()), ...args);
+				groupLevel++;
 			},
-			groupEnd(...args) {
-				originalConsole.groupEnd(...args);
-				log("log", getStack(new Error()), ...args);
+			groupEnd() {
+				originalConsole.groupEnd();
+				if (groupLevel) groupLevel--;
 			},
 			info(...args) {
 				originalConsole.info(...args);
 				log("info", getStack(new Error()), ...args);
 			},
-			log(msg, ...substitution) {
-				originalConsole.log(msg, ...substitution);
-				log("log", getStack(new Error()), msg, ...substitution);
+			log(...args) {
+				originalConsole.log(...args);
+				log("log", getStack(new Error()), ...args);
 			},
 			table(...args) {
 				originalConsole.table(...args);
-				log("log", getStack(new Error()), ...args);
+				log("table", getStack(new Error()), ...args);
 			},
 			time(label = "default") {
 				originalConsole.time(label);
-				if (typeof label !== "string") {
-					throw new TypeError("label must be a string");
-				}
-				timers[label] = new Date().getTime();
+				timers.set(String(label), performance.now());
 			},
 			timeEnd(label = "default") {
 				originalConsole.timeEnd(label);
-				if (typeof label !== "string") {
-					throw new TypeError("label must be a string");
-				}
-				if (!timers[label]) {
-					throw new Error(`No such label: ${label}`);
-				}
-				const time = new Date().getTime() - timers[label];
-				log("log", getStack(new Error()), `${label}: ${time}ms`);
-				delete timers[label];
+				logTime(String(label), getStack(new Error()));
+				timers.delete(String(label));
 			},
-			timeLog(label = "default") {
-				originalConsole.timeLog(label);
-				if (typeof label !== "string") {
-					throw new TypeError("label must be a string");
-				}
-				if (!timers[label]) {
-					throw new Error(`No such label: ${label}`);
-				}
-				const time = new Date().getTime() - timers[label];
-				log("log", getStack(new Error()), `${label}: ${time}ms`);
+			timeLog(label = "default", ...args) {
+				originalConsole.timeLog(label, ...args);
+				logTime(String(label), getStack(new Error()), ...args);
 			},
 			trace(...args) {
 				originalConsole.trace(...args);
 				log("trace", getStack(new Error()), ...args);
 			},
-			warn(msg, ...substitution) {
-				originalConsole.warn(msg, ...substitution);
-				log("warn", getStack(new Error()), msg, ...substitution);
+			warn(...args) {
+				originalConsole.warn(...args);
+				log("warn", getStack(new Error()), ...args);
 			},
 		};
+		// A page may call what is missing here, such as timeStamp or profile.
+		Object.setPrototypeOf(window.console, originalConsole);
+	}
+
+	/** Browsers warn about an unknown label. An error would stop the page. */
+	function logTime(label, stack, ...args) {
+		if (!timers.has(label)) {
+			log("warn", stack, `Timer "${label}" does not exist`);
+			return;
+		}
+		const time = performance.now() - timers.get(label);
+		log("log", stack, `${label}: ${time.toFixed(2)} ms`, ...args);
 	}
 
 	function showConsole() {
@@ -419,15 +421,22 @@ import ConsoleExecutor, {
 		if (e.key !== "Enter" || e.shiftKey) return;
 
 		const code = $input.value.trim();
-		const brackets = /[\[|{\(\)\}\]]/g;
-		const isIncomplete =
-			(code.length - code.replace(brackets, "").length) % 2 !== 0;
-		if (!code || isIncomplete) return;
+		if (!code || isIncomplete(code)) return;
 
 		e.preventDefault();
 		e.stopPropagation();
 		e.stopImmediatePropagation();
 		runInputCode();
+	}
+
+	/** True when the code only lacks its end, such as a closing bracket. */
+	function isIncomplete(code) {
+		try {
+			parse(code, acornOptions);
+			return false;
+		} catch (error) {
+			return error.raisedAt >= code.length;
+		}
 	}
 
 	async function runInputCode() {
@@ -469,6 +478,7 @@ import ConsoleExecutor, {
 	function clearConsole() {
 		originalConsole.clear();
 		virtualMessages.clear();
+		groupLevel = 0;
 		if (isFocused) $input.focus();
 	}
 
@@ -482,10 +492,11 @@ import ConsoleExecutor, {
 			attr: {
 				type: "body-toggler",
 			},
-			textContent: value ? value.constructor.name : value + "",
+			textContent:
+				typeof value === "function" ? signature(value) : preview(value),
 		});
 
-		if (value instanceof Object) {
+		if (value) {
 			$toggler.onclick = function () {
 				if (this.classList.contains("__show-data")) {
 					this.classList.remove("__show-data");
@@ -516,11 +527,6 @@ import ConsoleExecutor, {
 					$group.append(appendProperties(obj, ...keys, key)),
 				);
 			};
-			$toggler.textContent = value.constructor.name;
-		} else {
-			const $val = getElement(value);
-			$val.textContent = (value ?? value + "").toString();
-			$group.append($val);
 		}
 
 		return [$toggler, $group];
@@ -529,7 +535,7 @@ import ConsoleExecutor, {
 	function appendProperties(obj, ...keys) {
 		const key = keys.pop();
 		const value = objValue(obj, ...keys);
-		const getter = value.__lookupGetter__(key);
+		const getter = Object.prototype.__lookupGetter__.call(value, key);
 		const $key = tag("c-key", {
 			textContent: key + ":",
 		});
@@ -544,7 +550,13 @@ import ConsoleExecutor, {
 				},
 				textContent: `...`,
 				onclick() {
-					const $val = getVal(value[key]);
+					let $val;
+					try {
+						$val = getVal(value[key]);
+					} catch (error) {
+						$val = getElement("undefined");
+						$val.textContent = preview(error);
+					}
 					this.parentElement.replaceChild($val, this);
 				},
 			});
@@ -562,10 +574,7 @@ import ConsoleExecutor, {
 			if (type === "object" && val !== null) {
 				$val.append(...getBody(obj, ...keys, key));
 			} else {
-				if (type === "function") {
-					val = parseFunction(val);
-				}
-				$val.textContent = val + "";
+				$val.textContent = type === "function" ? signature(val) : preview(val);
 			}
 			return $val;
 		}
@@ -576,7 +585,6 @@ import ConsoleExecutor, {
 	}
 
 	function getPromiseStatus(obj) {
-		if (obj.info) return;
 		let status = "pending";
 		let value;
 		let result = obj.then(
@@ -613,52 +621,17 @@ import ConsoleExecutor, {
 		ecmaVersion: "latest",
 	};
 
-	function parseFunction(data) {
-		let parsed;
-		let str;
-
+	/** What a function is called with: ƒ add(a, b = 2) */
+	function signature(value) {
 		try {
-			parsed = parse(data.toString(), acornOptions).body[0];
-		} catch (error) {
-			try {
-				const fun = ("(" + data.toString() + ")").replace(/\{.*\}/, "{}");
-				parsed = parse(fun, acornOptions).body[0];
-			} catch (error) {
-				return data
-					.toString()
-					.replace(/({).*(})/, "$1...$2")
-					.replace(/^function\s+[\w_$\d]+\s*/, "")
-					.replace(/\s*/g, "");
-			}
+			const source = `(${value})`;
+			const { params } = parse(source, acornOptions).body[0].expression;
+			const list = params.map(({ start, end }) => source.slice(start, end));
+			return preview(value).replace("()", () => `(${list.join(", ")})`);
+		} catch {
+			// Classes, methods and functions of the browser itself.
+			return preview(value);
 		}
-
-		if (parsed.type === "ExpressionStatement") {
-			const expression = parsed.expression;
-			if (expression.type === "ArrowFunctionExpression") {
-				str = joinParams(expression.params, "arrow");
-			} else if (expression.type === "FunctionExpression") {
-				str = joinParams(expression.params);
-			}
-		} else {
-			let string = parsed.id.name + joinParams(parsed.params || []);
-			str = string;
-		}
-
-		function joinParams(params, type) {
-			let parameter = "(";
-			params.map(
-				(param) =>
-					(parameter +=
-						param.type === "RestElement"
-							? "..." + param.argument.name
-							: param.name + ","),
-			);
-			parameter = parameter.replace(/,$/, "");
-			parameter += ")" + (type === "arrow" ? "=>" : "") + "{...}";
-			return parameter;
-		}
-
-		return str;
 	}
 
 	/**
@@ -675,16 +648,24 @@ import ConsoleExecutor, {
 			},
 		});
 
-		args = format(args);
+		if (!args.length) return;
+		$messages.style.paddingLeft = groupLevel ? `${7 + groupLevel * 14}px` : "";
 
-		if (args.length === 1 && args[0] instanceof Error) {
-			args.unshift(args[0].message);
+		if (mode === "table") {
+			$messages.setAttribute("log-level", "log");
+			const rows = tableOf(args[0]);
+			if (rows) $messages.append(getTable(rows));
 		}
 
-		for (let arg of args) {
-			const typeofArg = typeof arg;
-			arg = arg ?? arg + "";
+		const { parts, rest } = formatMessage(args);
+		if (parts.length) {
+			const $msg = getElement("string");
+			$msg.classList.add("no-quotes");
+			for (const part of parts) $msg.append(getPart(part));
+			$messages.append($msg);
+		}
 
+		for (const arg of rest) {
 			let $msg;
 			if (mode === "code") {
 				$msg = tag("c-code");
@@ -692,26 +673,14 @@ import ConsoleExecutor, {
 				$msg.setAttribute("data-code", arg);
 				$msg.setAttribute("action", "use code");
 			} else {
-				$msg = getElement(typeofArg);
-
-				switch (typeofArg) {
-					case "object":
-						$msg.append(...getBody(arg));
-						break;
-					case "function":
-						$msg.innerHTML = parseFunction(arg);
-						$msg.append(
-							tag("c-line", {
-								children: getBody(arg),
-							}),
-						);
-						break;
-					default:
-						$msg.textContent = arg;
-						break;
+				$msg = getElement(arg === null ? "undefined" : typeof arg);
+				if (arg !== null && /object|function/.test(typeof arg)) {
+					$msg.append(...getBody(arg));
+				} else {
+					$msg.textContent = preview(arg);
 				}
 			}
-			$messages.appendChild($msg);
+			$messages.append($msg);
 		}
 
 		if (location) {
@@ -723,105 +692,24 @@ import ConsoleExecutor, {
 		virtualMessages.append($messages);
 	}
 
-	/**
-	 *
-	 * @param {Array<any>} args
-	 * @returns
-	 */
-	function format(args) {
-		if (args.length <= 1) return [args[0]];
-
-		const originalArgs = [].concat(args);
-		const styles = [];
-		let msg = args.splice(0, 1)[0];
-
-		if (typeof msg !== "string") return originalArgs;
-
-		let matched = matchRegex(msg);
-		let match;
-		while ((match = matched.next())) {
-			if (match.done) break;
-			let value = "";
-			const specifier = match.value[0];
-			const pos = match.value.index;
-
-			if (!args.length) {
-				value = specifier;
-			} else {
-				value = args.splice(0, 1)[0];
-				if ([undefined, null].includes(value)) {
-					value = value + "";
-				}
-
-				switch (specifier) {
-					case "%c":
-						styles.push({
-							value,
-							pos,
-						});
-						value = "";
-						break;
-					case "%s":
-						if (typeof value === "object") {
-							value = value.constructor.name;
-						}
-						break;
-					case "%o":
-					case "%O":
-						let id = new Date().getMilliseconds() + "";
-						window.__objs[id] = value;
-						value = `<c-object onclick='console.log(window.__objs[${id}])'>Object</c-object>`;
-						break;
-					case "%d":
-					case "%i":
-						value = Number.parseInt(value);
-						break;
-					case "%f":
-						value = Number.parseFloat(value);
-						break;
-					default:
-						break;
-				}
-			}
-			// Only escape HTML for the %o/%O case where we're injecting actual HTML
-			const escapedValue =
-				specifier === "%o" || specifier === "%O" ? value : escapeHTML(value);
-			msg = msg.substring(0, pos) + escapedValue + msg.substring(pos + 2);
-			matched = matchRegex(msg);
+	function getPart({ text, style, value }) {
+		if (text === undefined) {
+			if (value === null || typeof value !== "object") return preview(value);
+			return tag("c-span", { children: getBody(value) });
 		}
+		const $part = tag("c-span", { textContent: text });
+		if (style) applyStyle($part, style);
+		return $part;
+	}
 
-		if (styles.length) {
-			const toBeStyled = [];
-			let remainingMsg = msg;
-			styles.reverse().forEach((style, i) => {
-				toBeStyled.push(remainingMsg.substring(style.pos));
-				remainingMsg = msg.substring(0, style.pos);
-				if (i === styles.length - 1)
-					toBeStyled.push(msg.substring(0, style.pos));
-			});
-			msg = toBeStyled
-				.map((str, i) => {
-					if (i === toBeStyled.length - 1) return str;
-					const { value } = styles[i];
-					return `<c-span style="${value}">${str}</c-span>`;
-				})
-				.reverse()
-				.join("");
-		}
-
-		msg.replace(/%%[oOsdifc]/g, "%");
-
-		args.unshift(msg);
-		return args;
-
-		/**
-		 *
-		 * @param {string} str
-		 * @returns {IterableIterator<RegExpMatchArray>}
-		 */
-		function matchRegex(str) {
-			return str.matchAll(/%(?<!%%)[oOsdifc]/g);
-		}
+	function getTable(rows) {
+		return tag("c-table", {
+			children: rows.map((cells) =>
+				tag("c-row", {
+					children: cells.map((textContent) => tag("c-cell", { textContent })),
+				}),
+			),
+		});
 	}
 
 	/**
@@ -830,10 +718,8 @@ import ConsoleExecutor, {
 	 * @returns
 	 */
 	function getStack(error, skip = false) {
-		if (error === null) {
-			error = new Error();
-		}
-		let stack = error.stack.split("\n");
+		// A page can throw anything, also a text.
+		const stack = String(error?.stack ?? "").split("\n");
 		if (!skip) stack.splice(1, 1);
 		let regExecRes = /<([^>]*)>:(\d+):(\d+)/.exec(stack[1]) || [];
 		if (!regExecRes.length) {
@@ -921,9 +807,20 @@ import ConsoleExecutor, {
 		}
 	}
 
-	function onError(err) {
-		const error = err.error;
-		log("error", getStack(error, true), error);
+	function onError({ error, message, filename, lineno, colno }) {
+		if (error?.stack) {
+			log("error", getStack(error, true), error);
+			return;
+		}
+		// Of a script from another site only the message is known.
+		const location = escapeHTML(
+			`${filename?.split("/").pop()} ${lineno}:${colno}`,
+		);
+		log("error", filename ? { location } : {}, message);
+	}
+
+	function onRejection({ reason }) {
+		log("error", getStack(reason, true), "Uncaught (in promise)", reason);
 	}
 
 	function escapeHTML(str) {

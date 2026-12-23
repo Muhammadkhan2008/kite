@@ -88,12 +88,18 @@ it("leaves the scripts of a page as they are written", async () => {
 	expect((await ask("/index.html")).body).toContain(script);
 });
 
+it("names the letters of a page, so its scripts are read right too", async () => {
+	await start("index.html", '<script src="app.js"></script>');
+	const { headers } = await ask("/index.html");
+	expect(headers["Content-Type"]).toBe("text/html; charset=utf-8");
+});
+
 it("gives a script the text of a Markdown file, and a reader a page", async () => {
 	await start("index.html", "");
 	disk.set("file:///p/README.md", "# Read me");
 	const asked = await ask("/README.md", { accept: "*/*" });
 	expect(asked).toMatchObject({ status: 200, body: "# Read me" });
-	expect(asked.headers["Content-Type"]).toBe("text/markdown");
+	expect(asked.headers["Content-Type"]).toBe("text/markdown; charset=utf-8");
 	const page = await ask("/README.md", { accept: "text/html,*/*" });
 	expect(page.body).toContain("<body><h1>Read me</h1></body>");
 	expect((await ask("/missing.md")).status).toBe(404);

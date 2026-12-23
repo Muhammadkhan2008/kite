@@ -385,16 +385,8 @@ c-type[type="body-toggler"]::before {
   margin-right: 3px;
 }
 
-c-type[type="body-toggler"]::after {
-  content: " {…}";
-}
-
 c-type[type="body-toggler"].__show-data::before {
   content: "▾";
-}
-
-c-type[type="body-toggler"].__show-data::after {
-  display: none;
 }
 
 c-table {
@@ -412,6 +404,10 @@ c-table c-row {
 c-table c-cell {
   display: table-cell;
   padding: 5px;
+}
+
+c-table c-row:first-child {
+  color: var(--console-muted);
 }
 
 c-toggler {

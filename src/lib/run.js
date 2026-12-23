@@ -545,7 +545,9 @@ async function run(
 			status: 200,
 			body: processText ? processText(text) : text,
 			headers: {
-				"Content-Type": mimeType || "text/html",
+				// Without it, a page that does not name its letters gets those of
+				// Western Europe, and so do its scripts.
+				"Content-Type": `${mimeType || MIMETYPE_HTML}; charset=utf-8`,
 			},
 		});
 	}
