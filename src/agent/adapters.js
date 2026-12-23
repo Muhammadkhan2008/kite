@@ -306,6 +306,10 @@ export function friendlyError(status, answer, provider) {
 	if (status === 504 || status === 524) {
 		return silent(provider, aiConfig.activeModel()).message;
 	}
+	if (status === 503) {
+		// Gateways also answer this for a model they do not have.
+		return `503: ${message.replace(/\.$/, "") || "The provider is busy"}. If it stays like this, "${aiConfig.activeModel()}" may not be available there: pick another model in Settings › AI Agent › Model.`;
+	}
 	if (status === 404 && provider?.editableUrl) {
 		return `404: ${message || "Not found"}. Check the Endpoint URL and the model name in Settings › AI Agent.`;
 	}

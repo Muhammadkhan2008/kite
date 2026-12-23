@@ -147,6 +147,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **Test connection** ends after a minute, and Stop works at once while Kite waits for a rate limit.
 - **A busy provider no longer ends the agent's task.** When it says "rate limit" without a time, Kite waits a little and goes on, up to three times. A used up quota is told at once.
 - Some relays send such an error inside of an answer. The agent called it an "invalid response", and Ask showed an empty answer.
+- When a provider keeps answering 503, Kite says that it may not have the model you picked, and where to pick another.
 
 ### The agent uses your app (new)
 - After a change the agent can now **use** the page it built: press buttons, type in fields, press keys, play a round of a game, and read the result. It sees script errors, failed files and dialogs on the way.

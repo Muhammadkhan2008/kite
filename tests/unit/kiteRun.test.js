@@ -59,6 +59,10 @@ describe("agent provider errors", () => {
 
 	it("keeps the provider message for other errors", () => {
 		expect(friendlyError(500, "boom", provider)).toBe("500: boom");
+		// A gateway's answer for a model that it does not have.
+		expect(friendlyError(503, "Try again shortly.", provider)).toMatch(
+			/^503: Try again shortly\. .*may not be available there: pick another model/,
+		);
 		expect(friendlyError(401, "Invalid key", provider)).toContain(
 			"401: Invalid key",
 		);
