@@ -267,6 +267,8 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - **The tap that closes a menu does nothing else.** A slightly longer tap also pressed what lay below the menu, such as Run or a tab's close button.
 - Searching a list for `c++` or `(` works; it stopped with an error. Notifications show text with `<` and `&` as it is, two short messages no longer lie on top of each other, and the recent files keep ten entries.
 - **The Back key closes the message or list you see**, also when two are open on top of each other. It closed the one below, and then nothing happened.
+- A language chosen for a file without an ending, such as `deploy`, is for that name only. It was used for every such file: `Makefile`, `LICENSE`, `.gitignore`.
+- Choosing another encoding works on files that were never saved, and Kite says so when a file cannot be read again. Both did nothing.
 - File info counts lines and words right: blank lines count, the end of the file is not a word. It no longer leaves a copy of a server's file in Kite's cache.
 - Forms keep OK switched off while any of their fields is wrong, not only the last one you changed.
 - **A held shortcut button stops when you let go.** With "Shortcut key trigger" set to click it went on until the next tap: arrows ran away, Tab and Delete kept changing the file. Buttons that do not repeat now do nothing when held. Enter on a button works from a keyboard.

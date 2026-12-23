@@ -230,7 +230,14 @@ export default {
 	 * @param {string} filename
 	 */
 	getAssociatedMode(filename) {
-		return this.parseJSON(localStorage.modeassoc)?.[path.extname(filename)];
+		return this.parseJSON(localStorage.modeassoc)?.[modeKey(filename)];
+	},
+	/** Keeps the mode the user chose for files like this one. */
+	setAssociatedMode(filename, mode) {
+		localStorage.modeassoc = JSON.stringify({
+			...this.parseJSON(localStorage.modeassoc),
+			[modeKey(filename)]: mode,
+		});
 	},
 	/**
 	 * Checks whether given type is directory or not
@@ -585,4 +592,9 @@ function getBuiltinStorages() {
 		storages.push({ name: "Kite", url: documentsDirectory });
 	}
 	return storages;
+}
+
+/** Files of a kind share an ending. A name without one stands for itself. */
+function modeKey(filename) {
+	return path.extname(filename) || filename;
 }

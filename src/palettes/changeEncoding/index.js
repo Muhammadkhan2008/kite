@@ -2,6 +2,8 @@ import fsOperation from "fileSystem";
 import palette from "components/palette";
 import confirm from "dialogs/confirm";
 import encodings from "utils/encodings";
+import { detectEol } from "utils/eol";
+import helpers from "utils/helpers";
 
 export default function changeEncoding() {
 	palette(generateHints, reopenWithNewEncoding, strings.encoding);
@@ -23,23 +25,38 @@ function generateHints() {
 
 export async function reopenWithNewEncoding(encoding) {
 	const file = editorManager.activeFile;
-	const editor = editorManager.editor;
-	const message = strings["change encoding"]
-		.replace("{file}", file.filename)
-		.replace("{encoding}", encoding);
-	const confirmation = await confirm(strings.warning, message);
-
-	if (!confirmation) return;
-
-	const text = await fsOperation(file.uri).readFile(encoding);
-	const cursorPosition = editor.getCursorPosition();
-
+	// A file that was never saved has nothing to read again.
+	if (file.uri) {
+		const message = strings["change encoding"]
+			.replace("{file}", () => file.filename)
+			.replace("{encoding}", encoding);
+		if (!(await confirm(strings.warning, message))) return;
+		try {
+			await readAgain(file, encoding);
+		} catch (error) {
+			helpers.error(error);
+			return;
+		}
+	}
 	file.encoding = encoding;
-	file.session.setValue(text);
-	file.isUnsaved = false;
-	file.markChanged = false;
-	editor.moveCursorToPosition(cursorPosition);
-
 	editorManager.onupdate("encoding");
 	editorManager.emit("update", "encoding");
+}
+
+async function readAgain(file, encoding) {
+	const { editor } = editorManager;
+	const fs = fsOperation(file.uri);
+	const mtime = helpers.getStatMtime(await fs.stat());
+	const text = await fs.readFile(encoding);
+	const cursorPosition = editor.getCursorPosition();
+
+	file.markChanged = false;
+	try {
+		file.session.setValue(text);
+		file.markLoaded({ mtime, eol: detectEol(text) });
+	} finally {
+		file.markChanged = true;
+	}
+	editor.moveCursorToPosition(cursorPosition);
+	await file.flushCacheWrite();
 }
