@@ -2,7 +2,6 @@ import fsOperation from "fileSystem";
 import { getDocText } from "cm/editorUtils";
 import tutorial from "components/tutorial";
 import alert from "dialogs/alert";
-import dialog from "dialogs/dialog";
 import mimeType from "mime-types";
 import mustache from "mustache";
 import browser from "native/browser";
@@ -17,6 +16,7 @@ import refusal from "preview/refusal";
 import { PROBLEM_ROUTE, reporterTag } from "preview/reporter";
 import servedFile from "preview/servedFile";
 import helpers from "utils/helpers";
+import path from "utils/Path";
 import Url from "utils/Url";
 import $_console from "views/console.hbs";
 import $_markdown from "views/markdown.hbs";
@@ -30,6 +30,8 @@ let webServer;
 
 // An open console may outlive the server instance that created it.
 const CONSOLE_THEME_STATE = "__acode_console_theme.json";
+/** So many ports after the wanted one are tried when it is taken. */
+const PORTS_TO_TRY = 20;
 
 /**
  * Starts the server and run the active file in browser
@@ -92,6 +94,7 @@ async function run(
 
 	let filename, pathName, extension;
 	let port = appSettings.value.serverPort;
+	let portsTried = 0;
 	let shouldExecuteScript = false;
 	const MIMETYPE_HTML = mimeType.lookup("html");
 	const CONSOLE_SCRIPT = uuid + "_console.js";
@@ -110,21 +113,6 @@ async function run(
 		if (!pathName && activeFile.uri) {
 			pathName = Url.dirname(activeFile.uri);
 		}
-	}
-
-	if (runFile && extension === "svg") {
-		try {
-			const fs = fsOperation(activeFile.uri);
-			const res = await fs.readFile();
-			const blob = new Blob([new Uint8Array(res)], {
-				type: mimeType.lookup(extension),
-			});
-
-			dialog(filename, `<img src='${URL.createObjectURL(blob)}'>`);
-		} catch (err) {
-			helpers.error(err);
-		}
-		return;
 	}
 
 	if (!runFile && filename !== "index.html" && pathName) {
@@ -195,9 +183,11 @@ async function run(
 		function onError(err) {
 			if (err === "Server already running") {
 				openBrowser();
-			} else {
+			} else if (++portsTried < PORTS_TO_TRY) {
 				++port;
 				start();
+			} else {
+				helpers.error(err);
 			}
 		}
 	}
@@ -221,7 +211,7 @@ async function run(
 			reqPath += "index.html";
 		}
 
-		const ext = Url.extname(reqPath);
+		const ext = path.extname(reqPath);
 		let url = null;
 		if (!ext || /^\.html?$/i.test(ext)) {
 			previewProblems.pageLoaded(pathName, reqPath);
@@ -377,15 +367,7 @@ async function run(
 					break;
 
 				case ".md":
-					if (file) {
-						const html = renderPlainMarkdown(getDocText(file.session?.doc));
-						const doc = mustache.render($_markdown, {
-							html,
-							filename,
-							MARKDOWN_STYLE,
-						});
-						sendText(doc, reqId, MIMETYPE_HTML);
-					}
+					await sendMarkdown(url, file, req);
 					break;
 
 				default:
@@ -407,6 +389,31 @@ async function run(
 					break;
 			}
 		}
+	}
+
+	/** A page for the reader, but the text itself for a script that asks. */
+	async function sendMarkdown(url, file, { requestId, headers }) {
+		let text;
+		try {
+			text = file?.loaded
+				? getDocText(file.session?.doc)
+				: await fsOperation(url).readFile(
+						appSettings.value.defaultFileEncoding,
+					);
+		} catch {
+			error(requestId);
+			return;
+		}
+		if (!headers?.accept?.includes("text/html")) {
+			sendText(text, requestId, "text/markdown");
+			return;
+		}
+		const html = renderPlainMarkdown(text);
+		sendText(
+			mustache.render($_markdown, { html, filename, MARKDOWN_STYLE }),
+			requestId,
+			MIMETYPE_HTML,
+		);
 	}
 
 	function getConsoleThemeSnapshot() {
@@ -477,7 +484,6 @@ async function run(
     </script><!-- Injected code, this is not present in original code -->`
 				// One line, so errors in the page keep their real line numbers.
 				.replace(/\s*\n\s*/g, " ");
-		text = text.replace(/><\/script>/g, ' crossorigin="anonymous"></script>');
 		sendText(intoHead(text, js), id);
 	}
 
@@ -548,8 +554,7 @@ async function run(
 	 * Opens the preview in browser
 	 */
 	function openBrowser() {
-		console.count("openBrowser");
-		const src = `http://127.0.0.1:${port}/${filename}`;
+		const src = `http://127.0.0.1:${port}/${encodeURIComponent(filename)}`;
 		if (target === "browser") {
 			system.openInBrowser(src);
 			return;

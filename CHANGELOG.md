@@ -34,6 +34,9 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The project under the message box is right after a restart and when a folder opens or closes. The Git panel looks again when the project changed while it was reading.
 
 ### Run page
+- **Pages called `a#b.html` or `50%.html` open in the preview.** They ended in "File not found".
+- A page that asks for a `.md` file gets its text, as sites made with docsify need. It waited forever unless that file was open in a tab.
+- Scripts from other servers load in the preview as they do in any browser. Kite added `crossorigin` to them, and servers without CORS then refused.
 - A server's output shows the newest line. It jumped back to the first line with every new one, so you never saw what came last. Scroll up to read, and it stays there.
 - A port that does not exist, such as 70000, is refused when you type it.
 - Video and audio in a preview: the server no longer promises more bytes than a file has, and it can send only the end of a file.
@@ -175,6 +178,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - A link to a folder without the last `/`, short links such as `/about`, and files with `#` or `%` in their name open in the preview. One missing file in a folder from another app no longer blocks all files after it.
 
 ### Kite Cloud
+- Your profile shows the plan of your Kite Cloud account and the requests left today.
 - Admin page: **Load models** asks a provider which models it has, so you tick them instead of typing their names.
 - Admin page: a saved provider key is only ever sent to the server it was saved for. Another address needs the key again; a team member could have had it sent to a server of their own.
 - A provider's limit for requests at once holds when many arrive together. When a provider no longer has a model, the next one is asked, and one user's flagged message no longer pauses a key for everybody.

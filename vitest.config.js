@@ -18,7 +18,7 @@ const srcAliases = fs
 	}));
 
 export default defineConfig({
-	plugins: [appJsx()],
+	plugins: [appJsx(), templates()],
 	resolve: {
 		alias: srcAliases,
 	},
@@ -58,6 +58,18 @@ function appJsx() {
 				filename: file,
 				sourceMaps: true,
 			});
+		},
+	};
+}
+
+/** Templates are plain text, as in the app's bundle. */
+function templates() {
+	return {
+		name: "templates",
+		enforce: "pre",
+		load(id) {
+			if (!id.endsWith(".hbs")) return null;
+			return `export default ${JSON.stringify(fs.readFileSync(id, "utf8"))}`;
 		},
 	};
 }
