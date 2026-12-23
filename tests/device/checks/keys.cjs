@@ -41,6 +41,41 @@ module.exports = [
 		},
 	},
 	{
+		id: "KEYS-2",
+		title: "Kite knows when the keyboard opens and closes, also sideways",
+		async run(kite) {
+			const { js, sh } = kite;
+			await use(js, "touch");
+			const answer = {};
+			for (const [name, rotation] of [
+				["upright", 0],
+				["sideways", 1],
+			]) {
+				sh("settings put system accelerometer_rotation 0");
+				sh(`settings put system user_rotation ${rotation}`);
+				await kite.sleep(4000);
+				await kite.connect();
+				await kite.tap(".editor-container .cm-content");
+				await kite.until(kite.keyboardShown, 10000);
+				await kite.sleep(1500);
+				const open = await configuration(js);
+				const shot = kite.shot(`keyboard-${name}`);
+				sh("input keyevent 4");
+				await kite.sleep(1500);
+				answer[name] = { open, closed: await configuration(js), shot };
+			}
+			sh("settings put system user_rotation 0");
+			await kite.sleep(4000);
+			await kite.connect();
+			await closeAll(js);
+			for (const { open, closed } of [answer.upright, answer.sideways]) {
+				if (open.keyboardHeight < 200 || closed.keyboardHeight !== 0)
+					throw new Error(JSON.stringify(answer));
+			}
+			return answer;
+		},
+	},
+	{
 		id: "FIND-1",
 		title: "The search bar finds a path with backslashes and counts right",
 		async run(kite) {
@@ -82,5 +117,11 @@ function use(js, mode) {
 		const view = editorManager.editor; view.focus(); view.dispatch({ selection: { anchor: 300 } });
 		await sleep(800); return 1;`,
 		mode,
+	);
+}
+
+function configuration(js) {
+	return js(
+		`return await new Promise((ok, no) => Bridge.exec((it) => ok({ keyboardHeight: it.keyboardHeight, hardKeyboardHidden: it.hardKeyboardHidden, page: innerHeight }), no, "System", "get-configuration", []));`,
 	);
 }

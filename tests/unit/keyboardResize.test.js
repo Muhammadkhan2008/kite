@@ -90,6 +90,31 @@ it("keeps Android software-keyboard show and hide events", async () => {
 	]);
 });
 
+it("knows on Android that the keyboard closed while the phone lies on its side", async () => {
+	mocks.platform.isIOS = false;
+	await resize(1000, { hardKeyboardHidden: 2, keyboardHeight: 0 });
+	await resize(450, { hardKeyboardHidden: 2, keyboardHeight: 0 });
+	expect(events).toEqual([]);
+	await resize(200, { hardKeyboardHidden: 2, keyboardHeight: 250 });
+	await resize(450, { hardKeyboardHidden: 2, keyboardHeight: 0 });
+	expect(events).toEqual([
+		"keyboardShowStart",
+		"keyboardShow",
+		"keyboardHideStart",
+		"keyboardHide",
+	]);
+});
+
+it("knows that turning the phone closed the keyboard", async () => {
+	mocks.platform.isIOS = false;
+	await resize(650, { hardKeyboardHidden: 2, keyboardHeight: 350 });
+	events.length = 0;
+	await resize(450, { hardKeyboardHidden: 2, keyboardHeight: 0 });
+	expect(events).toEqual(["keyboardHide"]);
+	await resize(1000, { hardKeyboardHidden: 2, keyboardHeight: 0 });
+	expect(events).toEqual(["keyboardHide"]);
+});
+
 async function resize(height, configuration) {
 	vi.stubGlobal("innerHeight", height);
 	mocks.configuration.mockResolvedValue(configuration);

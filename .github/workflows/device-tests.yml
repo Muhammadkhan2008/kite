@@ -25,8 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 30 is Android 11, the oldest phone Kite was reviewed on.
-        api: [30, 34]
+        # 30 is Android 11, the oldest phone Kite was reviewed on; 36 is Android 16.
+        api: [30, 34, 36]
     steps:
       - uses: actions/checkout@v7
 

@@ -165,7 +165,7 @@ public class System extends Service {
       case "pin-file-shortcut":
         break;
       case "get-configuration":
-        getConfiguration(callbackContext);
+        activity.runOnUiThread(() -> getConfiguration(callbackContext));
         return true;
       case "set-fullscreen-back-handler":
         final boolean fullscreenBackHandler = args.getBoolean(0);
@@ -647,12 +647,9 @@ public class System extends Service {
       InputMethodManager imm = (InputMethodManager) context.getSystemService(
         Context.INPUT_METHOD_SERVICE
       );
-      Method method = InputMethodManager.class.getMethod(
-        "getInputMethodWindowVisibleHeight"
-      );
 
       result.put("isAcceptingText", imm.isAcceptingText());
-      result.put("keyboardHeight", method.invoke(imm));
+      result.put("keyboardHeight", KeyboardHeight.of(activity.getWindow().getDecorView()));
       result.put("locale", config.locale.toString());
       result.put("fontScale", config.fontScale);
       result.put("keyboard", config.keyboard);
@@ -662,12 +659,7 @@ public class System extends Service {
       result.put("navigation", config.navigation);
       result.put("orientation", config.orientation);
       callback.success(result);
-    } catch (
-      JSONException
-      | NoSuchMethodException
-      | IllegalAccessException
-      | InvocationTargetException error
-    ) {
+    } catch (JSONException error) {
       callback.error(error.toString());
     }
   }

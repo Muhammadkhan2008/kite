@@ -10,9 +10,18 @@ import android.util.Log;
 public class ProcessUtils {
     
     /**
-     * Gets the PID of a process using reflection
+     * The id of a process. Android has no call for it that every version knows:
+     * newer ones have pid(), the others a private field.
      */
     public static long getPid(Process process) {
+        try {
+            return (long) Process.class.getMethod("pid").invoke(process);
+        } catch (ReflectiveOperationException olderAndroid) {
+            return pidField(process);
+        }
+    }
+
+    private static long pidField(Process process) {
         try {
             Field f = process.getClass().getDeclaredField("pid");
             f.setAccessible(true);

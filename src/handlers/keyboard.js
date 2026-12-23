@@ -25,8 +25,7 @@ const event = {
 let escKey = false;
 let escResetTimeout = null;
 let softKeyboardHeight = 0;
-let windowHeight = window.innerHeight;
-let currentWindowHeight = windowHeight;
+let currentWindowHeight = window.innerHeight;
 
 export const keydownState = {
 	/**
@@ -115,9 +114,8 @@ document.addEventListener("deviceready", () => {
 
 		if (currentWindowHeight > window.innerHeight) {
 			// height decreasing
-			softKeyboardHeight =
-				keyboardHeight > MIN_KEYBOARD_HEIGHT ? keyboardHeight : 0;
-			if (!externalKeyboard && softKeyboardHeight) {
+			if (!externalKeyboard && keyboardHeight > MIN_KEYBOARD_HEIGHT) {
+				softKeyboardHeight = keyboardHeight;
 				toggleBannerAd(false);
 				emit("keyboardShowStart");
 			}
@@ -135,32 +133,17 @@ document.addEventListener("deviceready", () => {
 	windowResize.on("resize", async () => {
 		currentWindowHeight = window.innerHeight;
 
-		if (currentWindowHeight > windowHeight) {
-			windowHeight = currentWindowHeight;
-		}
-
 		const { hardKeyboardHidden, keyboardHeight } =
 			await getSystemConfiguration();
 		const externalKeyboard =
 			!platform.isIOS && hardKeyboardHidden === HARDKEYBOARDHIDDEN_NO;
-		if (platform.isIOS && keyboardHeight > MIN_KEYBOARD_HEIGHT) {
-			softKeyboardHeight = keyboardHeight;
-		}
+		const hidden = keyboardHeight <= MIN_KEYBOARD_HEIGHT;
 
-		if (externalKeyboard || !softKeyboardHeight) return;
+		if (externalKeyboard || (hidden && !softKeyboardHeight)) return;
 
-		const keyboardHiddenYes = platform.isIOS
-			? keyboardHeight <= MIN_KEYBOARD_HEIGHT
-			: windowHeight <= window.innerHeight;
-
-		if (keyboardHiddenYes) {
-			emit("keyboardHide");
-			if (platform.isIOS) softKeyboardHeight = 0;
-		} else {
-			emit("keyboardShow");
-		}
-
-		focusBlurEditor(keyboardHiddenYes);
+		softKeyboardHeight = hidden ? 0 : keyboardHeight;
+		emit(hidden ? "keyboardHide" : "keyboardShow");
+		focusBlurEditor(hidden);
 	});
 });
 
