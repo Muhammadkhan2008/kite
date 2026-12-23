@@ -34,6 +34,7 @@ async function main() {
 	// A slow emulator says "Launcher isn't responding" on top of Kite. Kite's
 	// own crashes are found in the log.
 	sh("settings put global hide_error_dialogs 1");
+	adb(["logcat", "-G", "16M"]);
 	uninstall();
 	await storageOpen();
 	adb(["logcat", "-c"]);
@@ -113,11 +114,16 @@ async function check(id, title, run) {
 
 function finish() {
 	const log = adb(["logcat", "-d", "-v", "time"], { timeout: 60000 });
-	const crashes = log
-		.split("\n")
-		.filter((line) =>
-			/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),
-		);
+	const lines = log.split("\n");
+	const crashes = lines.filter((line) =>
+		/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),
+	);
+	const story = lines.filter((line) =>
+		/com\.kite|Killing|Force (stop|finish|remov)|START u0|webview|boot_completed/i.test(
+			line,
+		),
+	);
+	fs.writeFileSync(path.join(out, "logcat.txt"), story.slice(-4000).join("\n"));
 	const facts = {
 		android: sh("getprop ro.build.version.release"),
 		api: sh("getprop ro.build.version.sdk"),
@@ -182,7 +188,10 @@ async function waitFor(text) {
 		if (all.includes(text)) return all;
 		await sleep(2000);
 	}
-	throw new Error(`"${text}" is not on the screen: ${screen().slice(0, 500)}`);
+	const front = sh("dumpsys activity activities | grep -m2 Resumed || true");
+	throw new Error(
+		`"${text}" is not on the screen: ${screen().slice(0, 300)}\nIn front: ${front}\nKite's process: ${sh(`pidof ${APP} || true`)}`,
+	);
 }
 
 function screen(raw) {
