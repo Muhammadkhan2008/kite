@@ -1,0 +1,98 @@
+{
+	"facts": {
+		"startMs": 20351,
+		"android": "16",
+		"api": "36",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "133.0.6943.137",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39381064,
+		"crashes": [],
+		"newWindows": 2,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 20351,
+				"android": "16",
+				"api": "36",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "133.0.6943.137",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39381064,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 31.5
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "LIFE-5",
+			"title": "Another text size and display size do not restart the page",
+			"evidence": {
+				"before": 2.75,
+				"during": {
+					"samePage": true,
+					"scale": 2.375,
+					"header": true,
+					"shot": "02-larger-text.png"
+				},
+				"after": {
+					"samePage": true,
+					"scale": 2.75
+				}
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.4
+		},
+		{
+			"id": "LIFE-6",
+			"title": "A new window for a new theme of the phone keeps what was just typed",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => editorManager.files.find((f) => f.uri?.endsWith('/blog/index.html'))?.session?.doc?.toString()\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/window.cjs:70:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:87:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:63:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "Home"
+			},
+			"unanswered": [
+				"System.set-intent-handler 5397 ms",
+				"SDcard.watch file 5397 ms",
+				"Server.setOnRequestHandler 5223 ms"
+			],
+			"pageErrors": [],
+			"seconds": 47.2
+		},
+		{
+			"id": "LIFE-8",
+			"title": "Kite stays open when Google Play services restarts for an update",
+			"evidence": {
+				"held": [],
+				"stayedOpen": true
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.1
+		}
+	]
+}
