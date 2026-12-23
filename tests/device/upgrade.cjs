@@ -12,6 +12,8 @@ const path = require("node:path");
 const device = require("./device.cjs");
 const fakeProvider = require("./fakeProvider.cjs");
 const oldWork = require("./oldWork.cjs");
+/** On Kite's first page only: "Kite" is under its icon in the launcher too. */
+const HOME = "What should we build?";
 
 const { APP, adb, sh, sleep, screenshot } = device;
 const [next, old, out = "release-evidence"] = process.argv.slice(2);
@@ -40,7 +42,7 @@ async function main() {
 		install(old);
 		await start();
 		if (isLocked) {
-			const screen = await waitFor("Kite");
+			const screen = await waitFor(HOME);
 			return { version: version(), screen: screen.slice(0, 200) };
 		}
 		const left = await oldWork.leave(device);
@@ -61,7 +63,7 @@ async function main() {
 		"Project, unsaved text, settings and API key are still there",
 		async () => {
 			await start();
-			if (isLocked) return { skipped: inside, screen: await waitFor("Kite") };
+			if (isLocked) return { skipped: inside, screen: await waitFor(HOME) };
 			const found = await oldWork.find(device, provider);
 			return { ...found, shot: shot() };
 		},
@@ -71,7 +73,7 @@ async function main() {
 		uninstall();
 		install(next);
 		await start();
-		const screen = await waitFor("What should we build?");
+		const screen = await waitFor(HOME);
 		if (/undefined|NaN|\[object/.test(screen)) throw new Error(screen);
 		return { version: version(), screen: screen.slice(0, 300), shot: shot() };
 	});
@@ -186,7 +188,7 @@ async function waitFor(text) {
 function screen(raw) {
 	const file = "/sdcard/kite-screen.xml";
 	// Its own words when it fails: a slow phone is not an empty screen.
-	const said = sh(`uiautomator dump ${file} 2>&1 || true`);
+	const said = sh(`: > ${file}; uiautomator dump ${file} 2>&1 || true`);
 	const xml = sh(`cat ${file} 2>/dev/null || true`);
 	if (raw) return xml;
 	if (!xml) return `(uiautomator: ${said})`;
