@@ -164,10 +164,10 @@ export default function RunningProcesses() {
 			const totalMemKb = allProcesses.reduce((acc, p) => acc + p.memory, 0);
 			$totalMemVal.textContent = formatMemory(totalMemKb);
 
+			// A row that is replaced under the finger would not get the tap.
+			if ($listContainer.matches(":active")) return;
 			if (isSearching) {
-				const results = renderSearch(searchQuery);
-				$listContainer.textContent = "";
-				$listContainer.append(...results);
+				$listContainer.replaceChildren(...renderSearch(searchQuery));
 			} else {
 				renderList();
 			}
