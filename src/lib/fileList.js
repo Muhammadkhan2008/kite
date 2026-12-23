@@ -54,11 +54,16 @@ export async function append(parent, child) {
 	}
 
 	const tree = getTree(Object.values(filesTree), parent);
-	if (!tree || !tree.children) return;
+	if (!tree?.children) return;
 
 	const childTree = await Tree.create(child);
+	// It may have been listed, or added by another call, in the meantime.
+	if (tree.children.some(({ url }) => url === child)) return;
+	activeChildUrls.get(tree)?.add(child);
 	tree.children.push(childTree);
-	trackScan(getAllFiles(childTree));
+	if (childTree.children && !isExcluded(childTree)) {
+		trackScan(getAllFiles(childTree));
+	}
 	emit("add-file", childTree);
 }
 
@@ -155,10 +160,13 @@ export function rename(oldUrl, newUrl) {
 		return;
 	}
 
+	// A folder's files have new addresses too, and it may be in another folder.
 	const tree = getTree(Object.values(filesTree), oldUrl);
-	if (!tree) return;
-
-	tree.update(newUrl);
+	if (!tree?.parent) return;
+	remove(oldUrl);
+	append(Url.dirname(newUrl), newUrl).catch((error) => {
+		console.error("The renamed file could not be listed:", error);
+	});
 }
 
 /**
@@ -217,11 +225,12 @@ files.off = function (event, callback) {
  * @returns {Tree}
  */
 function getTree(treeList, dir) {
-	if (!treeList) return;
+	if (!treeList || !dir) return null;
+	const wanted = dir.replace(/\/$/, "");
 	const pending = [...treeList];
 	while (pending.length) {
 		const tree = pending.pop();
-		if (tree.url === dir) return tree;
+		if (tree.url.replace(/\/$/, "") === wanted) return tree;
 		if (tree.children?.length) {
 			for (const child of tree.children) pending.push(child);
 		}
@@ -478,12 +487,7 @@ async function createChildTree(parent, item, root, options = {}) {
 		// Keep links visible in the tree, but do not recursively index them. Remote
 		// links can point back to an ancestor and otherwise create an endless scan.
 		if (isLink) return;
-		const ignore = picomatch.isMatch(
-			Url.join(file.path, ""),
-			settings.value.excludeFolders,
-			{ matchBase: true },
-		);
-		if (ignore) return;
+		if (isExcluded(file)) return;
 
 		if (!options.deferDirectories) {
 			await getAllFiles(file, root, options);
@@ -632,19 +636,6 @@ export class Tree {
 	}
 
 	/**
-	 * Update tree name and url
-	 * @param {string} url
-	 * @param {string} [name]
-	 */
-	update(url, name) {
-		if (!name) name = Url.basename(url);
-		this.#url = url;
-		this.#name = name;
-		this.#path = Url.join(this.#parent.path, name);
-		trackScan(getAllFiles(this));
-	}
-
-	/**
 	 * @typedef {object} TreeJson
 	 * @property {string} name
 	 * @property {string} url
@@ -683,6 +674,12 @@ export class Tree {
 		tree.#path = path;
 		return tree;
 	}
+}
+
+function isExcluded({ path }) {
+	return picomatch.isMatch(Url.join(path, ""), settings.value.excludeFolders, {
+		matchBase: true,
+	});
 }
 
 function normalizeModifiedDate(value) {

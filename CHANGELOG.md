@@ -272,6 +272,7 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - `console.log` of an object without a class, of a symbol, and `console.timeEnd` with an unknown name no longer stop the page's script.
 - A JavaScript file that writes more than 100 lines a second shows all of them. After 5,000 lines Kite says how many are left out.
 - Urdu and other letters in a page's scripts are right in the phone's browser too, also when the page has no `<meta charset>`.
+- FTP and SFTP folders: after a file or folder gets another name or moves, Find file and the search know its new address and forget the old one. A new `node_modules` folder is left out like the others.
 - Format works the first time: the file is formatted as soon as a formatter is chosen. It had to be pressed twice.
 - Format follows a project's `.prettierrc` in YAML too, and its `overrides`. Kite says so when it cannot read the settings; before, it used its own without a word.
 - A language chosen for a file without an ending, such as `deploy`, is for that name only. It was used for every such file: `Makefile`, `LICENSE`, `.gitignore`.
