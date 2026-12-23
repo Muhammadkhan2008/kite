@@ -3,7 +3,7 @@
 // It clears Kite's data on that device. Needs a debug build.
 const fs = require("node:fs");
 const path = require("node:path");
-const { closeAll, scene } = require("./app.cjs");
+const { closeAll, scene, started } = require("./app.cjs");
 const device = require("./device.cjs");
 const fakeProvider = require("./fakeProvider.cjs");
 
@@ -25,6 +25,7 @@ const FILES = [
 	"apk",
 	"pages",
 	"restart",
+	"window",
 	"trouble",
 	"store",
 ];
@@ -69,11 +70,17 @@ async function main() {
 }
 
 async function runCheck({ id, title, seconds = 90, run }, context, out) {
-	const started = Date.now();
+	const began = Date.now();
 	const before = context.pageErrors.length;
 	const result = { id, title };
 	console.log(`\n▶ ${id} ${title}`);
 	try {
+		// Android made a new window between two checks: the report says so.
+		if (id !== "START-1" && !device.isConnected()) {
+			result.newWindow = true;
+			await device.connect();
+			await started(context.js);
+		}
 		const late = device.sleep(seconds * 1000).then(() => {
 			throw new Error(`took longer than ${seconds} s`);
 		});
@@ -93,7 +100,7 @@ async function runCheck({ id, title, seconds = 90, run }, context, out) {
 		} catch {}
 	}
 	result.pageErrors = context.pageErrors.slice(before);
-	result.seconds = Math.round((Date.now() - started) / 100) / 10;
+	result.seconds = Math.round((Date.now() - began) / 100) / 10;
 	console.log(
 		result.status,
 		`${result.seconds}s`,
@@ -125,6 +132,9 @@ function finish(results, { facts }, out) {
 	facts.crashes = lines.filter((line) =>
 		/Process: com\.kite|ANR in com\.kite|Fatal signal.*com\.kite/.test(line),
 	);
+	facts.newWindows = lines.filter((line) =>
+		/finishDrawing of relaunch.*com\.kite/.test(line),
+	).length;
 	facts.lostTaps = device.lostTaps;
 	save(results, { facts }, out);
 	const having = (status) => results.filter((it) => it.status === status);

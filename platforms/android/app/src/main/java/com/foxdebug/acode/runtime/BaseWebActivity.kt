@@ -29,6 +29,7 @@ import org.json.JSONException
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 open class BaseWebActivity : AppCompatActivity() {
     private var appWebView: AppWebView? = null
@@ -112,7 +113,8 @@ open class BaseWebActivity : AppCompatActivity() {
             }
         )
         bridge!!.initialize()
-        appWebView!!.loadUrl("https://localhost/index.html")
+        val page = appWebView!!
+        PageHandover.whenFree { page.loadUrl("https://localhost/index.html") }
     }
 
     fun overrideButton(button: String, enabled: Boolean) {
@@ -171,6 +173,8 @@ open class BaseWebActivity : AppCompatActivity() {
         configuration: Configuration
     ) {
         super.onConfigurationChanged(configuration)
+        // A new WebView takes over the size of the system's text, an old one does not.
+        appWebView!!.settings.textZoom = (100 * configuration.fontScale).roundToInt()
         for (service in bridge!!.activeServices) service.onConfigurationChanged(configuration)
     }
 
@@ -226,11 +230,14 @@ open class BaseWebActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (bridge != null) bridge!!.destroy()
-        if (acodeChromeClient != null) acodeChromeClient!!.reset()
-        if (appWebView != null) {
-            content!!.removeView(appWebView)
-            appWebView!!.destroy()
+        acodeChromeClient?.reset()
+        appWebView?.let { page ->
+            content!!.removeView(page)
+            val destroy = Runnable {
+                bridge!!.destroy()
+                page.destroy()
+            }
+            if (isChangingConfigurations) PageHandover.leave(page, destroy) else destroy.run()
         }
         super.onDestroy()
     }

@@ -47,6 +47,7 @@ module.exports = {
 	sleep: page.sleep,
 	until: page.until,
 	connect,
+	isConnected: page.isOpen,
 	disconnect: page.close,
 };
 

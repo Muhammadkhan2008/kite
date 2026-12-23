@@ -1,5 +1,6 @@
 import { projectFolder, setProject } from "agent/workspace";
 import toast from "components/toast";
+import alsoKeep from "lib/keepState";
 import openFolder, { addedFolder } from "lib/openFolder";
 import Url from "utils/Url";
 import changesCard from "./changesCard";
@@ -33,10 +34,7 @@ export default function savedChats(panel) {
 		onRemove,
 		shown: () => all.map(([, chat]) => chat.id),
 	});
-	// Android may end Kite any time after this.
-	document.addEventListener("pause", () => {
-		for (const [, chat] of all) chat.flushWaiting();
-	});
+	alsoKeep(() => Promise.all(all.map(([, chat]) => chat.flushWaiting())));
 	return { chats, list, restore, close };
 
 	async function restore() {

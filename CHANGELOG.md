@@ -33,6 +33,11 @@ The first public release of Kite. It follows beta 1.7.0; the build number is 104
 - The clock icon in the AI panel lists your last 50 chats. Open one to go on with it, or delete it. Chats are kept only on the phone.
 - The project under the message box is right after a restart and when a folder opens or closes. The Git panel looks again when the project changed while it was reading.
 
+### Kite stays open when the phone changes
+- **Another text size, display size, language direction, SIM card, mouse or dock no longer restarts Kite.** The whole app loaded again each time.
+- A new wallpaper or theme on Android 12 and newer still makes a new window, which no app can decline. What you typed just before is now saved first, and the new window waits for it.
+- The preview's servers free their ports when a window closes, so the next one can use them.
+
 ### Run page
 - **Pages called `a#b.html` or `50%.html` open in the preview.** They ended in "File not found".
 - A page that asks for a `.md` file gets its text, as sites made with docsify need. It waited forever unless that file was open in a tab.

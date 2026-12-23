@@ -63,6 +63,7 @@ import fileIcons from "lib/fileIcons";
 import { initFileList } from "lib/fileList";
 import followDisk from "lib/followDisk";
 import fonts from "lib/fonts";
+import alsoKeep from "lib/keepState";
 import lang from "lib/lang";
 import loadPlugins from "lib/loadPlugins";
 import logger from "lib/logger";
@@ -125,8 +126,8 @@ TouchEvent.prototype.preventDefault = function () {
 loadPolyFill.apply(window);
 loginEvents.addListener(onLogin);
 window.addEventListener("resize", windowResize);
-document.addEventListener("pause", pauseHandler);
 document.addEventListener("resume", resumeHandler);
+alsoKeep(keepFiles);
 document.addEventListener("keydown", keyboardHandler);
 document.addEventListener("deviceready", onDeviceReady);
 document.addEventListener("backbutton", backButtonHandler);
@@ -1022,10 +1023,9 @@ function menuButtonHandler() {
 	acode?.exec("toggle-sidebar");
 }
 
-async function pauseHandler() {
-	const { acode } = window;
+async function keepFiles() {
 	await window.editorManager?.flushCacheWrites?.();
-	acode?.exec("save-state");
+	window.acode?.exec("save-state");
 }
 
 function resumeHandler() {

@@ -23,7 +23,7 @@ const waiting = new Map();
 /** Uncaught errors of the page. */
 const errors = [];
 
-module.exports = { PORT, errors, open, close, js, sleep, until };
+module.exports = { PORT, errors, open, close, isOpen, js, sleep, until };
 
 /** Connects to the page behind the forwarded port. */
 async function open() {
@@ -52,6 +52,10 @@ function close() {
 	// The app was ended or its page crashed: nobody answers these any more.
 	for (const answer of waiting.values()) answer(GONE);
 	waiting.clear();
+}
+
+function isOpen() {
+	return !!socket;
 }
 
 function onMessage(raw) {

@@ -16,6 +16,7 @@ export default class OpenChat {
 	#state;
 	#key;
 	#timer = null;
+	#saving = null;
 
 	/**
 	 * @param {"agent"|"ask"} mode
@@ -44,10 +45,15 @@ export default class OpenChat {
 
 	/** Saves now, if anything was waiting for it. */
 	flushWaiting() {
-		if (this.#timer) void this.flush();
+		return this.#timer ? this.flush() : this.#saving;
 	}
 
-	async flush() {
+	flush() {
+		this.#saving = this.#save();
+		return this.#saving;
+	}
+
+	async #save() {
 		clearTimeout(this.#timer);
 		this.#timer = null;
 		const state = this.#state();

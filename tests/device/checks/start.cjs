@@ -18,8 +18,7 @@ module.exports = [
 			adb(["logcat", "-c"]);
 			const began = Date.now();
 			sh(`am start -W -n ${APP}/com.foxdebug.acode.MainActivity`);
-			await kite.connect();
-			await started(js);
+			await firstPage(kite);
 			facts.startMs = Date.now() - began;
 			facts.android = sh("getprop ro.build.version.release");
 			facts.api = sh("getprop ro.build.version.sdk");
@@ -60,3 +59,16 @@ module.exports = [
 		},
 	},
 ];
+
+/** A phone that just started may make a new window or two at first. */
+async function firstPage(kite) {
+	for (let tries = 1; ; tries++) {
+		try {
+			await kite.connect();
+			await started(kite.js);
+			return;
+		} catch (error) {
+			if (tries === 4 || kite.isConnected()) throw error;
+		}
+	}
+}

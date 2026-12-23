@@ -46,6 +46,14 @@ public class Server extends Service {
     return false; // Returning false results in a "MethodNotFound" error.
   }
 
+  /** The page that answers is gone, and the next one needs the ports. */
+  @Override
+  public void onDestroy() {
+    for (NanoHTTPDWebserver server : servers.values()) server.stop();
+    servers.clear();
+    super.onDestroy();
+  }
+
   /**
    * Starts the server
    *
