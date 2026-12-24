@@ -1,3 +1,4 @@
+import { onThisPhone, runningServers } from "./localPages";
 import checkPage from "./pageCheck";
 import { htmlToText, readSearchPage } from "./webText";
 
@@ -47,7 +48,7 @@ export default [
 	{
 		name: "preview_page",
 		description:
-			"Open a page (e.g. your dev server http://127.0.0.1:5173) in a hidden browser and report the title, visible text, buttons and fields, console errors and failed files. With steps it uses the page like a person first: click buttons, type in fields, press keys, read a result. Use it after changing a web app or game to check it really works. show=true also opens it for the user.",
+			"Open a page (e.g. your dev server http://127.0.0.1:5173, never the Wi-Fi address it prints) in a hidden browser and report the title, visible text, buttons and fields, console errors and failed files. With steps it uses the page like a person first: click buttons, type in fields, press keys, read a result. Use it after changing a web app or game to check it really works. show=true also opens it for the user.",
 		risk: "read",
 		parameters: {
 			type: "object",
@@ -125,8 +126,10 @@ async function webSearch(args, { signal }) {
 }
 
 async function readUrl(args, { signal }) {
-	const url = checkedUrl(args.url);
-	const page = await httpGet(url, signal);
+	const { url, answer: page } = await orOnThisPhone(
+		checkedUrl(args.url),
+		(address) => httpGet(address, signal),
+	);
 	if (page.status >= 400) return `HTTP ${page.status} for ${url}`;
 	const text =
 		/html/i.test(page.type) || /^\s*</.test(page.text)
@@ -142,12 +145,14 @@ async function readUrl(args, { signal }) {
 }
 
 async function previewPage(args, { signal }) {
-	const url = checkedUrl(args.url);
+	const { url, answer: report } = await orOnThisPhone(
+		checkedUrl(args.url),
+		(address) => checkPage(address, [].concat(args.steps || []), signal),
+	);
 	if (args.show) {
 		const { default: browser } = await import("native/browser");
 		browser.open(url);
 	}
-	const report = await checkPage(url, [].concat(args.steps || []), signal);
 	const part = (title, list) =>
 		list.length &&
 		`${title} (${list.length}):\n${list.slice(0, MAX_LINES).join("\n")}`;
@@ -163,6 +168,23 @@ async function previewPage(args, { signal }) {
 		args.show && "Opened for the user too.",
 	];
 	return lines.filter(Boolean).join("\n\n");
+}
+
+/**
+ * Opens a page. A server on this phone that does not answer at the phone's
+ * address in the Wi-Fi is asked on 127.0.0.1; when nothing is there either,
+ * the error says which servers do answer.
+ */
+async function orOnThisPhone(url, open) {
+	try {
+		return { url, answer: await open(url) };
+	} catch (error) {
+		if (error.name === "AbortError") throw error;
+		const here = await onThisPhone(url);
+		if (here) return { url: here, answer: await open(here) };
+		error.message += await runningServers(url);
+		throw error;
+	}
 }
 
 function checkedUrl(value) {

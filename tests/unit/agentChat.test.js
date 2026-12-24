@@ -170,6 +170,45 @@ describe("steps that follow each other", () => {
 	});
 });
 
+describe("Android's All files access", () => {
+	const shop = { name: "shop", terminalPath: "/storage/emulated/0/shop" };
+	let isOn;
+	beforeEach(() => {
+		isOn = false;
+		vi.stubGlobal("ANDROID_SDK_INT", 30);
+		vi.stubGlobal("system", {
+			hasGrantedStorageManager: (done) => done(String(isOn)),
+			requestStorageManager: vi.fn(),
+		});
+	});
+	const back = async () => {
+		document.dispatchEvent(new Event("resume"));
+		await vi.advanceTimersByTimeAsync(1);
+	};
+
+	it("goes on by itself when the user is back from the setting", async () => {
+		const answer = timeline.storageAccess(shop);
+		all(".storage .allow")[0].click();
+		expect(system.requestStorageManager).toHaveBeenCalledOnce();
+		await back();
+		expect(words(all(".approval-label")[0])).toBe("Still off");
+		isOn = true;
+		await back();
+		expect(await answer).toBe("granted");
+		expect(all(".approval-actions")).toHaveLength(0);
+	});
+
+	it("can be left off, and ends with Stop", async () => {
+		const first = timeline.storageAccess(shop);
+		all(".storage .deny")[0].click();
+		expect(await first).toBe("later");
+		const stop = new AbortController();
+		const second = timeline.storageAccess(shop, stop.signal);
+		stop.abort();
+		expect(await second).toBe("later");
+	});
+});
+
 describe("the plan", () => {
 	it("stays in view above the message box while the task runs", () => {
 		const steps = [

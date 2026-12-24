@@ -6,6 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const { checkPage } = vi.hoisted(() => ({ checkPage: vi.fn() }));
 vi.mock("agent/pageCheck", () => ({ default: checkPage }));
 
+const { isPortBusy, list } = vi.hoisted(() => ({
+	isPortBusy: vi.fn(async () => false),
+	list: vi.fn(() => []),
+}));
+vi.mock("runPanel/servers", () => ({ default: { isPortBusy, list } }));
+
 const { default: webTools } = await import("agent/webTools");
 const tool = (name) => webTools.find((item) => item.name === name);
 
@@ -75,6 +81,44 @@ describe("agent web tools", () => {
 		expect(text).toContain("```\nnpm run dev\n```");
 		expect(text).toContain("- fast");
 		expect(text).not.toMatch(/menu|alert/);
+	});
+
+	it("finds a dev server that does not answer at the phone's Wi-Fi address", async () => {
+		const report = {
+			errors: [],
+			failed: [],
+			text: "Shop",
+			steps: [],
+			dialogs: [],
+			controls: [],
+		};
+		checkPage.mockImplementation(async (url) => {
+			if (url === "http://127.0.0.1:5173/shop") return report;
+			throw new Error(`${url} could not be opened (refused).`);
+		});
+		const preview = (url) => tool("preview_page").run({ url }, {});
+		isPortBusy.mockImplementation(async (port) => port === 5173);
+		expect(await preview("http://10.58.8.251:5173/shop")).toMatch(
+			/^http:\/\/127\.0\.0\.1:5173\/shop \(HTTP 200\)/,
+		);
+		// Another port: say where servers are, instead of a third guess.
+		isPortBusy.mockImplementation(async (port) => port === 5174);
+		list.mockReturnValue([
+			{ port: 3000, status: "ready", kind: "server", command: "npm start" },
+			{ port: 9000, status: "exited", kind: "server", command: "old" },
+		]);
+		await expect(preview("http://10.58.8.251:5173/")).rejects.toThrow(
+			"Servers that answer now: http://127.0.0.1:3000 (npm start), http://127.0.0.1:5174.",
+		);
+		list.mockReturnValue([]);
+		isPortBusy.mockImplementation(async () => false);
+		await expect(preview("http://localhost:5173/")).rejects.toThrow(
+			"No server answers on the usual ports",
+		);
+		await expect(preview("https://example.com/")).rejects.toThrow(
+			/\(refused\)\.$/,
+		);
+		checkPage.mockReset();
 	});
 
 	it("uses the native HTTP client and pages long text", async () => {

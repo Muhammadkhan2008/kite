@@ -129,16 +129,21 @@ export async function getWorkspace() {
 			terminalPath: toTerminalPath(folder.url),
 		};
 	}
-	const dir = await getFilesDir();
-	const publicUrl = `file://${dir}/public`;
-	if (!(await fsOperation(publicUrl).exists())) {
-		await fsOperation(`file://${dir}`).createDirectory("public");
-	}
 	return {
-		url: publicUrl,
+		url: await kiteFolder(),
 		name: "public",
 		terminalPath: "/public",
 	};
+}
+
+/** Kite's own folder, /public in the terminal; made when it is missing. */
+export async function kiteFolder() {
+	const dir = await getFilesDir();
+	const url = `file://${dir}/public`;
+	if (!(await fsOperation(url).exists())) {
+		await fsOperation(`file://${dir}`).createDirectory("public");
+	}
+	return url;
 }
 
 /**

@@ -4,6 +4,8 @@ import startStaticServer from "./staticServer";
 const LOG_LINES = 300;
 const READY_TIMEOUT = 90000;
 const STOP_WAIT = 3000;
+const SAID_PORT =
+	/https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(\d+)/;
 
 /** @type {Map<string, Server>} */
 const servers = new Map();
@@ -22,7 +24,8 @@ let counter = 0;
  * @property {string|null} cwd folder inside Alpine (null for static files)
  * @property {string} command what the user (or agent) asked to run
  * @property {"static"|"server"} kind
- * @property {number} port
+ * @property {number} port where it answers
+ * @property {number} askedPort where it should; some servers pick another one
  * @property {string} url always loopback
  * @property {{id: string, done: Promise<number>, stop: () => Promise<boolean>}|null} handle
  * @property {number} startedAt
@@ -105,7 +108,7 @@ async function launch({ project, projectUrl, cwd, command, kind, port }, key) {
 	}
 	if (
 		same &&
-		same.port === port &&
+		[same.port, same.askedPort].includes(port) &&
 		isLive(same) &&
 		(same.status === "starting" || (await respond(same.port)))
 	) {
@@ -167,7 +170,8 @@ async function claimed(
 		command,
 		kind,
 		port,
-		url: `http://127.0.0.1:${port}`,
+		askedPort: port,
+		url: address(port),
 		handle: null,
 		startedAt: Date.now(),
 		status: "starting",
@@ -341,8 +345,13 @@ function script(server) {
 async function waitUntilReady(server, handle) {
 	const until = Date.now() + READY_TIMEOUT;
 	while (server.handle === handle && server.status === "starting") {
-		if (await respond(server.port)) {
+		const port = await answeringPort(server);
+		if (port) {
 			if (server.status !== "starting") return;
+			if (port !== server.port) {
+				addLog(server, `It listens on ${port}, not on ${server.port}`);
+				Object.assign(server, { port, url: address(port) });
+			}
 			server.status = "ready";
 			addLog(server, `Ready at ${server.url}`);
 			return;
@@ -356,6 +365,30 @@ async function waitUntilReady(server, handle) {
 		}
 		await new Promise((resolve) => setTimeout(resolve, 1000));
 	}
+}
+
+/**
+ * The asked port, or the one the server says it took instead: Vite and Next
+ * go on to the next free port, others never read PORT.
+ */
+async function answeringPort(server) {
+	if (await respond(server.port)) return server.port;
+	const begin = server.log.findLastIndex((line) => line.startsWith("$ "));
+	const said = SAID_PORT.exec(server.log.slice(begin + 1).join("\n"));
+	const port = Number(said?.[1]);
+	if (!port || ownedByOther(server, port)) return 0;
+	return (await respond(port)) ? port : 0;
+}
+
+function ownedByOther(server, port) {
+	return (
+		reserved.has(port) ||
+		list().some((it) => it !== server && it.port === port && holdsHandle(it))
+	);
+}
+
+function address(port) {
+	return `http://127.0.0.1:${port}`;
 }
 
 /** Whether anything accepts HTTP connections on the loopback port. */

@@ -4,6 +4,7 @@ import drawMessage, { liveDrawing } from "./messageBody";
 import planCard from "./planCard";
 import StepGroup from "./stepGroup";
 import stickToEnd from "./stickToEnd";
+import storageCard from "./storageCard";
 import ToolCard from "./toolCard";
 import waitingLine from "./waitingLine";
 
@@ -219,12 +220,17 @@ export default class Timeline {
 			workspace,
 			danger,
 		});
-		this.#group().append($el);
-		// A question must be seen, also by someone who reads further up.
-		this.#place.toEnd();
+		this.#ask($el);
 		const answer = await decision;
 		if (answer !== "deny") this.#approved.set(call.id, $el);
 		return answer;
+	}
+
+	/** Asks for Android's "All files access". */
+	storageAccess(workspace, signal) {
+		const { $el, decision } = storageCard(workspace, signal);
+		this.#ask($el);
+		return decision;
 	}
 
 	/** @param {string} [name] who is asked */
@@ -252,6 +258,12 @@ export default class Timeline {
 		this.#endSteps();
 		this.#plan?.$bar.remove();
 		this.#plan = null;
+	}
+
+	/** A question must be seen, also by someone who reads further up. */
+	#ask($card) {
+		this.#group().append($card);
+		this.#place.toEnd();
 	}
 
 	#group() {

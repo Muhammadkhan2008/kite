@@ -5,6 +5,7 @@ import openFile from "lib/openFile";
 import platform from "lib/platform";
 import Url from "utils/Url";
 import { countLines } from "./changes";
+import copyTool from "./copyTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
@@ -24,6 +25,7 @@ const MAX_LIST = 400;
  * @property {object} parameters JSON schema of the arguments
  * @property {"read"|"edit"|"command"|"outside"} risk which permission rule applies
  * @property {string} [place] who runs an outside tool
+ * @property {(workspace: object) => boolean} [isFor] projects it is offered in; all when missing
  * @property {(args: object, ctx: ToolContext) => Promise<string>} run
  * @property {(args: object) => string} title short label for the UI
  */
@@ -177,6 +179,7 @@ const tools = [
 	...serverTools,
 	...webTools,
 	planTool,
+	copyTool,
 ];
 
 export default tools;

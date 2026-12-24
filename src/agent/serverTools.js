@@ -74,7 +74,7 @@ async function startServer(args, { workspace, signal }) {
 	const tail = server.log.slice(-15).join("\n");
 	const state =
 		server.status === "ready"
-			? `Running at ${server.url}`
+			? `Running at ${server.url}${server.port === port ? "" : ` (it chose port ${server.port}, not ${port})`}`
 			: server.status === "starting"
 				? `Started, but nothing answers on port ${port} yet. Check the output; the app may use another port.`
 				: `Not running (${server.status}${server.exitCode !== null ? `, exit ${server.exitCode}` : ""}).`;

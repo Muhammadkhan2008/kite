@@ -90,6 +90,39 @@ describe("Run panel servers", () => {
 		expect(inner).toContain("export PORT=5173 HOST=127.0.0.1");
 	});
 
+	it("finds the server on the port it took instead", async () => {
+		listening.add(5180);
+		Executor.BackgroundExecutor.start.mockImplementation(
+			async (script, onEvent) => {
+				const id = `p${++nextId}`;
+				procs.set(id, {
+					script: "",
+					exit: (code) => onEvent("exit", String(code)),
+				});
+				listening.add(5181);
+				for (const line of [
+					"Port 5180 is in use, trying another one...",
+					"  ➜  Local:   http://localhost:\u001b[1m5181\u001b[22m/",
+				]) {
+					queueMicrotask(() => onEvent("stdout", line));
+				}
+				return id;
+			},
+		);
+		listening.delete(5180);
+		const { server } = await servers.start(options(5180));
+		await ready(server);
+		expect(server).toMatchObject({
+			status: "ready",
+			port: 5181,
+			url: "http://127.0.0.1:5181",
+		});
+		// The same request again finds it, instead of a second copy.
+		const again = await servers.start(options(5180));
+		expect(again).toMatchObject({ reused: true, server });
+		listening.delete(5181);
+	});
+
 	it("reuses the healthy server when run twice", async () => {
 		const first = await servers.start(options(5174));
 		await ready(first.server);

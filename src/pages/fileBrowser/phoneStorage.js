@@ -1,4 +1,5 @@
-import ensureAllFilesAccess, { allFilesAccess } from "lib/storageAccess";
+import allFilesAccess from "lib/allFilesAccess";
+import ensureAllFilesAccess from "lib/storageAccess";
 import util from "./util";
 
 export const PHONE_STORAGE = "internal-storage";

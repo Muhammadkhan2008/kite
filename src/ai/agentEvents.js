@@ -74,6 +74,10 @@ export function agentEvents(timeline, signal, agent, chat) {
 			timeline.hideThinking();
 			return timeline.approval(call, tool, signal, workspace, danger);
 		},
+		onStorageAccess(workspace) {
+			timeline.hideThinking();
+			return timeline.storageAccess(workspace, signal);
+		},
 		onPlan(steps) {
 			timeline.plan(steps);
 		},
