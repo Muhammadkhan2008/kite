@@ -1,10 +1,13 @@
-/** What the sign-in steps say, for Clerk (a Kite page) or GitHub (a code). */
-export default function signInWords(method) {
+/**
+ * What the sign-in steps say, for Clerk (a Kite page) or GitHub (a code).
+ * Until the server said which, these are the words of Kite's own server.
+ */
+export default function signInWords(method = "clerk") {
 	if (method === "clerk") {
 		return {
 			about:
-				"Sign in with Google or email on Kite's sign-in page. Kite Cloud keeps only your account name.",
-			button: "Sign in",
+				"With Google or email, on Kite's sign-in page. New here? The same button makes your account. Kite Cloud keeps only your account name.",
+			button: "Sign in or create account",
 			title: "Finish sign-in in your browser",
 			open: "Open sign-in page",
 			waiting:

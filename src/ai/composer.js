@@ -76,7 +76,7 @@ export default function createComposer({
 			onclick={async () => {
 				if (aiConfig.activeProvider().cloud && !aiConfig.isReady()) {
 					const { default: cloudPage } = await import("pages/cloudPlans");
-					return cloudPage();
+					return cloudPage({ signIn: !cloud.session() });
 				}
 				if (!aiConfig.isReady()) return openAiSettings();
 				const { pickModel } = await import("settings/aiSettings");

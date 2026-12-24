@@ -15,7 +15,11 @@ export function noticeCards({ ok, maintenance, announcement, signupsOpen }) {
 		cards.push(
 			<section className="cloud-notice warn" role="status">
 				<h3>Kite Cloud is being set up</h3>
-				<p>It cannot answer yet. Your own API key works meanwhile.</p>
+				<p>
+					{
+						"You can sign in already, but the agent cannot use Kite Cloud yet: no model is switched on. Your own API key works meanwhile."
+					}
+				</p>
 			</section>,
 		);
 	}

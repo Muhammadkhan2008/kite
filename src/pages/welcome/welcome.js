@@ -11,6 +11,7 @@ import EditorFile from "lib/editorFile";
 import platform from "lib/platform";
 import settings from "lib/settings";
 import themes, { apply as applyTheme } from "theme/list";
+import accountButton from "./accountButton";
 
 const IDEAS = [
 	[
@@ -49,19 +50,21 @@ export default function openWelcomeTab() {
 		return;
 	}
 
+	const account = accountButton();
 	const welcomeFile = new EditorFile("Home", {
 		id: "welcome-tab",
 		render: true,
 		type: "page",
-		content: createWelcomeContent(),
+		content: createWelcomeContent(account.$el),
 		tabIcon: "icon kite-agent",
 		hideQuickTools: true,
 	});
 
 	welcomeFile.setCustomTitle(() => brand.name);
+	welcomeFile.on("close", account.dispose);
 }
 
-function createWelcomeContent() {
+function createWelcomeContent($account) {
 	const bindings = getResolvedKeyBindings();
 	// Shortcuts only help with a hardware keyboard.
 	const showKeys = !window.matchMedia?.("(pointer: coarse)").matches;
@@ -81,7 +84,8 @@ function createWelcomeContent() {
 		<div id="welcome-tab" className="welcome-page kite-home scroll">
 			<header className="home-brand">
 				{KiteLogo({ size: 26 })}
-				<span>{brand.name}</span>
+				<span className="home-name">{brand.name}</span>
+				{$account}
 			</header>
 
 			<section className="home-agent">

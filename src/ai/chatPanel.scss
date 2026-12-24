@@ -179,8 +179,14 @@
     }
   }
 
-  .ai-setup {
+  .ai-setups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 16px;
+  }
+
+  .ai-setup {
     padding: 9px 16px;
     border: none;
     border-radius: 9px;
@@ -188,6 +194,12 @@
     font-weight: 600;
     color: var(--button-text-color);
     background: var(--button-background-color);
+
+    + .ai-setup {
+      color: inherit;
+      background: var(--ai-raised);
+      box-shadow: inset 0 0 0 1px var(--border-color);
+    }
   }
 
   .ai-message {

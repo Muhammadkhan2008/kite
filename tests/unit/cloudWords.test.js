@@ -11,8 +11,11 @@ describe("what the app says about Kite Cloud", () => {
 		expect(read("src/pages/welcome/welcome.js")).toMatch(
 			/!cloud\.isAvailable\(\) && \(\s*<span className="soon-badge">/,
 		);
-		expect(read("src/pages/profile/profile.js")).toMatch(
-			/if \(!cloud\.isAvailable\(\)\) return "Coming soon"/,
+		expect(read("src/pages/profile/account.js")).toMatch(
+			/if \(!cloud\.isAvailable\(\)\) return comingSoon\(\)/,
+		);
+		expect(read("src/settings/mainSettings.js")).toMatch(
+			/cloud\.isAvailable\(\)\s*\? "[^"]+"\s*: "Coming soon"/,
 		);
 		for (const file of ["faqData", "guideData"]) {
 			expect(read(`src/pages/faqs/${file}.js`)).not.toMatch(/coming soon/i);
@@ -21,7 +24,7 @@ describe("what the app says about Kite Cloud", () => {
 	});
 
 	it("promises nothing the service does not do", () => {
-		for (const file of ["welcome/welcome.js", "profile/profile.js"]) {
+		for (const file of ["welcome/welcome.js", "profile/account.js"]) {
 			expect(read(`src/pages/${file}`)).not.toMatch(
 				/synced tasks|bigger models|CLIs in the cloud/i,
 			);

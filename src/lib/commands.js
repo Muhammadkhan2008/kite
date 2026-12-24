@@ -535,9 +535,10 @@ const commands = {
 				break;
 
 			case "ai-cloud":
+			case "sign-in":
 				(
 					await import(/* webpackChunkName: "cloudPlans" */ "pages/cloudPlans")
-				).default();
+				).default({ signIn: page === "sign-in" });
 				break;
 
 			case "offline-ai":

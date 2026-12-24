@@ -33,6 +33,40 @@
       height: 100%;
       display: block;
     }
+
+    .home-name {
+      flex: 1;
+    }
+  }
+
+  .home-account {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 55%;
+    height: 36px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--home-surface);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+
+    &[hidden] {
+      display: none;
+    }
+
+    .icon {
+      font-size: 18px;
+      color: var(--active-color);
+    }
+
+    .home-login {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .home-agent {

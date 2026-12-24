@@ -38,8 +38,9 @@ const PLANS = [
 /**
  * Kite Cloud: the live account when a server is set up, otherwise your-own-
  * key today and Kite Cloud announced as coming soon.
+ * @param {{signIn?: boolean}} [options] signIn: start signing in right away
  */
-export default function cloudPlans() {
+export default function cloudPlans(options) {
 	const live = cloud.isAvailable();
 	const $page = Page("Kite Cloud");
 	$page.body = (
@@ -53,7 +54,7 @@ export default function cloudPlans() {
 						: "Today the agent runs on your own key. Kite Cloud will let you use it without one."}
 				</p>
 			</header>
-			{live ? cloudAccount() : PLANS.map(planCard)}
+			{live ? cloudAccount(options) : PLANS.map(planCard)}
 			{live && planCard(PLANS[0])}
 			<p className="cloud-note">No payment is collected in this version.</p>
 		</main>

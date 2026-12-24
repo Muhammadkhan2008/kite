@@ -3,7 +3,7 @@ import settings from "lib/settings";
 import cloud from "./cloud";
 import { DEFAULT_AI_SETTINGS } from "./defaults";
 import tidyEndpoint from "./endpoint";
-import { getProvider } from "./providers";
+import providers, { getProvider } from "./providers";
 
 const listeners = new Set();
 secrets.onLate(() => notify());
@@ -19,6 +19,8 @@ export default {
 	setKey,
 	hasKey,
 	activeProvider,
+	ownProvider,
+	connected,
 	activeModel,
 	tabModel,
 	activeBaseUrl,
@@ -42,7 +44,12 @@ async function update(partial) {
 	) {
 		modeChanges++;
 	}
+	const before = activeProvider();
 	settings.value.ai = { ...getAiSettings(), ...partial };
+	// Where "Use my own key instead" and signing out lead back to.
+	if (activeProvider().cloud && !before.cloud) {
+		settings.value.ai.ownProvider = before.id;
+	}
 	await settings.update(false);
 	notify();
 }
@@ -81,6 +88,27 @@ function activeProvider() {
 	return getProvider(getAiSettings().provider);
 }
 
+/** The user's own provider: the one from before Kite Cloud. */
+function ownProvider() {
+	const provider = activeProvider();
+	if (!provider.cloud) return provider;
+	const before = getAiSettings().ownProvider;
+	return before ? getProvider(before) : (connected()[0] ?? getProvider());
+}
+
+/**
+ * The user's own providers that are set up: with a saved key, the one in
+ * use, and servers without a key whose address the user typed.
+ */
+function connected() {
+	const { provider: active, baseUrls } = getAiSettings();
+	return providers.filter(({ id, cloud: isCloud, needsKey, needsUrl }) => {
+		if (isCloud) return false;
+		if (hasKey(id) || (!needsKey && baseUrls[id])) return true;
+		return !needsKey && !needsUrl && id === active;
+	});
+}
+
 function activeModel() {
 	const provider = activeProvider();
 	if (provider.cloud)
@@ -111,7 +139,9 @@ function isReady() {
 	if (provider.cloud) {
 		return getAiSettings().enabled && cloud.isAvailable() && !!cloud.session();
 	}
-	return getAiSettings().enabled && (!provider.needsKey || hasKey(provider.id));
+	const { enabled, baseUrls } = getAiSettings();
+	if (!enabled || (provider.needsUrl && !baseUrls[provider.id])) return false;
+	return !provider.needsKey || hasKey(provider.id);
 }
 
 function onChange(callback) {

@@ -1,7 +1,6 @@
 import cloud from "ai/cloud";
 import { WAKING } from "ai/cloudWake";
 import aiConfig from "ai/config";
-import { copyText } from "builtins/editorUtils";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import {
@@ -12,24 +11,30 @@ import {
 	recentRequests,
 } from "./cards";
 import { formatTokens, localTime } from "./format";
-import signInWords from "./signInWords";
+import signInCard from "./signInCard";
 
 /**
- * The live Kite Cloud section: maintenance and news, the plan, what leaves
- * the phone, sign-in with a code the user approves in the browser, today's
- * usage with the reset time, and account controls. The account stays
- * reachable while Kite Cloud is paused or the account is blocked.
+ * The live Kite Cloud section: maintenance and news, sign-in, the plan, what
+ * leaves the phone, today's usage with the reset time, and account controls.
+ * The sign-in is there at once, before the server has answered; the account
+ * stays reachable while Kite Cloud is paused or the account is blocked.
+ * @param {{signIn?: boolean}} [options] signIn: start signing in right away
  * @returns {HTMLElement}
  */
-export default function cloudAccount() {
+export default function cloudAccount({ signIn = false } = {}) {
 	const $body = <div className="cloud-account"></div>;
-	let signIn = null;
+	let card = signInCard(signedIn);
 	void render();
+	if (signIn && !cloud.session()) void card.start();
 	return $body;
 
 	async function render() {
-		const $wait = <p className="cloud-muted">Loading Kite Cloud…</p>;
-		$body.replaceChildren($wait);
+		const $wait = (
+			<p className="cloud-muted" role="status">
+				{cloud.session() ? "Loading your account…" : "Checking Kite Cloud…"}
+			</p>
+		);
+		$body.replaceChildren(...signInPart(), $wait);
 		const slow = setTimeout(() => {
 			$wait.textContent = WAKING;
 		}, 4000);
@@ -38,6 +43,7 @@ export default function cloudAccount() {
 			status = await cloud.status().finally(() => clearTimeout(slow));
 		} catch (error) {
 			$body.replaceChildren(
+				...signInPart(),
 				<section className="plan-card">
 					<p className="cloud-error">{error.message}</p>
 					<button type="button" className="secondary" onclick={render}>
@@ -56,72 +62,23 @@ export default function cloudAccount() {
 				problem = error;
 			}
 		}
-		const parts = [
-			...noticeCards(status),
-			planCard({ ...status, ...(account || {}), ok: status.ok }),
-		];
-		if (account) parts.push(accountCard(account));
+		const parts = [...noticeCards(status), ...signInPart()];
+		if (account) parts.push(accountCard(account, status.ok));
 		else if (cloud.session()) parts.push(problemCard(problem));
-		else if (status.ok || status.maintenance) parts.push(signInCard());
-		parts.push(boundary(status));
+		parts.push(
+			planCard({ ...status, ...(account || {}), ok: status.ok }),
+			boundary(status),
+		);
 		$body.replaceChildren(...parts);
 	}
 
-	function signInCard() {
-		const words = signInWords(cloud.cachedStatus().signIn?.[0]);
-		return (
-			<section className="plan-card" data-card="sign-in">
-				<h2>Sign in</h2>
-				<p className="cloud-muted">{words.about}</p>
-				<button type="button" onclick={startSignIn}>
-					{words.button}
-				</button>
-			</section>
-		);
+	/** The same card each time: a sign-in in progress goes on in it. */
+	function signInPart() {
+		return cloud.session() ? [] : [card.$el];
 	}
 
-	async function startSignIn() {
-		let start;
-		try {
-			start = await cloud.startSignIn();
-		} catch (error) {
-			toast(error.message);
-			return;
-		}
-		signIn = new AbortController();
-		const words = signInWords(start.method);
-		$body.querySelector("[data-card=sign-in]")?.replaceWith(
-			<section className="plan-card" data-card="sign-in">
-				<h2>{words.title}</h2>
-				<div className="cloud-code">{start.userCode}</div>
-				<button
-					type="button"
-					onclick={() => {
-						if (words.copy) copyText(start.userCode);
-						system.openInBrowser(start.verificationUri);
-					}}
-				>
-					{words.open}
-				</button>
-				<p className="cloud-muted">{words.waiting}</p>
-				<button
-					type="button"
-					className="secondary"
-					onclick={() => signIn?.abort()}
-				>
-					Cancel
-				</button>
-			</section>,
-		);
-		try {
-			const user = await cloud.finishSignIn(start, signIn.signal);
-			toast(`Signed in as ${user.login}`);
-			if (!aiConfig.activeProvider().cloud && !aiConfig.isReady()) {
-				await aiConfig.update({ provider: "kite-cloud" });
-			}
-		} catch (error) {
-			if (error.name !== "AbortError") toast(error.message);
-		}
+	function signedIn() {
+		card = signInCard(signedIn);
 		void render();
 	}
 
@@ -143,7 +100,8 @@ export default function cloudAccount() {
 		);
 	}
 
-	function accountCard(account) {
+	/** @param {boolean} answers whether the server has a model to use */
+	function accountCard(account, answers) {
 		const usage = account.usage;
 		const using = aiConfig.activeProvider().cloud;
 		return (
@@ -161,11 +119,11 @@ export default function cloudAccount() {
 					<p className="cloud-using">
 						<span className="icon check"></span> The agent uses Kite Cloud
 					</p>
-				) : (
+				) : answers ? (
 					<button type="button" onclick={() => useCloud(true)}>
 						Use Kite Cloud for the agent
 					</button>
-				)}
+				) : null}
 				{using && account.models.length > 1 ? (
 					<button type="button" className="secondary" onclick={changeModel}>
 						Model: {aiConfig.activeModel()} · change
@@ -205,18 +163,23 @@ export default function cloudAccount() {
 	}
 
 	async function useCloud(on) {
-		await aiConfig.update({ provider: on ? "kite-cloud" : "openai" });
-		toast(
-			on
-				? "The agent now uses Kite Cloud"
-				: "Pick your provider in AI settings",
-		);
+		await aiConfig.update({
+			provider: on ? "kite-cloud" : aiConfig.ownProvider().id,
+		});
+		toast(`The agent now uses ${aiConfig.activeProvider().name}`);
 		void render();
 	}
 
 	async function signOut() {
 		await cloud.signOut();
+		await leaveCloud();
 		void render();
+	}
+
+	/** Without an account the agent goes back to the user's own provider. */
+	async function leaveCloud() {
+		if (!aiConfig.activeProvider().cloud) return;
+		await aiConfig.update({ provider: aiConfig.ownProvider().id });
 	}
 
 	async function remove() {
@@ -227,9 +190,7 @@ export default function cloudAccount() {
 		if (!sure) return;
 		try {
 			await cloud.deleteAccount();
-			if (aiConfig.activeProvider().cloud) {
-				await aiConfig.update({ provider: "openai" });
-			}
+			await leaveCloud();
 			toast("Kite Cloud account deleted");
 		} catch (error) {
 			toast(error.message);

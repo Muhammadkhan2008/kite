@@ -1,3 +1,4 @@
+import cloud from "ai/cloud";
 import settingsPage from "components/settingsPage";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
@@ -13,6 +14,7 @@ import settings from "lib/settings";
 import { showPrivacyOptions, subscribePrivacyState } from "lib/startAd";
 import Changelog from "pages/changelog/changelog";
 import plugins from "pages/plugins";
+import Profile from "pages/profile/profile";
 import themeSetting from "pages/themeSetting";
 import helpers from "utils/helpers";
 import About from "../pages/about";
@@ -38,7 +40,18 @@ export default function mainSettings() {
 		aboutApp: strings["settings-category-about-acode"],
 		supportApp: strings["settings-category-support-acode"],
 	};
+	const login = cloud.session()?.login;
 	const items = [
+		{
+			key: "profile",
+			text: login || "Account",
+			icon: "account_circle",
+			info: login
+				? "Signed in to Kite Cloud"
+				: "Sign in, your profile and connected providers",
+			category: categories.core,
+			chevron: true,
+		},
 		{
 			key: "ai-settings",
 			text: "AI Agent",
@@ -118,9 +131,11 @@ export default function mainSettings() {
 		},
 		{
 			key: "ai-cloud",
-			text: "AI Cloud",
+			text: "Kite Cloud",
 			icon: "cloud",
-			info: "Subscription — coming soon",
+			info: cloud.isAvailable()
+				? "The agent without your own API key: plan, limits, sign-in"
+				: "Coming soon",
 			category: categories.tools,
 			chevron: true,
 		},
@@ -250,6 +265,10 @@ export default function mainSettings() {
 
 			case "uiStyle":
 				await settings.update({ uiStyle: value }, false);
+				break;
+
+			case "profile":
+				Profile();
 				break;
 
 			case "ai-settings":

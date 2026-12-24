@@ -8,6 +8,12 @@
   max-width: 640px;
   margin: 0 auto;
 
+  h1,
+  h2,
+  h3 {
+    color: var(--popup-text-color);
+  }
+
   .cloud-hero {
     text-align: center;
 
@@ -171,6 +177,7 @@
   }
 
   .cloud-code {
+    color: var(--popup-text-color);
     font-family: monospace;
     font-size: 1.8rem;
     letter-spacing: 0.15em;

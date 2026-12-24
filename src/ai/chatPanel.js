@@ -239,16 +239,7 @@ function renderEmpty() {
 					? "The agent creates and edits files and runs commands in the Alpine terminal."
 					: "Answers use your open file or selection as context."}
 			</p>
-			{!aiConfig.isReady() && cloud.isAvailable() && (
-				<button type="button" className="ai-setup" onclick={openCloud}>
-					Use Kite Cloud (no API key)
-				</button>
-			)}
-			{!aiConfig.isReady() && (
-				<button type="button" className="ai-setup" onclick={openAiSettings}>
-					Add your API key
-				</button>
-			)}
+			{!aiConfig.isReady() && <div className="ai-setups">{setupButtons()}</div>}
 			{isAgent && (
 				<div className="ai-suggestions">
 					{SUGGESTIONS.map(([label, prompt]) => (
@@ -268,6 +259,27 @@ function renderEmpty() {
 	);
 }
 
+/** Two ways to start; the one that works right now comes first. */
+function setupButtons() {
+	const ownKey = (
+		<button type="button" className="ai-setup" onclick={openAiSettings}>
+			Add your API key
+		</button>
+	);
+	if (!cloud.isAvailable()) return [ownKey];
+	const signedOut = !cloud.session();
+	const kiteCloud = (
+		<button
+			type="button"
+			className="ai-setup"
+			onclick={() => openCloud({ signIn: signedOut })}
+		>
+			{signedOut ? "Sign in to Kite Cloud" : "Use Kite Cloud"}
+		</button>
+	);
+	return cloud.cachedStatus().ok ? [kiteCloud, ownKey] : [ownKey, kiteCloud];
+}
+
 async function send() {
 	await restored;
 	const text = ui.input.value.trim();
@@ -275,7 +287,7 @@ async function send() {
 	if (!aiConfig.isReady()) {
 		if (aiConfig.activeProvider().cloud) {
 			toast("Sign in to Kite Cloud first");
-			openCloud();
+			openCloud({ signIn: true });
 			return;
 		}
 		toast("Add your API key first");
@@ -414,7 +426,7 @@ async function startOfflineModel(tl) {
 
 /** What the user can do about a failure: Kite Cloud says why by code. */
 function errorActions(error, message) {
-	const account = { label: "Kite Cloud account", run: openCloud };
+	const account = { label: "Kite Cloud account", run: () => openCloud() };
 	const ownKey = { label: "Use my own key", run: openAiSettings };
 	switch (error?.code) {
 		case "kite_quota":
@@ -426,7 +438,7 @@ function errorActions(error, message) {
 		case "kite_model":
 			return [{ label: "Choose another model", run: changeModel }, account];
 		case "kite_signed_out":
-			return [{ label: "Sign in", run: openCloud }];
+			return [{ label: "Sign in", run: () => openCloud({ signIn: true }) }];
 	}
 	const fix = errorAction(message);
 	return fix ? [fix] : [];
@@ -515,7 +527,8 @@ async function clearChat() {
 	saved.close(ended);
 }
 
-async function openCloud() {
+/** @param {{signIn?: boolean}} [options] */
+async function openCloud(options) {
 	const { default: cloudPage } = await import("pages/cloudPlans");
-	cloudPage();
+	cloudPage(options);
 }

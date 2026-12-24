@@ -7,6 +7,7 @@
  * @property {string} defaultModel
  * @property {string[]} models suggested models, the user may type any other
  * @property {boolean} needsKey
+ * @property {boolean} [needsUrl] its address is only an example
  * @property {string} [keyUrl] where the user creates a key
  * @property {boolean} [editableUrl] base URL can be changed by the user
  * @property {boolean} [cloud] Kite Cloud: no key, the account pays (see ai/cloud)
@@ -133,6 +134,7 @@ const providers = [
 		defaultModel: "model-name",
 		models: [],
 		needsKey: false,
+		needsUrl: true,
 		editableUrl: true,
 	},
 ];
