@@ -188,9 +188,15 @@ export default function selectionMenu(options = {}) {
  * @param {'selected'|'all'} mode mode supported by the item
  * @param {boolean} readOnly whether to show the item in readOnly mode
  * @param {{id?: string, label?: string}} options display metadata
+ * @returns {() => void} removes the item
  */
 selectionMenu.add = (onclick, text, mode, readOnly, options) => {
-	items.push(item(onclick, text, mode, readOnly, options));
+	const added = item(onclick, text, mode, readOnly, options);
+	items.push(added);
+	return () => {
+		const index = items.indexOf(added);
+		if (index >= 0) items.splice(index, 1);
+	};
 };
 
 selectionMenu.exec = (command) => {

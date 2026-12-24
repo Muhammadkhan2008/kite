@@ -1,10 +1,9 @@
-import { countLines, diffLines } from "agent/changes";
+import { countLines } from "agent/changes";
 import { undoIo } from "agent/fileText";
 import toast from "components/toast";
 import confirm from "dialogs/confirm";
 import openFile from "lib/openFile";
-
-const MAX_DIFF_LINES = 400;
+import diffView from "./diffView";
 
 /**
  * The review card for one agent task: every changed file with its diff,
@@ -199,39 +198,5 @@ function undoneText(file) {
 function toggleDiff(file, $diff) {
 	$diff.hidden = !$diff.hidden;
 	if ($diff.hidden || $diff.childElementCount) return;
-	const { hunks, tooLarge } = diffLines(file.before, file.after);
-	let shown = 0;
-	const $lines = [];
-	if (tooLarge) {
-		$lines.push(
-			<div className="ai-diff-note">
-				Too many changes to compare: showing the new file.
-			</div>,
-		);
-	}
-	for (const hunk of hunks) {
-		if (shown >= MAX_DIFF_LINES) break;
-		$lines.push(<div className="ai-diff-hunk">{hunk.header}</div>);
-		for (const line of hunk.lines) {
-			if (shown++ >= MAX_DIFF_LINES) break;
-			const type =
-				line.type === "+" ? "add" : line.type === "-" ? "del" : "ctx";
-			$lines.push(
-				<div className={`ai-diff-line ${type}`}>
-					{`${line.type} ${line.text}`}
-				</div>,
-			);
-		}
-	}
-	if (shown >= MAX_DIFF_LINES) {
-		$lines.push(
-			<div className="ai-diff-note">
-				Diff cut at {MAX_DIFF_LINES} lines. Open the file to see all of it.
-			</div>,
-		);
-	}
-	if (!hunks.length) {
-		$lines.push(<div className="ai-diff-note">No line changes.</div>);
-	}
-	$diff.replaceChildren(...$lines);
+	$diff.replaceChildren(...diffView(file.before, file.after));
 }

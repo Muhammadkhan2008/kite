@@ -1,0 +1,32 @@
+.ai-diff {
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--kite-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.45;
+
+  .ai-diff-line,
+  .ai-diff-hunk,
+  .ai-diff-note {
+    /* A line's colour goes as far as the longest line. */
+    width: max-content;
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 0 10px;
+    white-space: pre;
+  }
+
+  .ai-diff-hunk,
+  .ai-diff-note {
+    color: color-mix(in srgb, currentColor 65%, transparent);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+
+  .add {
+    background: rgba(63, 185, 80, 0.15);
+  }
+
+  .del {
+    background: rgba(248, 81, 73, 0.15);
+  }
+}
