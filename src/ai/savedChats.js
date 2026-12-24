@@ -5,6 +5,7 @@ import openFolder, { addedFolder } from "lib/openFolder";
 import Url from "utils/Url";
 import changesCard from "./changesCard";
 import chatList from "./chatList";
+import filesGoBack from "./goBack";
 import OpenChat from "./openChat";
 import replay from "./replay";
 
@@ -21,6 +22,7 @@ import replay from "./replay";
  * @param {() => void} panel.onContinue
  * @param {(text: string, images?: string[]) => void} panel.onQuestion one that
  * got no answer
+ * @param {(text: string, images?: string[]) => void} panel.onEdit one to change
  */
 export default function savedChats(panel) {
 	const { agent, askHistory, timelines } = panel;
@@ -34,6 +36,9 @@ export default function savedChats(panel) {
 		onRemove,
 		shown: () => all.map(([, chat]) => chat.id),
 	});
+	for (const [mode] of all) {
+		timelines[mode].onEdit = (message) => goBack(mode, message);
+	}
 	alsoKeep(() => Promise.all(all.map(([, chat]) => chat.flushWaiting())));
 	return { chats, list, restore, close };
 
@@ -51,6 +56,31 @@ export default function savedChats(panel) {
 		else askHistory.length = 0;
 		timelines[mode].clear();
 		panel.onEmpty();
+	}
+
+	/**
+	 * Back to before this message, to change it and send it again. The chat as
+	 * it was stays in the list.
+	 */
+	async function goBack(mode, message) {
+		if (panel.isBusy()) return;
+		const isAgent = mode === "agent";
+		const messages = isAgent ? agent.messages : askHistory;
+		// The conversation started anew since then: only the text can come back.
+		if (messages.includes(message)) {
+			const later = isAgent ? agent.changesSince(message) : [];
+			const files = await filesGoBack(later, agent.project);
+			if (!files) return;
+			const before = isAgent
+				? agent.stateBefore(message)
+				: { messages: askHistory.slice(0, askHistory.indexOf(message)) };
+			close(mode);
+			if (before.messages.length) show(mode, before);
+			if (files === "kept") {
+				agent.note("the files still hold your changes of a later attempt.");
+			}
+		}
+		panel.onEdit(message.prompt ?? message.content, message.images);
 	}
 
 	function onOpen(saved) {

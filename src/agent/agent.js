@@ -44,6 +44,7 @@ const GO_ON =
  * @property {(call: object, tool: object, workspace: object, danger: string) => Promise<"allow"|"always"|"deny">} onApproval
  * @property {(workspace: object) => Promise<"granted"|"later">} [onStorageAccess] Android refuses commands in this project
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
+ * @property {(message: object) => void} [onSent] the user's message is in the conversation
  * @property {(files: Array<{path: string, url: string}>) => void} [onRules] the project's rule files this conversation follows
  * @property {(server: string, news: string) => void} [onOutsideNews] an outside server is slow or cannot be used
  * @property {(step: number) => void} [onStep]
@@ -95,13 +96,15 @@ export default class Agent {
 		const notes = this.#notes.splice(0).join("\n");
 		this.changes = new ChangeSet();
 		this.changeSets.push(this.changes);
-		this.messages.push({
+		const message = {
 			role: "user",
 			content: [notes, prompt, context].filter(Boolean).join("\n\n"),
 			prompt,
 			changes: this.changes.id,
 			...(images.length && { images }),
-		});
+		};
+		this.messages.push(message);
+		events.onSent?.(message);
 		await this.#reviewed(workspace, events, signal);
 	}
 
@@ -174,6 +177,24 @@ export default class Agent {
 			project: this.project,
 			notes: this.#notes,
 			changeSets: this.changeSets.filter(({ files }) => files.length),
+		};
+	}
+
+	/** What the tasks from this message on changed, oldest first. */
+	changesSince(message) {
+		const tasks = this.messages
+			.slice(this.messages.indexOf(message))
+			.map(({ changes }) => changes);
+		return this.changeSets.filter(({ id }) => tasks.includes(id));
+	}
+
+	/** The state before the user sent this message, for restore(). */
+	stateBefore(message) {
+		const later = this.changesSince(message);
+		return {
+			messages: this.messages.slice(0, this.messages.indexOf(message)),
+			project: this.project,
+			changeSets: this.changeSets.filter((changes) => !later.includes(changes)),
 		};
 	}
 

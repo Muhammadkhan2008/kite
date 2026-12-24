@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { disk, state } = vi.hoisted(() => ({
 	disk: new Map(),
-	state: { replies: [], hold: null },
+	state: { replies: [], hold: null, choice: undefined, asked: 0, copied: [] },
 }));
 globalThis.tag = tag;
 
@@ -41,7 +41,15 @@ vi.mock("dialogs/confirm", () => ({ default: vi.fn(async () => true) }));
 vi.mock("lib/actionStack", () => ({
 	default: { push: vi.fn(), remove: vi.fn() },
 }));
-vi.mock("builtins/editorUtils", () => ({}));
+vi.mock("dialogs/select", () => ({
+	default: async () => {
+		state.asked++;
+		return state.choice;
+	},
+}));
+vi.mock("builtins/editorUtils", () => ({
+	copyText: (text) => state.copied.push(text),
+}));
 vi.mock("ai/config", () => ({
 	default: {
 		value: { permissionMode: "auto" },
@@ -109,7 +117,12 @@ async function start() {
 	const askHistory = [];
 	const timelines = { agent: new Timeline(), ask: new Timeline() };
 	document.body.append(timelines.agent.$el, timelines.ask.$el);
-	const calls = { continue: vi.fn(), question: vi.fn(), show: vi.fn() };
+	const calls = {
+		continue: vi.fn(),
+		question: vi.fn(),
+		show: vi.fn(),
+		edit: vi.fn(),
+	};
 	let busy = false;
 	const saved = panel.default({
 		agent,
@@ -120,6 +133,7 @@ async function start() {
 		onEmpty: () => {},
 		onContinue: calls.continue,
 		onQuestion: calls.question,
+		onEdit: calls.edit,
 	});
 	document.body.append(saved.list.$el);
 	await saved.restore();
@@ -361,5 +375,131 @@ describe("chats that stay on the phone", () => {
 		const kite = await madePage();
 		expect(kite.text()).toContain("The page is ready.");
 		expect(warn).toHaveBeenCalled();
+	});
+
+	describe("going back to an earlier message", () => {
+		const a = () => disk.get("file:///shop/a.html");
+		const edit = async (kite, number) => {
+			const bubbles = [...document.querySelectorAll(".ai-message.user")];
+			bubbles[number].querySelector(".edit").click();
+			await wait();
+		};
+
+		/** Three tasks: old → one → two, and a new file. */
+		async function threeTasks() {
+			state.asked = 0;
+			state.choice = undefined;
+			const kite = await start();
+			state.replies = [
+				{ text: "", toolCalls: [write("1", "a.html", "one")] },
+				{ text: "First done.", toolCalls: [] },
+				{ text: "", toolCalls: [write("2", "a.html", "two")] },
+				{ text: "Second done.", toolCalls: [] },
+				{ text: "", toolCalls: [write("3", "b.html", "new file")] },
+				{ text: "Third done.", toolCalls: [] },
+			];
+			for (const prompt of ["First", "Second", "Third"]) {
+				await kite.task(prompt);
+			}
+			return kite;
+		}
+
+		it("puts the files back, also kept ones, and keeps the old chat", async () => {
+			const kite = await threeTasks();
+			const old = kite.saved.chats.agent.id;
+			kite.agent.changeSets[1].keep("file:///shop/a.html");
+			state.choice = "undone";
+			await edit(kite, 1);
+			expect(a()).toBe("one");
+			expect(disk.has("file:///shop/b.html")).toBe(false);
+			expect(kite.text()).toContain("First done.");
+			expect(kite.text()).not.toContain("Second");
+			expect(kite.calls.edit).toHaveBeenCalledWith("Second", undefined);
+			expect(kite.agent.messages).toHaveLength(4);
+
+			state.replies = [
+				{ text: "", toolCalls: [write("4", "a.html", "other")] },
+				{ text: "Better.", toolCalls: [] },
+			];
+			await kite.task("Second, but better");
+			expect(a()).toBe("other");
+			expect(kite.agent.messages.at(-4).content).toBe("Second, but better");
+			expect(kite.saved.chats.agent.id).not.toBe(old);
+			const chats = await kite.store.list();
+			expect(chats).toHaveLength(2);
+			expect((await kite.store.read(old)).messages).toHaveLength(12);
+		});
+
+		it("can leave the files alone, and tells the agent", async () => {
+			const kite = await threeTasks();
+			state.choice = "kept";
+			await edit(kite, 0);
+			expect(a()).toBe("two");
+			expect(kite.agent.messages).toHaveLength(0);
+			state.replies = [{ text: "Fine.", toolCalls: [] }];
+			await kite.task("First again");
+			expect(kite.agent.messages[0].content).toMatch(
+				/files still hold your changes[^]*First again/,
+			);
+		});
+
+		it("changes nothing when the user stays, or while a task runs", async () => {
+			const kite = await threeTasks();
+			await edit(kite, 1);
+			expect(state.asked).toBe(1);
+			kite.busy(true);
+			state.choice = "undone";
+			await edit(kite, 1);
+			expect(state.asked).toBe(1);
+			expect(a()).toBe("two");
+			expect(kite.agent.messages).toHaveLength(12);
+			expect(kite.calls.edit).not.toHaveBeenCalled();
+		});
+
+		it("does not write over what the user wrote since", async () => {
+			const kite = await threeTasks();
+			disk.set("file:///shop/a.html", "mine");
+			state.choice = "undone";
+			await edit(kite, 0);
+			expect(a()).toBe("mine");
+			expect(disk.has("file:///shop/b.html")).toBe(false);
+			const { default: toast } = await import("components/toast");
+			expect(toast.mock.lastCall[0]).toContain("a.html");
+		});
+
+		it("works after a restart, and asks nothing when no file changed", async () => {
+			await threeTasks();
+			const kite = await start();
+			state.choice = "undone";
+			await edit(kite, 1);
+			expect(a()).toBe("one");
+
+			const ask = await start();
+			ask.agent.reset();
+			state.replies = [{ text: "Hi.", toolCalls: [] }];
+			state.asked = 0;
+			await ask.task("Hello");
+			[...document.querySelectorAll(".ai-message.user .edit")].at(-1).click();
+			await wait();
+			expect(state.asked).toBe(0);
+			expect(ask.calls.edit).toHaveBeenCalledWith("Hello", undefined);
+		});
+	});
+
+	it("copies a question and an answer as they were written", async () => {
+		const kite = await start();
+		state.copied = [];
+		state.replies = [
+			{ text: "Look.", toolCalls: [write("1", "a.html", "new")] },
+			{ text: "Use **bold**.", toolCalls: [] },
+		];
+		await kite.task("How?");
+		expect(kite.$(".ai-message.assistant .copy")).toBe(null);
+		const again = await start();
+		const buttons = [
+			...again.$(".ai-message").parentNode.querySelectorAll(".copy"),
+		];
+		for (const $button of buttons) $button.click();
+		expect(state.copied).toEqual(["How?", "Use **bold**."]);
 	});
 });

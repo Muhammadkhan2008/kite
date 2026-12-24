@@ -104,13 +104,15 @@ export default class ChangeSet {
 	 * Puts a file back as it was before the task.
 	 * @param {string} url
 	 * @param {{read: (url: string) => Promise<string|null>, write: (file: FileChange, text: string) => Promise<void>, remove: (file: FileChange) => Promise<void>}} io
-	 * @param {{force?: boolean}} [options] force: undo even if the file was
-	 * changed again after the agent
+	 * @param {{force?: boolean, kept?: boolean}} [options] force: undo even if
+	 * the file was changed again after the agent; kept: also after Keep
 	 * @returns {Promise<{ok: true}|{ok: false, reason: "conflict"|"no-undo"|"done", message: string}>}
 	 */
-	async undo(url, io, { force = false } = {}) {
+	async undo(url, io, { force = false, kept = false } = {}) {
 		const file = this.#files.get(url);
-		if (!file || file.state !== "pending") {
+		const isOpen =
+			file?.state === "pending" || (kept && file?.state === "kept");
+		if (!isOpen) {
 			return { ok: false, reason: "done", message: "Already decided" };
 		}
 		if (!file.canUndo) {

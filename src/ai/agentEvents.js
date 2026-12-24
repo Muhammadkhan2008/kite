@@ -20,6 +20,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 	/** When the model started to think, in this step. */
 	let thinkingSince = 0;
 	return {
+		onSent: (message) => timeline.sent(message),
 		onRules(files) {
 			timeline.notice(
 				`Following the project's rules: ${files.map(({ path }) => path).join(", ")}`,

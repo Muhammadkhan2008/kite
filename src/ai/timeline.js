@@ -1,3 +1,4 @@
+import { copyText } from "builtins/editorUtils";
 import approvalCard from "./approvalCard";
 import duration from "./duration";
 import drawMessage, { liveDrawing } from "./messageBody";
@@ -20,6 +21,8 @@ export default class Timeline {
 	$el;
 	/** @type {HTMLElement} above the message box: the way down and the plan */
 	$foot;
+	/** @type {((message: object) => void)|null} the user wants to change it */
+	onEdit = null;
 	/** Approved approval cards, waiting to become their call's tool card. */
 	#approved = new Map();
 	#waiting = null;
@@ -28,6 +31,9 @@ export default class Timeline {
 	#plan = null;
 	/** The answer that is being written. */
 	#draft = null;
+	/** The newest message of the user, and the newest answer. */
+	#question = null;
+	#answer = null;
 	#place;
 
 	constructor() {
@@ -72,14 +78,25 @@ export default class Timeline {
 		this.settle();
 		const $bubble = <div className="ai-message user">{text}</div>;
 		$bubble.append(...images.map((url) => <img src={url} alt="Attached" />));
+		$bubble.append(messageButtons([["copy", "Copy", () => copyText(text)]]));
+		this.#question = $bubble;
 		this.#append($bubble);
 		this.#place.toEnd();
 		return $bubble;
 	}
 
+	/** The newest bubble is this message now, so it can be changed. */
+	sent(message) {
+		this.#question?.lastChild.append(
+			messageButton("edit", "Edit and send again", () =>
+				this.onEdit?.(message),
+			),
+		);
+	}
+
 	assistant(text = "") {
 		const $message = <div className="ai-message assistant"></div>;
-		if (text) drawMessage($message, text);
+		if (text) this.#drawAnswer($message, text);
 		return this.#append($message);
 	}
 
@@ -97,7 +114,7 @@ export default class Timeline {
 	assistantDone(text) {
 		const $message = this.#draft?.$message || this.assistant();
 		this.#endDraft();
-		drawMessage($message, text);
+		this.#drawAnswer($message, text);
 		this.#place.follow();
 		return $message;
 	}
@@ -145,10 +162,9 @@ export default class Timeline {
 		return this.#append($el);
 	}
 
-	/** The newest answer, as plain text. */
+	/** The newest answer, as it reads on screen. */
 	get lastAnswer() {
-		const $answers = this.$el.querySelectorAll(".ai-message.assistant");
-		return $answers[$answers.length - 1]?.textContent.trim() || "";
+		return this.#answer?.$message.textContent.trim() || "";
 	}
 
 	/** How long a finished task took. */
@@ -263,8 +279,19 @@ export default class Timeline {
 	settle() {
 		this.dropDraft();
 		this.#endSteps();
+		// Not under what the agent says between its steps.
+		if (this.#answer) {
+			const { $message, text } = this.#answer;
+			$message.append(messageButtons([["copy", "Copy", () => copyText(text)]]));
+			this.#answer = null;
+		}
 		this.#plan?.$bar.remove();
 		this.#plan = null;
+	}
+
+	#drawAnswer($message, text) {
+		drawMessage($message, text);
+		this.#answer = { $message, text };
 	}
 
 	/** A question must be seen, also by someone who reads further up. */
@@ -299,4 +326,22 @@ export default class Timeline {
 		this.#place.follow();
 		return $child;
 	}
+}
+
+function messageButtons(buttons) {
+	const $buttons = <div className="ai-message-buttons"></div>;
+	$buttons.append(...buttons.map((button) => messageButton(...button)));
+	return $buttons;
+}
+
+function messageButton(icon, label, run) {
+	return (
+		<button
+			type="button"
+			className={`icon ${icon}`}
+			title={label}
+			aria-label={label}
+			onclick={run}
+		></button>
+	);
 }

@@ -80,6 +80,12 @@ const saved = savedChats({
 		ui.input.value = text;
 		composer.addPictures(images);
 	},
+	onEdit(text, images = []) {
+		const typed = ui.input.value.trim();
+		ui.input.value = [text, typed].filter(Boolean).join("\n\n");
+		composer.addPictures(images);
+		ui.input.focus();
+	},
 });
 /** Ends when the chats from before the restart are back. */
 let restored = Promise.resolve();
@@ -498,12 +504,14 @@ function runAgent(timeline, text, signal, images) {
 }
 
 async function runAsk(timeline, text, signal, images) {
-	askHistory.push({
+	const question = {
 		role: "user",
 		content: withFile(text),
 		prompt: text,
 		...(images.length && { images }),
-	});
+	};
+	askHistory.push(question);
+	timeline.sent(question);
 	saved.chats.ask.save();
 	timeline.showThinking(aiConfig.providerName());
 	let sofar = "";
