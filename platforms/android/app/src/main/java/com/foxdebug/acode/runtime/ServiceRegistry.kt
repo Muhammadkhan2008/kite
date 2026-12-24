@@ -1,5 +1,6 @@
 package com.foxdebug.acode.runtime
 
+import com.foxdebug.acode.agent.AgentWork
 import com.foxdebug.acode.auth.Authenticator
 import com.foxdebug.acode.browser.Plugin
 import com.foxdebug.acode.buildinfo.BuildInfo
@@ -46,6 +47,7 @@ object ServiceRegistry {
         ServiceDefinition(ServiceName.WEB_SOCKET) { WebSocketPlugin() },
         ServiceDefinition(ServiceName.ACODE_WEB_VIEW) { WebViewPlugin() },
         ServiceDefinition(ServiceName.APP) { App() },
+        ServiceDefinition(ServiceName.AGENT_WORK) { AgentWork() },
         ServiceDefinition(ServiceName.SYSTEM_BAR, loadOnStart = true) { SystemBarPlugin() },
     )
 

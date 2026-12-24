@@ -3,6 +3,7 @@ package com.foxdebug.acode.runtime
 /** Transport keys the JavaScript bridge uses to address native services. */
 enum class ServiceName(val key: String) {
     AD_MOB("AdMob"),
+    AGENT_WORK("AgentWork"),
     AUTHENTICATOR("Authenticator"),
     BROWSER("Browser"),
     CLIPBOARD("Clipboard"),

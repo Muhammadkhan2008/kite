@@ -1,8 +1,10 @@
 import openFile from "lib/openFile";
+import agentStatus from "./agentStatus";
 import changesCard from "./changesCard";
 import { WAKING } from "./cloudWake";
 import aiConfig from "./config";
 import draftWords from "./draftWords";
+import { toolText } from "./toolLabels";
 
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
@@ -38,6 +40,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 		onStep() {
 			chat?.save();
 			thinkingSince = 0;
+			agentStatus.work("Thinking");
 			timeline.showThinking(aiConfig.providerName());
 		},
 		onDraft(draft) {
@@ -57,6 +60,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 			chat?.save();
 			timeline.hideThinking();
 			timeline.dropDraft();
+			agentStatus.work(toolText(call, tool));
 			const card = timeline.toolCard(call, tool);
 			card.start(call.name === "run_command" ? skip : undefined);
 			cards.set(call.id, card);
@@ -72,10 +76,18 @@ export function agentEvents(timeline, signal, agent, chat) {
 		},
 		onApproval(call, tool, workspace, danger) {
 			timeline.hideThinking();
-			return timeline.approval(call, tool, signal, workspace, danger);
+			return timeline.approval(call, tool, {
+				signal,
+				workspace,
+				danger,
+				// What can do harm is only answered where all of it is seen.
+				onShown: (decide) =>
+					agentStatus.ask(toolText(call, tool), danger ? undefined : decide),
+			});
 		},
 		onStorageAccess(workspace) {
 			timeline.hideThinking();
+			agentStatus.ask("Android's access to the phone's files");
 			return timeline.storageAccess(workspace, signal);
 		},
 		onPlan(steps) {

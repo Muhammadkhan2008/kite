@@ -5,7 +5,11 @@ import { argumentPreview, toolHead, truncate } from "./toolLabels";
  * @param {object} call
  * @param {object} tool
  * @param {{signal?: AbortSignal, workspace?: object, danger?: string}} options
- * @returns {{$el: HTMLElement, decision: Promise<"allow"|"always"|"deny">}}
+ * @returns {{
+ *   $el: HTMLElement,
+ *   decision: Promise<"allow"|"always"|"deny">,
+ *   decide: (choice: "allow"|"always"|"deny") => void,
+ * }}
  */
 export default function approvalCard(
 	call,
@@ -58,7 +62,7 @@ export default function approvalCard(
 		answer = resolve;
 	});
 	signal?.addEventListener("abort", () => decide("deny"), { once: true });
-	return { $el, decision };
+	return { $el, decision, decide };
 
 	function decide(choice) {
 		if (isDecided) return;

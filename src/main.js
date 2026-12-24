@@ -21,6 +21,7 @@ import "handlers/editorWorkaround";
 
 import fsOperation from "fileSystem";
 import sidebarApps from "sidebarApps";
+import agentNotices from "ai/agentNotices";
 import builtins from "builtins";
 import { getResolvedKeyBindings, setKeyBindings } from "cm/commandRegistry";
 import { hasConnectedServers } from "cm/lsp/connectionState";
@@ -30,6 +31,7 @@ import {
 	getModesByName,
 	initModes,
 } from "cm/modelist";
+import agentBar from "components/agentBar";
 import Contextmenu from "components/contextmenu";
 import Sidebar from "components/sidebar";
 import { loadTerminalManager } from "components/terminal/loader";
@@ -571,6 +573,12 @@ async function setDebugInfo() {
 	document.body.setAttribute("data-version", info);
 }
 
+/** The agent's chat, without the keyboard: there is something to read. */
+async function showAgent() {
+	const { openChat } = await import("ai/chatPanel");
+	await openChat("", { mode: "agent", focus: false });
+}
+
 function getUpdateMessage(count) {
 	return count === 1
 		? strings["plugin updates singular"]
@@ -699,6 +707,9 @@ async function loadApp() {
 		$fileMenu = createFileMenu({ top: "6px", toggler: $editMenuToggler });
 		$fileMenu.addEventListener("click", handleMenu);
 	};
+
+	agentBar($main, showAgent);
+	if (platform.androidIntents) agentNotices(showAgent);
 
 	acode.$headerToggler = $headerToggler;
 	window.actionStack = actionStack.windowCopy();

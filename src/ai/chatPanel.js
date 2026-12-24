@@ -10,6 +10,7 @@ import {
 import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
 import { agentEvents, failureText } from "./agentEvents";
+import agentStatus from "./agentStatus";
 import chat from "./client";
 import cloud from "./cloud";
 import cloudNotice from "./cloudNotice";
@@ -105,7 +106,7 @@ export default [
 /**
  * Opens the panel and optionally sends a prompt.
  * @param {string} [prompt]
- * @param {{send?: boolean, mode?: "agent"|"ask", images?: string[]}} [options]
+ * @param {{send?: boolean, focus?: boolean, mode?: "agent"|"ask", images?: string[]}} [options]
  */
 export async function openChat(prompt, options = {}) {
 	const { default: sidebarApps } = await import("sidebarApps");
@@ -184,6 +185,7 @@ function initPanel(container) {
 }
 
 function onSelected() {
+	agentStatus.seen();
 	composer?.refresh();
 	void ui.refreshNotice?.();
 	refreshEmpty();
@@ -199,13 +201,14 @@ function flushPending() {
 	const {
 		prompt,
 		send: shouldSend = true,
+		focus = true,
 		mode: requestedMode,
 		images = [],
 	} = pending;
 	pending = null;
 	if (requestedMode && requestedMode !== mode) setMode(requestedMode);
 	if (!prompt) {
-		ui.input.focus();
+		if (focus) ui.input.focus();
 		return;
 	}
 	ui.input.value = prompt;
@@ -327,12 +330,18 @@ function execute(tl, agentMode, task) {
 async function attempt(tl, agentMode, task) {
 	const started = Date.now();
 	composer.setBusy(true);
+	if (agentMode) agentStatus.begin(requestStop);
 	try {
 		await startOfflineModel(tl);
 		await task(controller.signal);
+		if (agentMode) agentStatus.end("done", tl.lastAnswer);
 	} catch (error) {
 		tl.$el.querySelector(".ai-stop-requested")?.remove();
-		tl.notice(...failureNotice(tl, error, agentMode));
+		const notice = failureNotice(tl, error, agentMode);
+		tl.notice(...notice);
+		// Who stopped it knows that it stopped.
+		const isStopped = error?.name === "AbortError";
+		if (agentMode) agentStatus.end(isStopped ? "idle" : "failed", notice[0]);
 	} finally {
 		controller = null;
 		tl.hideThinking();

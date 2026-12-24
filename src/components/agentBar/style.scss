@@ -1,0 +1,118 @@
+@use "../../styles/tones" as *;
+
+main > .agent-bar {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 8px 4px 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--popup-text-color);
+  background: var(--popup-background-color);
+  box-shadow: 0 4px 16px var(--box-shadow-color);
+
+  &[data-state="asking"] {
+    border-color: var(--active-color);
+  }
+
+  > .kite-agent {
+    flex-shrink: 0;
+    width: auto;
+    height: auto;
+    font-size: 20px;
+    color: var(--active-color);
+  }
+}
+
+.agent-bar-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+
+  > .agent-bar-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+}
+
+.agent-bar-open {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--button-text-color);
+  background: var(--button-background-color);
+}
+
+.agent-bar .agent-bar-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  font-size: 1em;
+  color: inherit;
+  background: transparent;
+}
+
+/* On the way to the chat: the menu button. */
+body[data-agent] .icon.menu[action="toggle-sidebar"],
+body[data-agent] #sidebar-toggler {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 6px;
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--active-color);
+  }
+}
+
+body[data-agent="working"] .icon.menu[action="toggle-sidebar"]::after,
+body[data-agent="working"] #sidebar-toggler::after {
+  border: 2px solid var(--active-color);
+  border-top-color: transparent;
+  background: transparent;
+  animation: agent-works 1s linear infinite;
+}
+
+body[data-agent="done"] .icon.menu[action="toggle-sidebar"]::after,
+body[data-agent="done"] #sidebar-toggler::after {
+  background: $good;
+}
+
+body[data-agent="failed"] .icon.menu[action="toggle-sidebar"]::after,
+body[data-agent="failed"] #sidebar-toggler::after {
+  background: $bad;
+}
+
+@keyframes agent-works {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-agent="working"] .icon.menu[action="toggle-sidebar"]::after {
+    animation: none;
+  }
+}

@@ -145,6 +145,12 @@ export default class Timeline {
 		return this.#append($el);
 	}
 
+	/** The newest answer, as plain text. */
+	get lastAnswer() {
+		const $answers = this.$el.querySelectorAll(".ai-message.assistant");
+		return $answers[$answers.length - 1]?.textContent.trim() || "";
+	}
+
 	/** How long a finished task took. */
 	took(ms) {
 		return this.#append(
@@ -212,15 +218,16 @@ export default class Timeline {
 
 	/**
 	 * Shows an approval card and resolves with the user's decision.
+	 * @param {object} call
+	 * @param {object} tool
+	 * @param {{signal?: AbortSignal, workspace?: object, danger?: string, onShown?: (decide: (choice: string) => void) => void}} [options]
+	 * onShown gets the way to answer from outside the chat
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */
-	async approval(call, tool, signal, workspace, danger = "") {
-		const { $el, decision } = approvalCard(call, tool, {
-			signal,
-			workspace,
-			danger,
-		});
+	async approval(call, tool, { onShown, ...options } = {}) {
+		const { $el, decision, decide } = approvalCard(call, tool, options);
 		this.#ask($el);
+		onShown?.(decide);
 		const answer = await decision;
 		if (answer !== "deny") this.#approved.set(call.id, $el);
 		return answer;

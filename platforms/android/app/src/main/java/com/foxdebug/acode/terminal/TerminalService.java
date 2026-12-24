@@ -16,6 +16,7 @@ import android.os.Messenger;
 import android.os.PowerManager;
 import android.os.RemoteException;
 import androidx.core.app.NotificationCompat;
+import com.foxdebug.acode.MainActivity;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -360,6 +361,10 @@ public class TerminalService extends Service {
         PendingIntent wakeLockPendingIntent = PendingIntent.getService(this, 1, wakeLockIntent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+        Intent openIntent = new Intent(this, MainActivity.class);
+        PendingIntent openPendingIntent = PendingIntent.getActivity(this, 2, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         CharSequence appName = getApplicationInfo().loadLabel(getPackageManager());
         String contentText = isWakeLockHeld
                 ? "Running in the background · keeping the device awake"
@@ -373,6 +378,7 @@ public class TerminalService extends Service {
                 .setContentText(contentText)
                 .setSmallIcon(notificationIcon)
                 .setOngoing(true)
+                .setContentIntent(openPendingIntent)
                 .addAction(notificationIcon, wakeLockButtonText, wakeLockPendingIntent)
                 .addAction(notificationIcon, "Exit", exitPendingIntent)
                 .build();

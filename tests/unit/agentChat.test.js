@@ -163,7 +163,11 @@ describe("steps that follow each other", () => {
 	it("can be declined by Stop while the sidebar is closed", async () => {
 		const stop = new AbortController();
 		const call = { id: "9", name: "run_command", args: { command: "ls" } };
-		const answer = timeline.approval(call, { risk: "command" }, stop.signal);
+		const answer = timeline.approval(
+			call,
+			{ risk: "command" },
+			{ signal: stop.signal },
+		);
 		timeline.$el.remove();
 		stop.abort();
 		expect(await answer).toBe("deny");

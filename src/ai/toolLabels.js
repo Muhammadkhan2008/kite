@@ -25,21 +25,18 @@ const OUTSIDE = "mcp_";
 
 /** Icon, verb and target of a tool call, for its card. */
 export function toolHead(call, tool) {
-	const args = call.args || {};
-	const [icon, verb] = LABELS[call.name] || [
-		call.name.startsWith(OUTSIDE) ? "extension" : "code",
-		call.name,
-	];
-	const target = call.name.startsWith(OUTSIDE)
-		? ""
-		: (args.path ??
-			(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
-	const fallback = !LABELS[call.name] && tool ? tool.title(args) : "";
+	const { icon, verb, target } = describe(call, tool);
 	return [
 		<span className={`icon ${icon}`}></span>,
-		<span className="tool-verb">{fallback || verb}</span>,
-		<span className="tool-target">{String(target ?? "")}</span>,
+		<span className="tool-verb">{verb}</span>,
+		<span className="tool-target">{target}</span>,
 	];
+}
+
+/** The same in words: "Run npm test". */
+export function toolText(call, tool) {
+	const { verb, target } = describe(call, tool);
+	return `${verb} ${target}`.trim();
 }
 
 /** What a call is about to do, in full. */
@@ -61,6 +58,20 @@ export function argumentPreview(call) {
 		return truncate(JSON.stringify(args, null, 1), 1500);
 	}
 	return "";
+}
+
+function describe(call, tool) {
+	const args = call.args || {};
+	const isOutside = call.name.startsWith(OUTSIDE);
+	const [icon, verb] = LABELS[call.name] || [
+		isOutside ? "extension" : "code",
+		tool?.title(args) || call.name,
+	];
+	const target = isOutside
+		? ""
+		: (args.path ??
+			(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
+	return { icon, verb, target: String(target ?? "") };
 }
 
 export function truncate(text, max) {
