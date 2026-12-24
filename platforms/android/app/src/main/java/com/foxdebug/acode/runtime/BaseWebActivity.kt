@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
@@ -15,12 +16,14 @@ import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.foxdebug.acode.BuildConfig
+import com.foxdebug.acode.R
 import com.foxdebug.acode.runtime.webview.AppWebView
 import com.foxdebug.acode.runtime.webview.AcodeChromeClient
 import com.foxdebug.acode.runtime.webview.AcodeWebViewClient
@@ -49,6 +52,7 @@ open class BaseWebActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         host = Host(this)
         content = FrameLayout(this)
+        content!!.setBackgroundResource(R.drawable.splash)
         appWebView = AppWebView(this)
         bridge = Bridge(appWebView!!,this)
         appWebView!!.initialize(bridge!!)
@@ -72,7 +76,7 @@ open class BaseWebActivity : AppCompatActivity() {
         appWebView!!.settings.allowContentAccess = true
         appWebView!!.settings.mediaPlaybackRequiresUserGesture = false
         appWebView!!.overScrollMode = View.OVER_SCROLL_NEVER
-        appWebView!!.setBackgroundColor(-0xcececf)
+        appWebView!!.setBackgroundColor(Color.TRANSPARENT)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         content!!.addView(appWebView, FrameLayout.LayoutParams(-1, -1))
         val statusBar = View(this)
@@ -115,6 +119,13 @@ open class BaseWebActivity : AppCompatActivity() {
         bridge!!.initialize()
         val page = appWebView!!
         PageHandover.whenFree { page.loadUrl("https://localhost/index.html") }
+    }
+
+    /** The page is drawn: the splash behind it is not needed any more. */
+    fun showPage() {
+        val splash = ContextCompat.getColor(this, R.color.ic_splash_background)
+        appWebView!!.setBackgroundColor(AppPreferences.getInteger("BackgroundColor", splash))
+        content!!.background = null
     }
 
     fun overrideButton(button: String, enabled: Boolean) {

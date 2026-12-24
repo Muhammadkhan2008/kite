@@ -110,9 +110,10 @@ import {
 import tagAutoRename from "cm/tagAutoRename";
 import { getThemeConfig, getThemeExtensions } from "cm/themes";
 import list from "components/collapsableList";
+import problemsButton from "components/problemsButton";
 import quickTools from "components/quickTools";
 import ScrollBar from "components/scrollbar";
-import SideButton, { sideButtonContainer } from "components/sideButton";
+import { sideButtonContainer } from "components/sideButton";
 import keyboardHandler, { keydownState } from "handlers/keyboard";
 import scrollTabListOnWheel from "handlers/tabListWheel";
 import { animate } from "motion";
@@ -300,15 +301,7 @@ async function EditorManager($header, $body) {
 	paneLayoutRoot = createPaneNode(primaryPane);
 	$paneRoot.append(paneLayoutRoot.element);
 	applyOpenFileListLayout();
-	const problemButton = SideButton({
-		text: strings.problems,
-		icon: "warningreport_problem",
-		backgroundColor: "var(--danger-color)",
-		textColor: "var(--danger-text-color)",
-		onclick() {
-			acode.exec("open", "problems");
-		},
-	});
+	const problemButton = problemsButton($header);
 	previewProblems.onChange(() => toggleProblemButton());
 
 	function createEditorContainer() {
@@ -5209,18 +5202,16 @@ async function EditorManager($header, $body) {
 		++scrollBarVisibilityCount;
 	}
 
-	/**
-	 * Toggles the visibility of the problem button based on the presence of annotations in the files.
-	 */
-	function fileHasProblems(file) {
+	/** How many problems linters and language servers found in a file. */
+	function countProblems(file) {
 		const state = getDiagnosticStateForFile(file);
-		if (!state) return false;
+		if (!state) return 0;
+		let count = 0;
 
 		const session = file.session;
 		if (session && typeof session.getAnnotations === "function") {
 			try {
-				const annotations = session.getAnnotations() || [];
-				if (annotations.length) return true;
+				count += session.getAnnotations()?.length || 0;
 			} catch (error) {
 				warnRecoverable(
 					"Failed to read editor annotations while checking problems.",
@@ -5230,10 +5221,9 @@ async function EditorManager($header, $body) {
 			}
 		}
 
-		if (typeof state.field !== "function") return false;
+		if (typeof state.field !== "function") return count;
 		try {
-			const diagnostics = getLspDiagnostics(state);
-			return diagnostics.length > 0;
+			count += getLspDiagnostics(state).length;
 		} catch (error) {
 			warnRecoverable(
 				"Failed to read LSP diagnostics while checking problems.",
@@ -5242,24 +5232,18 @@ async function EditorManager($header, $body) {
 			);
 		}
 
-		return false;
+		return count;
 	}
 
+	/** Shows how many problems there are, or no button without any. */
 	function toggleProblemButton() {
-		const { showSideButtons } = appSettings.value;
-		if (!showSideButtons) {
-			problemButton.hide();
-			return;
-		}
-
-		const hasProblems =
-			previewProblems.list.length > 0 ||
-			manager.files.some((file) => fileHasProblems(file));
-		if (hasProblems) {
-			problemButton.show();
-		} else {
-			problemButton.hide();
-		}
+		if (!appSettings.value.showSideButtons) return problemButton.show(0);
+		problemButton.show(
+			manager.files.reduce(
+				(sum, file) => sum + countProblems(file),
+				previewProblems.list.length,
+			),
+		);
 	}
 
 	function getDiagnosticStateForFile(file) {

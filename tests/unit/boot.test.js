@@ -148,6 +148,7 @@ test("startup errors on a supported WebView do not blame the WebView", () => {
 	expect(attributes["data-small-msg"]).toContain("Fixture failed");
 	expect(attributes["data-small-msg"]).not.toMatch(/WebView/);
 	expect(attributes["data-small-msg"]).toMatch(/reopen Kite/);
+	expect(attributes).toHaveProperty("data-startup-trouble");
 });
 
 test("slow startup names the native calls still waiting for a reply", () => {

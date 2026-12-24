@@ -2452,6 +2452,8 @@ public class System extends Service {
     }
 
     decorView.setBackgroundColor(this.systemBarColor);
+    // Seen where the page has not drawn yet, while the keyboard closes for one.
+    webView.getView().setBackgroundColor(this.systemBarColor);
 
     View rootView = activity.findViewById(android.R.id.content);
     if (rootView != null) {

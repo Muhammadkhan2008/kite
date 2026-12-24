@@ -38,7 +38,8 @@
       inset: 0;
       z-index: 999999;
 
-      background-color: var(--bg-color);
+      /* ic_splash_background: the start is one picture from the tap to the app */
+      background-color: #232936;
 
       text-align: center;
 
@@ -51,8 +52,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 88px;
-      height: 88px;
+      width: 288px;
+      height: 288px;
       transform: translate(-50%, -50%);
     }
 
@@ -62,14 +63,10 @@
       height: 100%;
     }
 
-    .splash-logo .kite {
-      animation: splash-float 1.6s ease-in-out infinite;
-    }
-
-    @keyframes splash-float {
-      50% {
-        transform: translateY(-2px);
-      }
+    /* Every step for a moment would only flicker */
+    body:not([data-startup-trouble]) .splash-version,
+    body:not([data-startup-trouble]) .splash-message {
+      display: none;
     }
 
     .splash-version {
@@ -90,7 +87,7 @@
       left: 50%;
       transform: translateX(-50%);
       color: rgb(209, 209, 209);
-      font-size: 1rem;
+      font: 1rem/1.4 sans-serif;
       width: 90vw;
       text-align: center;
     }
@@ -146,6 +143,7 @@
         hasPendingStartupMessageListener = false;
         if (document.body && isStartupLoading()) {
           document.body.setAttribute("data-small-msg", pendingStartupMessage);
+          document.body.setAttribute("data-startup-trouble", "");
         }
       }
 
@@ -284,22 +282,18 @@
 <body class="loading" data-version="" data-small-msg="">
   <div id="splash">
     <div class="splash-logo">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-<defs>
-    <linearGradient id="splash-kite-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3B4458"/>
-      <stop offset="1" stop-color="#2A3141"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#splash-kite-bg)"/>
-  <g class="kite"><g transform="rotate(-18 31 28)">
-    <path d="M31 6 L14 24 L31 24 Z" fill="#FF7A5C"/>
-    <path d="M31 6 L48 24 L31 24 Z" fill="#FFAE96"/>
-    <path d="M14 24 L31 48 L31 24 Z" fill="#F5EEE4"/>
-    <path d="M48 24 L31 48 L31 24 Z" fill="#D6CBBD"/>
-  </g></g>
-  <path d="M37.2 47 C 38.4 52, 45 51, 45.5 55.5 S 50 60.5, 53 58.5" fill="none" stroke="#F5EEE4" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M43.6 51.2 l2.6 -1.6 l-0.2 3.2 z M48.6 57.4 l2.8 -1.2 l-0.6 3.1 z" fill="#FF7A5C"/>
+      <!-- The same picture, size and place as Android's splash screen. -->
+      <svg viewBox="0 0 108 108" aria-hidden="true">
+        <g transform="translate(16.05 16.05) scale(1.15)">
+          <g transform="rotate(-18 31 28)">
+            <path d="M31 6 L14 24 L31 24 Z" fill="#FF7A5C"/>
+            <path d="M31 6 L48 24 L31 24 Z" fill="#FFAE96"/>
+            <path d="M14 24 L31 48 L31 24 Z" fill="#F5EEE4"/>
+            <path d="M48 24 L31 48 L31 24 Z" fill="#D6CBBD"/>
+          </g>
+          <path d="M37.2 47 C 38.4 52, 45 51, 45.5 55.5 S 50 60.5, 53 58.5" fill="none" stroke="#F5EEE4" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M43.6 51.2 l2.6 -1.6 l-0.2 3.2 z M48.6 57.4 l2.8 -1.2 l-0.6 3.1 z" fill="#FF7A5C"/>
+        </g>
       </svg>
     </div>
     <div class="splash-version"></div>

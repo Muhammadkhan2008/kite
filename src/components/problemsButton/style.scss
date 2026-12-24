@@ -1,0 +1,19 @@
+.problems-button {
+  position: relative;
+  font-size: 1.15em;
+
+  &::after {
+    content: attr(data-count);
+    position: absolute;
+    top: 6px;
+    right: 4px;
+    min-width: 15px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    font: 600 10px / 15px var(--app-font-family, sans-serif);
+    text-align: center;
+    color: var(--danger-text-color);
+    background: var(--danger-color);
+  }
+}

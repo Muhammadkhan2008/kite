@@ -50,7 +50,7 @@ async function main() {
 			id,
 			manifest,
 			code,
-			`${theme.description}\n\nSelect it in Settings → Editor → Theme.`,
+			`${theme.description}\n\nChoose it in Settings › Theme › Editor.`,
 		);
 	}
 	const bundles = await bundleTools(tools);

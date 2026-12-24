@@ -46,6 +46,11 @@ class AcodeWebViewClient(private val activity: BaseWebActivity, private val brid
         super.onPageStarted(view, url, icon)
     }
 
+    override fun onPageCommitVisible(view: WebView, url: String?) {
+        super.onPageCommitVisible(view, url)
+        activity.showPage()
+    }
+
     override fun shouldOverrideUrlLoading(
         view: WebView?,
         request: WebResourceRequest

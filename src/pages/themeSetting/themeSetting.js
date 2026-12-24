@@ -17,6 +17,7 @@ import actionStack from "lib/actionStack";
 import config from "lib/config";
 import removeAds from "lib/removeAds";
 import appSettings from "lib/settings";
+import useEditorTheme from "lib/useEditorTheme";
 import CustomTheme from "pages/customTheme";
 import ThemeBuilder from "theme/builder";
 import themes from "theme/list";
@@ -326,8 +327,7 @@ export default function () {
 	 * @param {string} param0.theme
 	 */
 	function setEditorTheme({ caption, theme }) {
-		const ok = editorManager.editor.setTheme(theme);
-		if (!ok) {
+		if (!useEditorTheme(theme)) {
 			alert(
 				"Invalid theme",
 				"This editor theme is not compatible with Kite's CodeMirror runtime.",
@@ -335,12 +335,6 @@ export default function () {
 			return;
 		}
 		if (cmPreview) createPreview(theme);
-		appSettings.update(
-			{
-				editorTheme: theme,
-			},
-			false,
-		);
 		updateCheckedItem(caption);
 	}
 

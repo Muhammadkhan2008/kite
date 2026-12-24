@@ -6,6 +6,7 @@ import {
 	expandAbbreviation,
 	wrapWithAbbreviation,
 } from "@emmetio/codemirror6-plugin";
+import tapPreview from "./tapPreview";
 
 export { emmetCompletionSource } from "@emmetio/codemirror6-plugin";
 
@@ -20,6 +21,7 @@ export function createEmmetExtensions(syntax, { tracker = {}, config } = {}) {
 	return [
 		Prec.high(abbreviationTracker({ syntax, ...tracker })),
 		wrapWithAbbreviation(),
+		tapPreview,
 		keymap.of([{ key: "Mod-e", run: expandAbbreviation }]),
 		emmetConfig.of({ syntax, autocompleteTab, ...restOverrides }),
 	];

@@ -28,6 +28,7 @@ import {
 	updateReviewStats,
 	validateReviewDraft,
 } from "./reviewUtils";
+import themeButton from "./themeButton";
 
 dayjs.extend(dayjsRelativeTime);
 dayjs.extend(dayjsUtc);
@@ -405,14 +406,17 @@ async function Buttons(props) {
 
 	if (installed) {
 		return (
-			<button
-				data-type="uninstall"
-				className="btn btn-uninstall"
-				onclick={uninstall}
-			>
-				<i className="icon delete_outline"></i>
-				{strings.uninstall}
-			</button>
+			<>
+				<button
+					data-type="uninstall"
+					className="btn btn-uninstall"
+					onclick={uninstall}
+				>
+					<i className="icon delete_outline"></i>
+					{strings.uninstall}
+				</button>
+				{themeButton(name)}
+			</>
 		);
 	}
 

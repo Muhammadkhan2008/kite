@@ -59,10 +59,6 @@ export default async function loadPlugins(loadOnlyTheme = false) {
 		const plugins = await fsOperation(PLUGIN_DIR).lsDir();
 		const results = [];
 
-		if (plugins.length > 0) {
-			toast(strings["loading plugins"]);
-		}
-
 		let pluginsToLoad = [];
 		const currentTheme = settings.value.appTheme;
 		const enabledMap = settings.value.pluginsDisabled || {};

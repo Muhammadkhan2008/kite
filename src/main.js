@@ -22,7 +22,7 @@ import "handlers/editorWorkaround";
 import fsOperation from "fileSystem";
 import sidebarApps from "sidebarApps";
 import builtins from "builtins";
-import { setKeyBindings } from "cm/commandRegistry";
+import { getResolvedKeyBindings, setKeyBindings } from "cm/commandRegistry";
 import { hasConnectedServers } from "cm/lsp/connectionState";
 import {
 	getModeForPath,
@@ -347,6 +347,7 @@ async function onDeviceReady() {
 		}
 	}
 
+	acode.setLoadingMessage("Opening the editor...");
 	// Developer tools start once the editor is visible (see onAppRendered).
 	if (!settings.value.developerMode) discardStartupLogs();
 
@@ -752,7 +753,10 @@ async function loadApp() {
 		if (activeFile) editorManager.editor.contentDOM.blur();
 	};
 	sdcard.watchFile(KEYBINDING_FILE, async () => {
+		const before = JSON.stringify(getResolvedKeyBindings());
 		const conflicts = await setKeyBindings(editorManager.editor);
+		// Kite writes the file too, at the first start and after an update.
+		if (before === JSON.stringify(getResolvedKeyBindings())) return;
 		if (conflicts.length) {
 			const conflict = conflicts[0];
 			console.warn("Ignored conflicting key bindings", conflicts);
