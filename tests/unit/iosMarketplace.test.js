@@ -133,6 +133,7 @@ function setup(platformId) {
 				getRatingLabel: () => "unrated",
 				getRatingClass: () => "unrated",
 			},
+			"./themeButton": () => null,
 		},
 		globals,
 	).default;
