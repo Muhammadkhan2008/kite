@@ -68,6 +68,7 @@ function refresh() {
 
 async function load() {
 	$container.classList.add("loading");
+	if (!$body.children.length) notice("Looking at the project…");
 	try {
 		const workspace = await getWorkspace();
 		if (!workspace.terminalPath) {

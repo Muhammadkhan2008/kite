@@ -1,3 +1,4 @@
+import installTab from "components/terminal/installTab";
 import { loadTerminalManager } from "components/terminal/loader";
 import toast from "components/toast";
 import shellNames from "lib/shellNames";
@@ -94,6 +95,7 @@ async function open({ name, index }) {
 	const { default: TerminalComponent } = await import(
 		"components/terminal/terminal"
 	);
+	installTab.leave();
 	removeRetry();
 	const $el = document.createElement("div");
 	$el.className = "kite-panel-session";

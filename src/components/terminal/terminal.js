@@ -724,6 +724,7 @@ export default class TerminalComponent {
 				"Terminal is in local mode, cannot create server session",
 			);
 		}
+		this.terminal.write("\x1b[2mStarting Linux…\x1b[0m");
 
 		try {
 			// Check if terminal is installed before starting AXS
@@ -841,7 +842,8 @@ export default class TerminalComponent {
 			return this.connectToRemoteShell();
 		}
 
-		if (!pid) {
+		const isNew = !pid;
+		if (isNew) {
 			pid = await this.createSession();
 			if (this.disposed) {
 				// The tab closed while the shell was starting: end that shell and
@@ -888,6 +890,14 @@ export default class TerminalComponent {
 				this.isConnected = true;
 				this.onConnect?.();
 				if (reattach) this.terminal.reset();
+				if (isNew) {
+					// The first output of the shell takes the place of "Starting".
+					websocket.addEventListener(
+						"message",
+						() => this.terminal.write("\r\x1b[2K"),
+						{ once: true },
+					);
+				}
 
 				// Load attach addon after connection
 				this.attachAddon = new AttachAddon(websocket);

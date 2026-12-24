@@ -295,6 +295,10 @@ describe("installing Linux", () => {
 		};
 	});
 
+	/** Of the tabs that are open. */
+	const names = () =>
+		files.filter((it) => !it.removed).map(({ filename }) => filename);
+
 	it("happens once, however many ask for it", async () => {
 		const both = [
 			manager.checkAndInstallTerminal(),
@@ -318,5 +322,44 @@ describe("installing Linux", () => {
 		end();
 		expect(await asked).toEqual({ success: true });
 		expect(toast).toHaveBeenCalledWith("Linux is ready");
+	});
+
+	it("does not leave a tab without a shell behind", async () => {
+		const opened = manager.createTerminal();
+		await vi.advanceTimersByTimeAsync(500);
+		expect(names()).toEqual(["Terminal Installation"]);
+		end();
+		await vi.advanceTimersByTimeAsync(500);
+		await opened;
+		expect(names()).toEqual(["Terminal 1"]);
+	});
+
+	it("offers a terminal when nobody opened one", async () => {
+		const asked = manager.checkAndInstallTerminal();
+		await vi.advanceTimersByTimeAsync(500);
+		end();
+		await asked;
+		const $button = files[0].content.querySelector(".install-end button");
+		expect($button.textContent.trim()).toBe("Open a terminal");
+		$button.click();
+		await vi.advanceTimersByTimeAsync(500);
+		expect(names()).toEqual(["Terminal 1"]);
+	});
+
+	it("can be tried again after it failed", async () => {
+		const install = Terminal.install;
+		Terminal.install = async () => false;
+		const asked = manager.checkAndInstallTerminal();
+		await vi.advanceTimersByTimeAsync(500);
+		expect((await asked).success).toBe(false);
+		const $button = files[0].content.querySelector(".install-end button");
+		expect($button.textContent.trim()).toBe("Try again");
+		Terminal.install = install;
+		$button.click();
+		await vi.advanceTimersByTimeAsync(500);
+		expect(installs).toBe(1);
+		end();
+		await vi.advanceTimersByTimeAsync(500);
+		expect(names()).toEqual(["Terminal 1"]);
 	});
 });

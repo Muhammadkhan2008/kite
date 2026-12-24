@@ -125,6 +125,8 @@ fi
 Kite terminal · Alpine Linux
   kite-install <x> install a package or command
   apk search <q>   find a package
+  kite-home        copy this folder to Kite's
+                   storage, where npm works
   kite <path>      open in the editor
   kite-apk help    make an Android app
   Missing a command? Kite offers to install it.
@@ -185,17 +187,41 @@ if [ $# -eq 0 ]; then
     echo "Usage: kite-install <command or package>..."
     exit 1
 fi
+known() { [ -n "$(apk search -x "$1" 2>/dev/null)" ]; }
+
+package_for() {
+    if known "$1"; then echo "$1"; return; fi
+    apk search -x "cmd:$1" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//'
+}
+
+# apk ends with an error when a single file did not unpack, also when the
+# program itself is fine. And its list may name versions that are gone.
+install() {
+    apk add "$1" && return 0
+    if ! apk info -e "$1" >/dev/null 2>&1; then
+        echo "Kite: that did not work. Trying again with a fresh list of packages..." >&2
+        apk update >/dev/null 2>&1 && apk add "$1" && return 0
+        apk info -e "$1" >/dev/null 2>&1 || return 1
+    fi
+    echo "Kite: $1 is there, but apk reported an error. Repairing it once..." >&2
+    apk fix && return 0
+    echo "Kite: apk still reports an error in a part of $1. It may work anyway: try it." >&2
+}
+
 status=0
 for name in "$@"; do
-    if apk add "$name" 2>/dev/null; then continue; fi
-    pkg=$(apk search -x "cmd:$name" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
+    pkg=$(package_for "$name")
     if [ -z "$pkg" ]; then
         apk update >/dev/null 2>&1
-        pkg=$(apk search -x "cmd:$name" 2>/dev/null | head -n 1 | sed -E 's/-[0-9].*$//')
+        pkg=$(package_for "$name")
     fi
-    if [ -n "$pkg" ] && apk add "$pkg"; then continue; fi
-    echo "No Alpine package for '$name'. Try: pip install $name  or  npm i -g $name" >&2
-    status=1
+    if [ -z "$pkg" ]; then
+        echo "No Alpine package for '$name'. Try: pip install $name  or  npm i -g $name" >&2
+        status=1
+    elif ! install "$pkg"; then
+        echo "Kite: $pkg was not installed. Check the internet and the free storage, then run: kite-install $pkg" >&2
+        status=1
+    fi
 done
 exit $status
 INSTALL
@@ -226,9 +252,9 @@ INSTALL
     #initrc runs in bash so we can use bash features
 # initrc belongs to Kite (users customise ~/.bashrc), so a newer version
 # replaces it.
-if ! grep -q 'kite-initrc-v3' "$ALPINE_ROOT/initrc" 2>/dev/null; then
+if ! grep -q 'kite-initrc-v4' "$ALPINE_ROOT/initrc" 2>/dev/null; then
     cat <<'EOF' > "$ALPINE_ROOT/initrc"
-# kite-initrc-v3
+# kite-initrc-v4
 # Source rc files if they exist
 
 if [ -f "/etc/profile" ]; then
@@ -305,23 +331,7 @@ check_binary_execution() {
 
     if [[ "$cmd_path" == /storage/* ]] || \
        [[ "$cmd_path" == /sdcard/* ]]; then
-        echo -e "\e[1;31m[!] ATTENTION REQUIRED\e[0m
-
-\e[1;31mThe binary is located in:\e[0m
-  \e[36m$cmd_path\e[0m
-
-\e[1;31mBinaries cannot be executed reliably from /sdcard or /storage.\e[0m
-These locations are backed by Android's external storage layer and do not support normal Linux executable permissions.
-
-Move your project or binary to a directory under:
-  \e[1;32m/home/\e[0m
-
-Example:
-  \e[1;32mmv myproject ~/myproject\e[0m
-  \e[1;32mcd ~/myproject\e[0m
-
-Then run the binary again.
-" >&2
+        echo -e "\e[33mKite: $cmd_path is in the phone's storage, which cannot run programs. Use kite-home to go on with a copy in Kite's own storage.\e[0m" >&2
     fi
 }
 
@@ -331,6 +341,53 @@ _kite_preexec() {
 
     local cmd="${BASH_COMMAND%% *}"
     check_binary_execution "$cmd"
+    check_package_storage
+}
+
+# npm and virtualenvs need links and programs; say so before they fail.
+check_package_storage() {
+    case "$PWD/" in /sdcard/*|/storage/*) ;; *) return ;; esac
+    [ -n "$_KITE_SAID_STORAGE" ] && return
+    case "$BASH_COMMAND" in
+        *" -g"*|*" --global"*|*" --no-bin-links"*) return ;;
+        npm\ i*|npm\ ci*|npm\ add*|npm\ create*|pnpm\ i*|pnpm\ add*|yarn|yarn\ install*|yarn\ add*|bun\ i*|bun\ add*|python*\ -m\ venv*|virtualenv\ *) ;;
+        *) return ;;
+    esac
+    _KITE_SAID_STORAGE=1
+    echo -e "\e[33mKite: the phone's storage has no links and runs no programs, so this usually fails here. Run \e[1mkite-home\e[0;33m first: it copies this folder to Kite's own storage and goes there.\e[0m" >&2
+}
+
+# Copies a folder to Kite's own storage, goes there and opens it.
+shopt -s extglob
+kite-home() {
+    local from to count=2
+    from="$(realpath "${1:-$PWD}" 2>/dev/null)"
+    if [ ! -d "$from" ]; then
+        echo "Usage: kite-home [folder]" >&2
+        return 1
+    fi
+    case "$from" in
+        /sdcard|/storage|/storage/emulated|/storage/emulated/[0-9]*([0-9])|/storage/self|/storage/self/primary|/storage/+([^/]))
+            echo "This is the whole storage. Go to your project's folder first." >&2
+            return 1
+            ;;
+        /sdcard/*|/storage/*) ;;
+        *) echo "$from is not in the phone's storage: npm works here."; return 0 ;;
+    esac
+    to="$HOME/$(basename "$from")"
+    while [ -e "$to" ]; do
+        to="$HOME/$(basename "$from")-$count"
+        count=$((count + 1))
+    done
+    echo "Copying to $to (without node_modules and virtualenvs)..."
+    mkdir -p "$to" || return 1
+    if ! (cd "$from" && set -o pipefail && tar --exclude=node_modules --exclude=.venv --exclude=venv --exclude=__pycache__ -cf - . | tar -xf - -C "$to"); then
+        echo "Not everything could be copied. What is there: $to. The original is unchanged." >&2
+        return 1
+    fi
+    cd "$to" || return 1
+    echo "Done. You are in the copy now; the original is unchanged."
+    if command -v kite >/dev/null; then kite .; fi
 }
 
 # Only Android storage needs the check; it costs two subshells per command.
@@ -383,14 +440,16 @@ command_not_found_handle() {
     read -r answer
     case "$answer" in
         y|Y|yes)
-            if apk add "$pkg"; then
-                hash -r
+            kite-install "$pkg"
+            hash -r
+            # apk reports an error for a single file: what counts is the command.
+            if type -P "$cmd" >/dev/null; then
                 "$@"
                 return $?
             fi
             ;;
         *)
-            echo "Not installed. Install later with: apk add $pkg" >&2
+            echo "Not installed. Install later with: kite-install $pkg" >&2
             ;;
     esac
     return 127

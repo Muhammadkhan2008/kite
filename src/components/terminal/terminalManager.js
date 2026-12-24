@@ -17,6 +17,7 @@ import ensureAllFilesAccess from "lib/storageAccess";
 import helpers from "utils/helpers";
 import { fromTerminalPath } from "utils/terminalPath";
 import Url from "utils/Url";
+import installTab from "./installTab";
 import serviceUse from "./serviceUse";
 import { cancelledStart } from "./sessionStop";
 import TerminalComponent from "./terminal";
@@ -432,6 +433,7 @@ class TerminalManager {
 								titlePrefix,
 							);
 						}
+						installTab.leave();
 						resolve(instance);
 					} catch (error) {
 						console.error("Failed to initialize terminal:", error);
@@ -530,7 +532,9 @@ class TerminalManager {
 			);
 
 			// Only return success if Terminal.install() indicates success (exit code 0)
-			if (installResult === true) {
+			const isReady = installResult === true;
+			installTab.end(installTerminal, isReady, () => this.createTerminal());
+			if (isReady) {
 				sayEnd("Linux is ready");
 				const { default: bridge } = await import("bridge");
 				await bridge.start().catch(console.error);

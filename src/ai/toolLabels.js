@@ -18,6 +18,7 @@ const LABELS = {
 	read_url: ["public", "Read page"],
 	preview_page: ["remove_red_eyevisibility", "Preview"],
 	update_plan: ["check_circle_outline", "Plan"],
+	copy_project_to_kite: ["folder-outline", "Copy project to Kite's storage"],
 };
 /** How the names of tools of outside servers begin, see mcp/agentTool. */
 const OUTSIDE = "mcp_";

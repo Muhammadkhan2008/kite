@@ -1,0 +1,26 @@
+.install-end {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-color);
+  color: var(--primary-text-color);
+  background: var(--primary-color);
+
+  button {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--button-text-color);
+    background: var(--button-background-color);
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
