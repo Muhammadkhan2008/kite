@@ -61,7 +61,7 @@ export default function createComposer({
 	const $stop = (
 		<button
 			type="button"
-			className="ai-send ai-stop"
+			className="ai-stop"
 			title="Stop"
 			hidden
 			onclick={() => onStop?.()}

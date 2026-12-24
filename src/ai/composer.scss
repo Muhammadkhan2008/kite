@@ -133,7 +133,8 @@
     display: none;
   }
 
-  .ai-send {
+  .ai-send,
+  .ai-stop {
     width: 30px;
     height: 30px;
     flex-shrink: 0;
@@ -148,7 +149,7 @@
       display: none;
     }
 
-    &.ai-stop:not(:last-child):has(+ .ai-send:not([hidden])) {
+    &:has(+ .ai-send:not([hidden])) {
       color: var(--primary-text-color);
       background: var(--ai-raised);
       border: 1px solid var(--border-color);
