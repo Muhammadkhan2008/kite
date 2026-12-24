@@ -127,6 +127,12 @@
     }
   }
 
+  /* Two buttons need the room, and a running task keeps its project. */
+  .ai-toolbar:has(.ai-stop:not([hidden]) + .ai-send:not([hidden]))
+    .ai-chip:first-child {
+    display: none;
+  }
+
   .ai-send {
     width: 30px;
     height: 30px;
@@ -137,6 +143,16 @@
     border-radius: 8px;
     color: var(--button-text-color);
     background: var(--button-background-color);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &.ai-stop:not(:last-child):has(+ .ai-send:not([hidden])) {
+      color: var(--primary-text-color);
+      background: var(--ai-raised);
+      border: 1px solid var(--border-color);
+    }
 
     .icon {
       font-size: 17px;

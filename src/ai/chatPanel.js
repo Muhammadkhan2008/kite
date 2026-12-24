@@ -17,8 +17,10 @@ import cloudNotice from "./cloudNotice";
 import createComposer, { openAiSettings } from "./composer";
 import aiConfig from "./config";
 import withFile, { sendable } from "./fileContext";
+import { mentionedFiles } from "./mentions";
 import ollama, { isLocal } from "./ollama";
 import savedChats from "./savedChats";
+import sayMore from "./sayMore";
 import Timeline from "./timeline";
 
 export const AI_SIDEBAR_ID = "ai-assistant";
@@ -75,15 +77,11 @@ const saved = savedChats({
 	onShow: (id) => setMode(id),
 	onEmpty: refreshEmpty,
 	onContinue: () => resume(timelines.agent),
-	onQuestion(text, images = []) {
-		if (ui.input.value) return;
-		ui.input.value = text;
-		composer.addPictures(images);
+	onQuestion(text, images) {
+		if (!ui.input.value) backToInput(text, images);
 	},
-	onEdit(text, images = []) {
-		const typed = ui.input.value.trim();
-		ui.input.value = [text, typed].filter(Boolean).join("\n\n");
-		composer.addPictures(images);
+	onEdit(text, images) {
+		backToInput(text, images);
 		ui.input.focus();
 	},
 });
@@ -92,6 +90,8 @@ let restored = Promise.resolve();
 let mode = localStorage.getItem("ai.panel.mode") === "ask" ? "ask" : "agent";
 /** @type {AbortController|null} */
 let controller = null;
+/** Where the agent works right now. */
+let agentAt = null;
 /** The running request; it settles once its last step has ended. */
 let running = Promise.resolve();
 let pending = null;
@@ -134,7 +134,7 @@ function initPanel(container) {
 	container.classList.add("ai-chat");
 	composer = createComposer({
 		onSubmit: (text) => {
-			ui.input.value = text;
+			composer.setText(text);
 			send();
 		},
 		onStop: requestStop,
@@ -217,7 +217,7 @@ function flushPending() {
 		if (focus) ui.input.focus();
 		return;
 	}
-	ui.input.value = prompt;
+	composer.setText(prompt);
 	composer.addPictures(images);
 	if (shouldSend) send();
 	else ui.input.focus();
@@ -259,7 +259,7 @@ function renderEmpty() {
 					{SUGGESTIONS.map(([label, prompt]) => (
 						<span
 							onclick={() => {
-								ui.input.value = prompt;
+								composer.setText(prompt);
 								send();
 							}}
 						>
@@ -297,7 +297,16 @@ function setupButtons() {
 async function send() {
 	await restored;
 	const text = ui.input.value.trim();
-	if (!text || controller) return;
+	if (!text) return;
+	if (controller) {
+		if (agentAt !== timeline) {
+			toast("Stop the running task first, or wait for its end");
+			return;
+		}
+		sayMore(agent, timeline, text, composer.pictures, backToInput);
+		composer.clear();
+		return;
+	}
 	if (!aiConfig.isReady()) {
 		if (aiConfig.activeProvider().cloud) {
 			toast("Sign in to Kite Cloud first");
@@ -336,7 +345,10 @@ function execute(tl, agentMode, task) {
 async function attempt(tl, agentMode, task) {
 	const started = Date.now();
 	composer.setBusy(true);
-	if (agentMode) agentStatus.begin(requestStop);
+	if (agentMode) {
+		agentAt = tl;
+		agentStatus.begin(requestStop);
+	}
 	try {
 		await startOfflineModel(tl);
 		await task(controller.signal);
@@ -350,6 +362,8 @@ async function attempt(tl, agentMode, task) {
 		if (agentMode) agentStatus.end(isStopped ? "idle" : "failed", notice[0]);
 	} finally {
 		controller = null;
+		agentAt = null;
+		for (const { onLeft } of agent.said.splice(0)) onLeft();
 		tl.hideThinking();
 		tl.settle();
 		const took = Date.now() - started;
@@ -357,6 +371,13 @@ async function attempt(tl, agentMode, task) {
 		composer.setBusy(false);
 		void saved.chats[agentMode ? "agent" : "ask"].flush();
 	}
+}
+
+/** Puts a message back into the box, before what is typed there. */
+function backToInput(text, images = []) {
+	const typed = ui.input.value.trim();
+	composer.setText([text, typed].filter(Boolean).join("\n\n"));
+	composer.addPictures(images);
 }
 
 /** Text, error flag and buttons for a failed or stopped request. */
@@ -504,10 +525,12 @@ function runAgent(timeline, text, signal, images) {
 }
 
 async function runAsk(timeline, text, signal, images) {
+	const mentioned = await mentionedFiles(text);
 	const question = {
 		role: "user",
-		content: withFile(text),
+		content: withFile(text + mentioned.text),
 		prompt: text,
+		...(mentioned.hasSecret && { secret: true }),
 		...(images.length && { images }),
 	};
 	askHistory.push(question);

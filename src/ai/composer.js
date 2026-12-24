@@ -8,6 +8,7 @@ import {
 import toast from "components/toast";
 import cloud from "./cloud";
 import aiConfig from "./config";
+import mentionList from "./mentionList";
 import pictureTray from "./pictureTray";
 
 export const PERMISSIONS = {
@@ -36,7 +37,7 @@ export default function createComposer({
 			className="ai-input"
 			rows={String(rows)}
 			placeholder={placeholder}
-			oninput={autoGrow}
+			oninput={onInput}
 			onpaste={tray.onpaste}
 			onkeydown={(event) => {
 				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -46,15 +47,26 @@ export default function createComposer({
 			}}
 		></textarea>
 	);
-	const $sendIcon = <span className="icon arrow_upward"></span>;
+	const files = mentionList($input, onInput);
 	const $send = (
 		<button
 			type="button"
 			className="ai-send"
 			title="Send (Ctrl+Enter)"
-			onclick={() => (busy ? onStop?.() : submit())}
+			onclick={submit}
 		>
-			{$sendIcon}
+			<span className="icon arrow_upward"></span>
+		</button>
+	);
+	const $stop = (
+		<button
+			type="button"
+			className="ai-send ai-stop"
+			title="Stop"
+			hidden
+			onclick={() => onStop?.()}
+		>
+			<span className="icon stop"></span>
 		</button>
 	);
 	const $workspace = <span></span>;
@@ -86,6 +98,7 @@ export default function createComposer({
 	);
 	const $el = (
 		<div className="ai-composer">
+			{files.$el}
 			<div className="ai-box">
 				{tray.$el}
 				{$input}
@@ -103,7 +116,9 @@ export default function createComposer({
 					</span>
 					{$permission}
 					<span className="spacer"></span>
+					{files.$button}
 					{tray.$button}
+					{$stop}
 					{$send}
 				</div>
 			</div>
@@ -131,7 +146,12 @@ export default function createComposer({
 		},
 		setBusy(value) {
 			busy = value;
-			$sendIcon.className = `icon ${busy ? "stop" : "arrow_upward"}`;
+			$stop.hidden = !busy;
+			onInput();
+		},
+		setText(text) {
+			$input.value = text;
+			onInput();
 		},
 		setPlaceholder(text) {
 			$input.placeholder = text;
@@ -141,10 +161,17 @@ export default function createComposer({
 		},
 		clear() {
 			$input.value = "";
+			files.hide();
 			tray.clear();
-			autoGrow.call($input);
+			onInput();
 		},
 	};
+
+	/** While a task runs, Send only shows when there is something to say. */
+	function onInput() {
+		$send.hidden = busy && !$input.value.trim();
+		autoGrow($input);
+	}
 
 	function submit() {
 		const text = $input.value.trim();
@@ -194,9 +221,9 @@ async function cyclePermission() {
 	toast(PERMISSIONS[next]);
 }
 
-function autoGrow() {
-	this.style.height = "auto";
-	this.style.height = `${Math.min(this.scrollHeight, 180)}px`;
+function autoGrow($input) {
+	$input.style.height = "auto";
+	$input.style.height = `${Math.min($input.scrollHeight, 180)}px`;
 }
 
 /** "qwen/qwen3-coder:free" → "qwen3-coder:free" for the narrow footer. */

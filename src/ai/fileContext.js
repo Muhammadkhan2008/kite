@@ -33,12 +33,17 @@ export default function withFile(question) {
  */
 export function sendable(messages) {
 	const { cloud } = aiConfig.activeProvider();
-	return messages.map(({ role, content, images }) => ({
+	return messages.map(({ role, content, images, secret, prompt }) => ({
 		role,
 		images,
-		content:
-			cloud && isSecretPath(PART.exec(content)?.[1])
-				? content.replace(PART, "")
-				: content,
+		content: cloud ? withoutSecretFiles(content, secret && prompt) : content,
 	}));
+}
+
+/** @param {string} [question] alone, when a file it names is secret */
+function withoutSecretFiles(content, question) {
+	if (question) return question;
+	return isSecretPath(PART.exec(content)?.[1])
+		? content.replace(PART, "")
+		: content;
 }

@@ -25,6 +25,8 @@ const MAX_CONTINUES = 2;
 const NOT_RUN = "Not run: the user stopped the task.";
 const CUT_OFF =
 	"Stopped by the user while it ran. Check what it did before you run it again.";
+const SAID =
+	"[Kite: the user says this while you work. Take it into account, and finish what you were doing unless it says otherwise.]";
 const GO_ON =
 	"[Kite: the task was interrupted, and the user now wants you to go on. Continue from the last finished step and do not repeat what is done.]";
 
@@ -45,6 +47,7 @@ const GO_ON =
  * @property {(workspace: object) => Promise<"granted"|"later">} [onStorageAccess] Android refuses commands in this project
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
  * @property {(message: object) => void} [onSent] the user's message is in the conversation
+ * @property {(message: object) => void} [onSaid] the model reads what the user said while it worked
  * @property {(files: Array<{path: string, url: string}>) => void} [onRules] the project's rule files this conversation follows
  * @property {(server: string, news: string) => void} [onOutsideNews] an outside server is slow or cannot be used
  * @property {(step: number) => void} [onStep]
@@ -69,6 +72,11 @@ export default class Agent {
 	changes = new ChangeSet();
 	/** What every task of this conversation changed. */
 	changeSets = [];
+	/**
+	 * What the user says while a task runs, for the model's next step.
+	 * @type {Array<{prompt: string, images: string[], onRead: () => void}>}
+	 */
+	said = [];
 	/** What the user did to the agent's edits since its last turn. */
 	#notes = [];
 	/** Names of the rule files the user was told about. */
@@ -241,6 +249,7 @@ export default class Agent {
 		let continues = 0;
 		for (let step = 1; step <= MAX_STEPS; step++) {
 			throwIfAborted(signal);
+			this.#readSaid(events);
 			events.onStep?.(step);
 			const messages = compactHistory(this.messages);
 			const reply = await complete({
@@ -283,6 +292,7 @@ export default class Agent {
 						"The model sent an empty answer. Thinking models sometimes use every token before replying. Send again, raise Max tokens, or pick another model.",
 					);
 				}
+				if (this.said.length) continue;
 				return;
 			}
 
@@ -327,6 +337,21 @@ export default class Agent {
 		events.onText(
 			`Stopped after ${MAX_STEPS} steps. Say "continue" to let me keep going.`,
 		);
+	}
+
+	#readSaid(events) {
+		for (const { prompt, images, onRead } of this.said.splice(0)) {
+			const message = {
+				role: "user",
+				said: true,
+				content: `${prompt}\n\n${SAID}`,
+				prompt,
+				...(images.length && { images }),
+			};
+			this.messages.push(message);
+			onRead();
+			events.onSaid?.(message);
+		}
 	}
 
 	/** The tools as the model sees them. */
@@ -533,6 +558,7 @@ function systemPrompt(workspace, rules, outside) {
 				? ` In the terminal it is ${workspace.terminalPath}.`
 				: " The terminal cannot reach it (storage-access folder), so shell commands cannot run here; use the file tools and tell the user to open the folder from phone storage if commands are needed."
 		}`,
+		'"@path" in a message of the user names a file or folder of the workspace.',
 		phoneFolderRules(workspace),
 		"Alpine has busybox and apk. Install what you need, e.g. `apk add nodejs npm python3 git build-base`. Use run_command for commands that finish. For dev and static servers use start_server (it shows in the Run panel, reuses a running one and reports a busy port) and stop_server; use start_in_terminal only for interactive programs and watchers.",
 		"Android apps (APK): there is no Gradle, Android Studio or androidx here. Use the `kite-apk` command (`kite-apk help`, `kite-apk new web|java|kotlin <folder>`, `kite-apk build <folder>`; the first time `kite-apk setup --yes`, a 240 MB download). Its web apps run in the phone's WebView, which can be as old as Chrome 83: the build names what is too new.",

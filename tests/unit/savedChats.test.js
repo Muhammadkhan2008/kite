@@ -502,4 +502,68 @@ describe("chats that stay on the phone", () => {
 		for (const $button of buttons) $button.click();
 		expect(state.copied).toEqual(["How?", "Use **bold**."]);
 	});
+
+	describe("what the user says while the agent works", () => {
+		const said = (prompt) => {
+			const words = { prompt, images: [], onRead: vi.fn(), onLeft: vi.fn() };
+			return words;
+		};
+
+		it("is read after the running step, in the same task", async () => {
+			const kite = await start();
+			const words = said("With a cart");
+			state.replies = [
+				() => {
+					kite.agent.said.push(words);
+					return { text: "", toolCalls: [write("1", "a.html", "one")] };
+				},
+				{ text: "", toolCalls: [write("2", "a.html", "two")] },
+				{ text: "Both done.", toolCalls: [] },
+			];
+			await kite.task("Make it");
+			expect(words.onRead).toHaveBeenCalledOnce();
+			expect(kite.agent.messages.map(({ role }) => role)).toEqual(
+				"user assistant tool user assistant tool assistant".split(" "),
+			);
+			expect(kite.agent.messages[3].content).toMatch(/^With a cart\n/);
+			expect(kite.agent.changeSets).toHaveLength(1);
+			const before = kite.text();
+			expect(before).toContain("With a cart");
+
+			const again = await start();
+			expect(again.text()).toBe(before);
+			expect(document.querySelectorAll(".ai-message.user .edit")).toHaveLength(
+				2,
+			);
+		});
+
+		it("is still answered when the agent was about to end", async () => {
+			const kite = await start();
+			state.replies = [
+				() => {
+					kite.agent.said.push(said("And now?"));
+					return { text: "Done.", toolCalls: [] };
+				},
+				{ text: "Now this.", toolCalls: [] },
+			];
+			await kite.task("Make it");
+			expect(kite.agent.messages.at(-1).content).toBe("Now this.");
+			expect(kite.agent.said).toHaveLength(0);
+		});
+
+		it("can be taken back before that", async () => {
+			const kite = await start();
+			const { default: sayMore } = await import("ai/sayMore");
+			const { default: Timeline } = await import("ai/timeline");
+			const timeline = new Timeline();
+			const giveBack = vi.fn();
+			sayMore(kite.agent, timeline, "One", [], giveBack);
+			sayMore(kite.agent, timeline, "Two", ["data:x"], giveBack);
+			expect(timeline.$foot.textContent).toContain("Two");
+			timeline.$foot.querySelectorAll(".ai-words button")[1].click();
+			expect(giveBack).toHaveBeenCalledExactlyOnceWith("Two", ["data:x"]);
+			expect(kite.agent.said.map(({ prompt }) => prompt)).toEqual(["One"]);
+			expect(timeline.$foot.textContent).not.toContain("Two");
+		});
+	});
 });

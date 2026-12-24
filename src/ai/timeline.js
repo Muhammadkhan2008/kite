@@ -74,15 +74,19 @@ export default class Timeline {
 	 * @param {string} text
 	 * @param {string[]} [images] data URLs
 	 */
-	userBubble(text, images = []) {
+	userBubble(text, images) {
 		this.settle();
+		this.#question = this.said(text, images);
+		this.#place.toEnd();
+		return this.#question;
+	}
+
+	/** What the user said while the agent worked. */
+	said(text, images = []) {
 		const $bubble = <div className="ai-message user">{text}</div>;
 		$bubble.append(...images.map((url) => <img src={url} alt="Attached" />));
 		$bubble.append(messageButtons([["copy", "Copy", () => copyText(text)]]));
-		this.#question = $bubble;
-		this.#append($bubble);
-		this.#place.toEnd();
-		return $bubble;
+		return this.#append($bubble);
 	}
 
 	/** The newest bubble is this message now, so it can be changed. */

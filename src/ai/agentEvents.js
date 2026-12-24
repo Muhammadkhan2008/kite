@@ -21,6 +21,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 	let thinkingSince = 0;
 	return {
 		onSent: (message) => timeline.sent(message),
+		onSaid: ({ prompt, images }) => timeline.said(prompt, images),
 		onRules(files) {
 			timeline.notice(
 				`Following the project's rules: ${files.map(({ path }) => path).join(", ")}`,

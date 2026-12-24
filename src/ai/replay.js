@@ -16,6 +16,8 @@ export default function replay(timeline, messages, changesOf = () => null) {
 		else if (message.role === "assistant") {
 			if (message.content) timeline.assistant(message.content);
 			message.toolCalls?.forEach(start);
+		} else if (message.said) {
+			timeline.said(message.prompt, message.images);
 		} else if (!message.auto) {
 			addChanges();
 			task = message.changes;
