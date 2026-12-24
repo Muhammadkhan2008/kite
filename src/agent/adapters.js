@@ -7,6 +7,7 @@ import { buildRequest, readBody, readReply } from "ai/formats";
 import { hasPictures } from "ai/formats/pictures";
 import { readCalls } from "ai/formats/textTools";
 import { tidyCalls } from "ai/formats/toolCalls";
+import readLive from "ai/liveReply";
 import providerFetch, { MOVED, READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
 import rateLimitWait from "ai/rateLimit";
@@ -28,14 +29,16 @@ const LONG_TRY = 60_000;
  */
 
 /**
- * One model turn with tools. Not streamed, so the tool calls arrive whole.
+ * One model turn with tools. Streamed, so the user sees what arrives and no
+ * gateway gives up on a long silence; the calls are used once all is there.
  * @param {object} options
  * @param {string} options.system
  * @param {AgentMessage[]} options.messages
  * @param {Array<{name: string, description: string, parameters: object}>} options.tools
  * @param {AbortSignal} [options.signal]
  * @param {(attempt: number, reason: string) => void} [options.onRetry]
- * @returns {Promise<{text: string, toolCalls: Array<{id: string, name: string, args: object}>, truncated?: boolean}>}
+ * @param {(draft: {text: string, thought?: string, toolCalls: object[]}) => void} [options.onDraft] the answer so far
+ * @returns {Promise<{text: string, thought?: string, toolCalls: Array<{id: string, name: string, args: object}>, truncated?: boolean}>}
  */
 export default async function complete({
 	system,
@@ -43,6 +46,7 @@ export default async function complete({
 	tools,
 	signal,
 	onRetry,
+	onDraft,
 }) {
 	const provider = aiConfig.activeProvider();
 	if (!aiConfig.isReady()) {
@@ -58,6 +62,7 @@ export default async function complete({
 			tools,
 			signal,
 			onRetry,
+			onDraft,
 			provider,
 			extra,
 		});
@@ -72,6 +77,7 @@ async function attempts({
 	tools,
 	signal,
 	onRetry,
+	onDraft,
 	provider,
 	extra,
 }) {
@@ -95,10 +101,12 @@ async function attempts({
 			model,
 			baseUrl,
 			key: aiConfig.getKey(provider.id),
+			stream: !provider.cloud,
 		});
 		let response;
 		let text;
 		const sent = Date.now();
+		let heard = sent;
 		try {
 			response = await providerFetch(provider, request.url, {
 				method: "POST",
@@ -108,13 +116,17 @@ async function attempts({
 			});
 			// The body can drop after the headers arrived: that is a lost
 			// connection too, so it is read inside the same retry.
-			text = await response.text();
+			text = await readLive(response, request.format, (draft) => {
+				heard = Date.now();
+				// Its tool calls are text too: nothing to read for the user.
+				onDraft?.(quirks.textTools ? { ...draft, text: "" } : draft);
+			});
 		} catch (error) {
 			if (signal?.aborted || error?.name === "AbortError") throw error;
 			if (error.code === MOVED) throw error;
 			// It took the request and then said nothing: three more waits like
 			// this one would only look like a hang.
-			if (Date.now() - sent >= READ_TIMEOUT) throw silent(provider, model);
+			if (Date.now() - heard >= READ_TIMEOUT) throw silent(provider, model);
 			// Phone networks drop often: wait and try again before giving up.
 			if (attempt < MAX_ATTEMPTS) {
 				onRetry?.(attempt, "connection lost");
@@ -139,6 +151,11 @@ async function attempts({
 			const roomier = Math.min(maxTokens * 4, THINKING_TOKENS);
 			if (isEmpty(reply) && reply.truncated && maxTokens < roomier) {
 				maxTokens = roomier;
+				continue;
+			}
+			const lost = request.body.stream && lostInStream(reply, tools);
+			if (lost && server.use({ whole: true })) {
+				attempt--;
 				continue;
 			}
 			server.keep();
@@ -197,6 +214,16 @@ async function attempts({
 		throw requestError(final.status, final.message, provider, code);
 	}
 	throw new Error("The model did not answer");
+}
+
+/** Some relays drop tool calls, or what is in them, when they stream. */
+function lostInStream(reply, tools) {
+	if (isEmpty(reply)) return !reply.truncated;
+	return reply.toolCalls.some(({ name, args }) => {
+		const tool = tools.find((it) => it.name === name);
+		const isNeeded = tool?.parameters?.required?.length > 0;
+		return isNeeded && !Object.keys(args).length;
+	});
 }
 
 function isEmpty({ text, toolCalls }) {

@@ -4,6 +4,7 @@ import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
 import Url from "utils/Url";
+import { countLines } from "./changes";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
@@ -123,7 +124,7 @@ const tools = [
 	{
 		name: "run_command",
 		description:
-			"Run a shell command in Alpine Linux (proot) inside the workspace folder and return its output and exit code. Use for builds, tests, git, package installs (apk add, npm install, pip install). Not for servers or anything that never exits: use start_in_terminal for those.",
+			"Run a shell command in Alpine Linux (proot) inside the workspace folder and return its output and exit code. It already starts in that folder. The user watches the output live and long output is cut for you, so do not pipe it into tail or head. Use for builds, tests, git, package installs (apk add, npm install, pip install). Not for servers or anything that never exits: use start_in_terminal for those.",
 		risk: "command",
 		parameters: object(
 			{
@@ -234,17 +235,19 @@ async function readFileTool(args, { workspace, privateFiles }) {
 	return `${relative} (${all.length} lines)\n${body}`;
 }
 
-async function writeFileTool(args, { workspace, changes }) {
+async function writeFileTool(args, { workspace, changes, report }) {
 	const { url, relative, parts } = resolvePath(workspace, args.path);
 	if (!parts.length) throw new Error("A file path is required");
 	const content = plain(args.content);
-	changes?.record(url, relative, await currentText(url));
+	const before = await currentText(url);
+	changes?.record(url, relative, before);
 	await writeText(workspace, parts, url, content);
 	changes?.wrote(url, content);
+	report?.(countLines({ before, after: content }));
 	return `Wrote ${relative} (${content.split("\n").length} lines)`;
 }
 
-async function editFileTool(args, { workspace, changes }) {
+async function editFileTool(args, { workspace, changes, report }) {
 	const { url, relative, parts } = resolvePath(workspace, args.path);
 	const text = await readText(url);
 	const oldText = plain(args.old_text);
@@ -264,6 +267,7 @@ async function editFileTool(args, { workspace, changes }) {
 	changes?.record(url, relative, text);
 	await writeText(workspace, parts, url, updated);
 	changes?.wrote(url, updated);
+	report?.(countLines({ before: text, after: updated }));
 	const line = text.slice(0, text.indexOf(oldText)).split("\n").length;
 	return `Edited ${relative} at line ${line}`;
 }
@@ -293,7 +297,7 @@ async function deletePath(args, { workspace, changes }) {
  * Runs a command in the project folder. Refuses to run anywhere else: a
  * missing or unreachable folder is an error, never a silent fallback.
  */
-async function runCommand(args, { workspace, signal }) {
+async function runCommand(args, { workspace, signal, onOutput }) {
 	if (!platform.localExecution || !globalThis.Executor) {
 		throw new Error("The Alpine terminal is not available on this device");
 	}
@@ -311,6 +315,7 @@ async function runCommand(args, { workspace, signal }) {
 	let cut = 0;
 	const proc = await alpine.start(script, (text) => {
 		output += text;
+		onOutput?.(text);
 		if (output.length <= MAX_OUTPUT * 4) return;
 		cut += output.length - MAX_OUTPUT * 2;
 		output = output.slice(-MAX_OUTPUT * 2);

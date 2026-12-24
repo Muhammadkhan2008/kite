@@ -2,6 +2,7 @@ import openFile from "lib/openFile";
 import changesCard from "./changesCard";
 import { WAKING } from "./cloudWake";
 import aiConfig from "./config";
+import draftWords from "./draftWords";
 
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
@@ -14,6 +15,8 @@ import aiConfig from "./config";
  */
 export function agentEvents(timeline, signal, agent, chat) {
 	const cards = new Map();
+	/** When the model started to think, in this step. */
+	let thinkingSince = 0;
 	return {
 		onRules(files) {
 			timeline.notice(
@@ -34,21 +37,38 @@ export function agentEvents(timeline, signal, agent, chat) {
 		},
 		onStep() {
 			chat?.save();
-			timeline.showThinking(aiConfig.activeProvider()?.name);
+			thinkingSince = 0;
+			timeline.showThinking(aiConfig.providerName());
 		},
-		onText(reply) {
+		onDraft(draft) {
+			if (draft.thought) thinkingSince ||= Date.now();
+			timeline.sayThinking(draftWords(draft));
+			if (draft.text) timeline.draft(draft.text);
+		},
+		onText(reply, thought) {
 			timeline.hideThinking();
-			timeline.assistant(reply);
+			if (thought && thinkingSince) {
+				timeline.thought(thought, Date.now() - thinkingSince);
+			}
+			if (reply) timeline.assistantDone(reply);
+			else timeline.dropDraft();
 		},
-		onToolStart(call, tool) {
+		onToolStart(call, tool, skip) {
 			chat?.save();
 			timeline.hideThinking();
-			cards.set(call.id, timeline.toolCard(call, tool));
+			timeline.dropDraft();
+			const card = timeline.toolCard(call, tool);
+			card.start(call.name === "run_command" ? skip : undefined);
+			cards.set(call.id, card);
+		},
+		onToolOutput(call, text) {
+			const card = cards.get(call.id);
+			if (card) timeline.toolOutput(card, text);
 		},
 		onToolEnd(call, result) {
 			chat?.save();
-			const $card = cards.get(call.id) || timeline.toolCard(call, null);
-			timeline.finishToolCard($card, result);
+			const card = cards.get(call.id) || timeline.toolCard(call, null);
+			timeline.finishToolCard(card, result);
 		},
 		onApproval(call, tool, workspace, danger) {
 			timeline.hideThinking();
@@ -58,6 +78,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 			timeline.plan(steps);
 		},
 		onRetry(attempt, reason) {
+			timeline.dropDraft();
 			if (reason === WAKING) {
 				timeline.notice(reason, false);
 				return;

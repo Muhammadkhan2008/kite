@@ -46,6 +46,7 @@ vi.mock("ai/config", () => ({
 	default: {
 		value: { permissionMode: "auto" },
 		modeChanges: 0,
+		providerName: () => "Relay",
 		activeProvider: () => ({ name: "Test" }),
 	},
 }));

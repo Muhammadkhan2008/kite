@@ -45,9 +45,9 @@ vi.mock("agent/tools", () => {
 		description: name,
 		parameters: { type: "object", properties: {} },
 		title: () => name,
-		run: async () => {
+		run: async (_args, context) => {
 			state.ran.push(name);
-			state.onRun?.(name);
+			await state.onRun?.(name, context);
 			return `${name} done`;
 		},
 	});
@@ -284,6 +284,47 @@ describe("agent loop", () => {
 		state.replies = [{ text: "done", toolCalls: [] }];
 		await agent.resume(events());
 		expect(agent.messages.filter(({ auto }) => auto)).toHaveLength(1);
+	});
+
+	it("goes on with the task when the user stops only one command", async () => {
+		state.onRun = (name, { signal, onOutput, report }) => {
+			onOutput("50%");
+			report({ added: 2, removed: 1 });
+			if (name !== "run_command") return undefined;
+			return new Promise((_resolve, reject) => {
+				signal.addEventListener("abort", () =>
+					reject(Object.assign(new Error("Stopped"), { name: "AbortError" })),
+				);
+			});
+		};
+		state.replies = [
+			{
+				text: "",
+				toolCalls: [call("1", "run_command"), call("2", "read_file")],
+			},
+			{ text: "I used another way.", toolCalls: [] },
+		];
+		const agent = new Agent();
+		const output = [];
+		const ev = {
+			...events(),
+			onToolStart: (item, _tool, skip) => item.id === "1" && setTimeout(skip),
+			onToolOutput: (item, text) => output.push(`${item.id}: ${text}`),
+		};
+		await agent.run("task", ev, new AbortController().signal);
+		state.onRun = null;
+		const { results } = agent.messages.find(({ role }) => role === "tool");
+		expect(results[0]).toMatchObject({
+			isError: true,
+			added: 2,
+			removed: 1,
+			stopped: true,
+		});
+		expect(results[0].content).toMatch(/^The user stopped this command\./);
+		expect(results[1].content).toBe("read_file done");
+		expect(results[1].took).toBeGreaterThanOrEqual(0);
+		expect(agent.messages.at(-1).content).toBe("I used another way.");
+		expect(output).toEqual(["1: 50%", "2: 50%"]);
 	});
 
 	it("does not call a command that was cut off half way not run", async () => {

@@ -10,6 +10,30 @@ export default function readEvents(text) {
 	return events.length ? events : null;
 }
 
+/**
+ * Reads a stream while it arrives.
+ * @param {ReadableStream<Uint8Array>} body
+ * @param {(event: object) => void} onEvent
+ * @returns {Promise<string>} all of it
+ */
+export async function readStream(body, onEvent) {
+	const reader = body.getReader();
+	const decoder = new TextDecoder();
+	let whole = "";
+	let line = "";
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		const text = decoder.decode(value, { stream: true });
+		whole += text;
+		const lines = (line + text).split(/\r?\n/);
+		line = lines.pop();
+		for (const entry of lines) readLine(entry, onEvent);
+	}
+	if (line) readLine(line, onEvent);
+	return whole;
+}
+
 /** @param {(event: object) => void} onEvent */
 export function readLine(line, onEvent) {
 	// Some relays put their error into the stream as it is, without "data:".

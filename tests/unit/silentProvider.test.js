@@ -30,6 +30,7 @@ const { default: complete } = await import("agent/adapters");
 const { default: chat } = await import("ai/client");
 const { default: testProvider } = await import("ai/testProvider");
 const { default: Timeline } = await import("ai/timeline");
+const { saveQuirks } = await import("ai/quirks");
 
 const MINUTE = 60_000;
 const ask = {
@@ -115,7 +116,7 @@ describe("a provider that takes the request and says nothing", () => {
 	});
 });
 
-it("asks for a stream after the gateway in front gave up waiting", async () => {
+it("streams, so no gateway in front gives up waiting", async () => {
 	server((_count, body) =>
 		body.stream
 			? new Response(
@@ -129,6 +130,18 @@ it("asks for a stream after the gateway in front gave up waiting", async () => {
 	);
 	expect((await complete(ask)).text).toBe("Long answer");
 	expect((await complete(ask)).text).toBe("Long answer");
+	expect(sent.map((body) => !!body.stream)).toEqual([true, true]);
+});
+
+it("streams again when a server that lost calls in streams is too slow without", async () => {
+	saveQuirks("https://relay.example/v1", "big-model", { whole: true });
+	server((_count, body) =>
+		body.stream
+			? json(200, said("In time"))
+			: new Response("error code: 524", { status: 524 }),
+	);
+	expect((await complete(ask)).text).toBe("In time");
+	expect((await complete(ask)).text).toBe("In time");
 	expect(sent.map((body) => !!body.stream)).toEqual([false, true, true]);
 });
 
@@ -145,7 +158,7 @@ it("does not repeat a gateway timeout for many minutes", async () => {
 	);
 	await vi.advanceTimersByTimeAsync(20 * MINUTE);
 	await failed;
-	expect(sent.map((body) => !!body.stream)).toEqual([false, true]);
+	expect(sent.map((body) => !!body.stream)).toEqual([true]);
 });
 
 it("stops at once while a rate limit is waited for in Ask mode", async () => {
@@ -173,9 +186,13 @@ it("counts the wait, says who is silent, and stops counting when it ends", async
 			.trim();
 	expect(line()).toBe("Working");
 	await vi.advanceTimersByTimeAsync(12_000);
-	expect(line()).toBe("Working · 12 s");
+	expect(line()).toBe("Waiting for Relay · 12 s");
 	await vi.advanceTimersByTimeAsync(53_000);
-	expect(line()).toMatch(/^Working · 1 min 5 s ?Relay has not answered yet/);
+	expect(line()).toMatch(
+		/^Waiting for Relay · 1 min 5 s ?No answer from Relay yet/,
+	);
+	timeline.sayThinking("Writing index.html");
+	expect(line()).toBe("Writing index.html · 1 min 5 s");
 	timeline.notice("A note");
 	expect(timeline.$el.lastElementChild.className).toBe("ai-thinking");
 	timeline.hideThinking();

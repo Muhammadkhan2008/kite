@@ -52,7 +52,11 @@ export default {
 				name: part.functionCall.name,
 				args: part.functionCall.args || {},
 			}));
+		const thought = parts
+			.map((part) => (part.thought && part.text) || "")
+			.join("");
 		return {
+			...(thought && { thought }),
 			truncated: candidate.finishReason === "MAX_TOKENS",
 			text: spoken(parts),
 			toolCalls,

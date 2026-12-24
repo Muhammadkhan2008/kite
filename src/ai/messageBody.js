@@ -1,0 +1,69 @@
+import { activeView, copyText, insertAtCursor } from "builtins/editorUtils";
+import DOMPurify from "dompurify";
+import renderMarkdown from "./markdown";
+
+/** Drawing Markdown for every word would keep a phone busy. */
+const MIN_PAUSE = 80;
+
+/** Shows a message as Markdown, with buttons on its code. */
+export default function drawMessage($message, text) {
+	$message.replaceChildren(
+		...renderMarkdown(text).map((part) =>
+			part.type === "html" ? (
+				<div
+					className="ai-text"
+					innerHTML={DOMPurify.sanitize(part.html)}
+				></div>
+			) : (
+				codeBlock(part)
+			),
+		),
+	);
+}
+
+/**
+ * Draws a message that is still being written. The longer the drawing takes,
+ * the longer it waits for the next one.
+ * @param {HTMLElement} $message
+ * @param {() => void} onDrawn
+ */
+export function liveDrawing($message, onDrawn) {
+	let latest = "";
+	let timer = null;
+	let pause = 0;
+	return {
+		write(text) {
+			latest = text;
+			timer ??= setTimeout(draw, pause);
+		},
+		stop: () => clearTimeout(timer),
+	};
+
+	function draw() {
+		timer = null;
+		const started = performance.now();
+		drawMessage($message, latest);
+		onDrawn();
+		pause = Math.max(MIN_PAUSE, 6 * (performance.now() - started));
+	}
+}
+
+function codeBlock({ lang, code }) {
+	return (
+		<div className="ai-code">
+			<div className="ai-code-bar">
+				<span>{lang || "code"}</span>
+				<span className="icon copy" onclick={() => copyText(code)}></span>
+				<span
+					className="icon add"
+					title="Insert at cursor"
+					onclick={() => {
+						const view = activeView();
+						if (view) insertAtCursor(view, code);
+					}}
+				></span>
+			</div>
+			<pre>{code}</pre>
+		</div>
+	);
+}

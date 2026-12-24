@@ -60,7 +60,7 @@ export function buildRequest({
 		settings: { ...settings, maxTokens: fitted.maxTokens },
 		providerId: provider.id,
 		quirks,
-		stream: stream || !!quirks.stream,
+		stream: !!quirks.stream || (stream && !quirks.whole),
 	});
 	return { ...request, format };
 }

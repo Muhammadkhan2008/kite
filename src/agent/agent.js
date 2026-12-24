@@ -35,9 +35,11 @@ const GO_ON =
 
 /**
  * @typedef {object} AgentEvents
- * @property {(text: string) => void} onText model wrote text
- * @property {(call: object, tool: object) => void} onToolStart
- * @property {(call: object, result: {content: string, isError: boolean}) => void} onToolEnd
+ * @property {(text: string, thought?: string) => void} onText model wrote text
+ * @property {(draft: {text: string, thought?: string, toolCalls: object[]}) => void} [onDraft] the answer so far
+ * @property {(call: object, tool: object, skip: () => void) => void} onToolStart skip ends only this step
+ * @property {(call: object, text: string) => void} [onToolOutput] new output of a running command
+ * @property {(call: object, result: {content: string, isError: boolean, took?: number, added?: number, removed?: number, stopped?: boolean}) => void} onToolEnd
  * @property {(call: object, tool: object, workspace: object, danger: string) => Promise<"allow"|"always"|"deny">} onApproval
  * @property {(workspace: object) => void} [onProjectChange] the project changed, so the conversation restarted
  * @property {(files: Array<{path: string, url: string}>) => void} [onRules] the project's rule files this conversation follows
@@ -229,6 +231,7 @@ export default class Agent {
 				tools: specs,
 				signal,
 				onRetry: events.onRetry,
+				onDraft: events.onDraft,
 			});
 			throwIfAborted(signal);
 			this.messages.push({
@@ -239,7 +242,9 @@ export default class Agent {
 				...(reply.carry && { carry: reply.carry }),
 				...(reply.source && { source: reply.source }),
 			});
-			if (reply.text) events.onText(reply.text);
+			if (reply.text || reply.thought) {
+				events.onText(reply.text, reply.thought);
+			}
 			if (!reply.toolCalls.length) {
 				// A text answer cut off at the token limit: ask for the rest.
 				if (reply.truncated && reply.text.trim() && continues < MAX_CONTINUES) {
@@ -344,19 +349,28 @@ export default class Agent {
 				return result;
 			}
 		}
-		events.onToolStart(call, tool);
+		const step = stepSignal(signal);
+		events.onToolStart(call, tool, step.skip);
+		const started = Date.now();
 		let result;
+		/** Numbers for the user, next to the text for the model. */
+		const facts = {};
 		try {
 			const content = await tool.run(args, {
 				workspace,
-				signal,
+				signal: step.signal,
 				events,
+				onOutput: (text) => events.onToolOutput?.(call, text),
+				report: (more) => Object.assign(facts, more),
 				changes: this.changes,
 				privateFiles: onKiteCloud(),
 			});
 			result = toolResult(call, content, false);
 		} catch (error) {
-			if (error?.name === "AbortError" || signal?.aborted) {
+			if (step.isSkipped && !signal?.aborted) {
+				result = toolResult(call, skipped(error), true);
+				facts.stopped = true;
+			} else if (error?.name === "AbortError" || signal?.aborted) {
 				events.onToolEnd(
 					call,
 					toolResult(call, error?.message || "Stopped.", true),
@@ -366,8 +380,11 @@ export default class Agent {
 					{ whileRunning: true },
 				);
 			}
-			result = toolResult(call, `Error: ${error?.message || error}`, true);
+			result ??= toolResult(call, `Error: ${error?.message || error}`, true);
+		} finally {
+			step.end();
 		}
+		Object.assign(result, facts, { took: Date.now() - started });
 		events.onToolEnd(call, result);
 		return result;
 	}
@@ -406,6 +423,28 @@ function permissionMode() {
 /** With Kite Cloud, secret files never leave the phone. */
 function onKiteCloud() {
 	return !!aiConfig.activeProvider?.()?.cloud;
+}
+
+/** Ends with the task, or alone when the user stops only this step. */
+function stepSignal(signal) {
+	const own = new AbortController();
+	const stop = () => own.abort();
+	const step = {
+		signal: own.signal,
+		isSkipped: false,
+		skip() {
+			step.isSkipped = true;
+			own.abort();
+		},
+		end: () => signal?.removeEventListener("abort", stop),
+	};
+	signal?.addEventListener("abort", stop, { once: true });
+	return step;
+}
+
+function skipped(error) {
+	const doubt = error?.unconfirmed ? ` ${error.message}` : "";
+	return `The user stopped this command.${doubt} The task goes on: do not run it again the same way; use another way, or say what is missing.`;
 }
 
 function throwIfAborted(signal) {

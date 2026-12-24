@@ -24,6 +24,7 @@ const NO =
  * @property {boolean} [noTemperature]
  * @property {boolean} [noCache] it does not know Claude's cache marks
  * @property {boolean} [stream] it only answers as a stream
+ * @property {boolean} [whole] it cannot stream, or loses tool calls when it does
  * @property {boolean} [noSystem] no system message: put it in the first one
  * @property {boolean} [textTools] no tool calling: tools are described in text
  * @property {boolean} [noPictures] the model cannot see pictures
@@ -71,6 +72,15 @@ export default function learner(provider, base, model, pictures = false) {
 			if (next.api !== quirks.api || next.base !== quirks.base) {
 				lost ??= failure;
 			}
+			quirks = next;
+			return true;
+		},
+		/** @returns {boolean} false when it was already asked this way */
+		use(change) {
+			const next = { ...quirks, ...change };
+			const id = JSON.stringify(next);
+			if (seen.has(id)) return false;
+			seen.add(id);
 			quirks = next;
 			return true;
 		},
@@ -128,10 +138,10 @@ export function learn(failure, quirks, context) {
 	}
 	if (context.cloud) return null;
 	// The gateway in front gave up on a long silence; a stream never has one.
-	if ([504, 524].includes(status) && !quirks.stream) {
-		return { ...quirks, stream: true };
+	if ([504, 524].includes(status) && quirks.whole) {
+		return { ...quirks, whole: false, stream: true };
 	}
-	for (const rule of [cache, tokens, sampling, stream, tools, shape]) {
+	for (const rule of [cache, tokens, sampling, whole, stream, tools, shape]) {
 		const change = rule(message, quirks);
 		if (change) return { ...quirks, ...change };
 	}
@@ -179,6 +189,16 @@ function tokenCap(message) {
 function sampling(message, quirks) {
 	return /temperature/i.test(message) && !quirks.noTemperature
 		? { noTemperature: true }
+		: null;
+}
+
+function whole(message, quirks) {
+	return !quirks.whole &&
+		!quirks.stream &&
+		/\bstream(ing|s|ed)?\b[^.]{0,60}(not (support|available|enabled|allowed|implemented)|unsupported|n't support)|(unsupported|does not support|doesn't support|cannot|can't)[^.]{0,30}\bstream/i.test(
+			message,
+		)
+		? { whole: true }
 		: null;
 }
 

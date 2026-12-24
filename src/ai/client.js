@@ -10,7 +10,7 @@ import aiConfig from "./config";
 import { hiddenFailure, readFailure } from "./failure";
 import { buildRequest, readBody } from "./formats";
 import { hasPictures } from "./formats/pictures";
-import { readLine } from "./formats/sse";
+import { readStream } from "./formats/sse";
 import providerFetch from "./providerFetch";
 import learner from "./quirks";
 import rateLimitWait from "./rateLimit";
@@ -148,7 +148,7 @@ async function read({ response, format, server, provider, onToken }) {
 
 	let full = "";
 	let failed = null;
-	await readSse(response.body, (event) => {
+	await readStream(response.body, (event) => {
 		if (event.error) failed = event;
 		const chunk = format.delta(event);
 		if (!chunk) return;
@@ -183,19 +183,4 @@ export function ask(prompt, signal) {
  */
 export function testConnection(signal) {
 	return ask("Reply with the single word: pong", signal);
-}
-
-async function readSse(body, onData) {
-	const reader = body.getReader();
-	const decoder = new TextDecoder();
-	let buffer = "";
-	while (true) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		buffer += decoder.decode(value, { stream: true });
-		const lines = buffer.split(/\r?\n/);
-		buffer = lines.pop();
-		for (const line of lines) readLine(line, onData);
-	}
-	if (buffer) readLine(buffer, onData);
 }

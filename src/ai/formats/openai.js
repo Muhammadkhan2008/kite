@@ -2,6 +2,9 @@ import brand from "lib/brand";
 import { contentOf } from "./pictures";
 import { newCallId, parseArgs } from "./toolCalls";
 
+/** Where servers put what the model thinks. */
+const THOUGHTS = ["reasoning_content", "reasoning_details", "reasoning"];
+
 /** Chat Completions: OpenAI and nearly every other provider. */
 export default {
 	request({
@@ -46,6 +49,7 @@ export default {
 	parse(data) {
 		const choice = data.choices?.[0] || {};
 		const message = choice.message || {};
+		const thought = message.reasoning_content || message.reasoning;
 		const calls = message.tool_calls || oldCall(message);
 		const toolCalls = calls.map((call) => ({
 			id: call.id,
@@ -60,6 +64,7 @@ export default {
 				choice.finish_reason === "length" || (broken && !choice.finish_reason),
 			text: textOf(message.content),
 			toolCalls,
+			...(thought && { thought: textOf(thought) }),
 			...(toolCalls.length && thoughts(message)),
 		};
 	},
@@ -75,7 +80,7 @@ export default {
 			finish = choice.finish_reason || finish;
 			const delta = choice.delta || choice.message || {};
 			message.content += textOf(delta.content);
-			for (const name of ["reasoning_content", "reasoning_details"]) {
+			for (const name of THOUGHTS) {
 				if (!delta[name]) continue;
 				message[name] = message[name]
 					? message[name].concat(delta[name])

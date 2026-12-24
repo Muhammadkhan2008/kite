@@ -19,6 +19,7 @@ export default {
 	setKey,
 	hasKey,
 	activeProvider,
+	providerName,
 	ownProvider,
 	connected,
 	activeModel,
@@ -86,6 +87,13 @@ function hasKey(providerId) {
 
 function activeProvider() {
 	return getProvider(getAiSettings().provider);
+}
+
+/** The active provider in few words: a server of one's own by its address. */
+function providerName() {
+	const provider = activeProvider();
+	if (!provider.needsUrl) return provider.name;
+	return activeBaseUrl().split("/")[2] || provider.name;
 }
 
 /** The user's own provider: the one from before Kite Cloud. */

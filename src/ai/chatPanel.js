@@ -54,6 +54,9 @@ const NO_RETRY = new Set([
 	"kite_signed_out",
 ]);
 
+/** Shorter tasks do not need their time under them. */
+const SAY_TOOK = 15_000;
+
 const agent = new Agent();
 /** Agent and Ask keep separate conversations. */
 const timelines = { agent: new Timeline(), ask: new Timeline() };
@@ -160,6 +163,8 @@ function initPanel(container) {
 		notice.$el,
 		timelines.agent.$el,
 		timelines.ask.$el,
+		timelines.agent.$foot,
+		timelines.ask.$foot,
 		composer.$el,
 		saved.list.$el,
 	);
@@ -212,8 +217,8 @@ function flushPending() {
 function setMode(next) {
 	mode = next;
 	timeline = timelines[mode];
-	timelines.agent.$el.hidden = mode !== "agent";
-	timelines.ask.$el.hidden = mode !== "ask";
+	timelines.agent.hidden = mode !== "agent";
+	timelines.ask.hidden = mode !== "ask";
 	localStorage.setItem("ai.panel.mode", mode);
 	for (const $item of ui.modes.children) {
 		$item.classList.toggle("active", $item.dataset.mode === mode);
@@ -320,6 +325,7 @@ function execute(tl, agentMode, task) {
 }
 
 async function attempt(tl, agentMode, task) {
+	const started = Date.now();
 	composer.setBusy(true);
 	try {
 		await startOfflineModel(tl);
@@ -330,6 +336,9 @@ async function attempt(tl, agentMode, task) {
 	} finally {
 		controller = null;
 		tl.hideThinking();
+		tl.settle();
+		const took = Date.now() - started;
+		if (agentMode && took >= SAY_TOOK) tl.took(took);
 		composer.setBusy(false);
 		void saved.chats[agentMode ? "agent" : "ask"].flush();
 	}
@@ -487,8 +496,8 @@ async function runAsk(timeline, text, signal, images) {
 		...(images.length && { images }),
 	});
 	saved.chats.ask.save();
-	timeline.showThinking(aiConfig.activeProvider()?.name);
-	let $reply = null;
+	timeline.showThinking(aiConfig.providerName());
+	let sofar = "";
 	try {
 		const reply = await chat({
 			messages: sendable(askHistory),
@@ -496,13 +505,13 @@ async function runAsk(timeline, text, signal, images) {
 			signal,
 			onToken(_, full) {
 				timeline.hideThinking();
-				$reply ??= timeline.assistant();
-				timeline.render($reply, full);
+				timeline.draft(full);
+				sofar = full;
 			},
 		});
 		if (!reply.trim()) {
 			askHistory.pop();
-			$reply?.remove();
+			timeline.dropDraft();
 			timeline.notice(
 				"The model sent an empty answer. Thinking models sometimes use every token before replying. Send again, raise Max tokens, or pick another model.",
 				true,
@@ -511,10 +520,16 @@ async function runAsk(timeline, text, signal, images) {
 			return;
 		}
 		askHistory.push({ role: "assistant", content: reply });
-		timeline.render($reply ?? timeline.assistant(), reply);
+		timeline.assistantDone(reply);
 	} catch (error) {
+		if (error?.name === "AbortError" && sofar.trim()) {
+			// What was read already stays, and "go on" can build on it.
+			askHistory.push({ role: "assistant", content: sofar });
+			timeline.assistantDone(sofar);
+			throw error;
+		}
 		askHistory.pop();
-		$reply?.remove();
+		timeline.dropDraft();
 		throw error;
 	}
 }

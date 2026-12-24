@@ -155,7 +155,7 @@ export default function createComposer({
 		const ready = aiConfig.isReady();
 		const cloudProvider = aiConfig.activeProvider().cloud;
 		$status.textContent = ready
-			? `${aiConfig.activeProvider().name} · ${shortModel(aiConfig.activeModel())}${leftToday(cloudProvider)} ▾`
+			? `${aiConfig.providerName()} · ${shortModel(aiConfig.activeModel())}${leftToday(cloudProvider)} ▾`
 			: cloudProvider
 				? "Kite Cloud · tap to sign in"
 				: "No API key · tap to add one";

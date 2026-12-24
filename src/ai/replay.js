@@ -23,6 +23,7 @@ export default function replay(timeline, messages, changesOf = () => null) {
 		}
 	}
 	addChanges();
+	timeline.settle();
 
 	function start(call) {
 		const tool = getTool(call.name);
@@ -33,8 +34,8 @@ export default function replay(timeline, messages, changesOf = () => null) {
 	}
 
 	function finish(result) {
-		const $card = cards.get(result.id);
-		if ($card) timeline.finishToolCard($card, result);
+		const card = cards.get(result.id);
+		if (card) timeline.finishToolCard(card, result);
 	}
 
 	function addChanges() {

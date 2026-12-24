@@ -43,7 +43,9 @@ export default {
 
 	parse(data) {
 		const blocks = Array.isArray(data.content) ? data.content : [];
+		const thought = blocks.map((block) => block.thinking || "").join("");
 		return {
+			...(thought && { thought }),
 			truncated: data.stop_reason === "max_tokens",
 			text: blocks
 				.filter((block) => block.type === "text")
@@ -69,6 +71,10 @@ export default {
 				content[index] = { ...event.content_block, json: "" };
 			} else if (event.type === "content_block_delta" && content[index]) {
 				if (delta.text) content[index].text += delta.text;
+				if (delta.thinking) {
+					content[index].thinking =
+						(content[index].thinking || "") + delta.thinking;
+				}
 				if (delta.partial_json) content[index].json += delta.partial_json;
 			} else if (event.type === "message_delta") {
 				stop_reason = delta?.stop_reason || stop_reason;

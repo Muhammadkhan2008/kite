@@ -1,48 +1,62 @@
-import { activeView, copyText, insertAtCursor } from "builtins/editorUtils";
-import DOMPurify from "dompurify";
-import renderMarkdown from "./markdown";
+import approvalCard from "./approvalCard";
+import duration from "./duration";
+import drawMessage, { liveDrawing } from "./messageBody";
+import planCard from "./planCard";
+import StepGroup from "./stepGroup";
+import stickToEnd from "./stickToEnd";
+import ToolCard from "./toolCard";
 import waitingLine from "./waitingLine";
 
-const TOOL_LABELS = {
-	list_files: ["folder-outline", "List"],
-	read_file: ["document-text-outline", "Read"],
-	write_file: ["document-add-outline", "Write"],
-	edit_file: ["edit", "Edit"],
-	delete_path: ["delete_outline", "Delete"],
-	search_text: ["search", "Search"],
-	run_command: ["terminal", "Run"],
-	start_in_terminal: ["square-terminal", "Terminal"],
-	open_file: ["launchopen_in_new", "Open"],
-	get_editor_state: ["code", "Check editor"],
-	start_server: ["play_arrow", "Server"],
-	stop_server: ["power_settings_new", "Stop server"],
-	list_servers: ["public", "Servers"],
-	web_search: ["search", "Web search"],
-	read_url: ["public", "Read page"],
-	preview_page: ["remove_red_eyevisibility", "Preview"],
-	update_plan: ["check_circle_outline", "Plan"],
-};
-/** How the names of tools of outside servers begin, see mcp/agentTool. */
-const OUTSIDE = "mcp_";
+/** The agent's own checklist has its card; it needs no second one. */
+const PLAN = "update_plan";
 
 /**
- * Renders the agent conversation: bubbles, tool cards and approval prompts.
+ * Renders the agent conversation: bubbles, steps, approval prompts and the
+ * answer while it is written.
  */
 export default class Timeline {
-	/** @type {HTMLElement} */
+	/** @type {HTMLElement} the messages */
 	$el;
+	/** @type {HTMLElement} above the message box: the way down and the plan */
+	$foot;
 	/** Approved approval cards, waiting to become their call's tool card. */
 	#approved = new Map();
 	#waiting = null;
+	/** @type {StepGroup|null} the steps that follow each other right now */
+	#steps = null;
+	#plan = null;
+	/** The answer that is being written. */
+	#draft = null;
+	#place;
 
 	constructor() {
 		this.$el = <div className="ai-messages scroll"></div>;
+		const $down = (
+			<button
+				type="button"
+				className="ai-to-end icon arrow_downward"
+				aria-label="Go to the newest message"
+				hidden
+				onclick={() => this.#place.toEnd()}
+			></button>
+		);
+		this.$foot = <div className="ai-foot">{$down}</div>;
+		this.#place = stickToEnd(this.$el, (away) => {
+			$down.hidden = !away;
+		});
 	}
 
 	clear() {
 		this.hideThinking();
+		this.settle();
 		this.$el.textContent = "";
 		this.#approved.clear();
+		this.#place.toEnd();
+	}
+
+	set hidden(value) {
+		this.$el.hidden = value;
+		this.$foot.hidden = value;
 	}
 
 	get isEmpty() {
@@ -54,15 +68,43 @@ export default class Timeline {
 	 * @param {string[]} [images] data URLs
 	 */
 	userBubble(text, images = []) {
+		this.settle();
 		const $bubble = <div className="ai-message user">{text}</div>;
 		$bubble.append(...images.map((url) => <img src={url} alt="Attached" />));
-		return this.#append($bubble);
+		this.#append($bubble);
+		this.#place.toEnd();
+		return $bubble;
 	}
 
 	assistant(text = "") {
 		const $message = <div className="ai-message assistant"></div>;
-		if (text) this.render($message, text);
+		if (text) drawMessage($message, text);
 		return this.#append($message);
+	}
+
+	/** Shows the answer so far; the next assistantDone() completes it. */
+	draft(text) {
+		if (!this.#draft) {
+			const $message = this.assistant();
+			const drawing = liveDrawing($message, () => this.#place.follow());
+			this.#draft = { $message, drawing };
+		}
+		this.#draft.drawing.write(text);
+	}
+
+	/** The whole answer, in place of its draft. */
+	assistantDone(text) {
+		const $message = this.#draft?.$message || this.assistant();
+		this.#endDraft();
+		drawMessage($message, text);
+		this.#place.follow();
+		return $message;
+	}
+
+	/** The answer did not come to its end. */
+	dropDraft() {
+		this.#draft?.$message.remove();
+		this.#endDraft();
 	}
 
 	/**
@@ -102,150 +144,87 @@ export default class Timeline {
 		return this.#append($el);
 	}
 
+	/** How long a finished task took. */
+	took(ms) {
+		return this.#append(
+			<div className="ai-took">Worked for {duration(ms)}</div>,
+		);
+	}
+
+	/** What the model thought before it answered, folded, above the answer. */
+	thought(text, took) {
+		const $thought = (
+			<details className="ai-thought">
+				<summary>Thought for {duration(took)}</summary>
+				<div>{text}</div>
+			</details>
+		);
+		if (!this.#draft) return this.#append($thought);
+		this.#draft.$message.before($thought);
+		return $thought;
+	}
+
 	/**
-	 * The agent's checklist. One card per task, updated in place and moved
-	 * to the bottom when it changes.
+	 * The agent's checklist. One card per task, updated in place.
 	 * @param {Array<{text: string, status: "todo"|"doing"|"done"}>} steps
 	 */
 	plan(steps) {
-		this.$el.querySelector(".ai-plan")?.remove();
-		const done = steps.filter((step) => step.status === "done").length;
-		return this.#append(
-			<div className="ai-plan">
-				<div className="ai-plan-head">
-					Plan · {done}/{steps.length}
-				</div>
-				{steps.map((step) => (
-					<div className={`ai-plan-step ${step.status}`}>
-						<span className="ai-plan-box" />
-						<span>{step.text}</span>
-					</div>
-				))}
-			</div>,
-		);
-	}
-
-	render($message, text) {
-		$message.textContent = "";
-		for (const part of renderMarkdown(text)) {
-			$message.append(
-				part.type === "html" ? (
-					<div
-						className="ai-text"
-						innerHTML={DOMPurify.sanitize(part.html)}
-					></div>
-				) : (
-					codeBlock(part)
-				),
-			);
+		if (!this.#plan) {
+			this.#plan = planCard();
+			this.#append(this.#plan.$card);
+			this.$foot.append(this.#plan.$bar);
 		}
-		this.#scroll();
+		this.#plan.show(steps);
+		this.#place.follow();
+		return this.#plan.$card;
 	}
 
+	/**
+	 * A step of the agent, running.
+	 * @returns {ToolCard}
+	 */
 	toolCard(call, tool) {
+		const card = new ToolCard(call, tool);
+		if (call.name === PLAN) return card;
 		const $approved = this.#approved.get(call.id);
-		if ($approved) {
-			this.#approved.delete(call.id);
-			return reuseApprovalCard($approved);
-		}
-		const $details = (
-			<pre className="tool-details" hidden>
-				{argumentPreview(call)}
-			</pre>
-		);
-		const $card = (
-			<div className="tool-card running">
-				<div className="tool-head" onclick={() => toggleDetails($card)}>
-					{toolHead(call, tool)}
-					<span className="tool-state"></span>
-				</div>
-				{$details}
-			</div>
-		);
-		return this.#append($card);
+		this.#approved.delete(call.id);
+		$approved?.replaceWith(card.$el);
+		this.#group().add(card);
+		this.#place.follow();
+		return card;
 	}
 
-	finishToolCard($card, result) {
-		$card.classList.remove("running");
-		$card.classList.add(result.isError ? "error" : "ok");
-		const $details = $card.querySelector(".tool-details");
-		const before = $details.textContent;
-		$details.textContent = before
-			? `${before}\n\n── result ──\n${result.content}`
-			: result.content;
-		if (result.isError) {
-			$details.hidden = false;
-			$card.classList.add("open");
-		}
+	/** @param {ToolCard} card */
+	finishToolCard(card, result) {
+		card.finish(result);
+		// A checklist that could not be read is worth a look.
+		if (card.call.name === PLAN && result.isError) this.#group().add(card);
+		this.#steps?.refresh();
+		this.#place.follow();
+	}
+
+	/** New output of a running command. */
+	toolOutput(card, text) {
+		card.output(text);
+		this.#place.follow();
 	}
 
 	/**
 	 * Shows an approval card and resolves with the user's decision.
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */
-	approval(call, tool, signal, workspace, danger = "") {
-		const approved = this.#approved;
-		const where =
-			tool.place || workspace?.terminalPath || workspace?.name || "";
-		return new Promise((resolve) => {
-			const $label = (
-				<span className="approval-label">Needs your approval</span>
-			);
-			const $actions = (
-				<div className="approval-actions">
-					<button type="button" className="deny" onclick={() => decide("deny")}>
-						Deny
-					</button>
-					{!danger && (
-						<button
-							type="button"
-							className="always"
-							title="Allow this kind of action without asking, only in this project"
-							onclick={() => decide("always")}
-						>
-							{workspace?.name ? `Always in ${workspace.name}` : "Always"}
-						</button>
-					)}
-					<button
-						type="button"
-						className="allow"
-						onclick={() => decide("allow")}
-					>
-						Allow
-					</button>
-				</div>
-			);
-			const $card = (
-				<div className="tool-card approval">
-					{$label}
-					<div className="tool-head">{toolHead(call, tool)}</div>
-					{argumentPreview(call) && (
-						<pre className="tool-details">{argumentPreview(call)}</pre>
-					)}
-					{danger && <p className="approval-danger">{danger}</p>}
-					{where && call.name !== "start_in_terminal" && (
-						<span className="approval-where">
-							<span
-								className={`icon ${tool.place ? "public" : "folder-outline"}`}
-							></span>
-							{truncate(where, 200)}
-						</span>
-					)}
-					{$actions}
-				</div>
-			);
-			this.#append($card);
-			signal?.addEventListener("abort", () => decide("deny"), { once: true });
-
-			function decide(decision) {
-				if (!$actions.isConnected) return;
-				$actions.remove();
-				$card.classList.add(decision === "deny" ? "denied" : "approved");
-				$label.textContent = decision === "deny" ? "Declined" : "Approved";
-				if (decision !== "deny") approved.set(call.id, $card);
-				resolve(decision);
-			}
+	async approval(call, tool, signal, workspace, danger = "") {
+		const { $el, decision } = approvalCard(call, tool, {
+			signal,
+			workspace,
+			danger,
 		});
+		this.#group().append($el);
+		// A question must be seen, also by someone who reads further up.
+		this.#place.toEnd();
+		const answer = await decision;
+		if (answer !== "deny") this.#approved.set(call.id, $el);
+		return answer;
 	}
 
 	/** @param {string} [name] who is asked */
@@ -253,7 +232,12 @@ export default class Timeline {
 		if (this.#waiting) return;
 		this.#waiting = waitingLine(name);
 		this.$el.append(this.#waiting.$el);
-		this.#scroll();
+		this.#place.follow();
+	}
+
+	/** What the model does while it answers. */
+	sayThinking(what) {
+		this.#waiting?.say(what);
 	}
 
 	hideThinking() {
@@ -262,101 +246,38 @@ export default class Timeline {
 		this.#waiting = null;
 	}
 
+	/** The task ended: its steps fold and its plan is only in the chat. */
+	settle() {
+		this.dropDraft();
+		this.#endSteps();
+		this.#plan?.$bar.remove();
+		this.#plan = null;
+	}
+
+	#group() {
+		if (!this.#steps) {
+			const steps = new StepGroup();
+			this.#append(steps.$el);
+			this.#steps = steps;
+		}
+		return this.#steps;
+	}
+
+	#endSteps() {
+		this.#steps?.close();
+		this.#steps = null;
+	}
+
+	#endDraft() {
+		this.#draft?.drawing.stop();
+		this.#draft = null;
+	}
+
 	#append($child) {
+		this.#endSteps();
 		if (this.#waiting) this.$el.insertBefore($child, this.#waiting.$el);
 		else this.$el.append($child);
-		this.#scroll();
+		this.#place.follow();
 		return $child;
 	}
-
-	#scroll() {
-		this.$el.scrollTop = this.$el.scrollHeight;
-		requestAnimationFrame(() => {
-			this.$el.scrollTop = this.$el.scrollHeight;
-		});
-	}
-}
-
-/**
- * Turns an approved approval card into the running tool card for the same
- * call, so one call never shows up twice.
- */
-function reuseApprovalCard($card) {
-	$card.querySelector(".approval-label")?.remove();
-	$card.className = "tool-card running";
-	const $head = $card.querySelector(".tool-head");
-	$head.append(<span className="tool-state"></span>);
-	$head.onclick = () => toggleDetails($card);
-	const $details =
-		$card.querySelector(".tool-details") ||
-		$card.appendChild(<pre className="tool-details"></pre>);
-	$details.hidden = true;
-	return $card;
-}
-
-function toggleDetails($card) {
-	const $details = $card.querySelector(".tool-details");
-	$details.hidden = !$details.hidden;
-	$card.classList.toggle("open", !$details.hidden);
-}
-
-function toolHead(call, tool) {
-	const args = call.args || {};
-	const [icon, verb] = TOOL_LABELS[call.name] || [
-		call.name.startsWith(OUTSIDE) ? "extension" : "code",
-		call.name,
-	];
-	const target = call.name.startsWith(OUTSIDE)
-		? ""
-		: (args.path ?? args.command ?? args.query ?? "");
-	const fallback = !TOOL_LABELS[call.name] && tool ? tool.title(args) : "";
-	return [
-		<span className={`icon ${icon}`}></span>,
-		<span className="tool-verb">{fallback || verb}</span>,
-		<span className="tool-target">{String(target)}</span>,
-	];
-}
-
-function codeBlock({ lang, code }) {
-	return (
-		<div className="ai-code">
-			<div className="ai-code-bar">
-				<span>{lang || "code"}</span>
-				<span className="icon copy" onclick={() => copyText(code)}></span>
-				<span
-					className="icon add"
-					title="Insert at cursor"
-					onclick={() => {
-						const view = activeView();
-						if (view) insertAtCursor(view, code);
-					}}
-				></span>
-			</div>
-			<pre>{code}</pre>
-		</div>
-	);
-}
-
-function argumentPreview(call) {
-	const args = call.args || {};
-	if (call.name === "write_file") return truncate(args.content || "", 1500);
-	if (call.name === "edit_file") {
-		return `- ${truncate(args.old_text || "", 600)}\n+ ${truncate(args.new_text || "", 600)}`;
-	}
-	if (call.name === "run_command" || call.name === "start_in_terminal") {
-		return `$ ${args.command}`;
-	}
-	if (call.name === "start_server") {
-		return args.kind === "static"
-			? `Serve the project's files on 127.0.0.1:${args.port}`
-			: `$ ${args.command}\nPort ${args.port} (127.0.0.1)`;
-	}
-	if (call.name.startsWith(OUTSIDE) && Object.keys(args).length) {
-		return truncate(JSON.stringify(args, null, 1), 1500);
-	}
-	return "";
-}
-
-function truncate(text, max) {
-	return text.length > max ? `${text.slice(0, max)}…` : text;
 }
