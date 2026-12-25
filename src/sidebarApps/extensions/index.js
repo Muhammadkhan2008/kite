@@ -272,7 +272,10 @@ async function addSource() {
 			"text",
 		);
 	} else {
-		value = (await FileBrowser("file", "Select extension .zip"))?.url;
+		value = await FileBrowser("file", "Select extension .zip").then(
+			({ url }) => url,
+			() => "",
+		);
 	}
 	if (!value) return;
 	await reinstall(value);

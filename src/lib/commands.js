@@ -521,7 +521,7 @@ const commands = {
 				break;
 
 			case "file_browser":
-				(await loadFileBrowser())();
+				await this.files();
 				break;
 
 			case "about":

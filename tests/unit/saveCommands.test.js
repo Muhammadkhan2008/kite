@@ -335,3 +335,26 @@ it("opens the tab that was closed last and passes over a file that is gone", asy
 	expect(openFile).toHaveBeenCalledTimes(2);
 	expect(f.toast).toHaveBeenCalledWith("No closed tab to open");
 });
+
+it("opens what is chosen in the file explorer", async () => {
+	const chosen = { type: "file", url: "file:///a.js" };
+	const FileBrowser = Object.assign(
+		vi.fn(async () => chosen),
+		{ open: vi.fn(), openError: vi.fn() },
+	);
+	const f = setup([tab("one", "editor")], platform, {
+		"./lazyImports": { loadFileBrowser: async () => FileBrowser },
+	});
+	f.manager.editor = { contentDOM: { blur() {} } };
+	await f.default.open("file_browser");
+	await vi.waitFor(() => expect(FileBrowser.open).toHaveBeenCalledOnce());
+	expect(FileBrowser.open).toHaveBeenCalledWith(chosen);
+
+	const cancelled = Object.assign(Error("User cancelled"), { code: 0 });
+	FileBrowser.mockRejectedValueOnce(cancelled);
+	await f.default.open("file_browser");
+	await vi.waitFor(() =>
+		expect(FileBrowser.openError).toHaveBeenCalledWith(cancelled),
+	);
+	expect(FileBrowser.open).toHaveBeenCalledOnce();
+});

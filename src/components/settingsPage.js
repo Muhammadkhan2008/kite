@@ -733,11 +733,18 @@ async function resolveItemInteraction(item, $target) {
 
 		if (file || folder) {
 			const mode = file ? "file" : "folder";
-			const { url } = await FileBrowser(mode);
-			return {
-				shouldUpdateValue: true,
-				value: url,
-			};
+			try {
+				const { url } = await FileBrowser(mode);
+				return {
+					shouldUpdateValue: true,
+					value: url,
+				};
+			} catch (_) {
+				return {
+					shouldUpdateValue: false,
+					shouldCallCallback: false,
+				};
+			}
 		}
 
 		if (selectColor) {

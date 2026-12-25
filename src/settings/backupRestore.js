@@ -321,6 +321,7 @@ function backupRestore() {
 			alert(strings.success, message);
 		} catch (error) {
 			loaderDialog.destroy();
+			if (helpers.isCancelled(error)) return;
 			console.error("Backup error:", error);
 			alert(
 				strings.error,

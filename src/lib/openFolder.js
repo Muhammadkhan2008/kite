@@ -768,6 +768,7 @@ function execOperation(type, action, url, $target, name) {
 			appendTile($target, createFileTile(sourceStats.name, insertedFile));
 			FileList.append(url, insertedFile);
 		} catch (error) {
+			if (!helpers.isCancelled(error)) helpers.error(error);
 		} finally {
 			stopLoading();
 		}
