@@ -1,0 +1,68 @@
+{
+	"facts": {
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"image": "user",
+		"bytes": 31824610,
+		"crashes": []
+	},
+	"results": [
+		{
+			"id": "UP-1",
+			"title": "The previous release starts and gets work",
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"inFront": true,
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. T",
+				"shot": "release-1.png"
+			}
+		},
+		{
+			"id": "UP-2",
+			"title": "The new release installs over it",
+			"status": "PASS",
+			"evidence": {
+				"before": {
+					"name": "1.0.0",
+					"code": 1042
+				},
+				"after": {
+					"name": "1.0.1",
+					"code": 1043
+				}
+			}
+		},
+		{
+			"id": "UP-3",
+			"title": "Project, unsaved text, settings and API key are still there",
+			"status": "SKIPPED",
+			"evidence": {
+				"skipped": "this phone does not let anyone look into a release",
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | Sign in | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Name a file or folder | Attach pictures |  |  | Change model | Portfolio site |  | Python CLI |  | Express API |  | Snake game |  | Start |  | New file | Ctrl+N |  | Open folder | Ctrl+Shift+O |  | Clone repository |  | Alpine terminal | Ctrl+` |  | Recent Files |  | Open file | Ctrl+O |  | Commands | Ctrl+Shift+P | Toolkit |  | Extensions | 25 of 25 built-in on · store and GitHub |  |  | Offline AI | Run a model on this phone, no internet needed |  |  | Dev Tools | GitHub, Docker, Ollama, VPS and tokens |  |  | Settings | Editor, terminal, AI and more |  | Theme | Kite | Kite Light | Dracula | Tokyo Night | Catppuccin Mocha | Github Light | Kite |  Cloud | Use the agent without your own API key |  | Show welcome page on startup | Help | About | Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK"
+			}
+		},
+		{
+			"id": "REL-1",
+			"title": "The new release starts on a clean device",
+			"status": "FAIL",
+			"evidence": "Error: \"What should we build?\" is not on the screen: Fri, Dec 25 | Fri, Dec 25 | Play Store | Play Store has 1 notification | Gmail | Gmail | Photos | Photos | YouTube | YouTube | Home | Phone | Phone | Messages | Messages | Chrome | Chrome | Kite | Predicted app: Kite | Search | Google app | Voice search | Google Lens\nIn front: topResumedActivity=ActivityRecord{e432ce9 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}\n  Resumed activities in task display areas (from top to bottom):\nKite's process: 6723\n    at waitFor (/home/runner/work/kite/kite/tests/device/upgrade.cjs:227:8)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:91:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:121:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:86:2)",
+			"shot": "release-2.png"
+		},
+		{
+			"id": "REL-2",
+			"title": "It is a release build",
+			"status": "PASS",
+			"evidence": {
+				"flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]",
+				"asApp": "run-as: package not debuggable: com.kite.editor",
+				"sockets": "",
+				"isLocked": true
+			}
+		}
+	]
+}
