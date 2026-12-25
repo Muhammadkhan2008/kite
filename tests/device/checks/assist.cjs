@@ -211,7 +211,8 @@ module.exports = [
 			const row = await js(
 				`acode.exec("welcome");
 				const rows = () => $$(".tab-page-container").flatMap((it) => [...(it.shadowRoot?.querySelectorAll(".home-row") || [])]);
-				const row = await until(() => rows().find((it) => /Clone repository/.test(it.innerText)), 20000);
+				// A Home that was open already is in the page before it is shown.
+				const row = await until(() => rows().find((it) => /Clone repository/.test(it.innerText) && it.offsetHeight), 20000);
 				row.scrollIntoView({ block: "center" }); await sleep(700);
 				const { left, top, width, height } = row.getBoundingClientRect();
 				return { x: left + width / 2, y: top + height / 2 };`,
