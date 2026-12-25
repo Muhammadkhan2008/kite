@@ -32,7 +32,7 @@ export default async function searchText(
 	const pattern = args.regex
 		? new RegExp(query, "i")
 		: new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-	const scan = { files: [], capped: false };
+	const scan = { files: [], locked: [], capped: false };
 	await collectFiles(url, relative === "." ? "" : `${relative}/`, scan);
 	// With Kite Cloud, secret files are not searched (their lines would leave
 	// the phone).
@@ -76,6 +76,11 @@ export default async function searchText(
 	];
 	if (skipped)
 		notes.push(`${skipped} skipped (binary, too big or unreadable).`);
+	if (scan.locked.length) {
+		notes.push(
+			`Folders that could not be read: ${scan.locked.slice(0, 10).join(", ")}.`,
+		);
+	}
 	if (truncated || stoppedAt) {
 		const where = stoppedAt ? `, before ${stoppedAt}` : "";
 		notes.push(
@@ -87,7 +92,12 @@ export default async function searchText(
 			`INCOMPLETE: the project has more than ${MAX_SEARCH_FILES} files and the rest were not searched. Search a smaller folder with path before concluding something is missing.`,
 		);
 	}
-	const partial = scan.capped || stoppedAt || skipped || signal?.aborted;
+	const partial =
+		scan.capped ||
+		scan.locked.length ||
+		stoppedAt ||
+		skipped ||
+		signal?.aborted;
 	let head = matches.join("\n");
 	if (!searched && scan.files.length) {
 		head = `No files could be searched. ${skipped} of ${scan.files.length} files were skipped, so this is not a "no matches" result.`;
@@ -107,7 +117,9 @@ async function collectFiles(url, prefix, scan) {
 		}
 		if (entry.isDirectory) {
 			if (!IGNORED.has(entry.name) && !entry.name.startsWith(".")) {
-				await collectFiles(entry.url, `${prefix}${entry.name}/`, scan);
+				await collectFiles(entry.url, `${prefix}${entry.name}/`, scan).catch(
+					() => scan.locked.push(`${prefix}${entry.name}`),
+				);
 			}
 		} else if (
 			!/\.(png|jpe?g|gif|webp|ico|pdf|zip|jar|apk|so|woff2?|ttf|mp[34])$/i.test(

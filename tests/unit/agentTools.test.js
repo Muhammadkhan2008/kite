@@ -16,7 +16,10 @@ vi.mock("fileSystem", () => ({
 		exists: async () => disk.has(url) || url === "file:///w",
 		createFile: async (name, content) => disk.set(`${url}/${name}`, content),
 		createDirectory: async (name) => disk.set(`${url}/${name}`, null),
-		lsDir: async () => listing.get(url) || [],
+		lsDir: async () => {
+			if (url.endsWith("/locked")) throw new Error("Permission denied");
+			return listing.get(url) || [];
+		},
 	}),
 }));
 vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
@@ -64,6 +67,65 @@ describe("agent tools", () => {
 		);
 		expect(result).toBe("Edited a.txt at line 4");
 		expect(disk.get("file:///w/a.txt")).toBe("one\ntwo\ntwo\n3 $& $1");
+	});
+
+	it("edits every place when asked, and says where the others are", async () => {
+		disk.set("file:///w/a.txt", "one\ntwo\ntwo\n");
+		const edit = getTool("edit_file");
+		const args = { path: "a.txt", old_text: "two", new_text: "2" };
+		await expect(edit.run(args, ctx)).rejects.toThrow("(lines 2, 3)");
+		expect(await edit.run({ ...args, replace_all: true }, ctx)).toBe(
+			"Edited a.txt in 2 places",
+		);
+		expect(disk.get("file:///w/a.txt")).toBe("one\n2\n2\n");
+	});
+
+	it("tells the model what stands there, but not for a secret file", async () => {
+		disk.set("file:///w/.env", "TOKEN=abcd\nHOST=local\n");
+		const edit = getTool("edit_file");
+		const args = { path: ".env", old_text: "HOST=local\nX=1", new_text: "" };
+		await expect(edit.run(args, ctx)).rejects.toThrow("1\tTOKEN=abcd");
+		const cloud = { ...ctx, privateFiles: true };
+		const refusal = await edit.run(args, cloud).catch((error) => error.message);
+		expect(refusal).toContain("not found in .env");
+		expect(refusal).not.toContain("abcd");
+	});
+
+	it("does not send a picture as text", async () => {
+		disk.set("file:///w/logo.png", "\x89PNG\0\0\0data");
+		await expect(
+			getTool("read_file").run({ path: "logo.png" }, ctx),
+		).rejects.toThrow("logo.png is not a text file");
+	});
+
+	it("lists and searches around a locked folder", async () => {
+		const entry = (name, isDirectory) => ({
+			name,
+			isDirectory,
+			url: `file:///w/${name}`,
+		});
+		listing.set("file:///w", [entry("locked", true), entry("a.txt", false)]);
+		disk.set("file:///w/a.txt", "find me");
+		expect(await getTool("list_files").run({}, ctx)).toBe(
+			"locked/\nlocked/ (cannot be read)\na.txt",
+		);
+		const found = await getTool("search_text").run({ query: "find" }, ctx);
+		expect(found).toContain("a.txt:1: find me");
+		expect(found).toContain("Folders that could not be read: locked.");
+		const missing = await getTool("search_text").run({ query: "zzz" }, ctx);
+		expect(missing).toContain("No matches in the files searched");
+	});
+
+	it("names the open file the way the other tools take it", async () => {
+		const doc = { lineAt: () => ({ number: 3 }) };
+		const main = { from: 0, to: 0, head: 0 };
+		globalThis.editorManager = {
+			activeFile: { type: "editor", uri: "file:///w/my%20page.html" },
+			editor: { state: { doc, selection: { main } } },
+		};
+		expect(await getTool("get_editor_state").run({}, ctx)).toContain(
+			"file: my page.html\n",
+		);
 	});
 
 	it("reads files with line numbers and ranges", async () => {

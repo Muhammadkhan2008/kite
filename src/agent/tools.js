@@ -3,9 +3,11 @@ import runInTerminal from "builtins/terminalRunner";
 import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import platform from "lib/platform";
+import { pathInside } from "lib/projectFolders";
 import Url from "utils/Url";
 import { countLines } from "./changes";
 import copyTool from "./copyTool";
+import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import planTool from "./planTool";
 import searchText, { IGNORED } from "./search";
@@ -81,22 +83,7 @@ const tools = [
 		title: (args) => `Write ${args.path}`,
 		run: writeFileTool,
 	},
-	{
-		name: "edit_file",
-		description:
-			"Replace one exact snippet in a file. old_text must match exactly once, including whitespace. Prefer this over write_file for small changes.",
-		risk: "edit",
-		parameters: object(
-			{
-				path: str("File path relative to the workspace root"),
-				old_text: str("Exact text to find; must occur exactly once"),
-				new_text: str("Replacement text"),
-			},
-			["path", "old_text", "new_text"],
-		),
-		title: (args) => `Edit ${args.path}`,
-		run: editFileTool,
-	},
+	editTool,
 	{
 		name: "delete_path",
 		description: "Delete a file or folder (recursively).",
@@ -211,9 +198,11 @@ async function walk(url, prefix, depth, lines) {
 		if (lines.length >= MAX_LIST) return;
 		if (entry.isDirectory) {
 			lines.push(`${prefix}${entry.name}/`);
-			if (depth > 1 && !IGNORED.has(entry.name)) {
-				await walk(entry.url, `${prefix}${entry.name}/`, depth - 1, lines);
-			}
+			if (depth === 1 || IGNORED.has(entry.name)) continue;
+			// One locked folder does not hide the rest of the project.
+			await walk(entry.url, `${prefix}${entry.name}/`, depth - 1, lines).catch(
+				() => lines.push(`${prefix}${entry.name}/ (cannot be read)`),
+			);
 		} else {
 			lines.push(`${prefix}${entry.name}`);
 		}
@@ -225,6 +214,9 @@ async function readFileTool(args, { workspace, privateFiles }) {
 	if (privateFiles && isSecretPath(relative))
 		throw new Error(secretRefusal(relative));
 	const text = await readText(url);
+	if (text.slice(0, 8000).includes("\0")) {
+		throw new Error(`${relative} is not a text file, so it cannot be read.`);
+	}
 	const all = text.split("\n");
 	const start = clamp(args.start_line ?? 1, 1, all.length);
 	const end = clamp(args.end_line ?? all.length, start, all.length);
@@ -248,31 +240,6 @@ async function writeFileTool(args, { workspace, changes, report }) {
 	changes?.wrote(url, content);
 	report?.(countLines({ before, after: content }));
 	return `Wrote ${relative} (${content.split("\n").length} lines)`;
-}
-
-async function editFileTool(args, { workspace, changes, report }) {
-	const { url, relative, parts } = resolvePath(workspace, args.path);
-	const text = await readText(url);
-	const oldText = plain(args.old_text);
-	if (!oldText) throw new Error("old_text is empty");
-	const count = text.split(oldText).length - 1;
-	if (count === 0) {
-		throw new Error(
-			`old_text was not found in ${relative}. Read the file again and copy the text exactly.`,
-		);
-	}
-	if (count > 1) {
-		throw new Error(
-			`old_text matches ${count} places in ${relative}. Include more surrounding lines.`,
-		);
-	}
-	const updated = text.replace(oldText, () => plain(args.new_text));
-	changes?.record(url, relative, text);
-	await writeText(workspace, parts, url, updated);
-	changes?.wrote(url, updated);
-	report?.(countLines({ before: text, after: updated }));
-	const line = text.slice(0, text.indexOf(oldText)).split("\n").length;
-	return `Edited ${relative} at line ${line}`;
 }
 
 async function deletePath(args, { workspace, changes }) {
@@ -428,7 +395,7 @@ async function getEditorState(_, { workspace, privateFiles }) {
 	const view = editorManager.editor;
 	const { from, to, head } = view.state.selection.main;
 	const location = file.uri?.startsWith(`${workspace.url}/`)
-		? file.uri.slice(workspace.url.length + 1)
+		? pathInside(workspace.url, file.uri)
 		: file.uri
 			? Url.hidePassword(file.uri)
 			: file.filename;
