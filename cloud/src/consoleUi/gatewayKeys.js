@@ -27,7 +27,7 @@ export default function gatewayKeysPart(ui, { change, limitsForm, field, button,
 			$edit,
 			manage
 				? row(
-						button("Check", () => check(key), ""),
+						button("Test", () => test(key), ""),
 						button("Limits", () => limitsForm($edit, limits, path, "Empty: the provider's own limit. 0: no limit.")),
 						button(key.enabled ? "Turn off" : "Turn on", () => change("PATCH", path, { enabled: !key.enabled }, "Saved.")),
 						button("Delete", () => {
@@ -38,9 +38,10 @@ export default function gatewayKeysPart(ui, { change, limitsForm, field, button,
 		);
 	}
 
-	async function check(key) {
+	/** One real question with this key, also while it is off. */
+	async function test(key) {
 		say("Asking the provider…", true);
-		await change("POST", `keys/${key.id}/check`, null, "Checked.");
+		await change("POST", `keys/${key.id}/test`, null, "Tested.");
 	}
 
 	function addForm($form, platforms) {
@@ -57,7 +58,7 @@ export default function gatewayKeysPart(ui, { change, limitsForm, field, button,
 				{ className: "card", onsubmit: async (event) => {
 					event.preventDefault();
 					const input = { platform: $platform.value, label: $label.value, key: $key.value, baseUrl: $url.value, models: $models.value };
-					if (await change("POST", "keys", input, "Key added. Press Check to test it.")) $form.replaceChildren();
+					if (await change("POST", "keys", input, "Key added. Press Test to try it.")) $form.replaceChildren();
 				} },
 				el("h2", { textContent: "Add key" }),
 				field("Provider", $platform), field("Name", $label), field("API key", $key), $custom,

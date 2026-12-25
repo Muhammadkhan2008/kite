@@ -113,6 +113,17 @@ describe("Kite Cloud on ApiDoct", () => {
 		expect(JSON.stringify(log.data)).not.toContain("SECRET");
 	});
 
+	it("tests one key with a real question", async () => {
+		const answers = {
+			"/api/health/check/7": { status: "healthy" },
+			"/api/models/test": { success: false, error: "No credit left" },
+		};
+		const { cloud, seen } = await start({ api: (path) => json(answers[path]) });
+		const { data } = await cloud.call("POST", "/v1/admin/gateway/keys/7/test", null, cloud.owner);
+		expect(data).toEqual({ ok: false, status: "healthy", note: "Not working: No credit left" });
+		expect(seen.at(-1).body).toEqual({ keyId: 7 });
+	});
+
 	it("is closed for strangers, and support may only look", async () => {
 		const { cloud, seen } = await start();
 		const stranger = await cloud.clerkToken("user_x");

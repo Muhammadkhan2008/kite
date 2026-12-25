@@ -21,7 +21,7 @@ export default function adminGateway({ gateway, pool, settings, now }) {
 		["POST", "/keys", "providers", addKey],
 		["PATCH", "/keys/(\\d+)", "providers", changeKey],
 		["DELETE", "/keys/(\\d+)", "providers", removeKey],
-		["POST", "/keys/(\\d+)/check", "providers", checkKey],
+		["POST", "/keys/(\\d+)/test", "providers", testKey],
 		["PATCH", "/models/(\\d+)", "providers", changeModel],
 	];
 	return routes.map(([method, path, need, run]) => ({
@@ -109,9 +109,18 @@ export default function adminGateway({ gateway, pool, settings, now }) {
 		return json({ ok: true });
 	}
 
-	async function checkKey({ match }) {
+	/** Does the provider know this key, and does it answer a question? */
+	async function testKey({ match }) {
 		const { status } = await gateway.manage("POST", `health/check/${match[1]}`);
-		return json({ status });
+		const asked = await gateway.manage("POST", "models/test", { keyId: Number(match[1]) });
+		const reply = String(asked.content || "").slice(0, 40);
+		return json({
+			ok: Boolean(asked.success),
+			status,
+			note: asked.success
+				? `Works: ${asked.modelId} replied "${reply}" (${asked.latencyMs} ms).`
+				: `Not working: ${String(asked.error || status).slice(0, 300)}`,
+		});
 	}
 
 	async function addKey({ request, audit }) {
