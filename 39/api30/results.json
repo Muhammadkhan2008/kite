@@ -1,0 +1,1982 @@
+{
+	"facts": {
+		"startMs": 10951,
+		"android": "11",
+		"api": "30",
+		"device": "sdk_gphone_x86_64",
+		"webview": "83.0.4103.106",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39447231,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": [
+			{
+				"attempt": 1,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    KeyEvent(deviceId=-1, source=0x00000101, displayId=-1, action=DOWN, flags=0x00000000, keyCode=33, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1287052ms\n    KeyEvent(deviceId=-1, source=0x00000101, displayId=-1, action=UP, flags=0x00000000, keyCode=33, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1287052ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (982.0, 1782.0)]), policyFlags=0x6b000000, age=1280894ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (982.0, 1782.0)]), policyFlags=0x6b000000, age=1280894ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1078762ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1078762ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=901940ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=901940ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=8926ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=8926ms\n  PendingEvent: <none>\n  InboundQueue: <empty>\n  ReplacedKeys: <empty>\n  Connections:\n    355"
+			},
+			{
+				"attempt": 2,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (982.0, 1782.0)]), policyFlags=0x6b000000, age=1289907ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (982.0, 1782.0)]), policyFlags=0x6b000000, age=1289907ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1087775ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1087775ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=910953ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=910953ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17939ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17939ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=8926ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaSta"
+			},
+			{
+				"attempt": 3,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1096789ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=4, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=1096789ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=919967ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=919967ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26953ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26953ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17940ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17940ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=8929ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0"
+			},
+			{
+				"attempt": 1,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=DOWN, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=939950ms\n    KeyEvent(deviceId=-1, source=0x00000000, displayId=-1, action=UP, flags=0x00000000, keyCode=3, scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=939950ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46936ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46936ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=37923ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=37923ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=28912ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=28912ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00"
+			},
+			{
+				"attempt": 2,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=55938ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=55938ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46925ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46925ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=37914ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=37914ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17932ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE,"
+			},
+			{
+				"attempt": 3,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=55927ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=55927ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46916ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=46916ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26934ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26934ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17922ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE,"
+			},
+			{
+				"attempt": 1,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=85914ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=85914ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65932ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65932ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=56920ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=56920ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=47909ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE,"
+			},
+			{
+				"attempt": 2,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=74936ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=74936ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65924ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65924ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=56913ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=56913ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17933ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE,"
+			},
+			{
+				"attempt": 3,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f8, frame=[0,0][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[-1080,-2340][2160,4680], inputFeatures=0x00000004, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      2: name='Window{4fcb495 u0 StatusBar}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x81800008, type=0x000007d0, frame=[0,0][1080,145], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=[0,0][1080,145], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      3: name='Window{d59725 u0 com.android.systemui.ImageWallpaper}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x00014318, type=0x000007dd, frame=[-54,-117][3070,2457], globalScale=1.000000, windowScale=(0.397887,0.397824), touchableRegion=[-54,-117][7084,5765], inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n  Global monitors in display 0:\n    0: 'PointerEventDispatcher0 (server)', \n  Gesture monitors in display 0:\n    0: 'swipe-up (server)', \n    1: 'edge-swipe (server)', \n  RecentQueue: length=10\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=74931ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=74931ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65920ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=65920ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26940ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=26940ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1170.0)]), policyFlags=0x6b000000, age=17928ms\n    MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE,"
+			}
+		]
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 10951,
+				"android": "11",
+				"api": "30",
+				"device": "sdk_gphone_x86_64",
+				"webview": "83.0.4103.106",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39447231,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.3
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.3
+		},
+		{
+			"id": "FILES-1",
+			"title": "Opens a folder and a file in it",
+			"evidence": {
+				"firstStartAsked": "Confirm | Kite can check for new app updates when you're online. Enable update checks? | Cancel | OK",
+				"file": "file:///storage/emulated/0/Kite-check/shop/src/app.js",
+				"text": "const price = 5;",
+				"folders": [
+					"shop"
+				],
+				"shown": [
+					"shop",
+					"src",
+					"index.html"
+				],
+				"shot": "02-explorer.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.9
+		},
+		{
+			"id": "FILES-2",
+			"title": "The explorer shows files another program adds and removes",
+			"evidence": {
+				"appearedAfterMs": 465,
+				"removed": true,
+				"shot": "03-explorer-new-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.2
+		},
+		{
+			"id": "FILES-3",
+			"title": "An open file follows the disk, unsaved work is kept",
+			"evidence": {
+				"shownAfterMs": 202,
+				"unsavedKept": true,
+				"warning": "Warning\napp.js changed on disk while you have unsaved edits. Saving now may overwrite the external changes.\nOK",
+				"shot": "04-changed-on-disk.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.1
+		},
+		{
+			"id": "FILES-4",
+			"title": "Asks before overwriting a newer file, then saves the exact bytes",
+			"evidence": {
+				"question": "Warning\napp.js: the source has changed or its saved version could not be verified. Overwrite it with this document?\nCancel\nOK",
+				"bytes": 43,
+				"exact": true,
+				"shot": "05-overwrite-question.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.7
+		},
+		{
+			"id": "FILES-5",
+			"title": "The file browser opens the phone's storage with one tap",
+			"evidence": {
+				"storages": [
+					null,
+					null,
+					"Internal storage",
+					"Select document",
+					"Terminal Public"
+				],
+				"inside": 15,
+				"shots": [
+					"06-storages.png",
+					"07-phone-storage.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 6.1
+		},
+		{
+			"id": "FILES-6",
+			"title": "A folder is packed as a zip, and a zip is imported as a project",
+			"evidence": {
+				"same": "same\n-rw------- 1 u0_a165 u0_a165 253 2026-12-25 04:25 /sdcard/Kite-check/blog.zip",
+				"shot": "08-zipped.png"
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 14.8
+		},
+		{
+			"id": "P2-04",
+			"title": "Two files of the same name are told apart, and the right one opens",
+			"evidence": {
+				"rows": [
+					"file-24.js\nshop/one/file-24.js",
+					"file-24.js\nshop/two/file-24.js"
+				],
+				"opened": "file:///storage/emulated/0/Kite-check/shop/two/file-24.js",
+				"shot": "09-same-names.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.7
+		},
+		{
+			"id": "FILES-7",
+			"title": "Renaming and pasting never touch another file",
+			"evidence": {
+				"files": [
+					"store/src/app.js",
+					"shop-old/app.js"
+				],
+				"said": "Error | \"b.txt\" already exists in this folder. Nothing was renamed. | OK",
+				"afterRename": [
+					"a",
+					"b"
+				],
+				"twin": "// old",
+				"shots": [
+					"10-name-taken.png",
+					"11-pasted-again.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 17.8
+		},
+		{
+			"id": "FILES-8",
+			"title": "A folder tapped twice opens once; two projects of the same kind",
+			"evidence": {
+				"way": [
+					"Kite-check",
+					"names"
+				],
+				"shot": "12-second-project.png"
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 9.9
+		},
+		{
+			"id": "FILES-9",
+			"title": "A folder and files with #, % and spaces open, save and follow the disk",
+			"evidence": {
+				"saved": "// Kite let a = 1;",
+				"textAfterMs": 1753,
+				"listAfterMs": 2487,
+				"shot": "13-unusual-names.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 7.6
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"evidence": {
+				"said": [
+					"/storage/emulated/0/Kite-check/shop",
+					"x86_64",
+					"PRETTY_NAME=\"Alpine Linux v3.21\"",
+					"/dev/pts/0"
+				],
+				"drawnBy": "DOM",
+				"shots": [
+					"14-terminal-setup.png",
+					"15-terminal-ready.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.4
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"evidence": {
+				"withoutKey": 401,
+				"wrongKey": 401,
+				"withKitesKey": 200,
+				"otherAppReadsTheKeyFile": "cat: /data/data/com.kite.editor/files/axs-key: Permission denied"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "TERM-2",
+			"title": "A folder's name is never a command, and closing a tab ends only its own shell",
+			"evidence": {
+				"folder": "/storage/emulated/0/Kite-check/odd/50% off $(touch hacked) it's",
+				"files": "0",
+				"after": "alive",
+				"shot": "16-odd-folder.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.6
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"evidence": {
+				"file": "file:///sdcard/Kite-check/made-by-agent/src/main.py",
+				"line": 3,
+				"folders": [
+					"shop",
+					"50% off $(touch hacked) it's",
+					"made-by-agent"
+				],
+				"status": [
+					"Folders in the explorer:",
+					"- /storage/emulated/0/Kite-check/shop",
+					"- /storage/emulated/0/Kite-check/odd/50% off $(touch hacked) it's",
+					"- /sdcard/Kite-check/made-by-agent",
+					"Open files:",
+					"- /storage/emulated/0/Kite-check/shop/src/app.js",
+					"- /storage/emulated/0/Kite-check/shop/two/file-24.js",
+					"- /storage/emulated/0/Kite-check/names/store/src/app.js",
+					"- /storage/emulated/0/Kite-check/names/shop-old/app.js",
+					"- /storage/emulated/0/Kite-check/C# 50% off/My%20File.js",
+					"- /sdcard/Kite-check/made-by-agent/src/main.py (on screen)",
+					"Cursor: line 3"
+				],
+				"shot": "17-kite-command.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.2
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"evidence": {
+				"said": [
+					"/dev/pts/1"
+				],
+				"shot": "18-kite-run.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.1
+		},
+		{
+			"id": "EDIT-1",
+			"title": "Edit, undo, redo, replace everywhere and save",
+			"evidence": {
+				"steps": {
+					"edited": "# é ✓ اردو\none = 1\ntwo = one\n",
+					"undone": "one = 1\ntwo = one\n",
+					"redone": "# é ✓ اردو\none = 1\ntwo = one\n",
+					"question": "",
+					"replaced": "# é ✓ اردو\nfirst = 1\ntwo = first\n"
+				},
+				"onDisk": "# é ✓ اردو\nfirst = 1\ntwo = first\n",
+				"shot": "19-replace.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.6
+		},
+		{
+			"id": "BIG-1",
+			"title": "A file of 50,000 lines opens, scrolls, changes and saves",
+			"evidence": {
+				"lines": 50002,
+				"openedMs": 193,
+				"editMs": 125,
+				"shown": true,
+				"last": [
+					"const item49999 = { id: 49999, name: \"item 49999\" };",
+					"const item50000 = { id: 50000, name: \"item 50000\" };",
+					"// the end"
+				],
+				"savedMs": 701,
+				"before": 2616682,
+				"after": 2616693,
+				"shot": "20-big-file.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.3
+		},
+		{
+			"id": "SCROLL-1",
+			"title": "A swipe right after opening a file is not undone",
+			"evidence": [
+				{
+					"wait": 0,
+					"put": 299,
+					"stays": 299
+				},
+				{
+					"wait": 60,
+					"put": 299,
+					"stays": 299
+				},
+				{
+					"wait": 100,
+					"put": 299,
+					"stays": 299
+				}
+			],
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.5
+		},
+		{
+			"id": "ROT-1",
+			"title": "Turning the phone keeps the text and nothing leaves the screen",
+			"evidence": {
+				"landscape": {
+					"width": 754,
+					"height": 365,
+					"page": 754,
+					"header": 754.1818237304688,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"portrait": {
+					"width": 393,
+					"height": 751,
+					"page": 393,
+					"header": 393.0909118652344,
+					"unsaved": true,
+					"first": "# not saved",
+					"out": 0
+				},
+				"shots": [
+					"21-landscape.png",
+					"22-portrait.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 7.9
+		},
+		{
+			"id": "PROJ-1",
+			"title": "A closed project is asked about, and never swapped silently",
+			"evidence": {
+				"said": "The project \"closed-one\" is closed. Open it again or choose another project. Nothing was run. | Choose project",
+				"project": "file:///storage/emulated/0/Kite-check/blog",
+				"shot": "23-project-closed.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 6.1
+		},
+		{
+			"id": "GIT-1",
+			"title": "Source control shows, stages and commits a change",
+			"evidence": {
+				"seen": [
+					"index.html"
+				],
+				"log": [
+					"Add a line",
+					"First"
+				],
+				"shots": [
+					"24-git-changes.png",
+					"25-git-committed.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.5
+		},
+		{
+			"id": "LINK-1",
+			"title": "Deleting node_modules leaves the code its links point to",
+			"evidence": {
+				"left": [
+					"itself",
+					"packages",
+					"python3",
+					"run.sh",
+					"my own code",
+					".",
+					"../packages/ui",
+					"/usr/bin/nothing-here",
+					"my own code",
+					"it runs"
+				],
+				"shot": "26-links-kept.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 7.6
+		},
+		{
+			"id": "KEYS-1",
+			"title": "A held shortcut button stops when the finger is lifted",
+			"evidence": {
+				"click": {
+					"movedWhileHeld": 4,
+					"movedAfterwards": 0,
+					"typedByHeldTab": 0
+				},
+				"touch": {
+					"movedWhileHeld": 4,
+					"movedAfterwards": 0,
+					"typedByHeldTab": 0
+				},
+				"shot": "27-shortcut-buttons.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 22.9
+		},
+		{
+			"id": "KEYS-2",
+			"title": "Kite knows when the keyboard opens and closes, also sideways",
+			"evidence": {
+				"upright": {
+					"open": {
+						"keyboardHeight": 817,
+						"hardKeyboardHidden": 1,
+						"page": 502
+					},
+					"closed": {
+						"keyboardHeight": 0,
+						"hardKeyboardHidden": 1,
+						"page": 751
+					},
+					"shot": "28-keyboard-upright.png"
+				},
+				"sideways": {
+					"open": {
+						"keyboardHeight": 551,
+						"hardKeyboardHidden": 1,
+						"page": 165
+					},
+					"closed": {
+						"keyboardHeight": 0,
+						"hardKeyboardHidden": 1,
+						"page": 365
+					},
+					"shot": "29-keyboard-sideways.png"
+				}
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 26.9
+		},
+		{
+			"id": "FIND-1",
+			"title": "The search bar finds a path with backslashes and counts right",
+			"evidence": {
+				"seen": [
+					"1of3",
+					"2of3",
+					"3of3",
+					"1of3"
+				],
+				"shot": "30-search-bar.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.6
+		},
+		{
+			"id": "MENU-1",
+			"title": "The tap that closes a menu does not press what is below it",
+			"evidence": {
+				"withoutMenu": 1,
+				"throughMenu": 0,
+				"menusOpen": 0,
+				"shot": "31-menu-open.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 6.9
+		},
+		{
+			"id": "BACK-1",
+			"title": "Android's Back key closes the message that is still open",
+			"evidence": {
+				"open": 0,
+				"told": [
+					"two",
+					"one"
+				],
+				"shot": "32-message-below.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.6
+		},
+		{
+			"id": "C04",
+			"title": "Restart keeps the panel and gives a new shell",
+			"evidence": {
+				"before": "6419",
+				"after": "7972",
+				"mark": "[]",
+				"shown": true,
+				"shot": "33-tab-restarted.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.1
+		},
+		{
+			"id": "C05",
+			"title": "Stops at eight tabs, also with fast taps",
+			"evidence": {
+				"tabs": [
+					"Shell 1",
+					"Shell 3",
+					"Shell 4",
+					"Shell 5",
+					"Shell 6",
+					"Shell 7",
+					"Shell 8",
+					"Shell 9"
+				],
+				"shot": "34-eight-tabs.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.3
+		},
+		{
+			"id": "C06",
+			"title": "The selected tab scrolls fully into view",
+			"evidence": {
+				"first": true,
+				"firstShot": "35-tab-first.png",
+				"last": true,
+				"lastShot": "36-tab-last.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.8
+		},
+		{
+			"id": "C11",
+			"title": "Hide leaves a closed keyboard closed, and closes the terminal's",
+			"evidence": {
+				"closed": {
+					"before": false,
+					"after": false
+				},
+				"open": {
+					"before": true,
+					"shot": "37-keyboard-open.png",
+					"after": false
+				},
+				"shot": "38-panel-hidden.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.5
+		},
+		{
+			"id": "C15",
+			"title": "What is typed stays visible when the keyboard opens and closes",
+			"evidence": {
+				"received": [
+					"round1",
+					"round2"
+				],
+				"panelBottomAndPageHeight": [
+					[
+						422,
+						502
+					],
+					[
+						422,
+						502
+					]
+				],
+				"shots": [
+					"39-typing-1.png",
+					"40-keyboard-closed-1.png",
+					"41-typing-2.png",
+					"42-keyboard-closed-2.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 18.2
+		},
+		{
+			"id": "C07",
+			"title": "Running processes tell the shells apart by name and PID",
+			"evidence": {
+				"rows": [
+					"Kite app | 2929 | 250.9 MB",
+					"Alpine Linux (proot) | 6333 | MANAGED | 3.8 MB",
+					"Alpine Linux (proot) | 6351 | 1.0 MB",
+					"Terminal shell | 6416 | 6.9 MB",
+					"Terminal shell · (tty; | 6777 | 2.4 MB",
+					"Terminal shell · Shell 1 | 7972 | 2.5 MB",
+					"Terminal shell · Shell 3 | 8031 | 2.5 MB",
+					"Terminal shell · Shell 4 | 8072 | 2.4 MB",
+					"Terminal shell · Shell 5 | 8111 | 2.5 MB",
+					"Terminal shell · Shell 6 | 8151 | 2.5 MB",
+					"Terminal shell · Shell 7 | 8191 | 2.4 MB",
+					"Terminal shell · Shell 8 | 8232 | 2.5 MB",
+					"Terminal shell · Shell 9 | 8272 | 2.5 MB"
+				],
+				"shot": "43-processes.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4.2
+		},
+		{
+			"id": "C09",
+			"title": "The paste question fits and nothing runs before the choice",
+			"evidence": {
+				"2": {
+					"title": "Paste 2 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "44-paste-2.png"
+				},
+				"28": {
+					"title": "Paste 28 lines",
+					"clipped": [],
+					"choices": [
+						"Preview | echo pasted-1 >> /sdcard/Kite-check/pasted.txt | echo pasted-2 >> /sdcard/Kite-c",
+						"Paste into terminal | Goes to Shell 9. Nothing runs until you press Enter.",
+						"Paste into a new file | Review and save it before running",
+						"Send to the AI agent | Ask the agent what to do with it"
+					],
+					"shot": "45-paste-28.png"
+				},
+				"ran": "nothing"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 5.3
+		},
+		{
+			"id": "P2-01",
+			"title": "A long line reaches the shell unchanged, also after rotating",
+			"evidence": {
+				"bytes": 589,
+				"same": true,
+				"shots": [
+					"46-long-line.png",
+					"47-long-line-landscape.png",
+					"48-long-line-back.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 15.1
+		},
+		{
+			"id": "P2-05",
+			"title": "A full-screen program gets the real size with the keyboard open",
+			"evidence": {
+				"closed": {
+					"rows": 24,
+					"columns": 52,
+					"fits": true
+				},
+				"open": {
+					"rows": 24,
+					"columns": 50,
+					"fits": true
+				},
+				"shot": "49-size-with-keyboard.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 9.8
+		},
+		{
+			"id": "C01",
+			"title": "Stop frees the port; when it is taken, card and server move together",
+			"evidence": {
+				"first": 8080,
+				"type": "text/html; charset=utf-8",
+				"utf8": true,
+				"afterStop": "socket hang up",
+				"question": "Port in use\nCould not open port 8080: bind failed: EADDRINUSE (Address already in use) Use port 8081 instead?\nCancel\nOK",
+				"second": 8081,
+				"statusOnNewPort": 200,
+				"shots": [
+					"50-server-running.png",
+					"51-port-in-use.png",
+					"52-server-on-new-port.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.3
+		},
+		{
+			"id": "B01",
+			"title": "Two projects run side by side; stopping one keeps the other",
+			"evidence": {
+				"seenByBlog": [
+					"python3 -m http.server 8173 | shop · /storage/emulated/0/Kite-check/shop | Running | http://127.0.0.1:8173 | started 4:31:14 AM | Open | Copy URL | Restart | Stop | Hide output | $ python3 -m http.server 8173 | 127.0.0.1 - - [25/Dec/2026 04:31:15] \"GET /index.html HTTP/1.1\" 200 - | Ready at http://127.0.0.1:8173 | 127.0.0.1 - - [25/Dec/2026 04:31:16] \"GET / HTTP/1.1\" 200 -",
+					"Static files | shop · /storage/emulated/0/Kite-check/shop | Stopped | http://127.0.0.1:8081 | started 4:31:04 AM | Open | Copy URL | Restart | Remove | Hide output | $ static files on :8080 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8080 (UTF-8) | Ready at http://127.0.0.1:8080 | Exited with code 0 | Stopped by Kite | $ static files on :8080 | Could not open port 8080: bind failed: EADDRINUSE (Address already in use) | $ static files on :8081 | Serving file:///storage/emulated/0/Kite-check/shop on 127.0.0.1:8081 (UTF-8) | Ready at http://127.0.0.1:8081 | Exited with code 0 | Stopped by Kite"
+				],
+				"shop": true,
+				"blog": true,
+				"shopAfterBlogStopped": 200,
+				"shot": "53-two-projects.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 15.8
+		},
+		{
+			"id": "RUN-1",
+			"title": "Errors of a previewed page show on the Problems page",
+			"evidence": {
+				"rows": [
+					"Uncaught ReferenceError: missing is not defined | src/app.js:2:1"
+				],
+				"count": "2",
+				"shots": [
+					"54-preview.png",
+					"55-problems-in-header.png",
+					"56-preview-problems.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.8
+		},
+		{
+			"id": "AI-1",
+			"title": "A custom provider is set up in the settings and answers the test",
+			"evidence": {
+				"said": "Test connection\n✓ Connected, the model answered \"OK\". The agent can use its tools.\nOK",
+				"shot": "57-provider-test.png",
+				"agent": "Kite/1.0.0 (Android)"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 11.2
+		},
+		{
+			"id": "AI-2",
+			"title": "The agent writes a file, asks before a command, and shows the diff",
+			"evidence": {
+				"file": "<h1>Made by the agent</h1>",
+				"changes": "1 file changed\n+1\n−0\nUndo all\nKeep all\nagent.html\nNEW\n+1\n−0\nDiff\nUndo\nKeep",
+				"shots": [
+					"58-agent-asks.png",
+					"59-agent-done.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 3.6
+		},
+		{
+			"id": "AI-3",
+			"title": "A command that stops everything is marked as dangerous",
+			"evidence": {
+				"danger": "This stops every program with that name, also servers of other projects.",
+				"shot": "60-agent-danger.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.9
+		},
+		{
+			"id": "AI-4",
+			"title": "A failing provider is asked again, and the edit is made once",
+			"evidence": {
+				"file": "<h1>Made by the agent!</h1>",
+				"requests": 3,
+				"shot": "61-agent-retry.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2
+		},
+		{
+			"id": "AI-5",
+			"title": "A relay without tools, max_tokens and temperature still runs the agent",
+			"evidence": {
+				"file": "from a relay",
+				"requestsUntilItFit": 5,
+				"shot": "62-agent-relay.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 9.9
+		},
+		{
+			"id": "RULES-1",
+			"title": "The agent follows the AGENTS.md of the project and says so",
+			"evidence": {
+				"said": "Following the project's rules: AGENTS.md\nOpen",
+				"shot": "63-agent-rules.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.3
+		},
+		{
+			"id": "TAB-1",
+			"title": "The AI suggests code in the editor and a tap takes it",
+			"evidence": {
+				"after": "function total(list) {\n  let sum = 0;\n  return sum;\n}\n",
+				"shot": "64-ai-tab.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.2
+		},
+		{
+			"id": "WEB-1",
+			"title": "The hidden browser opens a page, answers and closes",
+			"evidence": {
+				"create": 23,
+				"loadURL": 2,
+				"loaded": 1059,
+				"evaluate": 3,
+				"at": "http://10.0.2.2:8791/app/",
+				"look": 1,
+				"text": "0\n78*=\n\nStorage works. It draws at 980x2122.",
+				"destroy": 24,
+				"isolated": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.6
+		},
+		{
+			"id": "AI-6",
+			"title": "The agent opens its web app, uses it and reads the result",
+			"evidence": {
+				"saw": "tant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_preview_page_1798173161714\",\"type\":\"function\",\"function\":{\"name\":\"preview_page\",\"arguments\":\"{\\\"url\\\":\\\"http://10.0.2.2:8791/app/\\\",\\\"steps\\\":[{\\\"action\\\":\\\"click\\\",\\\"target\\\":\\\"7\\\"},{\\\"action\\\":\\\"click\\\",\\\"target\\\":\\\"*\\\"},{\\\"action\\\":\\\"click\\\",\\\"target\\\":\\\"8\\\"},{\\\"action\\\":\\\"click\\\",\\\"target\\\":\\\"=\\\"},{\\\"action\\\":\\\"read\\\",\\\"target\\\":\\\"#result\\\"}]}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_preview_page_1798173161714\",\"content\":\"http://10.0.2.2:8791/app/ (HTTP 200)\\n\\nTitle: Calculator\\n\\nSteps (5):\\nclick \\\"7\\\": Clicked\\nclick \\\"*\\\": Clicked\\nclick \\\"8\\\": Clicked\\nclick \\\"=\\\": Clicked\\nread \\\"#result\\\": It shows: 56\\n\\nErrors: none\\n\\nFiles that failed to load (1):\\n/app/missing.png (HTTP 404)\\n\\nButtons and fields (4):\\nbutton \\\"7\\\"\\nbutton \\\"8\\\"\\nbutton \\\"*\\\"\\nbutton \\\"=\\\"\\n\\nVisible text:\\n56\\n78*=\\n\\nStorage works. It draws at 980x2122.\"}]",
+				"shot": "65-agent-preview.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 13.7
+		},
+		{
+			"id": "P2-02",
+			"title": "Wide tables and code in an answer scroll inside the chat",
+			"evidence": {
+				"wider": {
+					"page": 0,
+					"messages": 0,
+					"right": -58
+				},
+				"shot": "66-agent-table.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.2
+		},
+		{
+			"id": "SEC-3",
+			"title": "The API key is not readable in Kite's files",
+			"evidence": "searched 74 files",
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.6
+		},
+		{
+			"id": "MCP-1",
+			"title": "A server at an address is added, and the agent asks before it uses it",
+			"evidence": {
+				"offered": "5 tools the agent can use. It asks you before it uses one.\n\nAdd numbers: Adds two numbers\nwhoami\nfail\nhang\ncrash",
+				"asked": "Needs your approval\nnumbers: Add numbers\n{\n \"a\": 20,\n \"b\": 22\n}\n10.0.2.2:37171\nDeny\nAlways in shop\nAllow",
+				"told": "42",
+				"offers": "67-outside-tools.png",
+				"shot": "68-outside-approval.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 14.4
+		},
+		{
+			"id": "MCP-2",
+			"title": "A server that is a program runs in the terminal, in the project",
+			"evidence": {
+				"warning": "Do you trust it?\nThe agent will start this in your terminal, where it can use your files and the internet: sh server.sh\nCancel\nOK",
+				"offered": "1 tools the agent can use. It asks you before it uses one.\n\nwhere: Says where it runs",
+				"told": "it's me on alpine in /storage/emulated/0/Kite-check/shop",
+				"shot": "69-outside-program.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 11.5
+		},
+		{
+			"id": "AI-7",
+			"title": "A pasted screenshot reaches the model, small, and stays in the chat",
+			"evidence": {
+				"type": "image/jpeg",
+				"letters": 13052,
+				"width": 743,
+				"height": 1568,
+				"red": 254,
+				"green": 0,
+				"inChat": 1,
+				"left": 0,
+				"shots": [
+					"70-picture-chosen.png",
+					"71-picture-answered.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2
+		},
+		{
+			"id": "BG-1",
+			"title": "Behind other apps the agent works on, asks there and tells the result",
+			"evidence": {
+				"working": {
+					"service": true,
+					"notice": {
+						"title": "Agent is working",
+						"text": "Thinking",
+						"buttons": [
+							"Stop"
+						]
+					}
+				},
+				"question": {
+					"title": "The agent needs your OK",
+					"text": "Run echo two >> bg.txt",
+					"buttons": [
+						"Deny",
+						"Allow"
+					]
+				},
+				"result": {
+					"title": "The agent is done",
+					"text": "The background work is finished.",
+					"buttons": []
+				},
+				"file": "one\ntwo",
+				"after": {
+					"service": false,
+					"notice": null
+				},
+				"left": null,
+				"shots": [
+					"72-agent-asks-outside.png",
+					"73-agent-result-outside.png",
+					"74-result-opens-chat.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 27.6
+		},
+		{
+			"id": "BG-2",
+			"title": "Deny and Stop work from the notification; danger is only answered in Kite",
+			"status": "FAIL",
+			"evidence": "Error: waited 15 s for () => nodes(kite).find((it) => it.text.toLowerCase() === wanted)?.at\n    at Object.until (/home/runner/work/kite/kite/tests/device/page.cjs:143:8)\n    at async press (/home/runner/work/kite/kite/tests/device/shade.cjs:27:13)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/background.cjs:98:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "bg.txt",
+				"chat": "ell: where\nNow I know.\nWhat do you see?\nI see a red button.\nWork in the background\nWrite\nbg.txt\n+1\nRun\necho two >> bg.txt\nThe background work is finished.\n1 file changed\n+1\n−0\nUndo all\nKeep all\nbg.txt\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nNeeds your approval\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nDeny\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 549752 ms",
+				"SDcard.unwatch folder 437232 ms",
+				"SDcard.unwatch folder 417844 ms",
+				"SDcard.watch folder 417843 ms",
+				"SDcard.watch folder 383814 ms",
+				"SDcard.watch folder 357790 ms",
+				"SDcard.watch folder 178038 ms"
+			],
+			"pageErrors": [],
+			"seconds": 29.4
+		},
+		{
+			"id": "BG-3",
+			"title": "The agent goes on while the phone sleeps deeply (Doze)",
+			"status": "FAIL",
+			"evidence": "Error: waited 110 s for () => {\n\t\tconst it = notice(kite, id);\n\t\treturn it?.title === title && it;\n\t}\n    at Object.until (/home/runner/work/kite/kite/tests/device/page.cjs:143:8)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/background.cjs:142:20)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "bg.txt",
+				"chat": "ell: where\nNow I know.\nWhat do you see?\nI see a red button.\nWork in the background\nWrite\nbg.txt\n+1\nRun\necho two >> bg.txt\nThe background work is finished.\n1 file changed\n+1\n−0\nUndo all\nKeep all\nbg.txt\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nNeeds your approval\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nDeny\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 670525 ms",
+				"SDcard.unwatch folder 558005 ms",
+				"SDcard.unwatch folder 538617 ms",
+				"SDcard.watch folder 538616 ms",
+				"SDcard.watch folder 504587 ms",
+				"SDcard.watch folder 478563 ms",
+				"SDcard.watch folder 298811 ms"
+			],
+			"pageErrors": [],
+			"seconds": 120.6
+		},
+		{
+			"id": "BG-4",
+			"title": "A locked phone allows nothing before it is unlocked",
+			"evidence": {
+				"seenLocked": "Kite | • | now | The agent needs your OK | Run pkill -f node | Android System | Configure physical keyboard | Tap to select language and layout | Kite | • | 9 minutes ago | Kite terminal | Running in the background | T-Mobile | 100% | Charged | 436 | Fri, Dec 25 | 30°F",
+				"tapped": false,
+				"whileLocked": false,
+				"shots": [
+					"75-locked-question.png",
+					"76-locked-after-allow.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 27.6
+		},
+		{
+			"id": "BG-5",
+			"title": "Swiped away in the middle of a task: Android says so, and Continue is there",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => {\n\t\tconst it = notice(kite, id);\n\t\treturn it?.title === title && it;\n\t}\n    at Object.until (/home/runner/work/kite/kite/tests/device/page.cjs:143:8)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/background.cjs:221:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt",
+				"chat": "eep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nDeclined\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nStopped. Nothing else will run.\nResume\nWorked for 2 min 54 s\nA long task\nWrite\nhalf.txt\n+1\nWaiting for 10.0.2.2:8791 · 50 s\nNo answer from 10.0.2.2:8791 yet. Free and busy servers can take minutes. You can wait, or stop and pick another model."
+			},
+			"unanswered": [
+				"SDcard.watch file 753882 ms",
+				"SDcard.unwatch folder 641362 ms",
+				"SDcard.unwatch folder 621974 ms",
+				"SDcard.watch folder 621973 ms",
+				"SDcard.watch folder 587944 ms",
+				"SDcard.watch folder 561920 ms",
+				"SDcard.watch folder 382168 ms",
+				"System.http-stream-start 50929 ms"
+			],
+			"pageErrors": [],
+			"seconds": 55.7
+		},
+		{
+			"id": "BAR-1",
+			"title": "With the chat closed a mark and a bar show that the agent asks",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text)))\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:12\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async place (/home/runner/work/kite/kite/tests/device/device.cjs:102:13)\n    at async Object.tap (/home/runner/work/kite/kite/tests/device/device.cjs:90:19)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/background.cjs:269:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt"
+			},
+			"unanswered": [
+				"SDcard.watch file 789562 ms",
+				"SDcard.unwatch folder 677042 ms",
+				"SDcard.unwatch folder 657654 ms",
+				"SDcard.watch folder 657653 ms",
+				"SDcard.watch folder 623624 ms",
+				"SDcard.watch folder 597600 ms",
+				"SDcard.watch folder 417848 ms"
+			],
+			"pageErrors": [],
+			"seconds": 35.2
+		},
+		{
+			"id": "CHAT-1",
+			"title": "Back to an earlier message: the files are as before it, the words are in the box",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => { const chat = $(\".ai-messages\").innerText; return chat.includes(data) && chat; }\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/chat.cjs:40:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt",
+				"chat": "t\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nDeclined\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nStopped. Nothing else will run.\nResume\nWorked for 2 min 54 s\nA long task\nWrite\nhalf.txt\n+1\nnever read\nShow the bar\nNeeds your approval\nRun\necho bar\n$ echo bar\n/storage/emulated/0/Kite-check/shop\nDeny\nAlways in shop\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 853565 ms",
+				"SDcard.unwatch folder 741045 ms",
+				"SDcard.unwatch folder 721657 ms",
+				"SDcard.watch folder 721656 ms",
+				"SDcard.watch folder 687627 ms",
+				"SDcard.watch folder 661603 ms",
+				"SDcard.watch folder 481851 ms",
+				"SDcard.watch folder 63996 ms"
+			],
+			"pageErrors": [],
+			"seconds": 64.8
+		},
+		{
+			"id": "CHAT-2",
+			"title": "@ lists the project's files while the keyboard stays open",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $('.ai-mention')\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/chat.cjs:81:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt",
+				"chat": "t\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nDeclined\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nStopped. Nothing else will run.\nResume\nWorked for 2 min 54 s\nA long task\nWrite\nhalf.txt\n+1\nnever read\nShow the bar\nNeeds your approval\nRun\necho bar\n$ echo bar\n/storage/emulated/0/Kite-check/shop\nDeny\nAlways in shop\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 872562 ms",
+				"SDcard.unwatch folder 760042 ms",
+				"SDcard.unwatch folder 740654 ms",
+				"SDcard.watch folder 740653 ms",
+				"SDcard.watch folder 706624 ms",
+				"SDcard.watch folder 680600 ms",
+				"SDcard.watch folder 500848 ms",
+				"SDcard.watch folder 82993 ms",
+				"SDcard.watch folder 18222 ms",
+				"File.resolveLocalFileSystemURI 2 ms",
+				"File.resolveLocalFileSystemURI 1 ms"
+			],
+			"pageErrors": [],
+			"seconds": 19
+		},
+		{
+			"id": "CHAT-3",
+			"title": "Words sent while the agent works reach it after its step",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text)))\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:12\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async place (/home/runner/work/kite/kite/tests/device/device.cjs:102:13)\n    at async Object.tap (/home/runner/work/kite/kite/tests/device/device.cjs:90:19)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/chat.cjs:134:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt",
+				"chat": "t\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nDeclined\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nStopped. Nothing else will run.\nResume\nWorked for 2 min 54 s\nA long task\nWrite\nhalf.txt\n+1\nnever read\nShow the bar\nNeeds your approval\nRun\necho bar\n$ echo bar\n/storage/emulated/0/Kite-check/shop\nDeny\nAlways in shop\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 898563 ms",
+				"SDcard.unwatch folder 786043 ms",
+				"SDcard.unwatch folder 766655 ms",
+				"SDcard.watch folder 766654 ms",
+				"SDcard.watch folder 732625 ms",
+				"SDcard.watch folder 706601 ms",
+				"SDcard.watch folder 526849 ms",
+				"SDcard.watch folder 108994 ms",
+				"SDcard.watch folder 44223 ms",
+				"SDcard.watch folder 25224 ms"
+			],
+			"pageErrors": [],
+			"seconds": 26
+		},
+		{
+			"id": "CHAT-4",
+			"title": "A command shows its output and time while it runs; a failed one looks failed",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => { const text = $$('.tool-live').at(-1)?.innerText || ''; return /line-3/.test(text) && !/line-6/.test(text) && text; }\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/chat.cjs:180:17)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "half.txt",
+				"chat": "t\nNEW\n+1\n−0\nDiff\nUndo\nKeep\nWorked for 17 s\nAsk me twice\nDeclined\nRun\ntouch denied.txt\n$ touch denied.txt\n/storage/emulated/0/Kite-check/shop\nRun\ntouch denied.txt\n$ touch denied.txt\n\n── result ──\nThe user declined this action.\nDeclined\nRun\npkill -f node\n$ pkill -f node\n\nThis stops every program with that name, also servers of other projects.\n\n/storage/emulated/0/Kite-check/shop\nStopped. Nothing else will run.\nResume\nWorked for 2 min 54 s\nA long task\nWrite\nhalf.txt\n+1\nnever read\nShow the bar\nNeeds your approval\nRun\necho bar\n$ echo bar\n/storage/emulated/0/Kite-check/shop\nDeny\nAlways in shop\nAllow"
+			},
+			"unanswered": [
+				"SDcard.watch file 943571 ms",
+				"SDcard.unwatch folder 831051 ms",
+				"SDcard.unwatch folder 811663 ms",
+				"SDcard.watch folder 811662 ms",
+				"SDcard.watch folder 777633 ms",
+				"SDcard.watch folder 751609 ms",
+				"SDcard.watch folder 571857 ms",
+				"SDcard.watch folder 154002 ms",
+				"SDcard.watch folder 89231 ms",
+				"SDcard.watch folder 70232 ms",
+				"SDcard.watch folder 44224 ms"
+			],
+			"pageErrors": [],
+			"seconds": 45
+		},
+		{
+			"id": "EDIT-2",
+			"title": "Edit with AI: say it, see the diff over the keyboard, use it, undo it",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => !$('.edit-result').hidden\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/chat.cjs:233:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "total.js"
+			},
+			"unanswered": [
+				"SDcard.watch file 979573 ms",
+				"SDcard.unwatch folder 867053 ms",
+				"SDcard.unwatch folder 847665 ms",
+				"SDcard.watch folder 847664 ms",
+				"SDcard.watch folder 813635 ms",
+				"SDcard.watch folder 787611 ms",
+				"SDcard.watch folder 607859 ms",
+				"SDcard.watch folder 190004 ms",
+				"SDcard.watch folder 125233 ms",
+				"SDcard.watch folder 106234 ms",
+				"SDcard.watch folder 80226 ms"
+			],
+			"pageErrors": [],
+			"seconds": 36
+		},
+		{
+			"id": "P2-03a",
+			"title": "Matcha is found, installed and used as the editor's theme",
+			"evidence": {
+				"found": {
+					"text": "Matcha Theme | Calm green tea tones that are easy on the eyes. | Kite · v1.0.0 · Themes | Install",
+					"seconds": "1.0",
+					"steps": [
+						"1.0 Matcha Theme Installing..."
+					],
+					"loaded": [
+						"0.0-0.0 build/node_modules_jszip_dist_sync_recursive-src_lib_installPlugin_js.chunk.js",
+						"0.0-0.0 build/src_handlers_purchase_js.chunk.js",
+						"0.0-0.0 extensions/kite.theme.matcha.zip",
+						"0.1-0.1 kite.theme.matcha/plugin.json",
+						"0.1-0.1 kite.theme.matcha/main.js",
+						"0.2-0.2 kite.theme.matcha/plugin.json",
+						"0.2-0.2 extensions/registry.json",
+						"0.2-0.2 kite.theme.matcha/icon.png"
+					]
+				},
+				"background": "rgb(26, 32, 27)",
+				"shots": [
+					"81-store-matcha.png",
+					"82-theme-page.png",
+					"83-matcha.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 14.2
+		},
+		{
+			"id": "P2-03b",
+			"title": "File Stats counts 10,000 lines right and can be turned off",
+			"evidence": {
+				"found": {
+					"text": "File Stats | Lines, code lines, words, characters and reading time for the file or selection. | Kite · v1.1.0 · Tools | Install",
+					"seconds": "1.0",
+					"steps": [
+						"1.0 File Stats Installing..."
+					],
+					"loaded": [
+						"0.0-0.0 extensions/kite.tools.stats.zip",
+						"0.1-0.1 kite.tools.stats/plugin.json",
+						"0.1-0.1 kite.tools.stats/main.js",
+						"0.2-0.2 kite.theme.matcha/plugin.json",
+						"0.2-0.2 kite.tools.stats/plugin.json",
+						"0.2-0.2 extensions/registry.json",
+						"0.2-0.2 kite.tools.stats/icon.png"
+					]
+				},
+				"said": "ten-thousand.txt Lines 10,000 Code lines 10,000 Comment lines 0 Blank lines 0 Words 10,000 Characters 48,894 Without spaces 38,894 Size (bytes) 48,894 Longest line 5 Reading time (min) 45 OK",
+				"afterTurningOff": "gone",
+				"shots": [
+					"84-file-stats.png",
+					"85-file-stats-off.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.8
+		},
+		{
+			"id": "APK-1",
+			"title": "The terminal builds Android apps, and they install and work",
+			"status": "FAIL",
+			"evidence": "Error: waited 40 s for () => {\n\t\tsh(\n\t\t\t\"uiautomator dump /sdcard/Kite-check/screen.xml >/dev/null 2>&1 || true\",\n\t\t);\n\t\tconst screen = sh(\"cat /sdcard/Kite-check/screen.xml || true\");\n\t\tconst node = new RegExp(\n\t\t\t`(?:text|content-desc)=\"${text}\"[^>]*bounds=\"\\\\[(\\\\d+),(\\\\d+)\\\\]\\\\[(\\\\d+),(\\\\d+)\\\\]\"`,\n\t\t\t\"i\",\n\t\t).exec(screen);\n\t\tif (!node) return false;\n\t\tconst [left, top, right, bottom] = node.slice(1).map(Number);\n\t\tplace = [(left + right) >> 1, (top + bottom) >> 1];\n\t\treturn true;\n\t}\n    at until (/home/runner/work/kite/kite/tests/device/page.cjs:143:8)\n    at async find (/home/runner/work/kite/kite/tests/device/checks/apk.cjs:114:2)\n    at async tapOn (/home/runner/work/kite/kite/tests/device/checks/apk.cjs:132:17)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/apk.cjs:40:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "ten-thousand.txt"
+			},
+			"unanswered": [
+				"SDcard.watch file 1092232 ms",
+				"SDcard.unwatch folder 979712 ms",
+				"SDcard.unwatch folder 960324 ms",
+				"SDcard.watch folder 960323 ms",
+				"SDcard.watch folder 926294 ms",
+				"SDcard.watch folder 900270 ms",
+				"SDcard.watch folder 720518 ms",
+				"SDcard.watch folder 302663 ms",
+				"SDcard.watch folder 237892 ms",
+				"SDcard.watch folder 218893 ms",
+				"SDcard.watch folder 192885 ms"
+			],
+			"pageErrors": [],
+			"seconds": 79.9
+		},
+		{
+			"id": "APK-3",
+			"title": "The app that Kite's agent wrote is built on the phone and keeps its data",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 60 s: return await acode.require('terminal').run(data)\n    at /home/runner/work/kite/kite/tests/device/page.cjs:90:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:92:28)\n    at async type (/home/runner/work/kite/kite/tests/device/shell.cjs:6:16)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/apk.cjs:58:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "ten-thousand.txt"
+			},
+			"unanswered": [
+				"SDcard.watch file 1152542 ms",
+				"SDcard.unwatch folder 1040022 ms",
+				"SDcard.unwatch folder 1020634 ms",
+				"SDcard.watch folder 1020633 ms",
+				"SDcard.watch folder 986604 ms",
+				"SDcard.watch folder 960580 ms",
+				"SDcard.watch folder 780828 ms",
+				"SDcard.watch folder 362973 ms",
+				"SDcard.watch folder 298202 ms",
+				"SDcard.watch folder 279203 ms",
+				"SDcard.watch folder 253195 ms"
+			],
+			"pageErrors": [],
+			"seconds": 60.3
+		},
+		{
+			"id": "APK-2",
+			"title": "kite install opens Android's own installer",
+			"status": "FAIL",
+			"evidence": "Error: ResumedActivity: ActivityRecord{8101b00 u0 com.kite.editor/com.foxdebug.acode.MainActivity t9}\nkite: Allow \"Install unknown apps\" for Kite in the screen that opened, then try again.\n    at run (/home/runner/work/kite/kite/tests/device/checks/apk.cjs:104:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "ten-thousand.txt"
+			},
+			"unanswered": [
+				"SDcard.watch file 1162955 ms",
+				"SDcard.unwatch folder 1050435 ms",
+				"SDcard.unwatch folder 1031047 ms",
+				"SDcard.watch folder 1031046 ms",
+				"SDcard.watch folder 997017 ms",
+				"SDcard.watch folder 970993 ms",
+				"SDcard.watch folder 791241 ms",
+				"SDcard.watch folder 373386 ms",
+				"SDcard.watch folder 308615 ms",
+				"SDcard.watch folder 289616 ms",
+				"SDcard.watch folder 263608 ms"
+			],
+			"pageErrors": [],
+			"seconds": 10.4
+		},
+		{
+			"id": "UI-1",
+			"title": "Every page opens and fits the screen",
+			"evidence": {
+				"opened": {
+					"settings": "Settings",
+					"ai-settings": "AI Agent",
+					"ai-cloud": "Kite Cloud",
+					"offline-ai": "Offline AI",
+					"about": "About",
+					"help": "Help",
+					"problems": "Problems",
+					"file_browser": "File Browser",
+					"dev-tools": "Dev Tools",
+					"builtin-extensions": "Built-in extensions (25)"
+				},
+				"shots": [
+					"87-settings.png",
+					"88-ai-settings.png",
+					"89-ai-cloud.png",
+					"90-offline-ai.png",
+					"91-about.png",
+					"92-help.png",
+					"93-problems.png",
+					"94-file_browser.png",
+					"95-dev-tools.png",
+					"96-builtin-extensions.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 39.4
+		},
+		{
+			"id": "UI-2",
+			"title": "Every page fits with large text (1.3)",
+			"evidence": {
+				"opened": {
+					"settings": "Settings",
+					"ai-settings": "AI Agent",
+					"ai-cloud": "Kite Cloud",
+					"offline-ai": "Offline AI",
+					"about": "About",
+					"help": "Help",
+					"problems": "Problems",
+					"file_browser": "File Browser",
+					"dev-tools": "Dev Tools",
+					"builtin-extensions": "Built-in extensions (25)"
+				},
+				"shots": [
+					"97-large-settings.png",
+					"98-large-ai-settings.png",
+					"99-large-ai-cloud.png",
+					"100-large-offline-ai.png",
+					"101-large-about.png",
+					"102-large-help.png",
+					"103-large-problems.png",
+					"104-large-file_browser.png",
+					"105-large-dev-tools.png",
+					"106-large-builtin-extensions.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 54
+		},
+		{
+			"id": "UI-3",
+			"title": "Rotates and comes back",
+			"status": "FAIL",
+			"evidence": "Error: {\"wide\":[393,799],\"before\":48894,\"after\":48894}\n    at run (/home/runner/work/kite/kite/tests/device/checks/pages.cjs:67:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "ten-thousand.txt"
+			},
+			"unanswered": [
+				"SDcard.watch file 1270699 ms",
+				"SDcard.unwatch folder 1158179 ms",
+				"SDcard.unwatch folder 1138791 ms",
+				"SDcard.watch folder 1138790 ms",
+				"SDcard.watch folder 1104761 ms",
+				"SDcard.watch folder 1078737 ms",
+				"SDcard.watch folder 898985 ms",
+				"SDcard.watch folder 481130 ms",
+				"SDcard.watch folder 416359 ms",
+				"SDcard.watch folder 397360 ms",
+				"SDcard.watch folder 371352 ms"
+			],
+			"pageErrors": [
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56",
+				"Error: User cancelled\n    at Object.close [as action] (https://localhost/build/fileBrowser.chunk.js:1166:25)\n    at Object.pop (https://localhost/build/main.js:58311:17)\n    at <anonymous>:17:56"
+			],
+			"seconds": 14.4
+		},
+		{
+			"id": "UI-4",
+			"title": "Kite Cloud page reads the state of the live server",
+			"evidence": {
+				"said": "Kite Cloud\n\nUse Kite Agent without bringing your own API key. Usage and limits are shown below.\n\nKite Cloud is being set up\n\nYou can sign in already, but the agent cannot use Kite Cloud yet: no model is switched on. Your own API key works meanwhile.\n\nSign in to Kite Cloud\n\nWith Google or email, on Kite's sign-in page. New here? The same button makes your account. Kite Cloud keeps only your account name.\n\nSign in or create account\nKite Cloud · Free\nBeing set up\nNo API key needed\n150 requests and 1.5M tokens a day, reset at Sat 12:00 AM\nFree. No payment is collected.\nOn phone ·\nIn cloud\n\nYour pr",
+				"shot": "108-kite-cloud.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 61.6
+		},
+		{
+			"id": "LIFE-1",
+			"title": "Unsaved text and settings survive a killed app",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => window.acode && $(\"#root header\") && !document.body.matches(\".loading, .splash\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:1\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async started (/home/runner/work/kite/kite/tests/device/app.cjs:20:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/restart.cjs:28:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 90044 ms",
+				"System.set-intent-handler 89885 ms",
+				"SDcard.watch file 89883 ms",
+				"SDcard.watch folder 89788 ms"
+			],
+			"pageErrors": [],
+			"seconds": 101.4
+		},
+		{
+			"id": "LIFE-4",
+			"title": "The agent's chat and its Undo are back after a killed app",
+			"evidence": {
+				"skipped": "no provider was set up"
+			},
+			"status": "SKIPPED",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "LIFE-2",
+			"title": "The API key still works after the restart",
+			"evidence": {
+				"skipped": "no provider was set up"
+			},
+			"status": "SKIPPED",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "LIFE-3",
+			"title": "An installed theme is still used after the restart",
+			"evidence": {
+				"theme": "kite-matcha",
+				"background": "rgb(26, 32, 27)",
+				"shot": "109-matcha-after-restart.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.4
+		},
+		{
+			"id": "LIFE-7",
+			"title": "Text typed into a file from another app survives a killed app",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => { const it = editorManager.files.find((f) => f.filename === \"shared-note.txt\" && f.loaded); return it?.session.doc.toString(); }\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:8\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/restart.cjs:123:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 121022 ms",
+				"SDcard.watch file 120861 ms"
+			],
+			"pageErrors": [],
+			"seconds": 30.6
+		},
+		{
+			"id": "LIFE-5",
+			"title": "Another text size and display size do not restart the page",
+			"evidence": {
+				"before": 2.75,
+				"during": {
+					"samePage": true,
+					"scale": 2.375,
+					"header": true,
+					"shot": "110-larger-text.png"
+				},
+				"after": {
+					"samePage": true,
+					"scale": 2.75
+				}
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8
+		},
+		{
+			"id": "LIFE-6",
+			"title": "A new window for a new theme of the phone keeps what was just typed",
+			"status": "FAIL",
+			"evidence": "Error: took longer than 150 s\n    at /home/runner/work/kite/kite/tests/device/run.cjs:89:10\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 146255 ms",
+				"System.set-intent-handler 146100 ms",
+				"SDcard.watch file 146099 ms",
+				"SDcard.watch folder 145740 ms"
+			],
+			"pageErrors": [],
+			"seconds": 150.4
+		},
+		{
+			"id": "LIFE-8",
+			"title": "Kite stays open when Google Play services restarts for an update",
+			"status": "FAIL",
+			"evidence": "Error: took longer than 90 s\n    at /home/runner/work/kite/kite/tests/device/run.cjs:89:10\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 87775 ms",
+				"System.set-intent-handler 87607 ms",
+				"SDcard.watch file 87606 ms",
+				"SDcard.watch folder 87502 ms"
+			],
+			"pageErrors": [],
+			"seconds": 90.4
+		},
+		{
+			"id": "LIFE-9",
+			"title": "Kite loads again every time, also while the phone is busy",
+			"status": "FAIL",
+			"evidence": "Error: no answer in 100 s: await until(() => window.acode && $(\"#root header\") && !document.body.matches(\".loading, .\n    at /home/runner/work/kite/kite/tests/device/page.cjs:90:9\n    at async js (/home/runner/work/kite/kite/tests/device/page.cjs:92:28)\n    at async started (/home/runner/work/kite/kite/tests/device/app.cjs:20:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/window.cjs:150:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 186657 ms",
+				"System.set-intent-handler 186489 ms",
+				"SDcard.watch file 186488 ms",
+				"SDcard.watch folder 186393 ms"
+			],
+			"pageErrors": [],
+			"seconds": 397
+		},
+		{
+			"id": "NET-1",
+			"title": "Without internet Kite starts, edits, saves and says what is wrong",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => window.acode && $(\"#root header\") && !document.body.matches(\".loading, .splash\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:1\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async started (/home/runner/work/kite/kite/tests/device/app.cjs:20:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/trouble.cjs:27:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 92103 ms",
+				"System.set-intent-handler 91938 ms",
+				"SDcard.watch file 91937 ms",
+				"SDcard.watch folder 91829 ms"
+			],
+			"pageErrors": [],
+			"seconds": 95.5
+		},
+		{
+			"id": "TERM-3",
+			"title": "A saved Linux comes back; a damaged backup changes nothing",
+			"status": "FAIL",
+			"evidence": "Error: java.lang.IllegalStateException: Not allowed to start service Intent { cmp=com.kite.editor/com.foxdebug.acode.terminal.TerminalService }: app is in background uid UidRecord{1589983 u0a167 TPSL idle change:idle|cached procs:1 seq(0,0,0)}\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/trouble.cjs:57:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "index.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 92489 ms",
+				"System.set-intent-handler 92324 ms",
+				"SDcard.watch file 92323 ms",
+				"SDcard.watch folder 92215 ms"
+			],
+			"pageErrors": [],
+			"seconds": 0.4
+		},
+		{
+			"id": "PERM-1",
+			"title": "Without storage access Kite says which switch to turn on",
+			"evidence": {
+				"skipped": "Android 13 and newer only"
+			},
+			"status": "SKIPPED",
+			"pageErrors": [],
+			"seconds": 0
+		},
+		{
+			"id": "DISK-1",
+			"title": "A save on a full phone fails loudly and keeps the old file",
+			"evidence": {
+				"said": "Error | There isn't enough storage space left on this device. | Error details | OK",
+				"stillUnsaved": true,
+				"textLength": 32023893,
+				"shot": "111-phone-full.png",
+				"free": "/dev/block/dm-5   6082144 5939936         0 100% /storage/emulated/0/Android/obb",
+				"sameFile": true,
+				"savedAfterwards": 32023893
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 18.8
+		},
+		{
+			"id": "PHONE-1",
+			"title": "A tap on Emmet's preview inserts the page and the keyboard stays",
+			"status": "FAIL",
+			"evidence": "Error: 3 taps never reached the page: mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "new-page.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 143883 ms",
+				"System.set-intent-handler 143718 ms",
+				"SDcard.watch file 143717 ms"
+			],
+			"pageErrors": [],
+			"seconds": 32.6
+		},
+		{
+			"id": "PHONE-2",
+			"title": "Use this theme on a theme's own page changes the editor",
+			"status": "FAIL",
+			"evidence": "Error: 3 taps never reached the page: mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f",
+			"scene": {
+				"pages": [
+					"Harbor Theme"
+				],
+				"prompts": [],
+				"file": "new-page.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 181838 ms",
+				"System.set-intent-handler 181673 ms",
+				"SDcard.watch file 181672 ms"
+			],
+			"pageErrors": [],
+			"seconds": 39.6
+		},
+		{
+			"id": "PHONE-3",
+			"title": "kite-home copies a project to where links work",
+			"status": "FAIL",
+			"evidence": "Error: the terminal did not take: cd /sdcard/Kite-check/shop; ln -s a b 2>/dev/null && echo linked > /sdcard/Kite-check/home.txt || echo no-links > /sdcard/Kite-check/home.txt; kite-home; (ln -s index.html link.html && cat link.html | head -n 1; pwd; echo end) >> /sdcard/Kite-check/home.txt\n    at type (/home/runner/work/kite/kite/tests/device/shell.cjs:10:20)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/phone.cjs:93:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "new-page.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 194067 ms",
+				"System.set-intent-handler 193902 ms",
+				"SDcard.watch file 193901 ms"
+			],
+			"pageErrors": [],
+			"seconds": 10.6
+		},
+		{
+			"id": "PHONE-4",
+			"title": "A command whose package is missing runs after the package came",
+			"status": "FAIL",
+			"evidence": "Error: the terminal did not take: cd /sdcard/Kite-check/shop; tree --version; echo \"code $?\" > /sdcard/Kite-check/tree.txt; echo end >> /sdcard/Kite-check/tree.txt\n    at type (/home/runner/work/kite/kite/tests/device/shell.cjs:10:20)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/phone.cjs:118:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "new-page.html"
+			},
+			"unanswered": [
+				"AgentWork.listen 204530 ms",
+				"System.set-intent-handler 204365 ms",
+				"SDcard.watch file 204364 ms"
+			],
+			"pageErrors": [],
+			"seconds": 10.5
+		},
+		{
+			"id": "PHONE-5",
+			"title": "The start and the keyboard on film, with Android's animations on",
+			"status": "FAIL",
+			"evidence": "Error: 3 taps never reached the page: mCurrentFocus=Window{32971a1 u0 NotificationShade}\n  mFocusedApp=ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{a56cbc1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t13}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='Window{32971a1 u0 NotificationShade}'\n  TouchStates: <no displays touched>\n  Display: 0\n    Windows:\n      0: name='Window{2105fcb u0 NavigationBar0}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=false, hasWallpaper=false, visible=true, canReceiveKeys=false, flags=0x21840068, type=0x000007e3, frame=[0,2208][1080,2340], globalScale=1.000000, windowScale=(1.000000,1.000000), touchableRegion=<empty>, inputFeatures=0x00000000, ownerPid=712, ownerUid=10157, dispatchingTimeout=5000ms\n      1: name='Window{32971a1 u0 NotificationShade}', displayId=0, portalToDisplayId=-1, paused=false, hasFocus=true, hasWallpaper=false, visible=true, canReceiveKeys=true, flags=0x81960060, type=0x000007f",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "film.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 238882 ms",
+				"System.set-intent-handler 238717 ms",
+				"SDcard.watch file 238716 ms"
+			],
+			"pageErrors": [],
+			"seconds": 34.4
+		},
+		{
+			"id": "PHONE-6",
+			"title": "The agent asks for All files access when a command needs it, and goes on",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => window.acode && $(\"#root header\") && !document.body.matches(\".loading, .splash\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:1\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async started (/home/runner/work/kite/kite/tests/device/app.cjs:20:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/phone.cjs:183:5)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "film.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 90550 ms",
+				"System.set-intent-handler 90390 ms",
+				"SDcard.watch file 90389 ms"
+			],
+			"pageErrors": [],
+			"seconds": 97
+		},
+		{
+			"id": "EXT-1",
+			"title": "Every extension of the store installs, and starts after a restart",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => window.acode && $(\"#root header\") && !document.body.matches(\".loading, .splash\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:1\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async started (/home/runner/work/kite/kite/tests/device/app.cjs:20:2)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/store.cjs:42:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "film.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 90402 ms",
+				"System.set-intent-handler 90222 ms",
+				"SDcard.watch file 90221 ms"
+			],
+			"pageErrors": [],
+			"seconds": 153
+		},
+		{
+			"id": "EXT-2",
+			"title": "HTTP Client sends a request from the phone and shows the answer",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $(\".kite-http\")\n    at until (<anonymous>:12:8)\n    at async <anonymous>:15:19\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/store.cjs:64:18)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "film.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 99391 ms",
+				"System.set-intent-handler 99211 ms",
+				"SDcard.watch file 99210 ms"
+			],
+			"pageErrors": [],
+			"seconds": 9
+		},
+		{
+			"id": "EXT-3",
+			"title": "Package Updates finds newer versions on npm and writes them",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => /can be/.test($(\".kite-updates .status\")?.textContent)\n    at until (<anonymous>:12:8)\n    at async <anonymous>:17:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/store.cjs:101:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:91:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:67:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "package.json"
+			},
+			"unanswered": [
+				"AgentWork.listen 141361 ms",
+				"System.set-intent-handler 141181 ms",
+				"SDcard.watch file 141180 ms"
+			],
+			"pageErrors": [],
+			"seconds": 42
+		}
+	]
+}
