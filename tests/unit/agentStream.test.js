@@ -83,7 +83,7 @@ describe("the agent's answer while it arrives", () => {
 	it("is shown word by word, then returned whole", async () => {
 		server(() =>
 			streaming([text("I "), text("will "), text("start."), end("stop")], {
-				wait: 120,
+				wait: 400,
 			}),
 		);
 		const drafts = [];
@@ -107,7 +107,7 @@ describe("the agent's answer while it arrives", () => {
 					call({ function: { arguments: json.slice(40) } }),
 					end("tool_calls"),
 				],
-				{ wait: 120 },
+				{ wait: 400 },
 			),
 		);
 		const words = [];
