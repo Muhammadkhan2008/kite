@@ -23,6 +23,7 @@ const FILES = [
 	"pictures",
 	"background",
 	"chat",
+	"assist",
 	"extensions",
 	"apk",
 	"pages",

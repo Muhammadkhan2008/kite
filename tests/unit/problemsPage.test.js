@@ -15,26 +15,49 @@ vi.mock("pages/problems/previewProblems", () => ({
 }));
 vi.mock("components/page", () => ({
 	default: () =>
-		Object.defineProperty(document.createElement("main"), "body", {
-			set(content) {
-				this.append(content);
+		Object.assign(
+			Object.defineProperty(document.createElement("main"), "body", {
+				set(content) {
+					this.append(content);
+				},
+			}),
+			{
+				hide() {
+					this.remove();
+				},
 			},
-		}),
+		),
 }));
+vi.mock("agent/workspace", () => ({
+	projectFolder: () => ({ url: "file:///shop" }),
+}));
+vi.mock("ai/chatPanel", () => ({ openAgent: vi.fn() }));
+vi.mock("components/inlineEdit", () => ({ default: vi.fn() }));
 globalThis.tag = tag;
 globalThis.strings = { problems: "Problems" };
 globalThis.app = document.body;
 
+const { openAgent } = await import("ai/chatPanel");
+const { default: inlineEdit } = await import("components/inlineEdit");
 const { countProblems } = await import("lib/fileProblems");
 const { default: problemsPage } = await import("pages/problems/problems");
 
 const line = { number: 1, from: 0 };
-const state = { doc: { length: 9, lineAt: () => line }, field: () => {} };
+const doc = {
+	length: 9,
+	lines: 1,
+	lineAt: () => line,
+	line: () => ({ text: "	const a = ;" }),
+};
+const state = { doc, field: () => {} };
 const file = { id: "a", type: "editor", name: "a.js", session: state };
 const say = (severity, message) => ({ severity, message, from: 0 });
 
 beforeEach(() => {
 	document.body.innerHTML = "";
+	vi.clearAllMocks();
+	Object.assign(file, { filename: "a.js", uri: "file:///shop/src/my%20a.js" });
+	globalThis.addedFolder = [{ url: "file:///shop" }];
 	globalThis.editorManager = { files: [file] };
 	found.list = [
 		say("hint", "'a' is never read"),
@@ -43,6 +66,8 @@ beforeEach(() => {
 		say("error", "Unexpected token"),
 	];
 });
+
+const fix = () => document.querySelector(".preview-actions button");
 
 describe("problems of the open files", () => {
 	it("are counted without hints, which every healthy file has", () => {
@@ -65,6 +90,45 @@ describe("problems of the open files", () => {
 			"info",
 		]);
 		expect(document.querySelector(".more-problems")).toBe(null);
+	});
+
+	it("go to the agent with their lines, without hints", () => {
+		problemsPage();
+		expect(fix().textContent.trim()).toBe("Fix with agent");
+		fix().click();
+		const [task] = openAgent.mock.calls[0];
+		expect(task).toContain("in src/my a.js.");
+		expect(task).toContain("- line 1, `const a = ;`: Unexpected token");
+		expect(task.indexOf("Unreachable")).toBeGreaterThan(
+			task.indexOf("Unexpected"),
+		);
+		expect(task).not.toContain("never read");
+		expect(document.querySelector("main")).toBe(null);
+	});
+
+	it("of a file outside the project are fixed with an edit of the file", () => {
+		file.uri = "file:///other/a.js";
+		const gotoLine = vi.fn();
+		Object.assign(editorManager, { editor: { gotoLine }, switchFile: vi.fn() });
+		problemsPage();
+		expect(fix().textContent.trim()).toBe("Fix with AI");
+		fix().click();
+		expect(editorManager.switchFile).toHaveBeenCalledWith("a");
+		expect(gotoLine).toHaveBeenCalledWith(1, 0);
+		const [{ instruction }] = inlineEdit.mock.calls[0];
+		expect(instruction).toContain("`const a = ;`: Unexpected token");
+		expect(openAgent).not.toHaveBeenCalled();
+	});
+
+	it("have no button for hints only, or in a secret file", () => {
+		file.filename = ".env";
+		problemsPage();
+		expect(fix()).toBe(null);
+		document.body.innerHTML = "";
+		file.filename = "a.js";
+		found.list = [say("hint", "'a' is never read")];
+		problemsPage();
+		expect(fix()).toBe(null);
 	});
 
 	it("do not fill the page with thousands of rows", () => {

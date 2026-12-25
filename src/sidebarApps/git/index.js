@@ -6,11 +6,14 @@ import * as repo from "git/repo";
 import * as alpine from "lib/alpine";
 import actions from "./actions";
 import fileGroup from "./fileGroup";
+import writeMessage from "./writeMessage";
 
 /** @type {HTMLElement} */
 let $container;
 let $body;
 let $message;
+let $commit;
+let $write;
 /** The last look at the repository; null before the first one. */
 let current = null;
 let loading = null;
@@ -38,6 +41,8 @@ function initApp(el) {
 			oninput={updateCommitButton}
 		></textarea>
 	);
+	$commit = <button type="button" className="sc-primary" onclick={commit} />;
+	$write = writeMessage($message, () => current, updateCommitButton);
 	$container.append($body);
 	Sidebar.on("show", refreshIfShown);
 	onProjectChange(refreshIfShown);
@@ -139,7 +144,10 @@ function render() {
 			unsavedNote(),
 			<div className="sc-commit">
 				{$message}
-				<button type="button" className="sc-primary" onclick={commit} />
+				<div className="sc-commit-row">
+					{$commit}
+					{$write}
+				</div>
 			</div>,
 			fileGroup("Conflicts", conflicts, [
 				["check", "Mark as resolved", act.resolve],
@@ -249,17 +257,18 @@ function unsavedNote() {
 }
 
 function updateCommitButton() {
-	const $button = $message.nextElementSibling;
-	if (!$button || !current) return;
+	if (!current) return;
 	const { staged, changes, conflicts } = current;
 	const count = staged.length || changes.length;
-	$button.textContent = staged.length
+	$commit.textContent = staged.length
 		? `Commit ${count} staged ${count === 1 ? "file" : "files"}`
 		: `Commit all (${count})`;
-	$button.disabled =
+	$commit.disabled =
 		conflicts.length > 0 ||
+		$message.readOnly ||
 		!$message.value.trim() ||
 		(!count && current.busy !== "merge");
+	$write.disabled = !count && !$message.readOnly;
 }
 
 async function commit(event) {

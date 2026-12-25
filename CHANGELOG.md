@@ -12,6 +12,7 @@ What came out of the first recordings from a real phone, and new features.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
 - Copy buttons on every question and answer.
+- **New task** in Ask no longer stops what the agent is doing.
 - The diff of a large file takes a tenth of the time and memory. It could make Kite run out of memory.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.
 - Finished steps fold into one line, such as "Edited 2 files · ran 3 commands", with the lines added and removed. The chat keeps its place when you close and open it.
@@ -23,9 +24,11 @@ What came out of the first recordings from a real phone, and new features.
 - Select code and tap **Edit with AI**, or press Alt-K: say what should change and look at the diff. Use it, or ask for more. One Undo takes it back.
 - Fix, refactor, comments, types and faster use the same view. Before, they replaced code you had not seen.
 - An answer that was cut off is refused. It could replace half of a file.
+- **Fix problems with one tap.** On the Problems page, **Fix with agent** hands the errors and warnings of a file to the agent.
 - **Security:** these actions no longer send a secret file such as `.env` to Kite Cloud. The agent and Tab already did not.
 
 ### Kite Cloud
+- The page loads again by itself when the internet is back.
 - The sign-in is easy to find: on Home, in Profile, in Settings and in the agent. A provider you added yourself is counted as connected.
 
 ### Terminal
@@ -33,6 +36,9 @@ What came out of the first recordings from a real phone, and new features.
 - A command that needs a package runs by itself after the package was installed.
 - The terminal panel no longer opens empty.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
+
+### Source control
+- **The AI writes the commit message.** Tap the button next to Commit: it reads the changes and writes a message in the style of your earlier commits. You can stop it and change the text. Of a secret file such as `.env` it only gets the name.
 
 ### Editor and app
 - **Reopen a closed tab** with Ctrl-Shift-T, from the command list or by holding a tab. It opens at the line where you left it, up to twenty tabs back.

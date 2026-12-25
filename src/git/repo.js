@@ -3,7 +3,7 @@ import parseStatus from "./status";
 
 const TRASH = "kite-discarded";
 /** Git's own text, not that of a program the repository names. */
-const PLAIN = ["--no-ext-diff", "--no-textconv"];
+export const PLAIN = ["--no-ext-diff", "--no-textconv"];
 
 /**
  * Looks at the project's repository.
@@ -51,7 +51,7 @@ export function unstage(root, paths) {
 
 /** The diff of one file. `staged` compares with the last commit. */
 export async function diff(root, file, staged) {
-	if (file.letter === "?") {
+	if (isFresh(file)) {
 		// Exit code 1 only means "they differ" here.
 		const [result] = await shell(root, [
 			git("diff", ...PLAIN, "--no-index", "--", "/dev/null", file.path),
@@ -60,8 +60,7 @@ export async function diff(root, file, staged) {
 		return result.out;
 	}
 	const args = ["diff", ...PLAIN, ...(staged ? ["--cached"] : [])];
-	const names = [file.from, file.path].filter(Boolean);
-	return run(root, git(...args, "--", ...names));
+	return run(root, git(...args, "--", ...namesOf(file)));
 }
 
 /**
@@ -88,8 +87,8 @@ export function applyPart(root, patch, action) {
  * @param {import("./status").GitFile[]} files
  */
 export async function discard(root, files) {
-	const fresh = files.filter((file) => file.letter === "?");
-	const known = files.filter((file) => file.letter !== "?");
+	const fresh = files.filter(isFresh);
+	const known = files.filter((file) => !isFresh(file));
 	const names = files.map((file) => quote(file.path)).join(" ");
 	const trash = `"$(${git("rev-parse", "--absolute-git-dir")})/${TRASH}"`;
 	await run(
@@ -178,6 +177,16 @@ export async function unresolved(root, paths) {
 		`grep -lE '^(<<<<<<<|>>>>>>>)( |$)' -- ${names} /dev/null`,
 	]);
 	return lines(result.out);
+}
+
+/** Git does not know this file yet. */
+export function isFresh(file) {
+	return file.letter === "?";
+}
+
+/** A renamed file is two paths for Git: the old one and the new one. */
+export function namesOf(file) {
+	return [file.from, file.path].filter(Boolean);
 }
 
 async function run(folder, command, options) {

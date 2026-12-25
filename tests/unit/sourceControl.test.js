@@ -66,6 +66,17 @@ vi.mock("lib/actionStack", () => ({ default: { push() {}, remove() {} } }));
 vi.mock("dialogs/alert", () => ({
 	default: (title, message) => phone.alerts.push(message),
 }));
+vi.mock("agent/projectRules", () => ({ currentRules: async () => "RULES" }));
+vi.mock("ai/agentEvents", () => ({ failureText: (error) => error.message }));
+vi.mock("ai/composer", () => ({ openAiSettings: vi.fn() }));
+vi.mock("ai/config", () => ({
+	default: {
+		isReady: () => true,
+		needsModel: () => false,
+		activeProvider: () => ({}),
+	},
+}));
+vi.mock("ai/client", () => ({ default: (question) => phone.ask(question) }));
 const answer = () => async () => phone.answers.shift();
 vi.mock("dialogs/confirm", () => ({ default: answer() }));
 vi.mock("dialogs/prompt", () => ({ default: answer() }));
@@ -248,6 +259,74 @@ describe("the source control panel", () => {
 		write("a.txt", "both\n");
 		button("Mark as resolved: a.txt").click();
 		await until(() => expect(files("Staged")).toEqual(["a.txt"]));
+	});
+
+	it("writes the commit message from the diff, without secret files", async () => {
+		git("init", "-q", "-b", "main");
+		git("config", "user.name", "T");
+		git("config", "user.email", "t@example.com");
+		write("app.js", "one\n");
+		git("add", "-A");
+		git("commit", "-qm", "feat: start");
+		write("app.js", "two\n");
+		write("new page.html", "<p>hello</p>\n");
+		write(".env", "TOKEN=do-not-send\n");
+		write("big.txt", "long line\n".repeat(20_000));
+		await refresh();
+		const $message = $panel.querySelector("textarea");
+		$message.value = "second page";
+		let question;
+		phone.ask = async (asked) => {
+			question = asked;
+			asked.onToken("", "<think>hm</think>feat: add");
+			expect($message.value).toBe("feat: add");
+			expect($message.readOnly).toBe(true);
+			expect(button("Commit all (4)").disabled).toBe(true);
+			return "<think>hm</think>```\nfeat: add a second page\n\n- app says two\n```";
+		};
+		button("Write the message with AI").click();
+		await until(() => expect(button("Commit all (4)").disabled).toBe(false));
+		expect($message.value).toBe("feat: add a second page\n\n- app says two");
+		expect($message.readOnly).toBe(false);
+
+		const { content } = question.messages[0];
+		expect(content).toContain("Earlier commits:\nfeat: start");
+		expect(content).toContain("new: .env");
+		expect(content).not.toContain("do-not-send");
+		expect(content).toContain("-one\n+two");
+		expect(content).toContain("+<p>hello</p>");
+		expect(content).toContain("second page");
+		expect(content.length).toBeLessThan(10_000);
+		expect(question.rules).toBe("RULES");
+
+		button("Commit all (4)").click();
+		await until(() => expect(files("Changes")).toEqual([]));
+		expect(git("log", "-n1", "--format=%s")).toBe("feat: add a second page\n");
+	});
+
+	it("names only what is staged, and gives your text back when stopped", async () => {
+		git("init", "-q", "-b", "main");
+		write("a.txt", "in\n");
+		write("b.txt", "out\n");
+		git("add", "a.txt");
+		await refresh();
+		const $message = $panel.querySelector("textarea");
+		$message.value = "mine";
+		let question;
+		phone.ask = (asked) => {
+			question = asked;
+			asked.onToken("", "Half a mess");
+			return new Promise((_, reject) =>
+				asked.signal.addEventListener("abort", () => reject(Error("x"))),
+			);
+		};
+		button("Write the message with AI").click();
+		await until(() => expect($message.value).toBe("Half a mess"));
+		button("Stop").click();
+		await until(() => expect($message.value).toBe("mine"));
+		expect(button("Commit 1 staged file").disabled).toBe(false);
+		expect(question.messages[0].content).toContain("+in");
+		expect(question.messages[0].content).not.toContain("b.txt");
 	});
 
 	it("offers to install Git and counts files that are not saved", async () => {

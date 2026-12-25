@@ -5,6 +5,7 @@ import actionStack from "lib/actionStack";
 import EditorFile from "lib/editorFile";
 import fileProblems, { normalizeIndex } from "lib/fileProblems";
 import helpers from "utils/helpers";
+import fixButton from "./fixButton";
 import previewProblems from "./previewProblems";
 
 const ORDER = ["error", "warning", "info"];
@@ -30,6 +31,7 @@ export default function Problems() {
 		$content.append(
 			<details open="true" className="single-file">
 				<summary>{title}</summary>
+				{fixButton(file, annotations, () => $page.hide())}
 				<div className="problems">
 					{annotations.slice(0, MOST_ROWS).map((annotation) => {
 						const { type, text, row, column } = annotation;

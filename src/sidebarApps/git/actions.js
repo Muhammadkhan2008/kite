@@ -14,8 +14,9 @@ import checkFiles from "lib/checkFiles";
 export default function actions(state, refresh) {
 	const { root } = state;
 	return {
-		stage: (files) => then(() => repo.stage(root, files.flatMap(allNames))),
-		unstage: (files) => then(() => repo.unstage(root, files.flatMap(allNames))),
+		stage: (files) => then(() => repo.stage(root, files.flatMap(repo.namesOf))),
+		unstage: (files) =>
+			then(() => repo.unstage(root, files.flatMap(repo.namesOf))),
 		discard,
 		undoDiscard,
 		resolve,
@@ -77,7 +78,7 @@ export default function actions(state, refresh) {
 		const work = async () => {
 			// With nothing staged, the button says "Commit all".
 			if (!staged.length && changes.length) {
-				await repo.stage(root, changes.flatMap(allNames));
+				await repo.stage(root, changes.flatMap(repo.namesOf));
 			}
 			await repo.commit(root, message);
 		};
@@ -176,11 +177,6 @@ export default function actions(state, refresh) {
 		await then(() => repo.abort(root, state.busy));
 		void checkFiles();
 	}
-}
-
-/** A renamed file is two paths for Git: the old one and the new one. */
-function allNames(file) {
-	return [file.from, file.path].filter(Boolean);
 }
 
 function withHelp(error) {
