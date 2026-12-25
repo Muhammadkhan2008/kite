@@ -58,8 +58,9 @@ export async function sendTo({ root, secrets }, branch, files) {
 			`P=$(${git("rev-parse", "-q", "--verify", "@{upstream}")} 2>/dev/null || true)`,
 			`export GIT_AUTHOR_NAME=Kite GIT_AUTHOR_EMAIL=kite@localhost GIT_COMMITTER_NAME=Kite GIT_COMMITTER_EMAIL=kite@localhost`,
 			`C=$(${git("commit-tree", "-m", "Kite cloud run")} \${P:+-p "$P"} "$T2")`,
-			// By address: a push to "origin" would add this branch to the user's list.
-			`timeout 180 ${git("push", "-q", "--no-verify")} "$(${git("remote", "get-url", "--push", "origin")})" "$C:refs/heads/${branch}"`,
-		].join(" && ") + `; code=$?; rm -f "$GIT_INDEX_FILE"; (exit $code)`,
+			`timeout 180 ${git("push", "-q", "--no-verify", "origin")} "$C:refs/heads/${branch}"`,
+		].join(" && ") +
+			// Git notes a pushed branch, which would then show in the user's list.
+			`; code=$?; rm -f "$GIT_INDEX_FILE"; ${git("for-each-ref", "--format=delete %(refname)", `refs/remotes/*/${branch}`)} | ${git("update-ref", "--stdin")}; (exit $code)`,
 	);
 }
