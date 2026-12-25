@@ -145,6 +145,7 @@ function setup() {
 			"utils/Url": url,
 			"utils/eol": { detectEol, getEolSeparator, normalizeEol },
 			"./config": {},
+			"./editorConfig": { readEditorConfig: async () => {} },
 			"./editorFile": {},
 			"./openFolder": {},
 			"./settings": settings,

@@ -111,5 +111,7 @@ async function resolvePrettierConfig(file) {
 	const { softTab, tabSize } = fileIndentation(file);
 	result.useTabs ??= !softTab;
 	result.tabWidth ??= tabSize;
+	if (file.editorConfig?.lineWidth)
+		result.printWidth ??= file.editorConfig.lineWidth;
 	return result;
 }

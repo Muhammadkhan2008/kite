@@ -1,8 +1,11 @@
 import { Text } from "@codemirror/state";
 import replaceText from "cm/replaceText";
+import { tidyText } from "lib/editorConfig";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectEol, getEolSeparator, normalizeEol } from "../../src/utils/eol";
 import { loadSourceModule } from "../helpers/loadSourceModule";
+
+vi.mock("fileSystem", () => ({ default: vi.fn() }));
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -57,6 +60,22 @@ describe("format on save", () => {
 		expect(await saving).toBe(false);
 		expect(ctx.writeFile).not.toHaveBeenCalled();
 	});
+});
+
+it("tidies the text as .editorconfig says, but not while somebody types", async () => {
+	const file = createFile("const a = 1; ");
+	file.session.setValue = (text) => {
+		file.session.doc = Text.of(text.split("\n"));
+	};
+	file.editorConfig = { trimsLines: true, endsWithBreak: true };
+	const { saveFile, writeFile } = createSaveHarness(file, async () => {});
+
+	expect(await saveFile(file, false, { automatic: true })).toBe(true);
+	expect(writeFile).toHaveBeenLastCalledWith("const a = 1; ", "utf8");
+
+	expect(await saveFile(file)).toBe(true);
+	expect(writeFile).toHaveBeenLastCalledWith("const a = 1;\n", "utf8");
+	expect(file.markEdited).toHaveBeenCalledWith({ exact: true });
 });
 
 it("saves as UTF-8 and says so when the file's encoding lacks a letter", async () => {
@@ -208,6 +227,7 @@ function createSaveHarness(
 			"utils/textEncoding": { encodingFor },
 			"utils/Url": {},
 			"./config": {},
+			"./editorConfig": { readEditorConfig: async () => {}, tidyText },
 			"./editorFile": {},
 			"./openFolder": {},
 			"./settings": { value: { formatOnSave: true } },

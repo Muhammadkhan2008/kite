@@ -119,6 +119,11 @@ import scrollTabListOnWheel from "handlers/tabListWheel";
 import { animate } from "motion";
 import previewProblems from "preview/problems";
 import config from "./config";
+import {
+	NAME as EDITOR_CONFIG,
+	forgetEditorConfigs,
+	readEditorConfig,
+} from "./editorConfig";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
 import { countProblems } from "./fileProblems";
 import fonts from "./fonts";
@@ -4030,6 +4035,18 @@ async function EditorManager($header, $body) {
 		} else if (manager.activeFile?.id === file.id) {
 			applyFileToEditor(file);
 		}
+	});
+
+	manager.on(["file-loaded", "switch-file"], async (file) => {
+		if (file?.type !== "editor" || !file.loaded) return;
+		const before = file.editorConfig;
+		await readEditorConfig(file);
+		if ((before || file.editorConfig) && manager.activeFile === file)
+			updateEditorIndentationSettings();
+	});
+
+	manager.on(["save-file"], ({ filename }) => {
+		if (filename === EDITOR_CONFIG) forgetEditorConfigs();
 	});
 
 	manager.on(["file-loading-preview"], (file, text) => {

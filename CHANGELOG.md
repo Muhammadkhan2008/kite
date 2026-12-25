@@ -37,6 +37,7 @@ What came out of the first recordings from a real phone, and new features.
 ### Editor and app
 - **Reopen a closed tab** with Ctrl-Shift-T, from the command list or by holding a tab. It opens at the line where you left it, up to twenty tabs back.
 - **Kite indents like the file.** The Tab key and Format use the tabs, two or four spaces that a file already has. Before, they always used the settings, which broke Makefiles and Python files of others. Go files and Makefiles start with tabs. Settings › Editor › Indent like the file turns it off.
+- **`.editorconfig` is read.** In an open project its indentation counts for the Tab key and Format, its line length for Format, and saving takes away spaces at the end of lines and adds the last line break if it says so.
 - **Format keeps your place.** The cursor jumped to the start of the file each time, also with format on save. Folded parts stay folded.
 - When an agent or a command writes the file you look at, only the changed lines are replaced. Before, the editor took the keyboard, so what you typed in the terminal or the chat could end up in your code.
 - A tap on the Emmet suggestion inserts it.

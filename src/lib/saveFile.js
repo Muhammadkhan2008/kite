@@ -12,6 +12,7 @@ import helpers from "utils/helpers";
 import { encodingFor } from "utils/textEncoding";
 import Url from "utils/Url";
 import config from "./config";
+import { readEditorConfig, tidyText } from "./editorConfig";
 import EditorFile from "./editorFile";
 import openFolder from "./openFolder";
 import appSettings from "./settings";
@@ -181,11 +182,15 @@ async function saveFile(
 
 		// The format command works on the active editor, so only format when the
 		// file being saved is the one shown (bulk saves cover background tabs).
-		if (appSettings.value.formatOnSave && editorManager.activeFile === file) {
+		const formats =
+			appSettings.value.formatOnSave && editorManager.activeFile === file;
+		if (formats || !automatic) {
 			const docBeforeFormat = file.session?.doc;
 			file.markChanged = false;
 			try {
-				await acode.exec("format", false);
+				if (formats) await acode.exec("format", false);
+				// The space before the word that is being typed is not a leftover.
+				if (!automatic) await tidy(file);
 			} catch (error) {
 				console.error(error);
 			} finally {
@@ -308,6 +313,15 @@ async function saveFile(
 
 		return filename;
 	}
+}
+
+/** Trailing spaces and the last line break, as .editorconfig wants them. */
+async function tidy(file) {
+	await readEditorConfig(file);
+	const text = file.session?.doc?.toString();
+	if (!text || !file.editorConfig) return;
+	const wanted = tidyText(text, file.editorConfig);
+	if (wanted !== text) file.session.setValue(wanted);
 }
 
 export default saveFile;
