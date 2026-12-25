@@ -1,0 +1,96 @@
+{
+	"facts": {
+		"startMs": 16118,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39447199,
+		"crashes": [],
+		"newWindows": 1,
+		"lostTaps": [
+			{
+				"attempt": 1,
+				"x": 540,
+				"y": 1170,
+				"phone": "mCurrentFocus=Window{1590f74 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}\n  mFocusedApp=ActivityRecord{861ed15 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}\n  mCurrentFocus=Window{7cbf86b u0 com.kite.editor/com.foxdebug.acode.MainActivity}\n  mFocusedApp=ActivityRecord{e0f326 u0 com.kite.editor/com.foxdebug.acode.MainActivity t8}\nInput Dispatcher State:\n  DispatchEnabled: true\n  DispatchFrozen: false\n  InputFilterEnabled: false\n  FocusedDisplayId: 0\n  FocusedApplications:\n    displayId=0, name='ActivityRecord{e0f326 u0 com.kite.editor/com.foxdebug.acode.MainActivity t8}', dispatchingTimeout=5000ms\n  FocusedWindows:\n    displayId=0, name='7cbf86b com.kite.editor/com.foxdebug.acode.MainActivity'\n  FocusRequests:\n    displayId=0, name='7cbf86b com.kite.editor/com.foxdebug.acode.MainActivity' result='OK'\n  Pointer Capture Requested: false\n  Current Window with Pointer Capture: None\n  TouchStates: <no displays touched>\n  Display: 0\n    logicalSize=1080x2340\n        transform (ROT_0) (IDENTITY)\n    Windows:\n      0: name='[Gesture Monitor] swipe-up', id=151, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY, alpha=1.00, frame=[0,0][0,0], globalScale=1.000000, applicationInfo.name=[Gesture Monitor] swipe-up, applicationInfo.token=<null>, touchableRegion=[-10799,-23399][10800,23400], ownerPid=5061, ownerUid=10169, dispatchingTimeout=5000ms, hasToken=0x771a7d6b8990, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      1: name='[Gesture Monitor] edge-swipe', id=71, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY, alpha=1.00, frame=[0,0][0,0], globalScale=1.000000, applicationInfo.name=[Gesture Monitor] edge-swipe, applicationInfo.token=<null>, touchableRegion=[-10799,-23399][10800,23400], ownerPid=842, ownerUid=10168, dispatchingTimeout=5000ms, hasToken=0x771a7d6c5150, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      2: name='3ea22a NavigationBar0', id=90, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | WATCH_OUTSIDE_TOUCH, alpha=1.00, frame=[0,2208][1080,2340], globalScale=1.000000, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=842, ownerUid=10168, dispatchingTimeout=5000ms, hasToken=0x771a7d6e3cd0, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (TRANSLATE)\n            1.0000  0.0000  -0.0000\n            0.0000  1.0000  -2208.0000\n            0.0000  0.0000  1.0000\n      3: name='560efcc StatusBar', id=92, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY, alpha=1.00, frame=[0,0][1080,136], globalScale=1.000000, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,0][1080,136], ownerPid=842, ownerUid=10168, dispatchingTimeout=5000ms, hasToken=0x771a7d6e5b50, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      4: name='7cbf86b com.kite.editor/com.foxdebug.acode.MainActivity', id=140, displayId=0, inputConfig=0x0, alpha=1.00, frame=[0,0][1080,2340], globalScale=1.000000, applicationInfo.name=ActivityRecord{e0f326 u0 com.kite.editor/com.foxdebug.acode.MainActivity t8}, applicationInfo.token=0x771b4d6da5f0, touchableRegion=[0,0][1080,2340], ownerPid=3624, ownerUid=10192, dispatchingTimeout=5000ms, hasToken=0x771a7d6b1f10, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      5: name='46cd268 ActivityRecordInputSink com.kite.editor/com.foxdebug.acode.MainActivity', id=136, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, alpha=1.00, frame=[0,0][0,0], globalScale=0.000000, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10799,-23399][10800,23400], ownerPid=519, ownerUid=1000, dispatchingTimeout=0ms, hasToken=<null>, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      6: name='9e976cc ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity', id=110, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE, alpha=1.00, frame=[0,0][0,0], globalScale=0.000000, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10799,-23399][10800,23400], ownerPid=519, ownerUid=1000, dispatchingTimeout=0ms, hasToken=<null>, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (IDENTITY)\n      7: name='Wallpaper BBQ wrapper#66', id=66, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1.00, frame=[-53,-116][2264,2457], globalScale=1.000000, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=842, ownerUid=10168, dispatchingTimeout=5000ms, hasToken=<null>, touchOcclusionMode=BLOCK_UNTRUSTED\n        transform (ROT_0) (SCALE TRANSLATE)\n            0.3978  -0.0000  21.4816\n            -0.0000  0.3978  46.5455\n            0.0000  0.0000  1.0000\n      8: name='7103010 com.android.systemui.wallpapers.ImageWallpaper', id=65, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | N"
+			}
+		]
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 16118,
+				"android": "14",
+				"api": "34",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "113.0.5672.136",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39447199,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 25.1
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.9
+		},
+		{
+			"id": "BARS-1",
+			"title": "Android's own buttons can be seen below Kite, also after a dialog",
+			"evidence": {
+				"page": {
+					"darkest": 97.8,
+					"lightest": 243,
+					"most": 97.8
+				},
+				"dialog": {
+					"darkest": 58.3,
+					"lightest": 240,
+					"most": 58.3
+				},
+				"afterDialog": {
+					"darkest": 97.8,
+					"lightest": 243,
+					"most": 97.8
+				},
+				"keyboard": {
+					"darkest": 96.1,
+					"lightest": 240.3,
+					"most": 240.3
+				},
+				"afterKeyboard": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"cameBack": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"shot": "02-bottom-bar.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 27.8
+		}
+	]
+}
