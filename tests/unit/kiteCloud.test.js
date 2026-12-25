@@ -27,12 +27,12 @@ const { friendlyError } = await import("agent/adapters");
 const { isSecretPath } = await import("agent/secrets");
 
 let server;
-const PORT = 8799;
+let address;
 const realFetch = globalThis.fetch;
 
 beforeAll(async () => {
 	server = await startDevServer({
-		port: PORT,
+		port: 0,
 		env: {
 			MODEL: "kite-model",
 			PROVIDER_NAME: "Test AI",
@@ -43,12 +43,13 @@ beforeAll(async () => {
 		},
 		fetch: fakeNetwork(),
 	});
+	address = `http://127.0.0.1:${server.address().port}`;
 });
 afterAll(() => server.close());
 
 beforeEach(() => {
 	localStorage.clear();
-	values.ai = { cloudUrl: `http://127.0.0.1:${PORT}`, provider: "kite-cloud" };
+	values.ai = { cloudUrl: address, provider: "kite-cloud" };
 	vi.stubGlobal("fetch", realFetch);
 });
 
@@ -76,7 +77,7 @@ describe("Kite Cloud in the app", () => {
 		expect(cloud.session().login).toBe("kite-tester");
 		expect(aiConfig.isReady()).toBe(true);
 		expect(aiConfig.activeModel()).toBe("kite-model");
-		expect(aiConfig.activeBaseUrl()).toBe(`http://127.0.0.1:${PORT}/v1`);
+		expect(aiConfig.activeBaseUrl()).toBe(`${address}/v1`);
 		expect(aiConfig.getKey("kite-cloud")).toMatch(/^kc_/);
 		// The cloud session never lands in the provider key store.
 		expect(localStorage.getItem("ai.byok.keys")).toBe(null);

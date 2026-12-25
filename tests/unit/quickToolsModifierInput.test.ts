@@ -3,6 +3,7 @@
 import { javascript } from "@codemirror/lang-javascript";
 import {
 	defaultHighlightStyle,
+	forceParsing,
 	syntaxHighlighting,
 } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
@@ -125,14 +126,12 @@ describe("quick-tools modifier input", () => {
 			return true;
 		});
 		view.focus();
-		// The colors come when the parser had time, later on a busy computer.
-		const textNode = await vi.waitFor(() => {
-			const stringSpan = Array.from(
-				view.contentDOM.querySelectorAll("span"),
-			).find((element) => element.textContent?.includes("codemirror"));
-			if (!stringSpan?.firstChild) throw new Error("not highlighted yet");
-			return stringSpan.firstChild;
-		});
+		// All of it now: colors that come later would be a second change.
+		expect(forceParsing(view, doc.length, 5000)).toBe(true);
+		const stringSpan = Array.from(
+			view.contentDOM.querySelectorAll("span"),
+		).find((element) => element.textContent?.includes("codemirror"));
+		const textNode = stringSpan?.firstChild as Text;
 		const startState = view.state;
 
 		textNode.nodeValue = '"@c/commands"';

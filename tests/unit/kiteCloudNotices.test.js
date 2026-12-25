@@ -32,7 +32,6 @@ const { default: cloudAccount } = await import("pages/cloudPlans/account");
 const { default: complete } = await import("agent/adapters");
 const { default: chat } = await import("ai/client");
 
-const PORT = 8798;
 const PLAN = {
 	name: "Pro",
 	dailyRequests: 9,
@@ -43,6 +42,7 @@ const PLAN = {
 const messages = [{ role: "user", content: "x" }];
 const realFetch = globalThis.fetch;
 let server;
+let address;
 let store;
 let answer;
 /** Model requests that reached the provider. */
@@ -73,7 +73,7 @@ beforeAll(async () => {
 		enabled: true,
 	});
 	server = await startDevServer({
-		port: PORT,
+		port: 0,
 		store,
 		env: { GITHUB_CLIENT_ID: "client" },
 		now: () => Date.now() + skipped,
@@ -82,6 +82,7 @@ beforeAll(async () => {
 			return answer(body, init);
 		}),
 	});
+	address = `http://127.0.0.1:${server.address().port}`;
 });
 afterAll(() => server.close());
 
@@ -94,7 +95,7 @@ beforeEach(async () => {
 			choices: [{ message: { content: "hi" } }],
 			usage: { prompt_tokens: 5, completion_tokens: 5 },
 		});
-	values.ai = { cloudUrl: `http://127.0.0.1:${PORT}`, provider: "kite-cloud" };
+	values.ai = { cloudUrl: address, provider: "kite-cloud" };
 	await store.removeUser("gh-1");
 	vi.stubGlobal("fetch", (url, init) => {
 		calls.push(`${init?.method || "GET"} ${new URL(url).pathname}`);
