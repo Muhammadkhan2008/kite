@@ -40,8 +40,9 @@ open class Callback @JvmOverloads constructor(
             val bridge = webView.bridge!!
             bridge.postToMain {
                 if (generation >= bridge.generation) {
+                    // An answer for the page before can meet one that still loads.
                     webView.evaluateJavascript(
-                        "window.Android.callback($json);",
+                        "window.Android.callback && window.Android.callback($json);",
                         null
                     )
                 }

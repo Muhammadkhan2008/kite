@@ -49,6 +49,12 @@ public class EarlyCallsTest {
     }
 
     @Test
+    public void anAnswerIsNoErrorInAPageThatStillLoads() throws Exception {
+        ask(bridge.keyForNextPage(), 7);
+        assertTrue(lastAnswer().startsWith("window.Android.callback && "));
+    }
+
+    @Test
     public void aReloadedPageGetsItsOwnAnswersOnly() throws Exception {
         String old = bridge.keyForNextPage();
         ask(old, 1);
