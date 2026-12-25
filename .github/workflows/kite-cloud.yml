@@ -1,0 +1,17 @@
+name: Kite cloud run
+on:
+  push:
+    branches: ["kite-cloud/**"]
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash .github/kite-cloud.sh
+        shell: bash
