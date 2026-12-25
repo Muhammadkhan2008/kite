@@ -188,6 +188,48 @@ describe("agent loop", () => {
 		]);
 	});
 
+	it("only reads while it plans, and builds when the mode changes", async () => {
+		state.permissionMode = "plan";
+		state.outside = [{ name: "mcp_db", risk: "outside", title: () => "db" }];
+		state.replies = [
+			{
+				text: "",
+				toolCalls: [
+					call("1", "read_file"),
+					call("2", "write_file"),
+					call("3", "run_command"),
+				],
+			},
+			{ text: "First a.js, then b.js.", toolCalls: [] },
+		];
+		const agent = new Agent();
+		const ev = events();
+		await agent.run("task", ev);
+		expect(state.ran).toEqual(["read_file"]);
+		expect(ev.approvals).toEqual([]);
+		const { results } = agent.messages.at(-2);
+		expect(results.map(({ isError }) => isError)).toEqual([false, true, true]);
+		expect(results[1].content).toContain("wants to see a plan first");
+		const offered = () =>
+			complete.mock.lastCall[0].tools.map(({ name }) => name);
+		expect(offered()).toEqual(["read_file", "read_url"]);
+		expect(complete.mock.lastCall[0].system).toMatch(/PLAN ONLY[^]*$/);
+		expect(agent.messages.at(-1).isPlan).toBe(true);
+		expect(agent.messages[1].isPlan).toBeUndefined();
+
+		state.permissionMode = "edits";
+		state.replies = [
+			{ text: "", toolCalls: [call("4", "write_file")] },
+			{ text: "Built", toolCalls: [] },
+		];
+		await agent.run("Build it", ev);
+		expect(state.ran).toEqual(["read_file", "write_file"]);
+		expect(offered()).toContain("mcp_db");
+		expect(complete.mock.lastCall[0].system).not.toContain("PLAN ONLY");
+		expect(agent.messages.at(-1).isPlan).toBeUndefined();
+		state.outside = [];
+	});
+
 	it("reports a denied action to the model without running it", async () => {
 		state.permissionMode = "ask";
 		state.replies = [

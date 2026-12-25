@@ -25,6 +25,52 @@ const BETTER = `export function total(items) {
 
 module.exports = [
 	{
+		id: "PLAN-1",
+		title: "The agent plans without changing anything, and builds after a tap",
+		seconds: 120,
+		async run(kite) {
+			const { js, sh, dir, provider } = kite;
+			await ready(kite, "plan");
+			const file = `${dir}/shop/planned.txt`;
+			const write = {
+				tool: "write_file",
+				args: { path: "planned.txt", content: "built\n" },
+			};
+			const exists = () => sh(`[ -e ${file} ] && cat ${file} || echo none`);
+			provider.play([
+				write,
+				{ text: "1. Make planned.txt.\n2. Look at it." },
+				write,
+				{ text: "It is built." },
+			]);
+			await ask(js, "Make a file");
+			await says(js, "Look at it.");
+			await kite.sleep(800);
+			const shots = [kite.shot("plan")];
+			const before = exists();
+			const [first] = provider.requests;
+			const offered = (first.body.tools || []).map((it) => it.function.name);
+			await kite.tap(".ai-offer .ai-notice-action", "Build it");
+			await says(js, "It is built.");
+			await kite.sleep(800);
+			shots.push(kite.shot("plan-built"));
+			const after = exists();
+			const mode = await js(
+				"return [acode.require('settings').value.ai.permissionMode, !!$('.ai-offer')]",
+			);
+			const facts = { before, after, mode, offered, shots };
+			if (
+				before !== "none" ||
+				after !== "built" ||
+				mode.join() !== "edits,false" ||
+				offered.includes("write_file") ||
+				!offered.includes("read_file")
+			)
+				throw new Error(JSON.stringify(facts));
+			return facts;
+		},
+	},
+	{
 		id: "CHAT-1",
 		title:
 			"Back to an earlier message: the files are as before it, the words are in the box",
@@ -137,7 +183,7 @@ module.exports = [
 			await js("return await until(() => $('.ai-mention'), 10000) && 1");
 			await kite.sleep(1500);
 			const rows = await js(
-				"$$('.ai-mention').map((it) => it.innerText.replace(/\\s+/g, ' ').trim())",
+				"$$('.ai-mention').filter((it) => it.offsetParent).map((it) => it.innerText.replace(/\\s+/g, ' ').trim())",
 			);
 			const shots = [kite.shot("command-list")];
 			await kite.tap(".ai-mention", "/deploy");

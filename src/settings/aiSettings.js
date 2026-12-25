@@ -16,6 +16,7 @@ import servers from "mcp/servers";
 import cloudPlans from "pages/cloudPlans";
 
 const PERMISSION_LABELS = {
+	plan: "Plan first, change nothing until you agree",
 	ask: "Ask before every edit and command",
 	edits: "Edit files freely, ask before commands",
 	auto: "Full auto (no questions)",

@@ -10,6 +10,7 @@ What came out of the first recordings from a real phone, and new features.
 - With the chat closed, a mark on the menu button shows that the agent works, asks or is done. A bar over the editor opens the question or the result.
 - **Talk to it while it works.** What you send waits above the message box and is read after the running step. You can take it back until then. Before, a message sent during a task was ignored without a word.
 - **Go back to an earlier message.** The pencil on a message takes the chat back to before it, to change it and send it again. The files can go back too. What you wrote since is never overwritten, and the chat as it was stays in the list.
+- **Plan first.** A new mode for bigger tasks: the agent reads the project and shows you a plan. It cannot change a file or run a command until you tap **Build it**, or you say what should be different.
 - **Commands with `/`.** Type `/` in the message box: review, fix, tests, explain, commit and rules. A project can bring its own as text files in `.kite/commands`, and those made for Claude Code, Cursor and Copilot work too.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.

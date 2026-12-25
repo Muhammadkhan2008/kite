@@ -14,6 +14,7 @@ export default [
 		a: `The agent can read and search your project, create and edit files, open files in the editor and run shell commands in Alpine Linux.
 
 **Permission modes** (in the composer):
+- **Plan first**: the agent only reads, and answers with a plan. Nothing changes until you tap **Build it**; then it goes on in Auto-edit.
 - **Ask first**: every edit and command waits for your approval.
 - **Auto-edit**: file edits are applied, commands and outside tools still ask.
 - **Full auto**: the agent works on its own. Use it only in folders you trust.

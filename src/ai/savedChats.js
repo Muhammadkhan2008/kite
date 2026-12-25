@@ -20,6 +20,7 @@ import replay from "./replay";
  * @param {(mode: string) => void} panel.onShow
  * @param {() => void} panel.onEmpty
  * @param {() => void} panel.onContinue
+ * @param {() => void} panel.onPlan the agent's chat ends with a plan
  * @param {(text: string, images?: string[]) => void} panel.onQuestion one that
  * got no answer
  * @param {(text: string, images?: string[]) => void} panel.onEdit one to change
@@ -130,6 +131,7 @@ export default function savedChats(panel) {
 				() => chats.agent.save(),
 			);
 		});
+		if (agent.messages.at(-1)?.isPlan) panel.onPlan();
 		if (!agent.canResume) return;
 		timelines.agent.notice(
 			"This task did not end. Its finished steps are kept.",

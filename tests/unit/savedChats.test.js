@@ -120,6 +120,7 @@ async function start() {
 	const calls = {
 		continue: vi.fn(),
 		question: vi.fn(),
+		plan: vi.fn(),
 		show: vi.fn(),
 		edit: vi.fn(),
 	};
@@ -132,6 +133,7 @@ async function start() {
 		onShow: calls.show,
 		onEmpty: () => {},
 		onContinue: calls.continue,
+		onPlan: calls.plan,
 		onQuestion: calls.question,
 		onEdit: calls.edit,
 	});
@@ -245,6 +247,17 @@ describe("chats that stay on the phone", () => {
 		state.replies = [{ text: "Done.", toolCalls: [] }];
 		await kite.agent.resume(kite.listen(), kite.signal);
 		expect(kite.agent.changes.files[0].before).toBe("old");
+	});
+
+	it("offers to build a plan also after a restart", async () => {
+		let kite = await start();
+		state.replies = [{ text: "First a.html.", toolCalls: [] }];
+		await kite.agent.run("Make it", kite.listen(), kite.signal);
+		kite.agent.messages.at(-1).isPlan = true;
+		await kite.saved.chats.agent.flush();
+		expect(kite.calls.plan).not.toHaveBeenCalled();
+		kite = await start();
+		expect(kite.calls.plan).toHaveBeenCalledOnce();
 	});
 
 	it("tells the model that a call it was running has an unknown end", async () => {

@@ -292,6 +292,15 @@ describe("the place in the chat", () => {
 		expect(down.hidden).toBe(true);
 	});
 
+	it("shows the buttons that a finished answer gets", () => {
+		const list = timeline.$el;
+		size(list, { height: 500, content: 3000 });
+		timeline.assistantDone("Done");
+		Object.defineProperty(list, "scrollHeight", { value: 3035 });
+		timeline.settle();
+		expect(list.scrollTop).toBe(3035);
+	});
+
 	it("goes to a question that waits for an answer", () => {
 		const list = timeline.$el;
 		size(list, { height: 500, content: 3000 });

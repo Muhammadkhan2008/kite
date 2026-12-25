@@ -1,5 +1,6 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
+import { BUILD } from "agent/planMode";
 import { currentRules } from "agent/projectRules";
 import { RULES } from "agent/tasks";
 import {
@@ -72,6 +73,7 @@ const saved = savedChats({
 	onShow: (id) => setMode(id),
 	onEmpty: refreshEmpty,
 	onContinue: () => resume(timelines.agent),
+	onPlan: offerBuild,
 	onQuestion(text, images) {
 		if (!ui.input.value) backToInput(text, images);
 	},
@@ -317,14 +319,38 @@ async function send() {
 	const images = composer.pictures;
 	if (tl.isEmpty) tl.clear();
 	composer.clear();
+	await answer(tl, text, images);
+}
+
+/** Shows what the user says, and runs the agent or Ask for it. */
+async function answer(tl, text, images) {
+	const agentMode = tl === timelines.agent;
+	tl.$el.querySelector(".ai-offer")?.remove();
 	tl.userBubble(text, images);
-	if (mode === "agent") warnOtherProject(tl);
-	const agentMode = mode === "agent";
+	if (agentMode) warnOtherProject(tl);
 	await execute(tl, agentMode, (signal) =>
 		agentMode
 			? runAgent(tl, text, signal, images)
 			: runAsk(tl, text, signal, images),
 	);
+}
+
+/** Under a plan: one tap lets the agent start. */
+function offerBuild() {
+	const text = "This is only a plan. Nothing was changed.";
+	timelines.agent
+		.notice(text, false, { label: "Build it", run: build })
+		.classList.add("ai-offer");
+}
+
+async function build() {
+	if (controller) {
+		toast("Stop the running task first, or wait for its end");
+		offerBuild();
+		return;
+	}
+	await aiConfig.update({ permissionMode: "edits" });
+	await answer(timelines.agent, BUILD, []);
 }
 
 /**
@@ -347,6 +373,7 @@ async function attempt(tl, agentMode, task) {
 		await startOfflineModel(tl);
 		await task(controller.signal);
 		if (agentMode) agentStatus.end("done", tl.lastAnswer);
+		if (agentMode && agent.messages.at(-1).isPlan) offerBuild();
 	} catch (error) {
 		tl.$el.querySelector(".ai-stop-requested")?.remove();
 		const notice = failureNotice(tl, error, agentMode);

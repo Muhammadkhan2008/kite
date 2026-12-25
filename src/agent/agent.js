@@ -14,6 +14,7 @@ import {
 } from "./context";
 import newSite from "./newSite";
 import { lacksAccess, phoneFolderHint, phoneFolderRules } from "./phoneFolder";
+import { isPlanning, NOT_YET, PLAN_ONLY } from "./planMode";
 import projectRules from "./projectRules";
 import riskyCommand from "./riskyCommand";
 import tools, { getTool } from "./tools";
@@ -33,8 +34,8 @@ const GO_ON =
 	"[Kite: the task was interrupted, and the user now wants you to go on. Continue from the last finished step and do not repeat what is done.]";
 
 /**
- * @typedef {"ask"|"edits"|"auto"} PermissionMode
- * ask: every edit and command needs approval; edits: file edits run without
+ * @typedef {"plan"|"ask"|"edits"|"auto"} PermissionMode
+ * plan: the agent only reads, and answers with a plan; ask: every edit and command needs approval; edits: file edits run without
  * asking, commands, deletes and outside tools still ask; auto: nothing asks.
  */
 
@@ -245,9 +246,6 @@ export default class Agent {
 			events.onOutsideNews?.(server, news),
 		);
 		throwIfAborted(signal);
-		let system = systemPrompt(workspace, rules.text, this.#outside);
-		let specs = this.#specs(workspace);
-
 		const guard = new RepeatGuard();
 		let continues = 0;
 		for (let step = 1; step <= MAX_STEPS; step++) {
@@ -255,12 +253,13 @@ export default class Agent {
 			await this.#readSaid(workspace, events);
 			events.onStep?.(step);
 			const messages = compactHistory(this.messages);
+			const isPlan = isPlanning();
 			const reply = await complete({
-				system,
+				system: systemPrompt(workspace, rules.text, this.#outside),
 				messages: onKiteCloud()
 					? await withoutSecrets(messages, workspace)
 					: messages,
-				tools: specs,
+				tools: this.#specs(workspace),
 				signal,
 				onRetry: events.onRetry,
 				onDraft: events.onDraft,
@@ -274,6 +273,7 @@ export default class Agent {
 				// What this model wants back with the results (its thoughts).
 				...(reply.carry && { carry: reply.carry }),
 				...(reply.source && { source: reply.source }),
+				...(isPlan && !reply.toolCalls.length && { isPlan }),
 			});
 			if (reply.text || reply.thought) {
 				events.onText(reply.text, reply.thought);
@@ -301,7 +301,6 @@ export default class Agent {
 			}
 
 			const results = [];
-			const place = workspace.url;
 			let unfinished = NOT_RUN;
 			try {
 				for (const call of reply.toolCalls) {
@@ -332,10 +331,6 @@ export default class Agent {
 					results,
 					...(cutOff && { cutOff }),
 				});
-			}
-			if (place !== workspace.url) {
-				system = systemPrompt(workspace, rules.text, this.#outside);
-				specs = this.#specs(workspace);
 			}
 		}
 		events.onText(
@@ -368,6 +363,7 @@ export default class Agent {
 	#specs(workspace) {
 		return [...tools, ...this.#outside]
 			.filter((tool) => !tool.isFor || tool.isFor(workspace))
+			.filter((tool) => tool.risk === "read" || !isPlanning())
 			.map(({ name, description, parameters }) => ({
 				name,
 				description,
@@ -386,6 +382,11 @@ export default class Agent {
 			getTool(call.name) || this.#outside.find((it) => it.name === call.name);
 		if (!tool) {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
+		}
+		if (tool.risk !== "read" && isPlanning()) {
+			const result = toolResult(call, NOT_YET, true);
+			events.onToolEnd(call, result);
+			return result;
 		}
 		const { args, problem } = readArguments(tool, call.args);
 		if (problem) {
@@ -588,6 +589,7 @@ function systemPrompt(workspace, rules, outside) {
 		"Keep messages short; the user reads on a phone. Finish with a brief summary of what you did and how to see it.",
 		rules,
 		custom ? `User instructions:\n${custom}` : "",
+		isPlanning() && PLAN_ONLY,
 	]
 		.filter(Boolean)
 		.join("\n\n");

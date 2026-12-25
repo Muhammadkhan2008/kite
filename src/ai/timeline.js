@@ -304,6 +304,7 @@ export default class Timeline {
 		}
 		this.#plan?.$bar.remove();
 		this.#plan = null;
+		this.#place.follow();
 	}
 
 	#drawAnswer($message, text) {

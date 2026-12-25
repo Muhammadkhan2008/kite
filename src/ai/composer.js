@@ -13,6 +13,7 @@ import mentionList from "./mentionList";
 import pictureTray from "./pictureTray";
 
 export const PERMISSIONS = {
+	plan: "Plan first",
 	ask: "Ask first",
 	edits: "Auto-edit",
 	auto: "Full auto",
