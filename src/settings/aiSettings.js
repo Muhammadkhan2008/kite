@@ -81,7 +81,7 @@ export default function aiSettings() {
 			text: "Model",
 			info: provider.cloud
 				? `${aiConfig.activeModel()} · Kite Cloud`
-				: aiConfig.activeModel(),
+				: aiConfig.activeModel() || "Choose one",
 			chevron: true,
 			category: categories.byok,
 		},
@@ -154,7 +154,7 @@ export default function aiSettings() {
 		{
 			key: "tabModel",
 			text: "Model for suggestions",
-			value: aiConfig.tabModel(),
+			value: aiConfig.tabModel() || "Choose one",
 			info: "A small, fast model works best",
 			chevron: true,
 			category: categories.tab,
@@ -302,6 +302,7 @@ export default function aiSettings() {
 			}
 
 			case "test":
+				if (aiConfig.needsModel() && !(await pickModel())) return;
 				await runTest();
 				break;
 

@@ -1,7 +1,16 @@
 // Android's own screen around Kite: notifications, settings and the keyboard.
 const ID = { work: 20, news: 21 };
 
-module.exports = { ID, notice, press, screenText, isWorking, typeText, film };
+module.exports = {
+	ID,
+	notice,
+	press,
+	screenText,
+	isWorking,
+	typeText,
+	film,
+	bottomBar,
+};
 
 /** One of Kite's notifications: its texts and buttons, or null. */
 function notice({ sh, APP }, id) {
@@ -82,4 +91,25 @@ async function film({ sh, adb, sleep, out }, name, seconds, run) {
 	adb(["pull", file, `${out}/${name}.mp4`]);
 	sh(`rm -f ${file}`);
 	return { value, film: `${name}.mp4` };
+}
+
+/** How dark the darkest and the lightest dot of Android's bottom bar are. */
+function bottomBar({ adb }) {
+	const raw = adb(["exec-out", "screencap"], { encoding: "buffer" });
+	const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+	const start = raw.length - width * height * 4;
+	const light = [];
+	// The strip in the middle of the buttons, or the line of the gestures.
+	for (let y = height - 100; y < height - 10; y += 2) {
+		for (let x = 0; x < width; x += 3) {
+			const at = start + (y * width + x) * 4;
+			light.push((raw[at] * 3 + raw[at + 1] * 6 + raw[at + 2]) / 10);
+		}
+	}
+	light.sort((a, b) => a - b);
+	return {
+		darkest: light[0],
+		lightest: light.at(-1),
+		most: light[light.length >> 1],
+	};
 }

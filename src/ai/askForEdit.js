@@ -19,6 +19,7 @@ const SYSTEM = [
 /** Why this file cannot go to the AI, or "". */
 export function editRefusal(filename) {
 	if (!aiConfig.isReady()) return "Set up a provider in AI settings first";
+	if (aiConfig.needsModel()) return "Choose a model in AI settings first";
 	return aiConfig.activeProvider().cloud && isSecretPath(filename)
 		? `${filename} looks like a secret file, so it is not sent to Kite Cloud`
 		: "";

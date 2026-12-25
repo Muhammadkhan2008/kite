@@ -180,6 +180,21 @@ describe("connected providers", () => {
 		expect(aiConfig.isReady()).toBe(true);
 	});
 
+	it("makes up no model for a server of one's own", () => {
+		values.ai = {
+			provider: "custom",
+			baseUrls: { custom: "https://free.example/v1" },
+		};
+		expect(aiConfig.activeModel()).toBe("");
+		expect(aiConfig.needsModel()).toBe(true);
+		values.ai.models = { custom: "small" };
+		expect(aiConfig.needsModel()).toBe(false);
+		values.ai = { provider: "openrouter" };
+		expect(aiConfig.needsModel()).toBe(false);
+		values.ai = { provider: "kite-cloud" };
+		expect(aiConfig.needsModel()).toBe(false);
+	});
+
 	it("counts keys of providers that are not in use", () => {
 		values.ai = { provider: "ollama" };
 		aiConfig.setKey("groq", "k");

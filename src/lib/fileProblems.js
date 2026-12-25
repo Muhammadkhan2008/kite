@@ -28,6 +28,27 @@ export default function fileProblems(file) {
 	return annotations;
 }
 
+/**
+ * How many errors and warnings there are. Hints, "is never read" for one,
+ * are on the Problems page but nothing to warn about.
+ * @param {import("lib/editorFile").default} file
+ * @param {import("@codemirror/state").EditorState} state
+ */
+export function countProblems({ session }, state) {
+	const severities = [];
+	if (typeof session?.getAnnotations === "function") {
+		for (const item of session.getAnnotations() || []) {
+			severities.push(item?.type);
+		}
+	}
+	if (typeof state.field === "function") {
+		for (const { severity } of getLspDiagnostics(state)) {
+			severities.push(severity);
+		}
+	}
+	return severities.filter((it) => normalizeSeverity(it) !== "info").length;
+}
+
 function readLspAnnotations(state) {
 	const { doc } = state;
 	if (typeof doc?.lineAt !== "function") return [];

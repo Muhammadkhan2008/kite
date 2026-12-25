@@ -7,6 +7,10 @@ import fileProblems, { normalizeIndex } from "lib/fileProblems";
 import helpers from "utils/helpers";
 import previewProblems from "./previewProblems";
 
+const ORDER = ["error", "warning", "info"];
+/** A generated file can have tens of thousands, which nobody reads. */
+const MOST_ROWS = 200;
+
 export default function Problems() {
 	const $page = Page(strings["problems"]);
 	/**@type {EditorFile[]} */
@@ -16,15 +20,18 @@ export default function Problems() {
 
 	files.forEach((file) => {
 		if (file.type !== "editor") return;
-		const annotations = fileProblems(file);
+		const annotations = fileProblems(file).sort(
+			(a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type),
+		);
 		if (!annotations.length) return;
+		const more = annotations.length - MOST_ROWS;
 
 		const title = `${file.name} (${annotations.length})`;
 		$content.append(
 			<details open="true" className="single-file">
 				<summary>{title}</summary>
 				<div className="problems">
-					{annotations.map((annotation) => {
+					{annotations.slice(0, MOST_ROWS).map((annotation) => {
 						const { type, text, row, column } = annotation;
 						const icon = getIconForType(type);
 
@@ -45,6 +52,7 @@ export default function Problems() {
 							</div>
 						);
 					})}
+					{more > 0 && <p className="more-problems">and {more} more</p>}
 				</div>
 			</details>,
 		);

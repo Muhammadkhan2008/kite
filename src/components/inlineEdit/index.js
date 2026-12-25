@@ -33,7 +33,7 @@ export default function inlineEdit({ instruction, atCursor } = {}) {
 		: editRefusal(file.filename);
 	if (problem) {
 		toast(problem);
-		if (!aiConfig.isReady()) openAiSettings();
+		if (!aiConfig.isReady() || aiConfig.needsModel()) openAiSettings();
 		return;
 	}
 	closeOpen();

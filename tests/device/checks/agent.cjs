@@ -321,7 +321,7 @@ async function settings({ js }, url) {
 /** Taps the settings row with this name. */
 async function row(js, name) {
 	await js(
-		`const item = await until(() => $$(".list-item").reverse().find((it) => it.offsetParent && it.innerText.trim().startsWith(data)), 10000);
+		`const item = await until(() => $$(".list-item").reverse().find((it) => it.offsetParent && it.innerText.trim().split("\\n")[0] === data), 10000);
 		item.scrollIntoView({ block: "center" });
 		item.click();
 		await sleep(900);

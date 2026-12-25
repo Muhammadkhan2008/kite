@@ -61,6 +61,7 @@ export default async function tabComplete({ before, after, signal, asked }) {
 
 function refusal(filename, before) {
 	if (!aiConfig.isReady()) return "Set up a provider in AI settings first";
+	if (!aiConfig.tabModel()) return "Choose a model in AI settings first";
 	if (isSecretPath(filename)) {
 		return `${filename} looks like a secret file, so it is not sent to the AI`;
 	}

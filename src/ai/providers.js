@@ -131,7 +131,7 @@ const providers = [
 		name: "Custom (OpenAI-compatible)",
 		format: "openai",
 		baseUrl: "https://your-endpoint.example/v1",
-		defaultModel: "model-name",
+		defaultModel: "",
 		models: [],
 		needsKey: false,
 		needsUrl: true,

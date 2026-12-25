@@ -67,7 +67,6 @@ import {
 	setLspOptions,
 } from "cm/lsp/clientLoader";
 import {
-	getLspDiagnostics,
 	LSP_DIAGNOSTICS_EVENT,
 	lspDiagnosticsClientExtension,
 	lspDiagnosticsUiExtension,
@@ -120,6 +119,7 @@ import { animate } from "motion";
 import previewProblems from "preview/problems";
 import config from "./config";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
+import { countProblems } from "./fileProblems";
 import fonts from "./fonts";
 import openFile from "./openFile";
 import { addedFolder } from "./openFolder";
@@ -5203,36 +5203,19 @@ async function EditorManager($header, $body) {
 	}
 
 	/** How many problems linters and language servers found in a file. */
-	function countProblems(file) {
+	function problemsOf(file) {
 		const state = getDiagnosticStateForFile(file);
 		if (!state) return 0;
-		let count = 0;
-
-		const session = file.session;
-		if (session && typeof session.getAnnotations === "function") {
-			try {
-				count += session.getAnnotations()?.length || 0;
-			} catch (error) {
-				warnRecoverable(
-					"Failed to read editor annotations while checking problems.",
-					error,
-					"read-annotations",
-				);
-			}
-		}
-
-		if (typeof state.field !== "function") return count;
 		try {
-			count += getLspDiagnostics(state).length;
+			return countProblems(file, state);
 		} catch (error) {
 			warnRecoverable(
-				"Failed to read LSP diagnostics while checking problems.",
+				"Failed to read diagnostics while checking problems.",
 				error,
-				"read-lsp-diagnostics",
+				"read-diagnostics",
 			);
+			return 0;
 		}
-
-		return count;
 	}
 
 	/** Shows how many problems there are, or no button without any. */
@@ -5240,7 +5223,7 @@ async function EditorManager($header, $body) {
 		if (!appSettings.value.showSideButtons) return problemButton.show(0);
 		problemButton.show(
 			manager.files.reduce(
-				(sum, file) => sum + countProblems(file),
+				(sum, file) => sum + problemsOf(file),
 				previewProblems.list.length,
 			),
 		);

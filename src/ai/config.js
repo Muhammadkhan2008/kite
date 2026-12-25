@@ -23,6 +23,7 @@ export default {
 	ownProvider,
 	connected,
 	activeModel,
+	needsModel,
 	tabModel,
 	activeBaseUrl,
 	baseUrlOf,
@@ -122,6 +123,11 @@ function activeModel() {
 	if (provider.cloud)
 		return cloud.chosenModel(getAiSettings().models[provider.id]);
 	return getAiSettings().models[provider.id] || provider.defaultModel;
+}
+
+/** A server of one's own has no usual model: the user has to choose. */
+function needsModel() {
+	return !activeProvider().cloud && !activeModel();
 }
 
 /** The model that suggests code while typing. */

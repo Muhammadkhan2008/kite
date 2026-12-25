@@ -3,11 +3,12 @@ import tag from "html-tag-js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 globalThis.tag = tag;
+const model = vi.hoisted(() => ({ name: "test/small-model" }));
 vi.mock("ai/config", () => ({
 	default: {
 		value: { permissionMode: "edits" },
 		activeProvider: () => ({}),
-		activeModel: () => "test/small-model",
+		activeModel: () => model.name,
 		providerName: () => "Relay",
 		isReady: () => true,
 		onChange: () => () => {},
@@ -77,4 +78,14 @@ it("has both when there is something to say to the running task", () => {
 	expect(shown()).toBe(".ai-stop");
 	composer.setText("Back again");
 	expect(shown()).toBe(".ai-stop .ai-send");
+});
+
+it("names the model, or asks for one", () => {
+	expect($(".ai-model").textContent).toBe("Relay · small-model ▾");
+	expect($(".ai-model").classList.contains("warn")).toBe(false);
+	model.name = "";
+	composer.refresh();
+	expect($(".ai-model").textContent).toBe("Relay · choose a model ▾");
+	expect($(".ai-model").classList.contains("warn")).toBe(true);
+	model.name = "test/small-model";
 });

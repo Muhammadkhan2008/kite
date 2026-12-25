@@ -317,6 +317,7 @@ async function send() {
 		openAiSettings();
 		return;
 	}
+	if (aiConfig.needsModel() && !(await changeModel())) return;
 	const tl = timeline;
 	const images = composer.pictures;
 	if (tl.isEmpty) tl.clear();
@@ -516,7 +517,9 @@ function isOllama() {
 
 async function changeModel() {
 	const { pickModel } = await import("settings/aiSettings");
-	if (await pickModel()) composer.refresh();
+	const isChanged = await pickModel();
+	if (isChanged) composer.refresh();
+	return isChanged;
 }
 
 function runAgent(timeline, text, signal, images) {

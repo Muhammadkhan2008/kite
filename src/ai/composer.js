@@ -181,12 +181,13 @@ export default function createComposer({
 	async function refresh() {
 		const ready = aiConfig.isReady();
 		const cloudProvider = aiConfig.activeProvider().cloud;
+		const model = shortModel(aiConfig.activeModel());
 		$status.textContent = ready
-			? `${aiConfig.providerName()} · ${shortModel(aiConfig.activeModel())}${leftToday(cloudProvider)} ▾`
+			? `${aiConfig.providerName()} · ${model || "choose a model"}${leftToday(cloudProvider)} ▾`
 			: cloudProvider
 				? "Kite Cloud · tap to sign in"
 				: "No API key · tap to add one";
-		$status.classList.toggle("warn", !ready);
+		$status.classList.toggle("warn", !ready || !model);
 		$permissionLabel.textContent =
 			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;
 		const missing = missingProject();

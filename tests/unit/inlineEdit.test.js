@@ -22,6 +22,7 @@ vi.mock("ai/config", () => ({
 		value: { maxTokens: 4096 },
 		activeProvider: () => config,
 		isReady: () => config.ready,
+		needsModel: () => !!config.isModelMissing,
 		providerName: () => "Relay",
 	},
 }));
@@ -213,6 +214,12 @@ describe("the sheet", () => {
 		config.ready = false;
 		inlineEdit();
 		expect(openAiSettings).toHaveBeenCalledOnce();
+		Object.assign(config, { ready: true, cloud: false, isModelMissing: true });
+		inlineEdit({ instruction: "Fix it" });
+		config.isModelMissing = false;
+		expect(toast.mock.lastCall[0]).toContain("Choose a model");
+		expect(openAiSettings).toHaveBeenCalledTimes(2);
+		expect(chat).not.toHaveBeenCalled();
 	});
 
 	it("writes new code at the cursor, and can put a copy below", async () => {

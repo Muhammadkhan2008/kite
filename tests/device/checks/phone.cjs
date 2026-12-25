@@ -8,7 +8,13 @@ const {
 	started,
 	useProvider,
 } = require("../app.cjs");
-const { film, press, screenText, typeText } = require("../shade.cjs");
+const {
+	bottomBar,
+	film,
+	press,
+	screenText,
+	typeText,
+} = require("../shade.cjs");
 const { type, content } = require("../shell.cjs");
 const { openStore, install, editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
@@ -131,6 +137,37 @@ module.exports = [
 			if (said[0] !== "code 0")
 				throw new Error(JSON.stringify({ said, asked, shot }));
 			return { said, shots: [asked, shot] };
+		},
+	},
+	{
+		id: "PHONE-7",
+		title: "Android's own buttons can be seen below Kite, also after a dialog",
+		async run(kite) {
+			const { js, sh } = kite;
+			await closeAll(js);
+			if (kite.keyboardShown()) sh("input keyevent 4");
+			await kite.sleep(1500);
+			const answer = { page: bottomBar(kite) };
+			await js("acode.alert('One', 'two'); await sleep(1200); return 1");
+			answer.dialog = bottomBar(kite);
+			await closeAll(js);
+			await kite.sleep(1200);
+			answer.afterDialog = bottomBar(kite);
+			sh("input keyevent 3");
+			await kite.sleep(1500);
+			sh(START);
+			await kite.sleep(2500);
+			answer.cameBack = bottomBar(kite);
+			answer.shot = kite.shot("bottom-bar");
+			const isSeen = ({ darkest, lightest, most }) =>
+				Math.max(most - darkest, lightest - most) > 90;
+			if (![answer.page, answer.afterDialog, answer.cameBack].every(isSeen)) {
+				answer.window = sh(
+					"dumpsys window windows | grep -E 'Window #|ystemUiVis|ppearance|navigationBarColor' | head -60; dumpsys window policy | grep -iE 'light|nav|ppearance|SystemUi' | head -30",
+				);
+				throw new Error(JSON.stringify(answer));
+			}
+			return answer;
 		},
 	},
 	{
