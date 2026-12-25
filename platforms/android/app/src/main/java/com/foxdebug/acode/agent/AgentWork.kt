@@ -29,7 +29,11 @@ class AgentWork : Service() {
             "say" -> { -> AgentService.say(args.getString(0), args.getBoolean(1)) }
             "stop" -> { -> AgentService.stop() }
             "ask" -> { ->
-                notices.ask(args.getString(0), args.getString(1), args.getString(2), args.getBoolean(3))
+                val choices = args.getJSONArray(3)
+                notices.ask(
+                    args.getString(0), args.getString(1), args.getString(2),
+                    List(choices.length(), choices::getString)
+                )
             }
             "tell" -> { -> notices.tell(args.getString(0), args.getString(1)) }
             "withdraw" -> { -> notices.withdraw() }

@@ -42,9 +42,9 @@ function tell(status) {
 	}
 }
 
-function ask({ text, question, decide }) {
+function ask({ text, question, choices }) {
 	const title = "The agent needs your OK";
-	post(agentWork.ask(question, title, short(text), !!decide));
+	post(agentWork.ask(question, title, short(text), choices));
 }
 
 function startNow() {
@@ -79,7 +79,9 @@ function heard({ choice, question }, openChat) {
 	const status = agentStatus.current;
 	if (choice === "stop") agentStatus.stop();
 	else if (choice === "open") openChat();
-	else if (status.question === question) status.decide?.(choice);
+	else if (status.question === question && status.choices.includes(choice)) {
+		status.decide(choice);
+	}
 }
 
 /** Without a notification the agent works all the same. */

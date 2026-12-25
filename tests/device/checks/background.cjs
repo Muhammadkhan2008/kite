@@ -1,5 +1,12 @@
 // The agent works on while the user is somewhere else on the phone.
-const { ask, closeAll, openFolder, says, useProvider } = require("../app.cjs");
+const {
+	ask,
+	atRest,
+	closeAll,
+	openFolder,
+	says,
+	useProvider,
+} = require("../app.cjs");
 const { ID, isWorking, notice, press, screenText } = require("../shade.cjs");
 const OPEN_SHADE = "cmd statusbar expand-notifications";
 const CLOSE_SHADE = "cmd statusbar collapse";
@@ -32,11 +39,9 @@ module.exports = [
 			]);
 			await ask(js, "Work in the background");
 			sh(HOME);
-			await kite.sleep(2500);
-			const working = {
-				service: isWorking(kite),
-				notice: notice(kite, ID.work),
-			};
+			// The page hears a moment later that it is not on screen any more.
+			await kite.until(() => isWorking(kite), 10000);
+			const working = notice(kite, ID.work);
 			const question = await until(kite, ID.news, "The agent needs your OK");
 			sh(OPEN_SHADE);
 			await kite.sleep(1500);
@@ -56,8 +61,7 @@ module.exports = [
 			const left = notice(kite, ID.news);
 			const seen = { working, question, result, file, after, left, shots };
 			if (
-				!working.service ||
-				working.notice?.title !== "Agent is working" ||
+				working?.title !== "Agent is working" ||
 				!question.text.includes("echo two") ||
 				question.buttons.join() !== "Deny,Allow" ||
 				file !== "one\ntwo" ||
@@ -95,6 +99,8 @@ module.exports = [
 				return it?.text.includes("pkill") && it;
 			}, 30000);
 			const heard = JSON.stringify(provider.requests.at(-1).body.messages);
+			await kite.sleep(1500);
+			const shots = [kite.shot("danger-outside")];
 			await press(kite, "Stop");
 			sh(CLOSE_SHADE);
 			await kite.until(() => !isWorking(kite), 15000);
@@ -103,10 +109,10 @@ module.exports = [
 			const files = sh(`ls ${dir}/shop`);
 			sh(START);
 			await kite.sleep(1500);
-			const shot = kite.shot("stopped-outside");
-			const seen = { danger, left, shot };
+			shots.push(kite.shot("stopped-outside"));
+			const seen = { danger, left, shots };
 			if (
-				danger.buttons.length ||
+				danger.buttons.join() !== "Deny" ||
 				files.includes("denied.txt") ||
 				!/denied|declined|refused/i.test(heard) ||
 				left.some(Boolean)
@@ -172,7 +178,7 @@ module.exports = [
 			try {
 				await ask(js, "Touch a file");
 				sh("input keyevent 223");
-				await until(kite, ID.news, "The agent needs your OK");
+				const asked = await until(kite, ID.news, "The agent needs your OK");
 				await kite.sleep(1500);
 				sh("input keyevent 224");
 				await kite.sleep(2500);
@@ -185,11 +191,18 @@ module.exports = [
 				await kite.sleep(4000);
 				shots.push(kite.shot("locked-after-allow"));
 				const whileLocked = made();
-				if (whileLocked) throw new Error("a locked phone allowed a command");
-				return { seenLocked, tapped, whileLocked, shots };
+				await unlock(kite);
+				sh(OPEN_SHADE);
+				await press(kite, "Allow");
+				sh(CLOSE_SHADE);
+				const unlocked = await kite.until(made, 15000);
+				const seen = { asked, seenLocked, tapped, whileLocked, unlocked };
+				if (whileLocked || !asked.text.includes("locked.txt"))
+					throw new Error(JSON.stringify(seen));
+				return { ...seen, shots };
 			} finally {
+				await unlock(kite);
 				sh(`locksettings clear --old ${PIN}`);
-				await wake(kite);
 				sh(START);
 				await kite.sleep(1500);
 				await js("$('.ai-stop')?.click(); return 1");
@@ -217,7 +230,12 @@ module.exports = [
 			const [w, h] = sh("wm size | tail -n 1")
 				.match(/(\d+)x(\d+)/)
 				.slice(1);
-			sh(`input swipe ${w / 2} ${Math.round(h * 0.5)} ${w / 2} 0 150`);
+			// Kite's card is in the middle, or at the right as the last one used.
+			for (const x of [w / 2, Math.round(w * 0.85)]) {
+				sh(`input swipe ${x} ${Math.round(h * 0.5)} ${x} 0 150`);
+				await kite.sleep(1500);
+				if (!isWorking(kite)) break;
+			}
 			const said = await until(kite, ID.news, "The agent was interrupted");
 			await kite.sleep(1000);
 			const after = { service: isWorking(kite), notice: notice(kite, ID.work) };
@@ -299,6 +317,7 @@ async function ready(kite) {
 	sh(CLOSE_SHADE);
 	sh(START);
 	await closeAll(js);
+	await atRest(js);
 	await openFolder(kite, "shop");
 	await useProvider(js);
 }
@@ -308,6 +327,19 @@ function until(kite, id, title, ms = 40000) {
 		const it = notice(kite, id);
 		return it?.title === title && it;
 	}, ms);
+}
+
+/** Android 11 goes on asking for a PIN that is taken away while it is locked. */
+async function unlock(kite) {
+	const { sh, sleep } = kite;
+	const isLocked = () =>
+		/mKeyguardShowing=true/.test(sh("dumpsys activity activities"));
+	await wake(kite);
+	if (!isLocked()) return;
+	sh(`input text ${PIN}`);
+	sh("input keyevent 66");
+	await kite.until(() => !isLocked(), 10000);
+	await sleep(800);
 }
 
 /** Turns the screen on and pushes the lock screen away. */

@@ -1,5 +1,12 @@
 // The agent's chat and the inline edit, with a real finger and keyboard.
-const { ask, closeAll, openFolder, says, useProvider } = require("../app.cjs");
+const {
+	ask,
+	atRest,
+	closeAll,
+	openFolder,
+	says,
+	useProvider,
+} = require("../app.cjs");
 const { typeText } = require("../shade.cjs");
 const LIST = ".ai-messages:not([hidden])";
 const SOURCE = `import { cart } from "./cart.js";
@@ -264,7 +271,5 @@ async function ready(kite, permissionMode) {
 	await closeAll(js);
 	await openFolder(kite, "shop");
 	await useProvider(js, permissionMode);
-	await js(
-		"const input = $('.ai-input'); if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); } return 1",
-	);
+	await atRest(js);
 }

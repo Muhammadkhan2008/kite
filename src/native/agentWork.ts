@@ -24,8 +24,14 @@ export default {
 	stop() {
 		return call("stop");
 	},
-	ask(question: string, title: string, text: string, canAllow: boolean) {
-		return call("ask", [question, title, text, canAllow]);
+	/** @param choices the buttons, in their order */
+	ask(
+		question: string,
+		title: string,
+		text: string,
+		choices: ("allow" | "deny")[],
+	) {
+		return call("ask", [question, title, text, choices]);
 	},
 	tell(title: string, text: string) {
 		return call("tell", [title, text]);

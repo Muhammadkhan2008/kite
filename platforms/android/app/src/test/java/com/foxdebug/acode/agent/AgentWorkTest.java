@@ -79,6 +79,7 @@ public class AgentWorkTest {
         Notification shown = notices().getNotification(AgentNotices.WORK);
         assertEquals("Read app.js", shown.extras.getString(Notification.EXTRA_TEXT));
         assertTrue((shown.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+        assertEquals(AgentNotices.WORK_CHANNEL, shown.getGroup());
         assertTrue(ShadowPowerManager.getLatestWakeLock().isHeld());
 
         run("say", "Run npm test", true);
@@ -105,7 +106,7 @@ public class AgentWorkTest {
 
     @Test
     public void aQuestionIsAnsweredFromItsNotice() throws Exception {
-        run("ask", "q7", "The agent needs your OK", "Run npm install", true);
+        run("ask", "q7", "The agent needs your OK", "Run npm install", new JSONArray(List.of("deny", "allow")));
         Notification question = notices().getNotification(AgentNotices.NEWS);
         assertEquals(2, question.actions.length);
         assertEquals(Notification.VISIBILITY_PRIVATE, question.visibility);
@@ -115,13 +116,18 @@ public class AgentWorkTest {
         assertEquals("{\"choice\":\"allow\",\"question\":\"q7\"}", answers.get(0).toString());
         assertNull(notices().getNotification(AgentNotices.NEWS));
 
-        run("ask", "q8", "The agent needs your OK", "Delete shop", false);
+        run("ask", "q8", "The agent needs your OK", "Delete shop", new JSONArray(List.of("deny")));
+        question = notices().getNotification(AgentNotices.NEWS);
+        assertEquals(1, question.actions.length);
+        assertEquals("Deny", question.actions[0].title);
+
+        run("ask", "q9", "The agent needs your OK", "Access to the files", new JSONArray());
         assertNull(notices().getNotification(AgentNotices.NEWS).actions);
     }
 
     @Test
     public void aLockedPhoneAllowsNothingButCanDeny() throws Exception {
-        run("ask", "q1", "The agent needs your OK", "Run npm install", true);
+        run("ask", "q1", "The agent needs your OK", "Run npm install", new JSONArray(List.of("deny", "allow")));
         KeyguardManager lock = RuntimeEnvironment.getApplication().getSystemService(KeyguardManager.class);
         Shadows.shadowOf(lock).setIsDeviceLocked(true);
         Notification question = notices().getNotification(AgentNotices.NEWS);

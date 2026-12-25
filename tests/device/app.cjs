@@ -9,6 +9,7 @@ module.exports = {
 	answer,
 	find,
 	ask,
+	atRest,
 	checkSaved,
 	says,
 	scene,
@@ -109,6 +110,19 @@ async function ask(js, text) {
 		$(".ai-send").click();
 		return 1;`,
 		text,
+	);
+}
+
+/** No task, question or half-written message of an earlier check is left. */
+async function atRest(js) {
+	await js(
+		`acode.exec("ai-chat");
+		const input = await until(() => $(".ai-input")?.offsetParent && $(".ai-input"), 10000);
+		if (!$(".ai-stop").hidden) $(".ai-stop").click();
+		await until(() => $(".ai-stop").hidden, 15000);
+		input.value = "";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		return 1;`,
 	);
 }
 

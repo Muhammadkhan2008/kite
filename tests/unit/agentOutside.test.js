@@ -104,13 +104,13 @@ describe("Android", () => {
 		const decide = vi.fn();
 		agentStatus.begin(stop);
 		leave(true);
-		agentStatus.ask("Run npm install", decide);
+		agentStatus.ask("Run npm install", ["deny", "allow"], decide);
 		const asked = native.calls.find(([name]) => name === "ask");
 		const [, question] = asked;
 		expect(asked.slice(2)).toEqual([
 			"The agent needs your OK",
 			"Run npm install",
-			true,
+			["deny", "allow"],
 		]);
 		// The phone may sleep until the answer.
 		expect(native.calls).toContainEqual(["say", "Run npm install", true]);
@@ -124,17 +124,19 @@ describe("Android", () => {
 	it("does not offer to allow what can do harm", () => {
 		agentStatus.begin(stop);
 		leave(true);
-		agentStatus.ask("Run rm -rf shop");
+		const decide = vi.fn();
+		agentStatus.ask("Run rm -rf shop", ["deny"], decide);
 		const asked = native.calls.find(([name]) => name === "ask");
-		expect(asked.at(-1)).toBe(false);
-		expect(() =>
-			native.answer({ choice: "allow", question: asked[1] }),
-		).not.toThrow();
+		expect(asked.at(-1)).toEqual(["deny"]);
+		native.answer({ choice: "allow", question: asked[1] });
+		expect(decide).not.toHaveBeenCalled();
+		native.answer({ choice: "deny", question: asked[1] });
+		expect(decide).toHaveBeenCalledExactlyOnceWith("deny");
 	});
 
 	it("gets a question that was open when Kite was left, and takes it back", () => {
 		agentStatus.begin(stop);
-		agentStatus.ask("Run npm install", vi.fn());
+		agentStatus.ask("Run npm install", ["deny", "allow"], vi.fn());
 		expect(native.calls).toEqual([]);
 		leave(true);
 		expect(native.calls.map(([name]) => name)).toContain("ask");
@@ -165,7 +167,7 @@ describe("Kite, while the chat is closed", () => {
 		agentStatus.begin(stop);
 		expect(mark()).toBe("working");
 		expect(bar()).toBe(null);
-		agentStatus.ask("Run npm install", vi.fn());
+		agentStatus.ask("Run npm install", ["deny", "allow"], vi.fn());
 		expect(mark()).toBe("asking");
 		expect(bar().textContent).toContain("The agent needs your OK");
 		expect(bar().textContent).toContain("Run npm install");
@@ -192,7 +194,7 @@ describe("Kite, while the chat is closed", () => {
 	it("says nothing twice while the chat is open", () => {
 		showChat();
 		agentStatus.begin(stop);
-		agentStatus.ask("Run npm install", vi.fn());
+		agentStatus.ask("Run npm install", ["deny", "allow"], vi.fn());
 		expect(mark()).toBe(undefined);
 		expect(bar()).toBe(null);
 		agentStatus.end("failed", "No internet");

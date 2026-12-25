@@ -6,8 +6,9 @@
  * @property {"idle"|"working"|"asking"|"done"|"failed"} state
  * @property {string} text the step, the question, the answer or the failure
  * @property {string} [question] tells one question from the next
- * @property {(choice: "allow"|"deny") => void} [decide] answers the question,
- * only for steps that are safe to answer without seeing the chat
+ * @property {("allow"|"deny")[]} [choices] the answers that are safe to give
+ * without seeing the chat
+ * @property {(choice: "allow"|"deny") => void} [decide] answers the question
  */
 
 /** @type {Set<(status: AgentStatus) => void>} */
@@ -34,11 +35,13 @@ export default {
 
 	/**
 	 * @param {string} text
+	 * @param {("allow"|"deny")[]} [choices]
 	 * @param {(choice: "allow"|"deny") => void} [decide]
 	 */
-	ask(text, decide) {
+	ask(text, choices = [], decide) {
 		if (!stopTask) return;
-		change({ state: "asking", text, decide, question: `q${++questions}` });
+		const question = `q${++questions}`;
+		change({ state: "asking", text, choices, decide, question });
 	},
 
 	/** @param {"done"|"failed"|"idle"} state idle: the user ended it */

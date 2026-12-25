@@ -8,13 +8,7 @@ const {
 	started,
 	useProvider,
 } = require("../app.cjs");
-const {
-	bottomBar,
-	film,
-	press,
-	screenText,
-	typeText,
-} = require("../shade.cjs");
+const { film, press, screenText, typeText } = require("../shade.cjs");
 const { type, content } = require("../shell.cjs");
 const { openStore, install, editorColor } = require("./extensions.cjs");
 const START = "am start -W -n com.kite.editor/com.foxdebug.acode.MainActivity";
@@ -41,7 +35,7 @@ module.exports = [
 			await js("return await until(() => $('.emmet-preview'), 10000) && 1");
 			await kite.sleep(800);
 			const shots = [kite.shot("emmet-preview")];
-			await kite.tap(".emmet-preview");
+			await kite.tap(".emmet-preview *");
 			await kite.sleep(600);
 			const inserted = await js(TEXT);
 			typeText(kite, "Hello");
@@ -140,37 +134,6 @@ module.exports = [
 		},
 	},
 	{
-		id: "PHONE-7",
-		title: "Android's own buttons can be seen below Kite, also after a dialog",
-		async run(kite) {
-			const { js, sh } = kite;
-			await closeAll(js);
-			if (kite.keyboardShown()) sh("input keyevent 4");
-			await kite.sleep(1500);
-			const answer = { page: bottomBar(kite) };
-			await js("acode.alert('One', 'two'); await sleep(1200); return 1");
-			answer.dialog = bottomBar(kite);
-			await closeAll(js);
-			await kite.sleep(1200);
-			answer.afterDialog = bottomBar(kite);
-			sh("input keyevent 3");
-			await kite.sleep(1500);
-			sh(START);
-			await kite.sleep(2500);
-			answer.cameBack = bottomBar(kite);
-			answer.shot = kite.shot("bottom-bar");
-			const isSeen = ({ darkest, lightest, most }) =>
-				Math.max(most - darkest, lightest - most) > 90;
-			if (![answer.page, answer.afterDialog, answer.cameBack].every(isSeen)) {
-				answer.window = sh(
-					"dumpsys window windows | grep -E 'Window #|ystemUiVis|ppearance|navigationBarColor' | head -60; dumpsys window policy | grep -iE 'light|nav|ppearance|SystemUi' | head -30",
-				);
-				throw new Error(JSON.stringify(answer));
-			}
-			return answer;
-		},
-	},
-	{
 		id: "PHONE-5",
 		title: "The start and the keyboard on film, with Android's animations on",
 		seconds: 100,
@@ -183,7 +146,7 @@ module.exports = [
 					"acode.newEditorFile('film.txt', { text: 'text\\n'.repeat(80) }); await sleep(1200); return 1",
 				);
 				const keyboard = await film(kite, "keyboard", 10, async () => {
-					await kite.tap(".editor-container .cm-content");
+					await kite.tap(".editor-container .cm-line");
 					await kite.sleep(2500);
 					sh("input keyevent 4");
 				});

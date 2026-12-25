@@ -34,18 +34,18 @@ class AgentNotices(private val context: Context) {
         notice(WORK_CHANNEL, "Agent is working", text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            // Android would fold it up with the terminal's, and Stop with it.
+            .setGroup(WORK_CHANNEL)
             .addAction(button("Stop", STOP))
             .build()
 
     fun showWork(text: String) = manager.notify(WORK, work(text))
 
     /** @param question told back with the answer, so an old notice answers nothing */
-    fun ask(question: String, title: String, text: String, canAllow: Boolean) {
+    fun ask(question: String, title: String, text: String, choices: List<String>) {
         val notice = notice(NEWS_CHANNEL, title, text)
-        if (canAllow) {
-            notice.addAction(button("Deny", DENY, question))
-            notice.addAction(button("Allow", ALLOW, question))
-        }
+        if (DENY in choices) notice.addAction(button("Deny", DENY, question))
+        if (ALLOW in choices) notice.addAction(button("Allow", ALLOW, question))
         manager.notify(NEWS, notice.build())
     }
 

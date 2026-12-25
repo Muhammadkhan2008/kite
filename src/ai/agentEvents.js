@@ -84,7 +84,11 @@ export function agentEvents(timeline, signal, agent, chat) {
 				danger,
 				// What can do harm is only answered where all of it is seen.
 				onShown: (decide) =>
-					agentStatus.ask(toolText(call, tool), danger ? undefined : decide),
+					agentStatus.ask(
+						toolText(call, tool),
+						danger ? ["deny"] : ["deny", "allow"],
+						decide,
+					),
 			});
 		},
 		onStorageAccess(workspace) {

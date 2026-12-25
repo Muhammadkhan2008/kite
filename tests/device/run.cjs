@@ -29,6 +29,7 @@ const FILES = [
 	"restart",
 	"window",
 	"trouble",
+	"bars",
 	"phone",
 	"store",
 ];
