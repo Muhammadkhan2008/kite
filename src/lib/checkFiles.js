@@ -39,9 +39,6 @@ export default async function checkFiles({ only, quiet } = {}) {
 		return;
 	}
 	const files = only || editorManager.files;
-	// @ts-check
-	/** @type {{ editor: import('@codemirror/view').EditorView }} */
-	const { editor } = editorManager;
 
 	for (const file of [...files].reverse()) {
 		try {
@@ -154,8 +151,6 @@ export default async function checkFiles({ only, quiet } = {}) {
 
 					if (!confirmation || !file.tab) return;
 
-					const shown = editorManager.activeFile === file;
-					const cursorPos = editor.getCursorPosition();
 					if (!quiet) editorManager.getFile(file.id, "id")?.makeActive();
 
 					file.markChanged = false;
@@ -166,9 +161,6 @@ export default async function checkFiles({ only, quiet } = {}) {
 						file.markChanged = true;
 					}
 					await file.flushCacheWrite();
-					if (shown || !quiet) {
-						editor.gotoLine(cursorPos.row, cursorPos.column);
-					}
 				} catch (error) {
 					// ignore
 				}

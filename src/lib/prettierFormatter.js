@@ -1,5 +1,6 @@
 import { getDocText } from "cm/editorUtils";
 import { getFormatAsMode } from "cm/modelist";
+import replaceText from "cm/replaceText";
 import toast from "components/toast";
 import appSettings from "lib/settings";
 import prettierPluginBabel from "prettier/plugins/babel";
@@ -84,13 +85,7 @@ export async function formatActiveFileWithPrettier() {
 		if (formatted === source) return true;
 		if (editor.state.doc !== doc) return false;
 
-		editor.dispatch({
-			changes: {
-				from: 0,
-				to: doc.length,
-				insert: formatted,
-			},
-		});
+		editor.dispatch(replaceText(editor.state, formatted));
 		return true;
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);

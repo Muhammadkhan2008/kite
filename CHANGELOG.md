@@ -12,6 +12,7 @@ What came out of the first recordings from a real phone, and new features.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
 - Copy buttons on every question and answer.
+- The diff of a large file takes a tenth of the time and memory. It could make Kite run out of memory.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.
 - Finished steps fold into one line, such as "Edited 2 files · ran 3 commands", with the lines added and removed. The chat keeps its place when you close and open it.
 - Kite asks for Android's "All files access" when a command needs it, instead of failing with "Permission denied".
@@ -35,6 +36,8 @@ What came out of the first recordings from a real phone, and new features.
 
 ### Editor and app
 - **Reopen a closed tab** with Ctrl-Shift-T, from the command list or by holding a tab. It opens at the line where you left it, up to twenty tabs back.
+- **Format keeps your place.** The cursor jumped to the start of the file each time, also with format on save. Folded parts stay folded.
+- When an agent or a command writes the file you look at, only the changed lines are replaced. Before, the editor took the keyboard, so what you typed in the terminal or the chat could end up in your code.
 - A tap on the Emmet suggestion inserts it.
 - Problems are a button in the header with the number of errors and warnings. The red button at the edge covered code. The page shows errors first.
 - **Android 11:** the phone's back, home and recents buttons can be seen on a light theme. They were white on white.

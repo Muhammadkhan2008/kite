@@ -1,3 +1,4 @@
+import { EditorState } from "@codemirror/state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import phoneEncodings from "../phoneEncodings";
 
@@ -54,18 +55,13 @@ function openTab(text, more = {}) {
 	editorManager.getFile = (url) => (url === tab.uri ? tab : null);
 	editorManager.activeFile = tab;
 	editorManager.editor = {
-		state: {
-			get doc() {
-				return {
-					length: tab.session.doc.length,
-					lineAt: () => ({ number: 1 }),
-				};
-			},
-			selection: { main: { from: 0, to: 4, head: 0 } },
-			sliceDoc: (from, to) => tab.session.doc.slice(from, to),
+		get state() {
+			const doc = String(tab.session.doc);
+			const anchor = Math.min(4, doc.length);
+			return EditorState.create({ doc, selection: { anchor, head: 0 } });
 		},
-		dispatch: ({ changes }) => {
-			tab.session.doc = changes.insert;
+		dispatch(edit) {
+			tab.session.doc = this.state.update(edit).state.doc.toString();
 		},
 	};
 	return tab;

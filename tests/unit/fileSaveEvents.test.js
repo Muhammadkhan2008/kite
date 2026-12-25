@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { EditorSelection, EditorState } from "@codemirror/state";
+import replaceText from "cm/replaceText";
 import tag from "html-tag-js";
 import { detectEol, normalizeEol } from "utils/eol";
 import { afterEach, expect, it, vi } from "vitest";
@@ -55,6 +56,7 @@ function setup() {
 			"components/sidebar": { hide: vi.fn() },
 			"@codemirror/state": { EditorState, EditorSelection },
 			"cm/editorUtils": { getDocText: (doc) => doc.toString() },
+			"cm/replaceText": replaceText,
 			"cm/modelist": {
 				getModeForPath: () => "text",
 				getMode: () => ({

@@ -7,6 +7,7 @@ import {
 } from "cm/editorReadOnly";
 import { clearSelection, getDocText } from "cm/editorUtils";
 import { getMode, getModeForPath } from "cm/modelist";
+import replaceText from "cm/replaceText";
 import quickTools from "components/quickTools";
 import Sidebar from "components/sidebar";
 import tile from "components/tile";
@@ -189,14 +190,20 @@ function createSessionProxy(state, file) {
 	 * @param {(doc: import("@codemirror/state").Text) => import("@codemirror/state").ChangeSpec} createChanges
 	 */
 	function applyChanges(state, createChanges) {
+		apply(state, ({ doc }) => ({ changes: createChanges(doc) }));
+	}
+
+	/**
+	 * @param {EditorState} state
+	 * @param {(state: EditorState) => import("@codemirror/state").TransactionSpec} createEdit
+	 */
+	function apply(state, createEdit) {
 		const view = getLiveView();
 		if (view) {
-			view.dispatch({ changes: createChanges(view.state.doc) });
+			view.dispatch(createEdit(view.state));
 			return;
 		}
-		file._setRawSession(
-			state.update({ changes: createChanges(state.doc) }).state,
-		);
+		file._setRawSession(state.update(createEdit(state)).state);
 		recordInactiveEdit();
 	}
 
@@ -214,8 +221,8 @@ function createSessionProxy(state, file) {
 			// Ace-compatible method: setValue(text)
 			if (prop === "setValue") {
 				return (text) => {
-					const insert = String(text ?? "");
-					applyChanges(target, (doc) => ({ from: 0, to: doc.length, insert }));
+					const value = String(text ?? "");
+					apply(target, (current) => replaceText(current, value));
 				};
 			}
 

@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import replaceText from "cm/replaceText";
 import checkFiles from "lib/checkFiles";
 import openFile from "lib/openFile";
 import { detectEol, getEolSeparator } from "utils/eol";
@@ -48,9 +49,7 @@ export async function writeText(workspace, parts, url, content, eol) {
 		await open.load?.();
 		open.makeActive();
 		const view = editorManager.editor;
-		view.dispatch({
-			changes: { from: 0, to: view.state.doc.length, insert: content },
-		});
+		view.dispatch(replaceText(view.state, content));
 		if (await open.save()) return;
 		throw new Error(
 			`${name} was changed in the editor but could not be saved. The file on disk is still the old one. Tell the user.`,

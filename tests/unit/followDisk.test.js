@@ -262,8 +262,8 @@ describe("open files follow the disk", () => {
 		expect(b.session.doc.toString()).toBe("two new");
 		expect(confirm).not.toHaveBeenCalled();
 		expect(b.makeActive).not.toHaveBeenCalled();
-		// Only the file on screen moves the cursor back to its place.
-		expect(editorManager.editor.gotoLine.mock.calls).toEqual([[5, 2]]);
+		// Going to a line would take the keyboard from the terminal or the chat.
+		expect(editorManager.editor.gotoLine).not.toHaveBeenCalled();
 	});
 
 	it("also finds a write that Android did not report", async () => {

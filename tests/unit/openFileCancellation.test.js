@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import { Text } from "@codemirror/state";
+import { EditorState, Text } from "@codemirror/state";
+import replaceText from "cm/replaceText";
 import ts from "typescript";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isBinaryFile } from "../../src/utils/binaryExtensions";
@@ -77,6 +78,7 @@ describe("openFile cancellation", () => {
 		});
 		const dependencies = {
 			fileSystem: { default: () => ({ stat, readFile }) },
+			"cm/replaceText": { default: replaceText },
 			"cm/modelist": {
 				getModeForPath: (name) => ({
 					getExtension: () => () => {
@@ -483,6 +485,8 @@ describe("openFile cancellation", () => {
 		await openFile("target", { text: "bar" });
 		expect(file.makeActive).toHaveBeenCalledOnce();
 		expect(manager.editor.dispatch).toHaveBeenCalledOnce();
+		const [edit] = manager.editor.dispatch.mock.lastCall;
+		expect(manager.editor.state.update(edit).state.doc.toString()).toBe("bar");
 	});
 
 	function openTab(text) {
@@ -495,7 +499,8 @@ describe("openFile cancellation", () => {
 			},
 		};
 		manager.getFile.mockReturnValue(file);
-		manager.editor = { dispatch: vi.fn(), state: { doc: { length: 0 } } };
+		const state = EditorState.create({ doc: text });
+		manager.editor = { dispatch: vi.fn(), state };
 		return file;
 	}
 });

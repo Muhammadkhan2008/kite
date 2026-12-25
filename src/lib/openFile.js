@@ -1,6 +1,7 @@
 import fsOperation from "fileSystem";
 import { Text } from "@codemirror/state";
 import { getModeForPath } from "cm/modelist";
+import replaceText from "cm/replaceText";
 import AudioPlayer from "components/audioPlayer";
 import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
@@ -130,13 +131,7 @@ export default async function openFile(file, options = {}) {
 				// }
 				// if (confirmation) {
 				// }
-				editor.dispatch({
-					changes: {
-						from: 0,
-						to: editor.state.doc.length,
-						insert: String(text),
-					},
-				});
+				editor.dispatch(replaceText(editor.state, String(text)));
 			}
 
 			// Move cursor if requested and different

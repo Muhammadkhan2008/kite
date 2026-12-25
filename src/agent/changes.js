@@ -1,8 +1,8 @@
+import lineDiff from "utils/lineDiff";
+
 /** Files bigger than this are changed without an undo copy. */
 const MAX_UNDO_SIZE = 2 * 1024 * 1024;
 const CONTEXT = 3;
-/** Above this many edit steps the diff shows the new file instead. */
-const MAX_DIFF_STEPS = 4000;
 
 let counter = 0;
 
@@ -146,7 +146,7 @@ export default class ChangeSet {
 export function diffLines(before, after) {
 	const a = splitLines(before);
 	const b = splitLines(after);
-	const ops = myers(a, b);
+	const ops = lineDiff(a, b);
 	if (!ops) {
 		return {
 			tooLarge: true,
@@ -179,85 +179,6 @@ function splitLines(text) {
 	const lines = String(text).split("\n");
 	if (lines[lines.length - 1] === "") lines.pop();
 	return lines;
-}
-
-/**
- * Myers' O(ND) diff. Returns the edit script as {type, text, aLine, bLine},
- * or null when the files differ in more than MAX_DIFF_STEPS places.
- */
-function myers(a, b) {
-	// Common head and tail make the search much smaller.
-	let start = 0;
-	while (start < a.length && start < b.length && a[start] === b[start]) start++;
-	let endA = a.length;
-	let endB = b.length;
-	while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
-		endA--;
-		endB--;
-	}
-	const midA = a.slice(start, endA);
-	const midB = b.slice(start, endB);
-	const n = midA.length;
-	const m = midB.length;
-	const max = n + m;
-	const limit = Math.min(max, MAX_DIFF_STEPS);
-	const v = new Map([[1, 0]]);
-	const trace = [];
-	let found = max === 0;
-	for (let d = 0; d <= limit && !found; d++) {
-		trace.push(new Map(v));
-		for (let k = -d; k <= d; k += 2) {
-			const down =
-				k === -d || (k !== d && (v.get(k - 1) ?? -1) < (v.get(k + 1) ?? -1));
-			let x = down ? (v.get(k + 1) ?? 0) : (v.get(k - 1) ?? 0) + 1;
-			let y = x - k;
-			while (x < n && y < m && midA[x] === midB[y]) {
-				x++;
-				y++;
-			}
-			v.set(k, x);
-			if (x >= n && y >= m) {
-				found = true;
-				break;
-			}
-		}
-	}
-	if (!found) return null;
-	const middle = [];
-	let x = n;
-	let y = m;
-	for (let d = trace.length - 1; d >= 0 && (x > 0 || y > 0); d--) {
-		const prev = trace[d];
-		const k = x - y;
-		const down =
-			k === -d ||
-			(k !== d && (prev.get(k - 1) ?? -1) < (prev.get(k + 1) ?? -1));
-		const prevK = down ? k + 1 : k - 1;
-		const prevX = prev.get(prevK) ?? 0;
-		const prevY = prevX - prevK;
-		while (x > prevX && y > prevY) {
-			middle.push({ type: " ", text: midA[x - 1] });
-			x--;
-			y--;
-		}
-		if (d === 0) break;
-		if (x === prevX) middle.push({ type: "+", text: midB[--y] });
-		else middle.push({ type: "-", text: midA[--x] });
-	}
-	middle.reverse();
-	const ops = [];
-	for (let i = 0; i < start; i++) ops.push({ type: " ", text: a[i] });
-	ops.push(...middle);
-	for (let i = endA; i < a.length; i++) ops.push({ type: " ", text: a[i] });
-	let aLine = 1;
-	let bLine = 1;
-	for (const op of ops) {
-		op.aLine = aLine;
-		op.bLine = bLine;
-		if (op.type !== "+") aLine++;
-		if (op.type !== "-") bLine++;
-	}
-	return ops;
 }
 
 function toHunks(ops) {

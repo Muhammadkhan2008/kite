@@ -13,6 +13,7 @@ import {
 	blurEditorIfReadOnly,
 	createEditorReadOnlyExtension,
 } from "cm/editorReadOnly";
+import replaceText from "cm/replaceText";
 import tag from "html-tag-js";
 import { detectEol, getEolSeparator, normalizeEol } from "utils/eol";
 import { readRemoteFilePreview } from "utils/remoteFilePreview";
@@ -175,6 +176,7 @@ function setup() {
 			fileSystem: filesystem,
 			"@codemirror/state": { EditorState, EditorSelection },
 			"cm/editorUtils": { getDocText: (doc) => doc.toString() },
+			"cm/replaceText": replaceText,
 			"cm/modelist": {
 				getModeForPath: () => "text",
 				getMode: () => ({ name: "text" }),

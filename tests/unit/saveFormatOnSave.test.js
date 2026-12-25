@@ -1,4 +1,5 @@
 import { Text } from "@codemirror/state";
+import replaceText from "cm/replaceText";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectEol, getEolSeparator, normalizeEol } from "../../src/utils/eol";
 import { loadSourceModule } from "../helpers/loadSourceModule";
@@ -98,6 +99,7 @@ describe("prettier formatter", () => {
 			{
 				"./prettierConfig": async () => null,
 				"cm/editorUtils": { getDocText: (doc) => doc.toString() },
+				"cm/replaceText": replaceText,
 				"cm/modelist": { getFormatAsMode: () => null },
 				"components/toast": vi.fn(),
 				"lib/settings": { value: {} },
