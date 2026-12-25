@@ -342,7 +342,8 @@ wc-page {
     }
   }
 
-  header {
+  // Only the bar of the page: a <header> in its content scrolls with it.
+  > header {
     position: sticky;
     top: 0;
     left: 0;
