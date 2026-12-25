@@ -4,7 +4,8 @@ import { argumentPreview, toolHead, truncate } from "./toolLabels";
  * Asks the user about one step.
  * @param {object} call
  * @param {object} tool
- * @param {{signal?: AbortSignal, workspace?: object, danger?: string}} options
+ * @param {{signal?: AbortSignal, workspace?: object, danger?: string, site?: string}} options
+ * `site` is set for a web address that the model put together itself
  * @returns {{
  *   $el: HTMLElement,
  *   decision: Promise<"allow"|"always"|"deny">,
@@ -14,9 +15,11 @@ import { argumentPreview, toolHead, truncate } from "./toolLabels";
 export default function approvalCard(
 	call,
 	tool,
-	{ signal, workspace, danger },
+	{ signal, workspace, danger, site },
 ) {
-	const where = tool.place || workspace?.terminalPath || workspace?.name || "";
+	const where = site
+		? ""
+		: tool.place || workspace?.terminalPath || workspace?.name || "";
 	const $label = <span className="approval-label">Needs your approval</span>;
 	const $actions = (
 		<div className="approval-actions">
@@ -27,10 +30,14 @@ export default function approvalCard(
 				<button
 					type="button"
 					className="always"
-					title="Allow this kind of action without asking, only in this project"
+					title={
+						site
+							? "Open pages of this site without asking, only in this project"
+							: "Allow this kind of action without asking, only in this project"
+					}
 					onclick={() => decide("always")}
 				>
-					{workspace?.name ? `Always in ${workspace.name}` : "Always"}
+					{alwaysFor(site, workspace)}
 				</button>
 			)}
 			<button type="button" className="allow" onclick={() => decide("allow")}>
@@ -38,13 +45,20 @@ export default function approvalCard(
 			</button>
 		</div>
 	);
-	const preview = argumentPreview(call);
+	const preview = site ? String(call.args.url) : argumentPreview(call);
 	const $el = (
 		<div className="tool-card approval">
 			{$label}
 			<div className="tool-head">{toolHead(call, tool)}</div>
 			{preview && <pre className="tool-details">{preview}</pre>}
 			{danger && <p className="approval-danger">{danger}</p>}
+			{site && (
+				<p className="approval-note">
+					{
+						"The agent put this address together itself: it is not from you, a search or a page it read. Allow it only when nothing private is in it, such as a key."
+					}
+				</p>
+			)}
 			{where && call.name !== "start_in_terminal" && (
 				<span className="approval-where">
 					<span
@@ -72,4 +86,9 @@ export default function approvalCard(
 		$label.textContent = choice === "deny" ? "Declined" : "Approved";
 		answer(choice);
 	}
+}
+
+function alwaysFor(site, workspace) {
+	if (site) return `Always for ${site}`;
+	return workspace?.name ? `Always in ${workspace.name}` : "Always";
 }

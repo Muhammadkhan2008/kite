@@ -16,10 +16,12 @@ What came out of the first recordings from a real phone, and new features.
 - **New task** in Ask no longer stops what the agent is doing.
 - **Edits fail less often.** When a model gets the spaces of a line wrong, Kite finds the place if only one can be meant, and keeps the file's own indentation. Otherwise the model sees the closest lines and corrects itself in one step. It can also rename something in the whole file at once.
 - **Security: a link in a project no longer leads out of it.** A project from someone else can hold a link with a harmless name that points to your SSH key. The agent's file tools and the previews followed it. They refuse it now and say why; links inside a project work as before.
+- **Security: the agent asks before it opens a web address of its own.** A text in a project could talk a model into putting a key into an address and opening it. Addresses from you, from a search or from a page it read open as before, and so do your own servers and well-known documentation. **Always** counts for one site.
 - A folder that cannot be read no longer ends a search of the whole project, and pictures are not sent to the model as text.
 - The diff of a large file takes a tenth of the time and memory. It could make Kite run out of memory.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.
 - Finished steps fold into one line, such as "Edited 2 files · ran 3 commands", with the lines added and removed. The chat keeps its place when you close and open it.
+- **Deny** stays on the screen when the project has a long name. It was pushed out at the left, and only Allow was left.
 - Kite asks for Android's "All files access" when a command needs it, instead of failing with "Permission denied".
 - npm projects in the phone's storage: that storage has no links, so `npm install` can fail there. Kite says so and copies the project to a folder where it works.
 - The preview opens the port that the server really uses.

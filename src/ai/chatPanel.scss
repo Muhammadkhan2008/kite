@@ -947,6 +947,12 @@
       line-height: 1.5;
     }
 
+    .approval-note {
+      margin: 8px 0 4px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
     .approval-danger {
       margin: 8px 0 4px;
       font-size: 12.5px;
@@ -983,11 +989,20 @@
         border: 1px solid var(--border-color);
         background: transparent;
         color: var(--primary-text-color);
+        flex-shrink: 0;
 
         &.deny {
           border-color: transparent;
           color: var(--ai-muted);
           margin-right: auto;
+        }
+
+        // A long name must not push Deny off the screen.
+        &.always {
+          flex-shrink: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         &.allow {

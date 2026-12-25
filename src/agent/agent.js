@@ -11,6 +11,7 @@ import {
 	projectSnapshot,
 	RepeatGuard,
 } from "./context";
+import newSite from "./newSite";
 import { lacksAccess, phoneFolderHint, phoneFolderRules } from "./phoneFolder";
 import projectRules from "./projectRules";
 import riskyCommand from "./riskyCommand";
@@ -390,17 +391,21 @@ export default class Agent {
 			tool.risk === "command"
 				? riskyCommand(args.command, workspace.terminalPath)
 				: "";
-		if (danger || this.#needsApproval(tool, workspace)) {
-			const asked = grantKey(tool, workspace);
+		const site = newSite(tool, args, this.messages);
+		if (danger || this.#needsApproval(tool, workspace, site)) {
+			const asked = grantKey(tool, workspace, site);
 			const epoch = aiConfig.modeChanges;
-			const decision = await events.onApproval(call, tool, workspace, danger);
+			const decision = await events.onApproval(call, tool, workspace, {
+				danger,
+				site,
+			});
 			throwIfAborted(signal);
 			// A decision made while the mode changed (even and back) is not kept.
 			if (
 				decision === "always" &&
 				!danger &&
 				epoch === aiConfig.modeChanges &&
-				asked === grantKey(tool, workspace)
+				asked === grantKey(tool, workspace, site)
 			) {
 				this.alwaysAllowed.add(asked);
 				this.#grantEpoch = epoch;
@@ -469,8 +474,8 @@ export default class Agent {
 		this.project = next.url;
 	}
 
-	#needsApproval(tool, workspace) {
-		if (tool.risk === "read") return false;
+	#needsApproval(tool, workspace, site) {
+		if (tool.risk === "read" && !site) return false;
 		// Any permission-mode change, even Ask → Edits → Ask, clears "Always".
 		if (
 			this.#grantEpoch !== null &&
@@ -479,7 +484,7 @@ export default class Agent {
 			this.alwaysAllowed.clear();
 			this.#grantEpoch = null;
 		}
-		if (this.alwaysAllowed.has(grantKey(tool, workspace))) return false;
+		if (this.alwaysAllowed.has(grantKey(tool, workspace, site))) return false;
 		const mode = permissionMode();
 		if (mode === "auto") return false;
 		if (mode === "edits") return tool.risk !== "edit";
@@ -487,9 +492,10 @@ export default class Agent {
 	}
 }
 
-/** An "Always" only covers one tool, in one project, under one mode. */
-function grantKey(tool, workspace) {
-	return [workspace.url, permissionMode(), tool.name, tool.place].join("\n");
+/** An "Always" only covers one tool, or one site, in one project and mode. */
+function grantKey(tool, workspace, site) {
+	const what = site ? [site] : [tool.name, tool.place];
+	return [workspace.url, permissionMode(), ...what].join("\n");
 }
 
 function projectName(url) {

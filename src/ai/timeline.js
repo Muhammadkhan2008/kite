@@ -252,7 +252,7 @@ export default class Timeline {
 	 * Shows an approval card and resolves with the user's decision.
 	 * @param {object} call
 	 * @param {object} tool
-	 * @param {{signal?: AbortSignal, workspace?: object, danger?: string, onShown?: (decide: (choice: string) => void) => void}} [options]
+	 * @param {{signal?: AbortSignal, workspace?: object, danger?: string, site?: string, onShown?: (decide: (choice: string) => void) => void}} [options]
 	 * onShown gets the way to answer from outside the chat
 	 * @returns {Promise<"allow"|"always"|"deny">}
 	 */

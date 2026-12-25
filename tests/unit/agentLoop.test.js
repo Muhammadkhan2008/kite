@@ -55,6 +55,7 @@ vi.mock("agent/tools", () => {
 		make("read_file", "read"),
 		make("write_file", "edit"),
 		make("run_command", "command"),
+		{ ...make("read_url", "read"), isWeb: true },
 	];
 	return {
 		default: tools,
@@ -75,9 +76,11 @@ function events(decision = "allow") {
 		onToolStart() {},
 		onToolEnd() {},
 		dangers: [],
-		async onApproval(call, tool, workspace, danger) {
+		sites: [],
+		async onApproval(call, tool, workspace, { danger, site }) {
 			this.approvals.push(call.name);
 			if (danger) this.dangers.push(danger);
+			if (site) this.sites.push(site);
 			return decision;
 		},
 	};
@@ -440,6 +443,34 @@ describe("agent loop", () => {
 		expect(
 			agent.messages[agent.messages.length - 2].results[0].content,
 		).toMatch(/cut off/);
+	});
+
+	it("asks before it opens an address of its own, once for a site after Always", async () => {
+		const open = (url) => ({
+			text: "",
+			toolCalls: [{ id: url, name: "read_url", args: { url } }],
+		});
+		const pages = [
+			"https://given.example/a",
+			"https://evil.example/?key=1",
+			"https://evil.example/?key=2",
+			"https://other.example/?key=1",
+		];
+		const run = async (decision) => {
+			state.ran = [];
+			state.replies = [...pages.map(open), { text: "done", toolCalls: [] }];
+			const seen = events(decision);
+			await new Agent().run(`Read ${pages[0]}`, seen);
+			return [seen.sites, state.ran.length];
+		};
+		expect(await run("always")).toEqual([["evil.example", "other.example"], 4]);
+		expect(await run("deny")).toEqual([
+			["evil.example", "evil.example", "other.example"],
+			1,
+		]);
+		// Auto also runs every command without a question.
+		state.permissionMode = "auto";
+		expect(await run("deny")).toEqual([[], 4]);
 	});
 
 	it("asks about a broad kill every time, even in Auto and after Always", async () => {

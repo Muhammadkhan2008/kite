@@ -18,6 +18,8 @@ export default [
 - **Auto-edit**: file edits are applied, commands and outside tools still ask.
 - **Full auto**: the agent works on its own. Use it only in folders you trust.
 
+Unless it is in Full auto, the agent also asks before it opens a web address that it put together itself. Such an address could carry a key out of your project.
+
 Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Your last 50 chats stay on the phone; open them with the clock button.
 
 **While it works:** you can leave Kite. The agent goes on, and asks and reports with notifications. What you send in the meantime is read after the running step.

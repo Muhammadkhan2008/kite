@@ -77,17 +77,18 @@ export function agentEvents(timeline, signal, agent, chat) {
 			const card = cards.get(call.id) || timeline.toolCard(call, null);
 			timeline.finishToolCard(card, result);
 		},
-		onApproval(call, tool, workspace, danger) {
+		onApproval(call, tool, workspace, { danger, site }) {
 			timeline.hideThinking();
 			return timeline.approval(call, tool, {
 				signal,
 				workspace,
 				danger,
+				site,
 				// What can do harm is only answered where all of it is seen.
 				onShown: (decide) =>
 					agentStatus.ask(
 						toolText(call, tool),
-						danger ? ["deny"] : ["deny", "allow"],
+						danger || site ? ["deny"] : ["deny", "allow"],
 						decide,
 					),
 			});
