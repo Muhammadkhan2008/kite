@@ -313,6 +313,32 @@ describe("the place in the chat", () => {
 	});
 });
 
+describe("an answer with code", () => {
+	const CODE = "Use this:\n```js src/app.js\nrun();\n```";
+	const apply = () => all(".ai-apply");
+
+	it("can go into the project with one tap, also when it is not the last", () => {
+		timeline.onApply = vi.fn();
+		timeline.userBubble("How do I start it?");
+		timeline.assistantDone(CODE);
+		expect(apply()).toHaveLength(0);
+		timeline.userBubble("Thanks");
+		timeline.assistantDone("You are welcome.");
+		timeline.settle();
+		expect(apply()).toHaveLength(1);
+		apply()[0].click();
+		expect(timeline.onApply).toHaveBeenCalledWith("How do I start it?", CODE);
+		expect(words(all(".ai-code-bar")[0])).toBe("app.js · src");
+	});
+
+	it("needs no button where the agent answers", () => {
+		timeline.userBubble("Start it");
+		timeline.assistantDone(CODE);
+		timeline.settle();
+		expect(apply()).toHaveLength(0);
+	});
+});
+
 describe("an answer that is being written", () => {
 	it("becomes the finished message, in the same place", async () => {
 		timeline.draft("Hel");

@@ -71,6 +71,57 @@ module.exports = [
 		},
 	},
 	{
+		id: "APPLY-1",
+		title: "The code of an answer in Ask goes into the project with one tap",
+		seconds: 120,
+		async run(kite) {
+			const { js, sh, dir, provider } = kite;
+			await ready(kite);
+			await js("acode.exec('ai-chat'); await sleep(900); return 1");
+			await kite.tap('.ai-segment [data-mode="ask"]');
+			const answer =
+				"Make a file:\n```js src/hello.js\nexport const hello = 1;\n```";
+			provider.play([
+				{ text: answer },
+				{
+					tool: "write_file",
+					args: { path: "src/hello.js", content: "export const hello = 1;\n" },
+				},
+				{ text: "It is in src/hello.js." },
+			]);
+			await js(
+				"const box = $('.ai-input'); box.value = data; box.dispatchEvent(new Event('input')); $('.ai-send').click(); return 1",
+				"How do I say hello?",
+			);
+			await js(
+				"return await until(() => $('.ai-apply')?.offsetParent, 30000) && await sleep(600), 1",
+			);
+			const shots = [kite.shot("ask-answer")];
+			const chips = await js(
+				"$$('.ai-chip').filter((it) => it.offsetParent).map((it) => it.innerText.trim())",
+			);
+			await js("$('.ai-input').value = 'half a thought'; return 1");
+			await kite.tap(".ai-apply");
+			await says(js, "It is in src/hello.js.");
+			await kite.sleep(800);
+			shots.push(kite.shot("answer-applied"));
+			const box = await js("$('.ai-input').value");
+			const task = JSON.stringify(provider.requests[1].body.messages.at(-1));
+			const file = sh(`cat ${dir}/shop/src/hello.js`);
+			await js("$('.ai-input').value = ''; return 1");
+			const facts = { file, box, chips, shots };
+			if (
+				file !== "export const hello = 1;" ||
+				chips.includes("Auto-edit") ||
+				box !== "half a thought" ||
+				!task.includes("How do I say hello?") ||
+				!task.includes("src/hello.js")
+			)
+				throw new Error(JSON.stringify({ ...facts, task }));
+			return facts;
+		},
+	},
+	{
 		id: "CHAT-1",
 		title:
 			"Back to an earlier message: the files are as before it, the words are in the box",

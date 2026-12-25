@@ -23,6 +23,8 @@ Unless it is in Full auto, the agent also asks before it opens a web address tha
 
 Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Your last 50 chats stay on the phone; open them with the clock button.
 
+**Ask** only answers and changes nothing. When its answer has code, tap **Apply with agent** under it: the agent puts the code into the right files.
+
 **While it works:** you can leave Kite. The agent goes on, and asks and reports with notifications. What you send in the meantime is read after the running step.
 
 **Name files:** type \`@\` in a message and pick a file or folder of the project.

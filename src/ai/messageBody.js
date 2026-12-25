@@ -48,11 +48,18 @@ export function liveDrawing($message, onDrawn) {
 	}
 }
 
-function codeBlock({ lang, code }) {
+/** The name first: a phone cuts a long path at its end. */
+function shortPath(file) {
+	const folders = file.split("/");
+	const name = folders.pop();
+	return folders.length ? `${name} · ${folders.join("/")}` : name;
+}
+
+function codeBlock({ lang, code, file }) {
 	return (
 		<div className="ai-code">
 			<div className="ai-code-bar">
-				<span>{lang || "code"}</span>
+				<span className="name">{file ? shortPath(file) : lang || "code"}</span>
 				<span className="icon copy" onclick={() => copyText(code)}></span>
 				<span
 					className="icon add"

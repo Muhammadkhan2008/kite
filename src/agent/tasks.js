@@ -33,3 +33,13 @@ export const COMMIT = [
 	"Commit my changes. Look at them with get_changes first; when they do different things, make a commit for each.",
 	"Write the messages in the style of the last commits. Leave out what looks like a secret or like a file nobody meant to add, and tell me about it. Do not push.",
 ].join("\n");
+
+/** Ask mode only talks; this puts what it said into the project. */
+export function applyAnswer(question, answer) {
+	return [
+		"Put the code of the answer below into my project. Read the files it is about first, and change only what the answer changes. Where it leaves something out, such as `...`, keep what the file has.",
+		"When it does not say which file it means, find the right one. Check the files with get_problems at the end.",
+		`My question was:\n${question}`,
+		`The answer:\n${answer}`,
+	].join("\n\n");
+}

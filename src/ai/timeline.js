@@ -27,6 +27,8 @@ export default class Timeline {
 	$foot;
 	/** @type {((message: object) => void)|null} the user wants to change it */
 	onEdit = null;
+	/** @type {((question: string, answer: string) => void)|null} the user wants its code in the project */
+	onApply = null;
 	/** Approved approval cards, waiting to become their call's tool card. */
 	#approved = new Map();
 	#waiting = null;
@@ -37,6 +39,7 @@ export default class Timeline {
 	#draft = null;
 	/** The newest message of the user, and the newest answer. */
 	#question = null;
+	#asked = "";
 	#answer = null;
 	/** What the running task cost so far, when the provider tells. */
 	#usage = null;
@@ -82,6 +85,7 @@ export default class Timeline {
 	 */
 	userBubble(text, images) {
 		this.settle();
+		this.#asked = text;
 		this.#question = this.said(text, images);
 		this.#place.toEnd();
 		return this.#question;
@@ -299,12 +303,28 @@ export default class Timeline {
 		// Not under what the agent says between its steps.
 		if (this.#answer) {
 			const { $message, text } = this.#answer;
-			$message.append(messageButtons([["copy", "Copy", () => copyText(text)]]));
+			const $buttons = messageButtons([["copy", "Copy", () => copyText(text)]]);
+			if (this.onApply && text.includes("```")) {
+				$buttons.append(this.#applyButton(this.#asked, text));
+			}
+			$message.append($buttons);
 			this.#answer = null;
 		}
 		this.#plan?.$bar.remove();
 		this.#plan = null;
 		this.#place.follow();
+	}
+
+	#applyButton(question, text) {
+		return (
+			<button
+				type="button"
+				className="ai-apply"
+				onclick={() => this.onApply(question, text)}
+			>
+				Apply with agent
+			</button>
+		);
 	}
 
 	#drawAnswer($message, text) {

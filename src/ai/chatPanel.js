@@ -2,7 +2,7 @@ import "./chatPanel.scss";
 import Agent from "agent/agent";
 import { BUILD } from "agent/planMode";
 import { currentRules } from "agent/projectRules";
-import { RULES } from "agent/tasks";
+import { applyAnswer, RULES } from "agent/tasks";
 import {
 	chooseProject,
 	otherProjectOfActiveFile,
@@ -47,6 +47,10 @@ const SUGGESTIONS = [
 	["Write project rules", RULES],
 ];
 
+/** For Ask: who reads the answer sees where its code goes, and so does the agent. */
+const NAME_FILES =
+	"When code belongs in a file, write the file's path after the language, as in ```js src/app.js";
+
 /** Kite Cloud answers that stay the same until something is changed. */
 const NO_RETRY = new Set([
 	"kite_quota",
@@ -59,6 +63,7 @@ const NO_RETRY = new Set([
 const agent = new Agent();
 /** Agent and Ask keep separate conversations. */
 const timelines = { agent: new Timeline(), ask: new Timeline() };
+timelines.ask.onApply = apply;
 let timeline = timelines.agent;
 /** @type {import("./client").ChatMessage[]} */
 const askHistory = [];
@@ -92,6 +97,8 @@ let runningAt = null;
 /** The running request; it settles once its last step has ended. */
 let running = Promise.resolve();
 let pending = null;
+/** What the user was writing when a button elsewhere asked for something. */
+let draft = null;
 /** @type {ReturnType<typeof createComposer>} */
 let composer;
 /** @type {Record<string, HTMLElement>} */
@@ -214,10 +221,23 @@ function flushPending() {
 		if (focus) ui.input.focus();
 		return;
 	}
+	if (!shouldSend) {
+		backToInput(prompt, images);
+		ui.input.focus();
+		return;
+	}
+	draft ??= { text: ui.input.value, images: composer.pictures };
+	composer.clear();
 	composer.setText(prompt);
 	composer.addPictures(images);
-	if (shouldSend) send();
-	else ui.input.focus();
+	send();
+}
+
+/** What was in the box is on its way. */
+function emptyBox() {
+	composer.clear();
+	if (draft) backToInput(draft.text, draft.images);
+	draft = null;
 }
 
 function setMode(next) {
@@ -301,7 +321,7 @@ async function send() {
 			return;
 		}
 		sayMore(agent, timeline, text, composer.pictures, backToInput);
-		composer.clear();
+		emptyBox();
 		return;
 	}
 	if (!aiConfig.isReady()) {
@@ -318,7 +338,7 @@ async function send() {
 	const tl = timeline;
 	const images = composer.pictures;
 	if (tl.isEmpty) tl.clear();
-	composer.clear();
+	emptyBox();
 	await answer(tl, text, images);
 }
 
@@ -333,6 +353,15 @@ async function answer(tl, text, images) {
 			? runAgent(tl, text, signal, images)
 			: runAsk(tl, text, signal, images),
 	);
+}
+
+/** The agent puts the code of an answer into the project. */
+function apply(question, text) {
+	if (controller) {
+		toast("Stop the running task first, or wait for its end");
+		return;
+	}
+	void openAgent(applyAnswer(question, text));
 }
 
 /** Under a plan: one tap lets the agent start. */
@@ -563,7 +592,7 @@ async function runAsk(timeline, text, signal, images) {
 	try {
 		const reply = await chat({
 			messages: sendable(askHistory),
-			rules: await currentRules(),
+			rules: [NAME_FILES, await currentRules()].filter(Boolean).join("\n\n"),
 			signal,
 			onToken(_, full) {
 				timeline.hideThinking();

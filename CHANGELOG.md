@@ -11,10 +11,13 @@ What came out of the first recordings from a real phone, and new features.
 - **Talk to it while it works.** What you send waits above the message box and is read after the running step. You can take it back until then. Before, a message sent during a task was ignored without a word.
 - **Go back to an earlier message.** The pencil on a message takes the chat back to before it, to change it and send it again. The files can go back too. What you wrote since is never overwritten, and the chat as it was stays in the list.
 - **Plan first.** A new mode for bigger tasks: the agent reads the project and shows you a plan. It cannot change a file or run a command until you tap **Build it**, or you say what should be different.
+- **Apply an answer.** Under an answer with code in Ask, **Apply with agent** puts it into the right files, with the diff and Undo. A code block shows which file it is for.
+- What you are writing in the message box is no longer lost when a button elsewhere, such as **Fix with agent**, asks the agent.
 - **Commands with `/`.** Type `/` in the message box: review, fix, tests, explain, commit and rules. A project can bring its own as text files in `.kite/commands`, and those made for Claude Code, Cursor and Copilot work too.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
 - The chat goes down to the buttons under a finished answer. They were hidden behind the message box.
+- Ask no longer shows the permission mode of the agent.
 - Copy buttons on every question and answer. A long message of yours is folded, with **Show all**.
 - **New task** in Ask no longer stops what the agent is doing.
 - **Edits fail less often.** When a model gets the spaces of a line wrong, Kite finds the place if only one can be meant, and keeps the file's own indentation. Otherwise the model sees the closest lines and corrects itself in one step. It can also rename something in the whole file at once.

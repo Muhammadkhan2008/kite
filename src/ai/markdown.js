@@ -5,18 +5,19 @@ import escapeHtml from "utils/escapeHtml";
  * formats fenced code, inline code, bold, italics, headings and lists.
  * Fenced code blocks are returned separately so the UI can add actions.
  * @param {string} text
- * @returns {Array<{type: "html", html: string} | {type: "code", lang: string, code: string}>}
+ * @returns {Array<{type: "html", html: string} | {type: "code", lang: string, code: string, file?: string}>}
  */
 export default function renderMarkdown(text) {
 	const parts = [];
-	const fence = /```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g;
+	const fence = /```([\w+#.-]*)([^\n]*)\n([\s\S]*?)(?:```|$)/g;
 	let last = 0;
 	let match = fence.exec(text);
 	while (match) {
 		if (match.index > last) {
 			parts.push({ type: "html", html: inline(text.slice(last, match.index)) });
 		}
-		parts.push({ type: "code", lang: match[1] || "", code: match[2] });
+		const [, lang, words, code] = match;
+		parts.push({ type: "code", lang, code, file: fileIn(words) });
 		last = fence.lastIndex;
 		match = fence.exec(text);
 	}
@@ -30,6 +31,13 @@ export default function renderMarkdown(text) {
 export function firstCodeBlock(text) {
 	const match = /```[\w+#.-]*[^\n]*\n([\s\S]*?)```/.exec(text);
 	return (match ? match[1] : text).replace(/\n$/, "");
+}
+
+/** The file that a code block names after its language. */
+function fileIn(words) {
+	const named = /(?:title|file|filename|path)=["']?([^"'\s]+)/.exec(words);
+	const [, name] = named || /^[\s:]*([^\s={}"']+)\s*$/.exec(words) || [];
+	return /[\w)\]][./]\w/.test(name) ? name : undefined;
 }
 
 /** Inline formatting, with Markdown tables turned into phone-sized cards. */

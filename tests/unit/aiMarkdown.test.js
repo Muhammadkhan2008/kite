@@ -13,6 +13,18 @@ describe("ai markdown", () => {
 		});
 	});
 
+	it("knows the file that a code block names", () => {
+		const nameOf = (fence) =>
+			renderMarkdown(`\`\`\`${fence}\nx\n\`\`\``)[0].file;
+		expect(nameOf("js src/app.js")).toBe("src/app.js");
+		expect(nameOf("js:src/app.js")).toBe("src/app.js");
+		expect(nameOf('tsx title="app/(shop)/page.tsx"')).toBe(
+			"app/(shop)/page.tsx",
+		);
+		expect(nameOf("sh")).toBeUndefined();
+		expect(nameOf("js {1,3}")).toBeUndefined();
+	});
+
 	it("escapes HTML from the model", () => {
 		const [part] = renderMarkdown('<img src=x onerror="alert(1)">');
 		expect(part.html).not.toContain("<img");

@@ -483,18 +483,25 @@
     .ai-code-bar {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 5px 10px;
+      padding: 0 2px 0 10px;
       font-size: 11px;
       color: var(--ai-muted);
       border-bottom: 1px solid var(--border-color);
 
-      span:first-child {
+      .name {
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-family: var(--ai-mono);
       }
 
       .icon {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 32px;
         font-size: 15px;
         cursor: pointer;
       }
@@ -624,6 +631,17 @@
       &:active {
         background: var(--ai-surface);
       }
+    }
+
+    .ai-apply {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      color: inherit;
+      background: transparent;
     }
   }
 
