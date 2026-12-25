@@ -1,5 +1,7 @@
 import "./style.scss";
+import { CONFLICTS } from "agent/tasks";
 import { chooseProject, getWorkspace, onProjectChange } from "agent/workspace";
+import { openAgent } from "ai/chatPanel";
 import runInTerminal from "builtins/terminalRunner";
 import Sidebar from "components/sidebar";
 import * as repo from "git/repo";
@@ -17,6 +19,8 @@ let $commit;
 let $write;
 /** The last look at the repository; null before the first one. */
 let current = null;
+/** The message that Git suggested for the running merge. */
+let suggested = "";
 let loading = null;
 let again = false;
 
@@ -98,6 +102,7 @@ async function load() {
 			);
 		}
 		current = { ...state, workspace };
+		suggestMessage(state.message);
 		render();
 	} catch (error) {
 		if (error.code === "git-missing") {
@@ -137,6 +142,7 @@ function notice(text, label, onclick) {
 function render() {
 	const { staged, changes, conflicts } = current;
 	const act = actions(current, refresh);
+	const isRebase = current.busy === "rebase";
 	const clean = !staged.length && !changes.length && !conflicts.length;
 	$body.replaceChildren(
 		...[
@@ -144,16 +150,22 @@ function render() {
 			current.busy && busyBar(act),
 			unsavedNote(),
 			<div className="sc-commit">
-				{$message}
+				{!isRebase && $message}
 				<div className="sc-commit-row">
 					{$commit}
-					{$write}
+					{!isRebase && $write}
 				</div>
 				{!clean && reviewButton()}
 			</div>,
-			fileGroup("Conflicts", conflicts, [
-				["check", "Mark as resolved", act.resolve],
-			]),
+			fileGroup(
+				"Conflicts",
+				conflicts,
+				[
+					["compare_arrows", "Take one side", act.conflicts.takeSide],
+					["check", "Mark as resolved", act.conflicts.resolve],
+				],
+				act.conflicts.open,
+			),
 			fileGroup(
 				"Staged",
 				staged,
@@ -230,17 +242,32 @@ function branchBar(act) {
 }
 
 function busyBar(act) {
+	const { busy: work, conflicts } = current;
+	const next = work === "rebase" ? "continue" : "commit";
+	const help = conflicts.length
+		? `Tap a file under Conflicts to choose what stays, mark it as resolved, then ${next}.`
+		: `Every conflict is resolved: ${next} to go on.`;
 	return (
 		<div className="sc-warning">
-			<span>
-				A {current.busy} is not finished. Fix the conflicts, mark them as
-				resolved, then commit.
-			</span>
-			<button type="button" onclick={act.abort}>
-				Abort {current.busy}
+			<span>{`A ${work} is not finished. ${help}`}</span>
+			{conflicts.length > 0 && (
+				<button type="button" onclick={() => openAgent(CONFLICTS)}>
+					Resolve with agent
+				</button>
+			)}
+			<button type="button" onclick={act.conflicts.abort}>
+				{`Abort ${work}`}
 			</button>
 		</div>
 	);
+}
+
+/** Leaves alone what the user typed. */
+function suggestMessage(message) {
+	if (message === suggested) return;
+	const typed = $message.value.trim();
+	if (!typed || typed === suggested) $message.value = message;
+	suggested = message;
 }
 
 /** Git reads files from storage, so text that is not saved is not in it. */
@@ -261,6 +288,11 @@ function unsavedNote() {
 function updateCommitButton() {
 	if (!current) return;
 	const { staged, changes, conflicts } = current;
+	if (current.busy === "rebase") {
+		$commit.textContent = "Continue rebase";
+		$commit.disabled = conflicts.length > 0;
+		return;
+	}
 	const count = staged.length || changes.length;
 	$commit.textContent = staged.length
 		? `Commit ${count} staged ${count === 1 ? "file" : "files"}`
@@ -274,8 +306,10 @@ function updateCommitButton() {
 }
 
 async function commit(event) {
+	const act = actions(current, refresh);
+	const isRebase = current.busy === "rebase";
 	const done = await busy(event.target, () =>
-		actions(current, refresh).commit($message.value.trim()),
+		isRebase ? act.conflicts.goOn() : act.commit($message.value.trim()),
 	);
 	if (done) $message.value = "";
 	updateCommitButton();

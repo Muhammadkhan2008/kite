@@ -3,7 +3,7 @@ import Url from "utils/Url";
 import { readText } from "./fileText";
 import frontMatter from "./frontMatter";
 import placeOf from "./placeOf";
-import { COMMIT, EXPLAIN, FIX, REVIEW, RULES, TESTS } from "./tasks";
+import { COMMIT, CONFLICTS, EXPLAIN, FIX, REVIEW, RULES, TESTS } from "./tasks";
 
 /** Where projects keep prompts for coding agents, the first one counts. */
 const FOLDERS = [
@@ -23,6 +23,7 @@ const OWN = [
 	{ name: "tests", about: "Write and run tests", text: TESTS },
 	{ name: "explain", about: "Explain the code", text: EXPLAIN },
 	{ name: "commit", about: "Commit my changes", text: COMMIT },
+	{ name: "conflicts", about: "Resolve merge conflicts", text: CONFLICTS },
 	{ name: "rules", about: "Write AGENTS.md", text: RULES },
 ];
 

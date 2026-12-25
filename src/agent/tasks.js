@@ -23,6 +23,12 @@ export const EXPLAIN = [
 	"Say in a few short paragraphs what it does, how its parts work together and where I should start reading. Do not change any file.",
 ].join("\n");
 
+export const CONFLICTS = [
+	"Resolve the merge conflicts in this repository. Call get_changes to see which files have them, then read each file and both sides of every conflict.",
+	"Keep what both sides wanted. Where they contradict each other and the code does not tell which one is right, ask me and do not guess.",
+	"Leave no marks behind, check the files with get_problems, and tell me for each file what you kept. Do not stage or commit anything: I look at it first.",
+].join("\n");
+
 export const COMMIT = [
 	"Commit my changes. Look at them with get_changes first; when they do different things, make a commit for each.",
 	"Write the messages in the style of the last commits. Leave out what looks like a secret or like a file nobody meant to add, and tell me about it. Do not push.",

@@ -10,15 +10,17 @@ export const PLAIN = ["--no-ext-diff", "--no-textconv", OUTSIDE];
 /**
  * Looks at the project's repository.
  * @param {string} folder the project's path inside Alpine
- * @returns {Promise<null | (import("./status").GitStatus & {root: string, prefix: string, busy: ""|"merge"|"rebase", discarded: boolean})>}
+ * @returns {Promise<null | (import("./status").GitStatus & {root: string, prefix: string, busy: ""|"merge"|"rebase", message: string, discarded: boolean})>}
+ * `message`: what Git suggests for the commit that ends a merge;
  * `discarded`: undoDiscard() has something to put back; null when the folder is not in a Git repository
  */
 export async function overview(folder) {
-	const [top, prefix, state, dir] = await shell(folder, [
+	const [top, prefix, state, dir, merge] = await shell(folder, [
 		git("rev-parse", "--show-toplevel"),
 		git("rev-parse", "--show-prefix"),
 		git("status", "--porcelain=v2", "--branch", "-uall", OUTSIDE, "-z"),
 		`cd "$(${git("rev-parse", "--absolute-git-dir")})" && ls -d MERGE_HEAD rebase-merge rebase-apply ${TRASH} 2>/dev/null; true`,
+		`cd "$(${git("rev-parse", "--absolute-git-dir")})" && [ -f MERGE_HEAD ] && grep -v "^#" MERGE_MSG; true`,
 	]);
 	if (top.code) {
 		if (/not a git repository/i.test(top.err)) return null;
@@ -34,6 +36,7 @@ export async function overview(folder) {
 			: dir.out.includes("MERGE_HEAD")
 				? "merge"
 				: "",
+		message: merge.out.trim(),
 		discarded: dir.out.includes(TRASH),
 	};
 }
@@ -191,7 +194,8 @@ export function namesOf(file) {
 	return [file.from, file.path].filter(Boolean);
 }
 
-async function run(folder, command, options) {
+/** Runs one command and returns what it wrote, or throws a gitError(). */
+export async function run(folder, command, options) {
 	const [result] = await shell(folder, [command], options);
 	if (result.code) throw gitError(result);
 	return result.out;
@@ -201,6 +205,7 @@ async function run(folder, command, options) {
 function gitError({ code, err, out }) {
 	const text = err || out.trim() || `Git stopped with exit code ${code}`;
 	const known = [
+		["conflict", /^CONFLICT |could not apply|fix conflicts/im],
 		["identity", /tell me who you are|unable to auto-detect email/i],
 		["diverged", /not possible to fast-forward|divergent branches/i],
 		["behind", /\[rejected\]|fetch first|non-fast-forward/i],
@@ -209,7 +214,7 @@ function gitError({ code, err, out }) {
 			/could not read (username|password)|authentication failed|permission denied \(publickey|terminal prompts disabled/i,
 		],
 		["no-remote", /no configured push|'origin' does not appear|no remote/i],
-	].find(([, pattern]) => pattern.test(text));
+	].find(([, pattern]) => pattern.test(`${err}\n${out}`));
 	const error = new Error(
 		code === 124 ? "The server did not answer in 3 minutes." : text,
 	);
@@ -221,7 +226,8 @@ function pathOf(file) {
 	return file.path;
 }
 
-function quote(value) {
+/** A path for a command other than Git's. */
+export function quote(value) {
 	// "./" keeps a name that starts with "-" from being read as an option.
 	return `'./${String(value).replaceAll("'", `'\\''`)}'`;
 }

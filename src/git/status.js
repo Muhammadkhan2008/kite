@@ -3,6 +3,7 @@
  * @property {string} path relative to the repository's top folder
  * @property {string} [from] the old name of a renamed file
  * @property {"M"|"A"|"D"|"R"|"T"|"U"|"?"} letter
+ * @property {string} [sides] of a conflict: what each side did, such as "UU"
  */
 
 /**
@@ -39,7 +40,11 @@ export default function parseStatus(text) {
 		else if (entry.startsWith("? ")) {
 			status.changes.push({ path: entry.slice(2), letter: "?" });
 		} else if (entry.startsWith("u ")) {
-			status.conflicts.push({ path: fields(entry, 10), letter: "U" });
+			status.conflicts.push({
+				path: fields(entry, 10),
+				letter: "U",
+				sides: entry.slice(2, 4),
+			});
 		} else if (entry.startsWith("1 ")) {
 			change(status, entry, { path: fields(entry, 8) });
 		} else if (entry.startsWith("2 ")) {

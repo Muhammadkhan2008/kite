@@ -2,11 +2,11 @@ import "./style.scss";
 import Page from "components/page";
 import confirm from "dialogs/confirm";
 import { countPatch, onePart, parsePatch } from "git/patch";
+import projectUrl from "git/projectUrl";
 import * as repo from "git/repo";
 import actionStack from "lib/actionStack";
 import checkFiles from "lib/checkFiles";
 import openFile from "lib/openFile";
-import Url from "utils/Url";
 
 const MAX_LINES = 2000;
 
@@ -154,10 +154,4 @@ function plain(text) {
 		$code,
 		more > 0 && <p className="gd-note">{more} more lines are not shown.</p>,
 	].filter(Boolean);
-}
-
-/** Where the editor finds a repository file, or null outside the project. */
-function projectUrl({ prefix, workspace }, file) {
-	if (!file.path.startsWith(prefix)) return null;
-	return Url.join(workspace.url, file.path.slice(prefix.length));
 }

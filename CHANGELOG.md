@@ -28,6 +28,7 @@ What came out of the first recordings from a real phone, and new features.
 - Kite asks for Android's "All files access" when a command needs it, instead of failing with "Permission denied".
 - npm projects in the phone's storage: that storage has no links, so `npm install` can fail there. Kite says so and copies the project to a folder where it works.
 - The preview opens the port that the server really uses.
+- The preview server of Kite sent the length of a file twice. Browsers accept that, but Node and tools made with it refused the answer.
 
 ### Change code with your own words (new)
 - Select code and tap **Edit with AI**, or press Alt-K: say what should change and look at the diff. Use it, or ask for more. One Undo takes it back.
@@ -51,6 +52,9 @@ What came out of the first recordings from a real phone, and new features.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
 
 ### Source control
+- **Resolve conflicts with taps.** When a pull or a merge has conflicts, tap a file: the editor opens at the first one, with buttons over each of them for **Current**, **Incoming** or **Both**. You can also take one side of a whole file, or let the agent resolve them. Tapping such a file did nothing before.
+- **A rebase can be finished.** Kite only offered to abort it after a conflict. Now there is **Continue rebase**.
+- A merge brings its own commit message.
 - **Review with agent.** Before you commit, the agent reads your changes and the code around them and lists the mistakes it finds. It changes nothing.
 - **A folder from someone else can no longer start a program just because you look at it.** Its Git settings can name programs (`filter`, a check of signatures, the settings of a submodule), and Git ran them as soon as Source control showed the project.
 - **The AI writes the commit message.** Tap the button next to Commit: it reads the changes and writes a message in the style of your earlier commits. You can stop it and change the text. Of a secret file such as `.env` it only gets the name.

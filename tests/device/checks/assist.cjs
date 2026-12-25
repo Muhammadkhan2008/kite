@@ -87,6 +87,80 @@ module.exports = [
 		},
 	},
 	{
+		id: "MERGE-1",
+		title: "A rebase with a conflict is finished with taps",
+		seconds: 240,
+		async run(kite) {
+			const { js, dir } = kite;
+			await ready(kite);
+			await js(`if ($('.kite-terminal-panel')?.hidden !== false) ${TERMINAL}`);
+			const save = (text, title) =>
+				`printf '${text}' > price.txt; git add -A; git commit -qm '${title}'`;
+			await type(
+				kite,
+				`(mkdir -p ${dir}/prices; cd ${dir}/prices && git init -qb main; git config user.name Sam; git config user.email sam@example.com; ${save("top\\none\\nend\\n", "start")}; git switch -qc summer; ${save("top\\nsummer\\nend\\n", "summer price")}; git switch -q main; ${save("top\\nmain\\nend\\n", "main price")}; git switch -q summer; git rebase main; echo end) > ${dir}/merge-setup.txt 2>&1`,
+			);
+			const setup = await content(kite, `${dir}/merge-setup.txt`, 60000);
+			await openFolder(kite, "prices");
+			await js(
+				`acode.exec("toggle-terminal-panel"); await sleep(500);
+				acode.exec("toggle-sidebar"); await sleep(700);
+				$('.app-icons-container [title="Source control"]').click();
+				return await until(() => $('.sc-open[aria-label="price.txt, conflict"]'), 40000) && 1`,
+			);
+			const shots = [kite.shot("conflict-panel")];
+			await kite.tap('.sc-open[aria-label="price.txt, conflict"]');
+			await js(
+				"return await until(() => $('.cm-conflict-bar'), 20000) && await sleep(900), 1",
+			);
+			shots.push(kite.shot("conflict-editor"));
+			const bar = await js(
+				`return $$(".cm-conflict-bar button").map((it) => {
+					const { left, right, height } = it.getBoundingClientRect();
+					return { text: it.innerText, height, fits: left >= 0 && right <= innerWidth };
+				});`,
+			);
+			await kite.tap(".cm-conflict-bar button", "Incoming");
+			const text = await js(
+				`await sleep(500);
+				const text = editorManager.activeFile.session.doc.toString();
+				acode.exec("save"); await until(() => !editorManager.activeFile.isUnsaved, 10000);
+				acode.exec("toggle-sidebar"); await sleep(700);
+				return text;`,
+			);
+			await kite.tap('[aria-label="Mark as resolved: price.txt"]');
+			await js(
+				"return await until(() => $('.sc-commit .sc-primary')?.disabled === false, 30000) && 1",
+			);
+			shots.push(kite.shot("conflict-resolved"));
+			await kite.tap(".sc-commit .sc-primary", "Continue rebase");
+			const ended = await js(
+				"return await until(() => $('.sc-empty') && !$('.sc-warning'), 40000).then(() => true, () => false)",
+			);
+			shots.push(kite.shot("rebase-ended"));
+			await js("acode.exec('toggle-sidebar'); await sleep(500); return 1");
+			await js(TERMINAL);
+			await type(
+				kite,
+				`(cd ${dir}/prices; git log --format=%s; cat price.txt; echo end) > ${dir}/merge-log.txt 2>&1`,
+			);
+			const log = await content(kite, `${dir}/merge-log.txt`);
+			await js(TERMINAL);
+			await closeAll(js);
+			await openFolder(kite, "shop");
+			const facts = { setup, bar, text, ended, log, shots };
+			if (
+				!ended ||
+				text !== "top\nsummer\nend\n" ||
+				bar.length !== 3 ||
+				bar.some(({ fits }) => !fits) ||
+				log.join() !== "summer price,main price,start,top,summer,end"
+			)
+				throw new Error(JSON.stringify(facts));
+			return facts;
+		},
+	},
+	{
 		id: "ASK-1",
 		title: "An error that is selected in the terminal goes to the agent",
 		seconds: 90,

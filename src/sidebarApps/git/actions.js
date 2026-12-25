@@ -5,6 +5,7 @@ import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import * as repo from "git/repo";
 import checkFiles from "lib/checkFiles";
+import conflictActions from "./conflictActions";
 
 /**
  * What the buttons of the source control panel do.
@@ -19,13 +20,12 @@ export default function actions(state, refresh) {
 			then(() => repo.unstage(root, files.flatMap(repo.namesOf))),
 		discard,
 		undoDiscard,
-		resolve,
+		conflicts: conflictActions(state, refresh, then),
 		commit,
 		pull,
 		push,
 		chooseBranch,
 		history,
-		abort,
 		openDiff: async (file, staged) => {
 			const { default: gitDiff } = await import("pages/gitDiff");
 			gitDiff({ state, file, staged, onChange: refresh });
@@ -58,19 +58,6 @@ export default function actions(state, refresh) {
 
 	async function undoDiscard() {
 		if (await then(() => repo.undoDiscard(root))) void checkFiles();
-	}
-
-	async function resolve(files) {
-		const paths = files.map((file) => file.path);
-		const open = await repo.unresolved(root, paths).catch(() => []);
-		if (open.length) {
-			alert(
-				"Not resolved yet",
-				`These files still have <<<<<<< or >>>>>>> marks:\n\n${open.map((name) => name.replace(/^\.\//, "")).join("\n")}`,
-			);
-			return;
-		}
-		await then(() => repo.stage(root, paths));
 	}
 
 	async function commit(message) {
@@ -117,7 +104,10 @@ export default function actions(state, refresh) {
 				["rebase", "Put my commits on top (rebase)"],
 			]);
 			if (!how) return;
-			await repo.pull(root, how);
+			await repo.pull(root, how).catch((problem) => {
+				if (problem.code !== "conflict") throw problem;
+				toast("Both sides changed the same lines: see Conflicts");
+			});
 		} finally {
 			void checkFiles();
 			await refresh();
@@ -166,16 +156,6 @@ export default function actions(state, refresh) {
 		if (!id) return;
 		const { default: gitDiff } = await import("pages/gitDiff");
 		gitDiff({ state, commit: commits.find((item) => item.id === id) });
-	}
-
-	async function abort() {
-		const sure = await confirm(
-			`Abort ${state.busy}`,
-			`This goes back to how things were before the ${state.busy}. Fixes you made to the conflicts are lost.`,
-		);
-		if (!sure) return;
-		await then(() => repo.abort(root, state.busy));
-		void checkFiles();
 	}
 }
 

@@ -31,6 +31,7 @@ vi.mock("lib/alpine", () => ({
 }));
 
 const repo = await import("git/repo");
+const conflicts = await import("git/conflicts");
 const { default: gitTool } = await import("agent/gitTool");
 const { countPatch, onePart, parsePatch } = await import("git/patch");
 
@@ -194,6 +195,84 @@ describe("source control with real Git", () => {
 		await repo.abort(root, "merge");
 		expect(read("a.txt")).toBe("from main\n");
 		expect((await repo.overview(root)).busy).toBe("");
+	});
+
+	it("takes one side of whole files, also when it deleted them", async () => {
+		const commit = (message) => {
+			raw("add", "-A");
+			raw("commit", "-qm", message);
+		};
+		for (const name of ["a b.txt", "mine.txt", "theirs.txt"]) {
+			write(name, "one\n");
+		}
+		commit("start");
+		raw("switch", "-qc", "feature");
+		write("a b.txt", "from feature\n");
+		write("theirs.txt", "from feature\n");
+		rmSync(file("mine.txt"));
+		commit("feature");
+		raw("switch", "-q", "main");
+		write("a b.txt", "from main\n");
+		write("mine.txt", "from main\n");
+		rmSync(file("theirs.txt"));
+		commit("main");
+		expect(() => raw("merge", "feature")).toThrow();
+
+		const state = await repo.overview(root);
+		expect(state.message).toBe("Merge branch 'feature'");
+		const [both, mine, theirs] = state.conflicts;
+		expect([both, mine, theirs].map(({ sides }) => sides)).toEqual([
+			"UU",
+			"UD",
+			"DU",
+		]);
+		expect(await conflicts.firstMark(root, both.path)).toBe(1);
+		expect(await conflicts.firstMark(root, mine.path)).toBe(0);
+		await conflicts.takeSide(root, [both, mine], "theirs");
+		expect(read("a b.txt")).toBe("from feature\n");
+		expect(existsSync(file("mine.txt"))).toBe(false);
+		await conflicts.takeSide(root, [theirs], "ours");
+		expect(existsSync(file("theirs.txt"))).toBe(false);
+		expect((await repo.overview(root)).conflicts).toEqual([]);
+		await repo.commit(root, "merged");
+		expect(await repo.overview(root)).toMatchObject({ busy: "", message: "" });
+	});
+
+	it("goes on with a rebase, from one conflict to the next", async () => {
+		const commit = (text) => {
+			write("a.txt", text);
+			raw("add", "-A");
+			raw("commit", "-qm", text.trim());
+		};
+		commit("one\n");
+		raw("switch", "-qc", "side");
+		commit("side 1\n");
+		commit("side 2\n");
+		commit("side 3\n");
+		raw("switch", "-q", "main");
+		commit("main\n");
+		raw("switch", "-q", "side");
+		expect(() => raw("rebase", "main")).toThrow();
+
+		let { conflicts: files } = await repo.overview(root);
+		// The branch below wins, so nothing of this commit is left.
+		await conflicts.takeSide(root, files, "ours");
+		await expect(conflicts.continueRebase(root)).rejects.toMatchObject({
+			code: "conflict",
+		});
+		({ conflicts: files } = await repo.overview(root));
+		await conflicts.takeSide(root, files, "theirs");
+		await conflicts.continueRebase(root);
+		expect(await repo.overview(root)).toMatchObject({
+			busy: "",
+			branch: "side",
+		});
+		expect(raw("log", "--format=%s").trim().split("\n")).toEqual([
+			"side 3",
+			"side 2",
+			"main",
+			"one",
+		]);
 	});
 
 	it("pushes a new branch, counts ahead and behind, and pulls", async () => {

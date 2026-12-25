@@ -56,13 +56,15 @@ vi.mock("agent/workspace", () => ({
 		};
 	},
 }));
-vi.mock("components/sidebar", () => ({ default: { on: () => {} } }));
+const sidebar = vi.hoisted(() => ({ on: () => {}, hide: vi.fn() }));
+vi.mock("components/sidebar", () => ({ default: sidebar }));
 vi.mock("components/toast", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({
 	default: (command) => phone.terminal.push(command),
 }));
 vi.mock("lib/checkFiles", () => ({ default: async () => {} }));
-vi.mock("lib/openFile", () => ({ default: vi.fn() }));
+const openFile = vi.hoisted(() => vi.fn());
+vi.mock("lib/openFile", () => ({ default: openFile }));
 vi.mock("lib/actionStack", () => ({ default: { push() {}, remove() {} } }));
 vi.mock("dialogs/alert", () => ({
 	default: (title, message) => phone.alerts.push(message),
@@ -263,6 +265,96 @@ describe("the source control panel", () => {
 		write("a.txt", "both\n");
 		button("Mark as resolved: a.txt").click();
 		await until(() => expect(files("Staged")).toEqual(["a.txt"]));
+	});
+
+	describe("two branches that changed the same line", () => {
+		const commit = (text) => {
+			write("a.txt", text);
+			git("add", "-A");
+			git("commit", "-qm", text.trim().split("\n").pop());
+		};
+		const row = (name) => button("a.txt, conflict")?.title === name;
+		beforeEach(() => {
+			git("init", "-q", "-b", "main");
+			git("config", "user.name", "T");
+			git("config", "user.email", "t@example.com");
+			commit("top\none\n");
+			git("switch", "-qc", "other");
+			commit("top\nother\n");
+			git("switch", "-q", "main");
+			commit("top\nmain\n");
+			phone.tasks = [];
+			openFile.mockClear();
+		});
+
+		it("opens the file at the conflict, and ends the merge", async () => {
+			expect(() => git("merge", "other")).toThrow();
+			await refresh();
+			expect(row("a.txt")).toBe(true);
+			button("a.txt, conflict").click();
+			await until(() => expect(openFile).toHaveBeenCalled());
+			expect(openFile.mock.calls[0]).toEqual([
+				`file://${phone.folder}/a.txt`,
+				{ render: true, cursorPos: { row: 2, column: 0 } },
+			]);
+			expect(sidebar.hide).toHaveBeenCalled();
+			button("Resolve with agent").click();
+			expect(phone.tasks[0]).toContain("Resolve the merge conflicts");
+
+			phone.answers = ["theirs"];
+			button("Take one side: a.txt").click();
+			await until(() => expect(files("Staged")).toEqual(["a.txt"]));
+			expect($panel.textContent).toContain("Every conflict is resolved");
+			// Git's own message is there already.
+			expect($panel.querySelector("textarea").value).toBe(
+				"Merge branch 'other'",
+			);
+			button("Commit 1 staged file").click();
+			await until(() => expect($panel.textContent).toContain("No changes"));
+			expect(git("show", "HEAD:a.txt")).toBe("top\nother\n");
+			expect(git("log", "-1", "--format=%s").trim()).toBe(
+				"Merge branch 'other'",
+			);
+			expect($panel.querySelector("textarea").value).toBe("");
+		});
+
+		it("can end a rebase", async () => {
+			expect(() => git("rebase", "other")).toThrow();
+			await refresh();
+			expect($panel.textContent).toContain("A rebase is not finished");
+			expect(button("Continue rebase").disabled).toBe(true);
+			expect($panel.querySelector("textarea")).toBe(null);
+			phone.answers = ["theirs"];
+			button("Take one side: a.txt").click();
+			await until(() => expect(button("Continue rebase").disabled).toBe(false));
+			button("Continue rebase").click();
+			await until(() => expect($panel.textContent).toContain("No changes"));
+			expect($panel.querySelector("textarea")).not.toBe(null);
+			expect(git("log", "--format=%s").trim().split("\n")).toEqual([
+				"main",
+				"other",
+				"one",
+			]);
+			expect(phone.alerts).toEqual([]);
+		});
+
+		it("keeps what was typed when a merge starts and is given up", async () => {
+			await refresh();
+			const $message = $panel.querySelector("textarea");
+			$message.value = "my words";
+			expect(() => git("merge", "other")).toThrow();
+			await refresh();
+			expect($message.value).toBe("my words");
+			$message.value = "";
+			git("merge", "--abort");
+			await refresh();
+			expect(() => git("merge", "other")).toThrow();
+			await refresh();
+			expect($message.value).toBe("Merge branch 'other'");
+			phone.answers = [true];
+			button("Abort merge").click();
+			await until(() => expect($message.value).toBe(""));
+		});
 	});
 
 	it("writes the commit message from the diff, without secret files", async () => {

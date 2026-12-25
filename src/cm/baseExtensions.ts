@@ -30,6 +30,7 @@ import {
 } from "@codemirror/view";
 import aiTab from "./aiTab";
 import indentationFolding from "./indentationFolding";
+import mergeConflicts from "./mergeConflicts";
 import { canvasSyntaxWorker } from "./syntaxWorkerClient";
 
 export interface BaseExtensionOptions {
@@ -127,6 +128,7 @@ export default function createBaseExtensions(
 	extensions.push(
 		Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
 		aiTab(),
+		mergeConflicts(),
 	);
 	extensions.push(
 		keymap.of([
