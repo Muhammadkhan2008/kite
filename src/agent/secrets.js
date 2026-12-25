@@ -1,6 +1,6 @@
 /** File names that hold credentials or signing material. */
 const SECRET =
-	/(^|\/)(\.env(\..*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|ed25519|ecdsa|dsa)|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|service-account.*\.json|google-services\.json|keystore\.properties|.*\.(pem|key|p12|pfx|jks|keystore|ppk|asc|gpg))$/i;
+	/(^|\/)(\.env(\..*)?|\.envrc|\.git\/config|\.git-credentials|\.(docker|kube)\/config(\.json)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|ed25519|ecdsa|dsa)|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|service-account.*\.json|google-services\.json|keystore\.properties|.*\.(pem|key|p12|pfx|jks|keystore|ppk|asc|gpg))$/i;
 
 /**
  * True for files that must not leave the phone with Kite Cloud: keys,

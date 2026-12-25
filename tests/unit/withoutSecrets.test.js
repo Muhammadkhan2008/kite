@@ -93,6 +93,26 @@ describe("what Kite Cloud gets of secrets", () => {
 		expect(content).toBe("exit code: 1 (in /sdcard/shop)\nrefused: •••");
 	});
 
+	it("hides the token in the address of a Git remote", async () => {
+		const token = "ghp_0123456789abcdef";
+		for (const login of [token, `x-access-token:${token}`]) {
+			const { content } = await sent(
+				"run_command",
+				{ command: "git remote -v" },
+				`origin\thttps://${login}@github.com/sam/shop.git (fetch)`,
+			);
+			expect(content).toBe(
+				"origin\thttps://•••@github.com/sam/shop.git (fetch)",
+			);
+		}
+		const file = await sent("read_file", { path: ".git/config" }, "1\t[core]");
+		expect(file.content).toMatch(/^\[Left out/);
+		const plain = "See https://user:pass@example.com and https://a.b/@sam";
+		expect((await sent("read_file", { path: "a.md" }, plain)).content).toBe(
+			plain,
+		);
+	});
+
 	it("reads .env files in other folders that a command names", async () => {
 		disk.set("file:///sdcard/shop/api/.env.local", "MAIL_PASS=letmein99\n");
 		for (const command of [

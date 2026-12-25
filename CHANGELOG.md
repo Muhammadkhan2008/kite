@@ -21,6 +21,8 @@ What came out of the first recordings from a real phone, and new features.
 - The diff of a large file takes a tenth of the time and memory. It could make Kite run out of memory.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.
 - Finished steps fold into one line, such as "Edited 2 files · ran 3 commands", with the lines added and removed. The chat keeps its place when you close and open it.
+- **Security: Git's own files.** The agent's file tools no longer change anything in `.git`: its settings name programs that Git starts. A command can still do it, and you are asked about commands.
+- **Security:** Kite Cloud no longer gets a token that is part of a Git remote's address, nor `.git/config` and similar files.
 - **Deny** stays on the screen when the project has a long name. It was pushed out at the left, and only Allow was left.
 - Kite asks for Android's "All files access" when a command needs it, instead of failing with "Permission denied".
 - npm projects in the phone's storage: that storage has no links, so `npm install` can fail there. Kite says so and copies the project to a folder where it works.

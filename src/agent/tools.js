@@ -10,7 +10,7 @@ import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import gitTool from "./gitTool";
-import placeOf, { linkTarget } from "./placeOf";
+import placeOf, { linkTarget, placeToWrite } from "./placeOf";
 import planTool from "./planTool";
 import problemsTool from "./problemsTool";
 import searchText, { IGNORED } from "./search";
@@ -237,8 +237,7 @@ async function readFileTool(args, { workspace, privateFiles }) {
 }
 
 async function writeFileTool(args, { workspace, changes, report }) {
-	const { url, relative, parts } = await placeOf(workspace, args.path);
-	if (!parts.length) throw new Error("A file path is required");
+	const { url, relative, parts } = await placeToWrite(workspace, args.path);
 	const content = plain(args.content);
 	const before = await currentText(url);
 	changes?.record(url, relative, before);

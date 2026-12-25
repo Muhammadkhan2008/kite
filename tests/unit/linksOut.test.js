@@ -111,6 +111,27 @@ describe("a link that leads out of the project", () => {
 	});
 });
 
+it.each([
+	".git/config",
+	".GIT/hooks/pre-commit",
+	"module/.git",
+	"settings/config",
+])("does not write %s, where Git finds programs to start", async (path) => {
+	disk.set(`${ROOT}/.git/config`, "[core]\n");
+	links[`${ROOT}/settings`] = `${ROOT}/.git`;
+	const before = [...disk];
+	const edit = { path, old_text: "[core]", new_text: "[alias]" };
+	for (const work of [
+		run("write_file", { path, content: "x" }),
+		run("edit_file", edit),
+	]) {
+		await expect(work).rejects.toThrow("belongs to Git");
+	}
+	expect([...disk]).toEqual(before);
+	await run("write_file", { path: ".gitignore", content: "dist\n" });
+	expect(disk.get(`${ROOT}/.gitignore`)).toContain("dist");
+});
+
 describe("a link inside the project", () => {
 	it("works like the file or folder it leads to", async () => {
 		expect(await run("read_file", { path: "lib/ui.js" })).toContain(

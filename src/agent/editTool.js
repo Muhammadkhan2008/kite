@@ -1,7 +1,7 @@
 import { countLines } from "./changes";
 import { plain, readText, writeText } from "./fileText";
 import findEdit, { closestLines } from "./findEdit";
-import placeOf from "./placeOf";
+import { placeToWrite } from "./placeOf";
 
 /** @type {import("./tools").AgentTool} */
 export default {
@@ -34,7 +34,7 @@ export default {
 };
 
 async function run(args, { workspace, changes, report, privateFiles }) {
-	const place = await placeOf(workspace, args.path);
+	const place = await placeToWrite(workspace, args.path);
 	const { url, relative, parts } = place;
 	const text = await readText(url);
 	const wanted = plain(args.old_text);

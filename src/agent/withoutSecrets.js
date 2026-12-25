@@ -11,6 +11,8 @@ const ENV_LINE = /^\s*(?:export\s+)?([\w.-]+)\s*=\s*(.*?)\s*$/;
 const KEY_BLOCK =
 	/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 const SECRET_NAME = /key|token|secret|pass|pwd|auth|private|credential|dsn/i;
+/** A token in the address of a Git remote, not the "user:pass" of an example. */
+const TOKEN_IN_URL = /(https?:\/\/)[^\s/@"'<>]{16,}@/g;
 const LOGIN_IN_URL = /:\/\/[^/\s:]*:[^/\s@]+@/;
 
 /**
@@ -135,6 +137,7 @@ function hider(lines) {
 	return (text) => {
 		let out = String(text)
 			.replace(KEY_BLOCK, LEFT_OUT)
+			.replace(TOKEN_IN_URL, `$1${HIDDEN}@`)
 			.split("\n")
 			.map((line) => hideLine(line, shown))
 			.join("\n");
