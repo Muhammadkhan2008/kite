@@ -32,6 +32,8 @@ requestAnimationFrame(function draw() {
 	],
 };
 const REFUSED = ["tools", "max_tokens", "temperature"];
+/** What every answer says it cost. */
+const USAGE = { prompt_tokens: 1200, completion_tokens: 40 };
 
 module.exports = function fakeProvider(port) {
 	const requests = [];
@@ -72,6 +74,7 @@ module.exports = function fakeProvider(port) {
 		if (body.stream) return stream(response, step);
 		reply(response, 200, {
 			choices: [{ message: toMessage(step), finish_reason: reason(step) }],
+			usage: USAGE,
 		});
 	});
 	return {
@@ -115,6 +118,8 @@ function stream(response, step) {
 		if (word) send({ content: word });
 	if (step.tool) send({ tool_calls: [toCall(step)] });
 	send({}, reason(step));
+	const cost = JSON.stringify({ choices: [], usage: USAGE });
+	response.write(`data: ${cost}\n\n`);
 	response.end("data: [DONE]\n\n");
 }
 

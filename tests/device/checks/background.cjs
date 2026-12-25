@@ -35,7 +35,7 @@ module.exports = [
 					args: { command: "echo two >> bg.txt" },
 					wait: 4000,
 				},
-				{ text: "The background work is finished.", wait: 4000 },
+				{ text: "The background work is finished.", wait: 8000 },
 			]);
 			await ask(js, "Work in the background");
 			sh(HOME);
@@ -59,8 +59,19 @@ module.exports = [
 			await kite.sleep(1000);
 			shots.push(kite.shot("result-opens-chat"));
 			const left = notice(kite, ID.news);
-			const seen = { working, question, result, file, after, left, shots };
+			const took = await js("return $$('.ai-took').at(-1)?.innerText || ''");
+			const seen = {
+				working,
+				question,
+				result,
+				file,
+				after,
+				left,
+				took,
+				shots,
+			};
 			if (
+				!/^Worked for .* · 3\.6k tokens read, 120 written$/.test(took) ||
 				working?.title !== "Agent is working" ||
 				!question.text.includes("echo two") ||
 				question.buttons.join() !== "Deny,Allow" ||
