@@ -10,6 +10,7 @@ import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import planTool from "./planTool";
+import problemsTool from "./problemsTool";
 import searchText, { IGNORED } from "./search";
 import { isSecretPath, secretRefusal } from "./secrets";
 import serverTools from "./serverTools";
@@ -165,6 +166,7 @@ const tools = [
 	},
 	...serverTools,
 	...webTools,
+	problemsTool,
 	planTool,
 	copyTool,
 ];
@@ -380,8 +382,12 @@ async function startInTerminal(args, { workspace }) {
 
 async function openFileTool(args, { workspace }) {
 	const { url, relative } = resolvePath(workspace, args.path);
+	// The editor only shows the user a short message about it.
+	if (!(await fsOperation(url).exists())) {
+		throw new Error(`${relative} does not exist`);
+	}
 	await openFile(url, { render: true });
-	if (args.line) {
+	if (args.line && editorManager.activeFile?.uri === url) {
 		const view = editorManager.editor;
 		const line = view.state.doc.line(clamp(args.line, 1, view.state.doc.lines));
 		view.dispatch({ selection: { anchor: line.from }, scrollIntoView: true });

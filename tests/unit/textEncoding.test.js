@@ -21,6 +21,7 @@ vi.mock("fileSystem", async () => {
 		}),
 	};
 });
+vi.mock("lib/checkFile", () => ({ default: vi.fn() }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("lib/openFolder", () => ({ addedFolder: [] }));
 vi.mock("lib/checkFiles", () => ({ default: { quietly: vi.fn() } }));

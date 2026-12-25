@@ -26,6 +26,8 @@ What came out of the first recordings from a real phone, and new features.
 - Select code and tap **Edit with AI**, or press Alt-K: say what should change and look at the diff. Use it, or ask for more. One Undo takes it back.
 - Fix, refactor, comments, types and faster use the same view. Before, they replaced code you had not seen.
 - An answer that was cut off is refused. It could replace half of a file.
+- **The agent checks its own code.** After a change it asks the editor's language servers for errors, in JavaScript, TypeScript, HTML, CSS and JSON without installing anything, and fixes them before it says it is done. When no server knows a file, it says so instead of calling it clean. In a terminal: `kite problems app.js`.
+- The agent no longer says that it opened a file that does not exist.
 - **Fix problems with one tap.** On the Problems page, **Fix with agent** hands the errors and warnings of a file to the agent.
 - **Security:** these actions no longer send a secret file such as `.env` to Kite Cloud. The agent and Tab already did not.
 

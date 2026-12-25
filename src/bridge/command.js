@@ -10,7 +10,7 @@ const HELP = `kite controls the Kite editor from a terminal.
   kite run "npm run dev"    run a command in a new terminal tab
   kite preview 5173         show a page or a local port in Kite's browser
   kite install app.apk      open Android's installer for an app
-  kite problems             errors in the open files and the preview
+  kite problems [app.js]    errors in the open files and the preview, or in one file
   kite status               what is open in Kite
   kite connect              give Kite's tools to the coding agents installed here
   kite help                 this help
@@ -51,8 +51,12 @@ export default async function command(body, caller) {
 				return HELP;
 			case "status":
 				return use("get_editor_state", {});
-			case "problems":
-				return use("get_problems", {});
+			case "problems": {
+				const { word, path } = words[1] || {};
+				return use("get_problems", {
+					path: path || (word && absolute(word, cwd)),
+				});
+			}
 			case "run":
 				if (!others.length) throw new Error('Try: kite run "npm run dev"');
 				return use("run_in_terminal", {

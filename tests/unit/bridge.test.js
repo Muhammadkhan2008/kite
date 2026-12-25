@@ -63,7 +63,11 @@ vi.mock("builtins/terminalRunner", () => ({
 }));
 vi.mock("dialogs/confirm", () => ({ default: vi.fn() }));
 vi.mock("cm/lsp/diagnostics", () => ({ getLspDiagnostics: () => [] }));
+vi.mock("lib/checkFile", () => ({
+	default: vi.fn(async (_url, name) => `No errors or warnings in ${name}.`),
+}));
 
+const { default: checkFile } = await import("lib/checkFile");
 const { default: openFile } = await import("lib/openFile");
 const { default: sidebarApps } = await import("sidebarApps");
 const { default: runInTerminal } = await import("builtins/terminalRunner");
@@ -180,6 +184,20 @@ describe("kite in a terminal", () => {
 		expect(system.code).toBe(1);
 		expect(system.err).toContain("not one of the user's folders");
 		expect(openFile).not.toHaveBeenCalled();
+	});
+
+	it("checks one file, or lists what is known", async () => {
+		const one = await shell(["problems", "src/اردو app.js"]);
+		const path = `${project}/src/اردو app.js`;
+		expect(one.out).toBe(`No errors or warnings in ${path}.`);
+		expect(checkFile).toHaveBeenCalledWith(`file://${path}`, path);
+		expect((await shell(["problems", "nope.js"])).err).toContain(
+			"nope.js does not exist",
+		);
+		expect((await shell(["problems"])).out).toBe(
+			"No problems in the open files or the preview.",
+		);
+		expect(checkFile).toHaveBeenCalledTimes(1);
 	});
 
 	it("runs a command in a new terminal tab of the same folder", async () => {

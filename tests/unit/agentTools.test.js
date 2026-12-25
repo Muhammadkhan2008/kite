@@ -23,6 +23,7 @@ vi.mock("fileSystem", () => ({
 	}),
 }));
 vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
+vi.mock("lib/checkFile", () => ({ default: vi.fn() }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
 vi.mock("dialogs/alert", () => ({ default: vi.fn() }));
@@ -126,6 +127,21 @@ describe("agent tools", () => {
 		expect(await getTool("get_editor_state").run({}, ctx)).toContain(
 			"file: my page.html\n",
 		);
+	});
+
+	it("does not say it opened a file that is not there", async () => {
+		const dispatch = vi.fn();
+		const doc = { lines: 9, line: () => ({ from: 5 }) };
+		// What the user looks at, and what openFile leaves on screen when it fails.
+		editorManager.activeFile = { type: "editor", uri: "file:///w/other.js" };
+		editorManager.editor = { state: { doc }, dispatch };
+		const open = getTool("open_file");
+		await expect(open.run({ path: "no.js" }, ctx)).rejects.toThrow(
+			"no.js does not exist",
+		);
+		disk.set("file:///w/locked.js", "x");
+		await open.run({ path: "locked.js", line: 2 }, ctx);
+		expect(dispatch).not.toHaveBeenCalled();
 	});
 
 	it("reads files with line numbers and ranges", async () => {

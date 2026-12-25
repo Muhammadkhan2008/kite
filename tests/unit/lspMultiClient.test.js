@@ -13,6 +13,7 @@ import { Compartment } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import {
 	getLspDiagnostics,
+	isChecked,
 	lspDiagnosticsAutoSyncExtension,
 	lspDiagnosticsClientExtension,
 	lspDiagnosticsUiExtension,
@@ -98,6 +99,13 @@ function editor(doc, extensions) {
 	});
 	views.push(view);
 	return view;
+}
+
+function serverDiagnosticsOfKite() {
+	return {
+		...lspDiagnosticsClientExtension(),
+		editorExtension: lspDiagnosticsUiExtension(),
+	};
 }
 
 describe("multiple LSP clients on one editor", () => {
@@ -292,6 +300,44 @@ describe("multiple LSP clients on one editor", () => {
 		const remaining = [];
 		forEachDiagnostic(view.state, (item) => remaining.push(item.message));
 		expect(remaining).toEqual(["Tailwind CSS"]);
+	});
+
+	it("knows a clean file from one that no server looked at yet", () => {
+		const primary = client();
+		const supplemental = client();
+		// As the real clients do, only that nothing is sent.
+		for (const it of [primary, supplemental]) {
+			it.sync = () => it.workspace.syncFiles();
+		}
+		const uri = "file:///workspace/example.ts";
+		const { editorExtension, notificationHandlers } = serverDiagnosticsOfKite();
+		const view = editor("const x = 1", [
+			primary.plugin(uri, "typescript"),
+			supplemental.plugin(uri, "typescript"),
+			editorExtension,
+		]);
+		const clean = (from, version) =>
+			notificationHandlers["textDocument/publishDiagnostics"](from, {
+				uri,
+				version,
+				diagnostics: [],
+			});
+
+		expect(isChecked(view)).toBe(false);
+		clean(primary, 0);
+		expect(isChecked(view)).toBe(false);
+		clean(supplemental, 0);
+		expect(isChecked(view)).toBe(true);
+
+		view.dispatch({ changes: { from: 0, insert: "export " } });
+		expect(isChecked(view)).toBe(false);
+		// An answer about the text before the change.
+		clean(primary, 0);
+		clean(supplemental, 1);
+		expect(isChecked(view)).toBe(false);
+		clean(primary, 1);
+		expect(isChecked(view)).toBe(true);
+		expect(isChecked(editor("no server", []))).toBe(false);
 	});
 
 	it("does not synchronize a server whose diagnostics feature is disabled", async () => {

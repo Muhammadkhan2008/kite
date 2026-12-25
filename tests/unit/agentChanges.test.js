@@ -20,6 +20,7 @@ vi.mock("fileSystem", () => ({
 	}),
 }));
 vi.mock("lib/checkFiles", () => ({ default: { quietly: async () => {} } }));
+vi.mock("lib/checkFile", () => ({ default: vi.fn() }));
 vi.mock("lib/openFile", () => ({ default: vi.fn() }));
 vi.mock("builtins/terminalRunner", () => ({ default: vi.fn() }));
 vi.mock("dialogs/alert", () => ({ default: vi.fn() }));

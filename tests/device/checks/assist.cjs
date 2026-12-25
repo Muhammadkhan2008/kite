@@ -69,17 +69,17 @@ module.exports = [
 	},
 	{
 		id: "FIX-1",
-		title: "The problems of a file go to the agent, which fixes them",
+		title:
+			"The problems the editor found go to the agent, which fixes and checks the file",
 		seconds: 120,
 		async run(kite) {
 			const { js, sh, dir, uri, provider } = kite;
 			await ready(kite);
 			sh(`cat > ${dir}/shop/broken.js <<'END'\n${BROKEN}END`);
-			// What a linter or a language server would say, without installing one.
+			// The JavaScript server that comes with Kite finds them.
 			await js(
 				`await acode.require("openFile")(data, { render: true });
-				const file = await until(() => editorManager.activeFile.uri === data && editorManager.activeFile.loaded && editorManager.activeFile, 20000);
-				file.session.getAnnotations = () => [{ row: 1, column: 1, text: "Expression expected.", type: "error" }];
+				await until(() => editorManager.activeFile.uri === data && $(".problems-button"), 45000);
 				acode.exec("open", "problems");
 				return await until(() => $("#problems .preview-actions button"), 10000) && 1;`,
 				`${uri}/shop/broken.js`,
@@ -94,6 +94,7 @@ module.exports = [
 						new_text: FIXED.trimEnd(),
 					},
 				},
+				{ tool: "get_problems", args: { path: "broken.js" } },
 				{ text: "The arrow had a return without braces." },
 			]);
 			await kite.tap("#problems .preview-actions button");
@@ -102,15 +103,18 @@ module.exports = [
 			);
 			await kite.sleep(500);
 			shots.push(kite.shot("problems-fixed"));
-			const task = provider.requests[0].body.messages.at(-1).content;
+			const [task, , checked] = provider.requests.map(
+				({ body }) => body.messages.at(-1).content,
+			);
 			const file = sh(`cat ${dir}/shop/broken.js`);
 			await closeAll(js);
 			if (
 				file !== FIXED.trimEnd() ||
-				!task.includes("line 2, `return a + b;`: Expression expected.")
+				!task.includes("line 2, `return a + b;`: '{' expected.") ||
+				!checked.includes("No errors or warnings in broken.js.")
 			)
-				throw new Error(JSON.stringify({ file, task }));
-			return { file, task: task.slice(0, 400), shots };
+				throw new Error(JSON.stringify({ file, task, checked }));
+			return { file, task: task.slice(0, 400), checked, shots };
 		},
 	},
 ];

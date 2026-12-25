@@ -43,6 +43,8 @@ interface PullDiagnosticsState {
 }
 
 const pullDiagnosticsStates = new WeakMap<LSPClient, PullDiagnosticsState>();
+/** The version of an open file its server last reported about. */
+const checkedVersions = new WeakMap<object, number>();
 
 function getPullDiagnosticsState(client: LSPClient): PullDiagnosticsState {
 	let state = pullDiagnosticsStates.get(client);
@@ -257,6 +259,7 @@ function applyDiagnostics(
 	if (!view) return false;
 	const plugin = getLspPlugin(view, client);
 	if (!plugin || !plugin.featureEnabled("diagnostics")) return false;
+	checkedVersions.set(file, file.version);
 
 	const diagnostics = collectLspDiagnostics(
 		plugin as unknown as LSPPluginAPI,
@@ -327,6 +330,7 @@ async function pullDiagnostics(
 
 		if (report.kind === "unchanged") {
 			state.resultIds.set(uri, report.resultId);
+			checkedVersions.set(currentFile, version);
 			return;
 		}
 
@@ -602,6 +606,21 @@ export function clearDiagnosticsEffect(
 	return setPublishedDiagnostics.of(
 		client ? { client, diagnostics: [] } : { clearAll: true },
 	);
+}
+
+/**
+ * Whether every language server of the file on screen reported about its text
+ * as it is now. A clean file changes nothing in the editor, so this is the only
+ * way to tell "no problems" from "not looked at yet".
+ */
+export function isChecked(view: EditorView): boolean {
+	const plugins = getAllLspPlugins(view, "diagnostics");
+	const checked = plugins.filter(({ client, uri }) => {
+		client.sync();
+		const file = client.workspace.getFile(uri);
+		return !!file && checkedVersions.get(file) === file.version;
+	});
+	return checked.length > 0 && checked.length === plugins.length;
 }
 
 export function getLspDiagnostics(state: EditorState | null): LspDiagnostic[] {

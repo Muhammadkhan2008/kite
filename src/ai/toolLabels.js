@@ -11,6 +11,7 @@ const LABELS = {
 	start_in_terminal: ["square-terminal", "Terminal"],
 	open_file: ["launchopen_in_new", "Open"],
 	get_editor_state: ["code", "Check editor"],
+	get_problems: ["error_outline", "Check code"],
 	start_server: ["play_arrow", "Server"],
 	stop_server: ["power_settings_new", "Stop server"],
 	list_servers: ["public", "Servers"],
