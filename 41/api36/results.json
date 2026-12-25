@@ -1,0 +1,67 @@
+{
+	"facts": {
+		"startMs": 11750,
+		"android": "16",
+		"api": "36",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "133.0.6943.137",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39447199,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 11750,
+				"android": "16",
+				"api": "36",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "133.0.6943.137",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39447199,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 27.2
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 1.1
+		},
+		{
+			"id": "BARS-1",
+			"title": "Android's own buttons can be seen below Kite, also after a dialog",
+			"status": "FAIL",
+			"evidence": "Error: {\"page\":{\"darkest\":97.8,\"lightest\":244.2,\"most\":244.2},\"dialog\":{\"darkest\":58.3,\"lightest\":146.4,\"most\":146.4,\"window\":{\"app\":\"com.kite.editor\",\"policy\":\"mFocusedWindow=Window{55b1ca8 u0 com.kite.editor/com.foxdebug.acode.MainActivity} mLastAppearance=LIGHT_STATUS_BARS LIGHT_NAVIGATION_BARS mLastBehavior=DEFAULT mTopFullscreenOpaqueWindowState=Window{55b1ca8 u0 com.kite.editor/com.foxdebug.acode.MainActivity}\",\"windows\":[\"7 Window{429a9b1 u0 InputMethod}: / fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS / pfl=OPTOUT_EDGE_TO_EDGE FIT_INSETS_CONTROLLED / mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false / isOnScreen=false / isVisible=false\",\"8 Window{55b1ca8 u0 com.kite.editor/com.foxdebug.acode.MainActivity}: / fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS / pfl=NO_MOVE_ANIMATION EDGE_TO_EDGE_ENFORCED FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED / vsysui=LIGHT_NAVIGATION_BAR / apr=LIGHT_STATUS_BARS LIGHT_NAVIGATION_BARS / mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false / isOnScreen=true / isVisible=true\"]}",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "bars.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 28916 ms",
+				"SDcard.watch file 28067 ms",
+				"Server.setOnRequestHandler 25275 ms"
+			],
+			"pageErrors": [],
+			"seconds": 20.2
+		}
+	]
+}
