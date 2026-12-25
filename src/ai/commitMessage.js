@@ -20,7 +20,7 @@ const SYSTEM = [
  */
 export default async function commitMessage(state, hint, signal, onProgress) {
 	const { files, diff, earlier } = await pending(state);
-	signal.throwIfAborted();
+	if (signal.aborted) throw new Error("Stopped");
 	const content = [
 		earlier && `Earlier commits:\n${earlier}`,
 		`Files:\n${files}`,

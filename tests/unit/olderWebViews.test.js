@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from "node:fs";
 import postcss from "postcss";
 import { expect, it } from "vitest";
 import colorMixSupports from "../../utils/postcss/colorMixSupports";
@@ -28,6 +29,18 @@ it.each([
 	],
 ])("%s is written as %s", (short, long) => {
 	expect(build(`a { ${short} }`)).toBe(`a { ${long} }`);
+});
+
+/** The browser's own, so core-js does not bring them to a WebView 83. */
+const TOO_NEW =
+	/\.throwIfAborted\(|AbortSignal\.(any|timeout)\(|\.setHTML|\.getHTML\(|\.showPicker\(|new (CompressionStream|DecompressionStream|CloseWatcher)\(|\.togglePopover\(/;
+
+it("uses no browser function that an old WebView does not have", () => {
+	const files = globSync("src/**/*.{js,ts}");
+	expect(files.length).toBeGreaterThan(500);
+	expect(
+		files.filter((file) => TOO_NEW.test(readFileSync(file, "utf8"))),
+	).toEqual([]);
 });
 
 it("gives a WebView that cannot mix colours the plain value", () => {
