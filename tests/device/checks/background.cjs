@@ -243,7 +243,9 @@ module.exports = [
 				.match(/(\d+)x(\d+)/)
 				.slice(1);
 			// Kite's card is in the middle, or at the right as the last one used.
-			for (const x of [w / 2, Math.round(w * 0.85)]) {
+			// A hint of Android's own can take the first swipe.
+			const places = [w / 2, Math.round(w * 0.85)];
+			for (const x of [...places, ...places]) {
 				sh(`input swipe ${x} ${Math.round(h * 0.5)} ${x} 0 150`);
 				await kite.sleep(1500);
 				if (!isWorking(kite)) break;

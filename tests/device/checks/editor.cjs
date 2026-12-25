@@ -20,7 +20,7 @@ module.exports = [
 			);
 			await closeAll(js);
 			await js(
-				"for (const file of [...editorManager.files]) await file.remove(true, { ignorePinned: true }); return 1",
+				"for (const file of [...editorManager.files]) if (file.type === 'editor') await file.remove(true, { ignorePinned: true }); return 1",
 			);
 			for (const name of ["stays.txt", "gone.txt", "long.txt"]) {
 				await show(js, `${uri}/tabs/${name}`);
