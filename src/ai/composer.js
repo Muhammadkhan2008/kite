@@ -31,6 +31,7 @@ export default function createComposer({
 	onStop,
 }) {
 	let busy = false;
+	let lastAsked = 0;
 	const tray = pictureTray();
 	const $input = (
 		<textarea
@@ -192,14 +193,19 @@ export default function createComposer({
 			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;
 		const missing = missingProject();
 		$workspace.parentElement?.classList.toggle("warn", !!missing);
-		try {
-			$workspace.textContent = missing
-				? `${missing.name} (closed)`
-				: (await getWorkspace()).name;
-		} catch (error) {
-			console.error(error);
-			$workspace.textContent = "";
-		}
+		const asked = ++lastAsked;
+		const name = missing ? `${missing.name} (closed)` : await workspaceName();
+		// The project changed while Android was asked for the folder of the last one.
+		if (asked === lastAsked) $workspace.textContent = name;
+	}
+}
+
+async function workspaceName() {
+	try {
+		return (await getWorkspace()).name;
+	} catch (error) {
+		console.error(error);
+		return "";
 	}
 }
 

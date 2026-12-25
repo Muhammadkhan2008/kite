@@ -101,12 +101,16 @@ module.exports = [
 			await kite.sleep(1200);
 			const text = await js("$('.ai-input').value");
 			const keyboard = kite.keyboardShown();
+			const project = await js(
+				"$('.ai-composer .folder-outline').nextElementSibling.textContent",
+			);
 			shots.push(kite.shot("mention-taken"));
 			provider.play([{ text: "I read the file." }]);
 			await kite.tap(".ai-send");
 			await says(js, "I read the file.");
-			const seen = { rows, fits, text, keyboard, shots };
+			const seen = { rows, fits, text, keyboard, project, shots };
 			if (
+				project !== "shop" ||
 				!rows[0]?.includes("app.js") ||
 				!fits ||
 				!keyboard ||

@@ -39,10 +39,12 @@ export default function mentionList($input, onChange) {
 	async function look() {
 		if (typed() === null) return hide();
 		show();
-		if (Date.now() - known.at < FRESH) return;
 		try {
 			const { url } = await getWorkspace();
-			known = { root: url, paths: known.paths, at: Date.now() };
+			const isSame = url === known.root;
+			if (isSame && Date.now() - known.at < FRESH) return;
+			known = { root: url, paths: isSame ? known.paths : [], at: Date.now() };
+			if (!isSame) show();
 			known.paths = await projectFiles(url);
 		} catch (error) {
 			console.error(error);

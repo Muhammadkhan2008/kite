@@ -3,6 +3,7 @@ import tag from "html-tag-js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 globalThis.tag = tag;
+const getWorkspace = vi.hoisted(() => vi.fn(async () => ({ name: "shop" })));
 const model = vi.hoisted(() => ({ name: "test/small-model" }));
 vi.mock("ai/config", () => ({
 	default: {
@@ -31,7 +32,7 @@ vi.mock("ai/pictureTray", () => ({
 	}),
 }));
 vi.mock("agent/workspace", () => ({
-	getWorkspace: async () => ({ name: "shop" }),
+	getWorkspace,
 	missingProject: () => null,
 	onProjectChange: () => () => {},
 }));
@@ -88,4 +89,16 @@ it("names the model, or asks for one", () => {
 	expect($(".ai-model").textContent).toBe("Relay · choose a model ▾");
 	expect($(".ai-model").classList.contains("warn")).toBe(true);
 	model.name = "test/small-model";
+});
+
+it("names the project that is open now, whichever answer comes last", async () => {
+	const name = () => $(".folder-outline").nextElementSibling.textContent;
+	await vi.waitFor(() => expect(name()).toBe("shop"));
+	let answer;
+	getWorkspace.mockReturnValueOnce(new Promise((done) => (answer = done)));
+	composer.refresh();
+	composer.refresh();
+	answer({ name: "public" });
+	await new Promise((done) => setTimeout(done));
+	expect(name()).toBe("shop");
 });
