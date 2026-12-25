@@ -33,7 +33,7 @@ export default {
 async function run(args, { workspace, signal, onOutput }) {
 	const command = String(args.command || "").trim();
 	if (!command) throw new Error("Give a command to run");
-	const { repo, page, left, results } = await cloudRun(
+	const { repo, page, left, kept, results } = await cloudRun(
 		workspace,
 		{
 			command,
@@ -49,6 +49,11 @@ async function run(args, { workspace, signal, onOutput }) {
 	});
 	if (left.length) {
 		parts.push(`Not sent, they look secret: ${left.join(", ")}`);
+	}
+	if (kept) {
+		parts.push(
+			`GitHub did not remove the temporary branch ${kept}. Tell the user, who can delete it on GitHub.`,
+		);
 	}
 	return `Ran in ${repo}: ${page}\n\n${parts.join("\n\n")}`;
 }

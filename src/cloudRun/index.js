@@ -13,8 +13,8 @@ const QUEUE_MINUTES = 15;
  * @param {{url: string, name: string, terminalPath: string}} workspace
  * @param {{machines: string[], command: string, minutes: number}} job
  * @param {{signal?: AbortSignal, onProgress?: (text: string) => void}} [options]
- * @returns {Promise<{repo: string, left: string[], page: string, results: Array<{name: string, state: string, code: number|null, text: string}>}>}
- * left: files that look secret and were not sent
+ * @returns {Promise<{repo: string, left: string[], kept: string, page: string, results: Array<{name: string, state: string, code: number|null, text: string}>}>}
+ * left: files that look secret and were not sent; kept: the branch, when GitHub did not remove it
  */
 export default async function cloudRun(
 	workspace,
@@ -35,40 +35,41 @@ export default async function cloudRun(
 	onProgress(`Sending the project to ${repo}, branch ${branch}\n`);
 	stopIf(signal);
 	await sendTo(repository, branch, files);
+	const answer = { repo, left: secrets, kept: "", page: "", results: [] };
 	let run;
 	let isDone = false;
 	try {
 		const until = Date.now() + (minutes + QUEUE_MINUTES) * 60_000;
 		const seen = new Map();
-		while (!isDone) {
+		let jobs = [];
+		while (!isDone && Date.now() < until) {
 			await pause(LOOK_MS, signal);
 			run ??= await api.runOf(branch);
-			const jobs = run ? await api.jobsOf(run.id) : [];
-			for (const { name, status, conclusion } of jobs) {
-				const state = conclusion || status.replace("_", " ");
-				if (seen.get(name) !== state) onProgress(`${name}: ${state}\n`);
-				seen.set(name, state);
+			if (!run) continue;
+			jobs = await api.jobsOf(run.id);
+			for (const job of jobs) {
+				const state = stateOf(job);
+				if (seen.get(job.name) !== state) onProgress(`${job.name}: ${state}\n`);
+				seen.set(job.name, state);
 			}
-			isDone =
-				jobs.length > 0 && jobs.every((job) => job.status === "completed");
-			if (isDone) {
-				const results = await Promise.all(
-					jobs.map((job) => resultOf(api, job)),
-				);
-				return { repo, left: secrets, page: run.html_url, results };
-			}
-			if (Date.now() > until) {
-				throw new Error(
-					run
-						? `GitHub's machines did not finish in time: ${run.html_url}`
-						: `GitHub did not start the run. Actions may be off, or not paid for, in ${repo}.`,
-				);
-			}
+			isDone = jobs.length > 0 && jobs.every(isOver);
 		}
+		if (!run) {
+			throw new Error(
+				`GitHub did not start the run. Actions may be off, or not paid for, in ${repo}.`,
+			);
+		}
+		answer.page = run.html_url;
+		// One machine that never got free does not cost the others their result.
+		answer.results = await Promise.all(jobs.map((job) => resultOf(api, job)));
+		return answer;
 	} finally {
 		// A stop from the user must not leave a paid machine or a branch behind.
 		if (run && !isDone) await api.stop(run.id).catch(console.error);
-		await api.removeBranch(branch).catch(console.error);
+		await api.removeBranch(branch).catch((error) => {
+			console.error(error);
+			answer.kept = branch;
+		});
 	}
 }
 
@@ -82,11 +83,21 @@ export function machinesIn(wanted) {
 	return [...new Set(list)];
 }
 
-async function resultOf(api, { id, name, conclusion }) {
+async function resultOf(api, job) {
+	const { id, name } = job;
+	if (!isOver(job)) return { name, state: stateOf(job), code: null, text: "" };
 	const log = await api
 		.logOf(id)
 		.catch((error) => `(no log: ${error.message})`);
-	return { name, state: conclusion, ...outputOf(log) };
+	return { name, state: stateOf(job), ...outputOf(log) };
+}
+
+function isOver({ status }) {
+	return status === "completed";
+}
+
+function stateOf({ status, conclusion }) {
+	return conclusion || status.replace("_", " ");
 }
 
 function stopIf(signal) {

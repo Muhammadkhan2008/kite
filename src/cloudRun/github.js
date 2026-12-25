@@ -7,7 +7,7 @@ const API = "https://api.github.com";
  */
 export default function github(repo, token) {
 	const ask = async (path, method = "get") => {
-		const answer = await request(`${API}/repos/${repo}/${path}`, method, token);
+		const answer = await follow(`${API}/repos/${repo}/${path}`, method, token);
 		if (answer.status >= 400) throw refusal(answer, repo);
 		return answer;
 	};
@@ -19,13 +19,19 @@ export default function github(repo, token) {
 		jobsOf: async (run) => (await list(`actions/runs/${run}/jobs`)).jobs,
 		stop: (run) => ask(`actions/runs/${run}/cancel`, "post"),
 		removeBranch: (branch) => ask(`git/refs/heads/${branch}`, "delete"),
-		async logOf(job) {
-			const answer = await ask(`actions/jobs/${job}/logs`);
-			if (!answer.location) return answer.text;
-			// It is kept on another server, which must not see the token.
-			return (await request(answer.location, "get")).text;
-		},
+		logOf: async (job) => (await ask(`actions/jobs/${job}/logs`)).text,
 	};
+}
+
+/**
+ * GitHub sends on to a repository's new name, and to another server for logs.
+ * That server must not see the token.
+ */
+async function follow(url, method, token, times = 3) {
+	const answer = await request(url, method, token);
+	if (!answer.location || !times) return answer;
+	const next = new URL(answer.location, url);
+	return follow(next.href, method, next.origin === API ? token : "", times - 1);
 }
 
 /** @returns {Promise<{status: number, text: string, location: string}>} */

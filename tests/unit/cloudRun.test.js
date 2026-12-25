@@ -115,6 +115,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 	rmSync(base, { recursive: true, force: true });
 });
@@ -191,6 +192,40 @@ describe("running a command on GitHub's machines", () => {
 						auth === "Bearer ghp_test_token" && redirect === "manual",
 				),
 		).toBe(true);
+	});
+
+	it("follows a repository that has a new name, and tells of a branch that stays", async () => {
+		const answerOf = fetch;
+		vi.stubGlobal("fetch", async (url, init) => {
+			const old = "https://api.github.com/repos/me/app/";
+			if (init.method === "delete") return new Response("{}", { status: 422 });
+			if (!url.startsWith(old)) return answerOf(url, init);
+			const location = url.replace(
+				old,
+				"https://api.github.com/repositories/9/",
+			);
+			return new Response("{}", { status: 301, headers: { location } });
+		});
+		const answer = await start({ command: "true" });
+		expect(answer).toContain("exit code 0\n3 passed");
+		expect(answer).toMatch(
+			/did not remove the temporary branch kite-cloud\/\w+/,
+		);
+		const moved = asked.filter(({ url }) => url.includes("/repositories/9/"));
+		expect(moved.length).toBeGreaterThan(2);
+		expect(moved.every(({ auth }) => auth === "Bearer ghp_test_token")).toBe(
+			true,
+		);
+	});
+
+	it("gives the results it has when one machine never gets free", async () => {
+		jobs.push({ id: 8, name: "Mac", status: "queued", conclusion: null });
+		let now = Date.now();
+		vi.spyOn(Date, "now").mockImplementation(() => (now += 60_000));
+		const answer = await start({ command: "true", machines: ["linux", "mac"] });
+		expect(answer).toContain("== Linux: success, exit code 0\n3 passed");
+		expect(answer).toContain("== Mac: queued, the command did not end");
+		expect(asked.at(-2).url).toMatch(/runs\/5\/cancel$/);
 	});
 
 	it("stops the machine and removes the branch when the user stops", async () => {
