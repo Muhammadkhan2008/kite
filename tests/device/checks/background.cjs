@@ -243,12 +243,15 @@ module.exports = [
 				.match(/(\d+)x(\d+)/)
 				.slice(1);
 			// Kite's card is in the middle, or at the right as the last one used.
-			// A hint of Android's own can take the first swipe.
-			const places = [w / 2, Math.round(w * 0.85)];
-			for (const x of [...places, ...places]) {
-				sh(`input swipe ${x} ${Math.round(h * 0.5)} ${x} 0 150`);
-				await kite.sleep(1500);
-				if (!isWorking(kite)) break;
+			// A hint of Android's own can take the first swipe, and a busy
+			// emulator can miss a fast one.
+			const places = [w / 2, Math.round(w * 0.75)];
+			for (const ms of [150, 300, 100, 500]) {
+				for (const x of places) {
+					if (!isWorking(kite)) break;
+					sh(`input swipe ${x} ${Math.round(h * 0.5)} ${x} 0 ${ms}`);
+					await kite.sleep(1500);
+				}
 			}
 			const said = await until(kite, ID.news, "The agent was interrupted");
 			await kite.sleep(1000);

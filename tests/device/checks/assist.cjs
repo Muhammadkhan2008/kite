@@ -7,6 +7,7 @@ const {
 	says,
 	useProvider,
 } = require("../app.cjs");
+const { typeText } = require("../shade.cjs");
 const { type, content } = require("../shell.cjs");
 
 const BROKEN = "const total = (a, b) =>\n\treturn a + b;\n";
@@ -83,6 +84,45 @@ module.exports = [
 				!question.includes("not-for-the-model") &&
 				titles[0] === "docs: write about the second day";
 			if (!isRight) throw new Error(JSON.stringify({ ...facts, question }));
+			return facts;
+		},
+	},
+	{
+		id: "COMMIT-2",
+		title:
+			"The keyboard stays while the message is written and the files change",
+		seconds: 100,
+		async run(kite) {
+			const { js, sh, dir } = kite;
+			await ready(kite);
+			await openFolder(kite, "diary");
+			sh(`echo three >> ${dir}/diary/day.txt`);
+			await js(
+				`acode.exec("toggle-sidebar"); await sleep(700);
+				$('.app-icons-container [title="Source control"]').click();
+				return await until(() => $('.sc-open[aria-label^="day.txt"]'), 40000) && 1`,
+			);
+			await js("$('.sc-message').value = ''; return 1");
+			await kite.tap(".sc-message");
+			await kite.sleep(1500);
+			typeText(kite, "docs: ");
+			const opened = kite.keyboardShown();
+			sh(`echo new > ${dir}/diary/later.txt`);
+			// What the editor says when it has saved a file.
+			await js(
+				`editorManager.emit("save-file", editorManager.activeFile);
+				return await until(() => $('.sc-open[aria-label^="later.txt"]'), 40000) && 1`,
+			);
+			await kite.sleep(1000);
+			const stayed = kite.keyboardShown();
+			typeText(kite, "third day");
+			await kite.sleep(800);
+			const message = await js("$('.sc-message').value");
+			const shots = [kite.shot("message-keyboard")];
+			await closeAll(js);
+			const facts = { opened, stayed, message, shots };
+			if (!opened || !stayed || message !== "docs: third day")
+				throw new Error(JSON.stringify(facts));
 			return facts;
 		},
 	},
