@@ -1,10 +1,10 @@
 {
-  "version": "1.0.0",
-  "versionCode": 1042,
-  "notes": "The first public release of Kite. It follows beta 1.7.0; the build number is 1042, so it installs over it as an update.",
+  "version": "1.0.1",
+  "versionCode": 1043,
+  "notes": "What came out of the first recordings from a real phone, and new features.",
   "apk": {
-    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.0.0/Kite-1.0.0.apk",
-    "sha256": "5ce6363350b288087f6626802b6dca7965eb2b54eeab1cdec60966d393c7bbd7",
-    "size": 31762956
+    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.0.1/Kite-1.0.1.apk",
+    "sha256": "24fe5ed8c88c9b99109b40256550c854524e25b92ab97ccb2559390ac37e2f42",
+    "size": 31824610
   }
 }
