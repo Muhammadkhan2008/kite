@@ -20,6 +20,8 @@ let $commit;
 let $write;
 /** The last look at the repository; null before the first one. */
 let current = null;
+/** What is on the screen, to redraw only what is new. */
+let drawn = "";
 /** The message that Git suggested for the running merge. */
 let suggested = "";
 let loading = null;
@@ -127,6 +129,7 @@ async function load() {
 
 function notice(text, label, onclick, $more) {
 	current = null;
+	drawn = "";
 	$body.replaceChildren(
 		<div className="sc-notice">
 			<p>{text}</p>
@@ -144,7 +147,15 @@ function notice(text, label, onclick, $more) {
 	);
 }
 
+/**
+ * Leaves the buttons in place when nothing is new: a tap that is just being
+ * made would be lost with its button.
+ */
 function render() {
+	const look = JSON.stringify([current, unsavedCount()]);
+	if (look === drawn) return updateCommitButton();
+	drawn = look;
+	const isTyping = document.activeElement === $message;
 	const { staged, changes, conflicts } = current;
 	const act = actions(current, refresh);
 	const isRebase = current.busy === "rebase";
@@ -195,6 +206,8 @@ function render() {
 		].filter(Boolean),
 	);
 	updateCommitButton();
+	// It left the page for a moment, and the keyboard would close.
+	if (isTyping) $message.focus();
 }
 
 function branchBar(act) {
@@ -277,10 +290,7 @@ function suggestMessage(message) {
 
 /** Git reads files from storage, so text that is not saved is not in it. */
 function unsavedNote() {
-	const base = current.workspace.url;
-	const count = (window.editorManager?.files || []).filter(
-		(file) => file.isUnsaved && file.uri?.startsWith(`${base}/`),
-	).length;
+	const count = unsavedCount();
 	if (!count) return null;
 	return (
 		<p className="sc-note">
@@ -288,6 +298,13 @@ function unsavedNote() {
 			Git sees the last saved text.
 		</p>
 	);
+}
+
+function unsavedCount() {
+	const base = current.workspace.url;
+	return (window.editorManager?.files || []).filter(
+		(file) => file.isUnsaved && file.uri?.startsWith(`${base}/`),
+	).length;
 }
 
 function updateCommitButton() {

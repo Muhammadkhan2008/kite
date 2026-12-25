@@ -296,8 +296,10 @@ module.exports = [
 ];
 
 /** The scripted provider in use, no task and nothing on top of the editor. */
-async function ready({ js }) {
+async function ready(kite) {
+	const { js } = kite;
 	await closeAll(js);
+	await openFolder(kite, "shop");
 	await useProvider(js);
 	await atRest(js);
 	await closeAll(js);

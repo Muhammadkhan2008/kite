@@ -439,6 +439,22 @@ describe("the source control panel", () => {
 		expect(question.messages[0].content).not.toContain("b.txt");
 	});
 
+	it("leaves the message box and a pressed button alone when it looks again", async () => {
+		git("init", "-q");
+		write("a.txt", "a\n");
+		await refresh();
+		const box = $panel.querySelector(".sc-message");
+		const stage = button("Stage: a.txt");
+		box.focus();
+		await refresh();
+		expect(stage.isConnected).toBe(true);
+		expect(document.activeElement).toBe(box);
+		write("b.txt", "b\n");
+		await refresh();
+		expect(files("Changes")).toEqual(["a.txt", "b.txt"]);
+		expect(document.activeElement).toBe(box);
+	});
+
 	it("offers to install Git and counts files that are not saved", async () => {
 		const tools = path.join(base, "bin");
 		execFileSync("mkdir", [tools]);

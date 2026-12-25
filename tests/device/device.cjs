@@ -101,12 +101,15 @@ async function hold(selector, ms) {
 /** The middle of an element, on the screen. */
 async function place(selector, text = "") {
 	const at = await page.js(
-		`const el = await until(() => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text))), 15000);
+		`const find = () => until(() => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text))), 15000);
+		let el = await find();
 		el.scrollIntoView({ block: "nearest", inline: "nearest" });
 		// The keyboard and the panels slide: wait until it stands still.
 		let last = "";
 		let still = 0;
-		await until(() => {
+		await until(async () => {
+			// A list that was drawn again has a new one in its place.
+			if (!el.isConnected) el = await find();
 			const { x, y } = el.getBoundingClientRect();
 			still = last === x + " " + y ? still + 1 : 0;
 			last = x + " " + y;

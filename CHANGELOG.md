@@ -14,6 +14,7 @@ What came out of the first recordings from a real phone, and new features.
 - **Commands with `/`.** Type `/` in the message box: review, fix, tests, explain, commit and rules. A project can bring its own as text files in `.kite/commands`, and those made for Claude Code, Cursor and Copilot work too.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
+- The chat goes down to the buttons under a finished answer. They were hidden behind the message box.
 - Copy buttons on every question and answer. A long message of yours is folded, with **Show all**.
 - **New task** in Ask no longer stops what the agent is doing.
 - **Edits fail less often.** When a model gets the spaces of a line wrong, Kite finds the place if only one can be meant, and keeps the file's own indentation. Otherwise the model sees the closest lines and corrects itself in one step. It can also rename something in the whole file at once.
@@ -55,6 +56,7 @@ What came out of the first recordings from a real phone, and new features.
 ### Source control
 - **Clone a repository without the terminal.** On Home, in Source control, in Dev Tools or from the command list: type `owner/repo` or an address, or pick one of your own when you are signed in to GitHub. Kite installs Git when it is missing, shows how far it is, and opens the folder as your project. You can stop it, and nothing half done stays behind.
 - **Resolve conflicts with taps.** When a pull or a merge has conflicts, tap a file: the editor opens at the first one, with buttons over each of them for **Current**, **Incoming** or **Both**. You can also take one side of a whole file, or let the agent resolve them. Tapping such a file did nothing before.
+- The keyboard no longer closes while you write the commit message, and a tap is not lost, when the panel looks at the repository again.
 - **A rebase can be finished.** Kite only offered to abort it after a conflict. Now there is **Continue rebase**.
 - A merge brings its own commit message.
 - **Review with agent.** Before you commit, the agent reads your changes and the code around them and lists the mistakes it finds. It changes nothing.
