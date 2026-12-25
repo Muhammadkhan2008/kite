@@ -24,11 +24,21 @@ import signInCard from "./signInCard";
 export default function cloudAccount({ signIn = false } = {}) {
 	const $body = <div className="cloud-account"></div>;
 	let card = signInCard(signedIn);
+	/** The last look at the server did not bring everything. */
+	let isIncomplete = false;
+	window.addEventListener("online", loadAgain);
 	void render();
 	if (signIn && !cloud.session()) void card.start();
 	return $body;
 
+	/** The internet is back while an error is on the page. */
+	function loadAgain() {
+		if (!$body.isConnected) window.removeEventListener("online", loadAgain);
+		else if (isIncomplete) void render();
+	}
+
 	async function render() {
+		isIncomplete = false;
 		const $wait = (
 			<p className="cloud-muted" role="status">
 				{cloud.session() ? "Loading your account…" : "Checking Kite Cloud…"}
@@ -42,6 +52,7 @@ export default function cloudAccount({ signIn = false } = {}) {
 		try {
 			status = await cloud.status().finally(() => clearTimeout(slow));
 		} catch (error) {
+			isIncomplete = true;
 			$body.replaceChildren(
 				...signInPart(),
 				<section className="plan-card">
@@ -60,6 +71,7 @@ export default function cloudAccount({ signIn = false } = {}) {
 				account = await cloud.me();
 			} catch (error) {
 				problem = error;
+				isIncomplete = true;
 			}
 		}
 		const parts = [...noticeCards(status), ...signInPart()];

@@ -97,6 +97,30 @@ describe("signing in to Kite Cloud", () => {
 		expect(button("Sign in or create account")).toBeTruthy();
 	});
 
+	it("loads again by itself when the internet is back", async () => {
+		const status = vi.fn(() => {
+			throw new TypeError("Failed to fetch");
+		});
+		answers["/v1/status"] = status;
+		$page = cloudAccount();
+		document.body.append($page);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(button("Try again")).toBeTruthy();
+
+		answers["/v1/status"] = STATUS;
+		window.dispatchEvent(new Event("online"));
+		await vi.advanceTimersByTimeAsync(0);
+		expect(button("Try again")).toBeFalsy();
+		expect($page.textContent).toContain("Free");
+
+		// Everything is there, or the page is closed: no more requests.
+		answers["/v1/status"] = status.mockClear();
+		window.dispatchEvent(new Event("online"));
+		$page.remove();
+		window.dispatchEvent(new Event("online"));
+		expect(status).not.toHaveBeenCalled();
+	});
+
 	it("starts by itself when a Sign in button opened the page", async () => {
 		await openSignIn();
 		expect($page.textContent).toContain("ABCD-EFGH");
