@@ -2,6 +2,12 @@
   height: 100%;
   width: 100%;
 
+  .no-problems {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--secondary-text-color);
+  }
+
   .preview-actions {
     display: flex;
     flex-wrap: wrap;

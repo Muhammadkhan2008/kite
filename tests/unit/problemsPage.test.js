@@ -13,6 +13,15 @@ vi.mock("utils/helpers", () => ({ default: { showAd: vi.fn() } }));
 vi.mock("pages/problems/previewProblems", () => ({
 	default: () => ({ $el: "", stop: vi.fn() }),
 }));
+const preview = vi.hoisted(() => ({ changed: () => {} }));
+vi.mock("preview/problems", () => ({
+	default: {
+		onChange(callback) {
+			preview.changed = callback;
+			return () => {};
+		},
+	},
+}));
 vi.mock("components/page", () => ({
 	default: () =>
 		Object.assign(
@@ -70,6 +79,22 @@ beforeEach(() => {
 const fix = () => document.querySelector(".preview-actions button");
 
 describe("problems of the open files", () => {
+	it("says so when there are none, and only then", () => {
+		const isEmpty = () => !document.querySelector(".no-problems").hidden;
+		found.list = [];
+		problemsPage();
+		expect(isEmpty()).toBe(true);
+		const $problem = document.createElement("details");
+		$problem.className = "single-file";
+		document.querySelector("#problems").append($problem);
+		preview.changed();
+		expect(isEmpty()).toBe(false);
+		document.body.innerHTML = "";
+		found.list = [say("error", "Unexpected token")];
+		problemsPage();
+		expect(isEmpty()).toBe(false);
+	});
+
 	it("are counted without hints, which every healthy file has", () => {
 		expect(countProblems(file, state)).toBe(2);
 		found.list = [say("hint", "'a' is never read")];

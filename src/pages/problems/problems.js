@@ -4,6 +4,7 @@ import Page from "components/page";
 import actionStack from "lib/actionStack";
 import EditorFile from "lib/editorFile";
 import fileProblems, { normalizeIndex } from "lib/fileProblems";
+import inPreview from "preview/problems";
 import helpers from "utils/helpers";
 import fixButton from "./fixButton";
 import previewProblems from "./previewProblems";
@@ -17,7 +18,15 @@ export default function Problems() {
 	/**@type {EditorFile[]} */
 	const files = editorManager.files;
 	const preview = previewProblems(() => $page.hide());
-	const $content = <div id="problems">{preview.$el}</div>;
+	const $none = (
+		<p className="no-problems">No problems in the open files or the preview.</p>
+	);
+	const $content = (
+		<div id="problems">
+			{$none}
+			{preview.$el}
+		</div>
+	);
 
 	files.forEach((file) => {
 		if (file.type !== "editor") return;
@@ -60,6 +69,8 @@ export default function Problems() {
 		);
 	});
 
+	const unwatch = inPreview.onChange(showNone);
+	showNone();
 	$content.addEventListener("click", clickHandler);
 	$page.body = $content;
 	app.append($page);
@@ -67,6 +78,7 @@ export default function Problems() {
 
 	$page.onhide = function () {
 		preview.stop();
+		unwatch();
 		actionStack.remove("problems");
 	};
 
@@ -74,6 +86,10 @@ export default function Problems() {
 		id: "problems",
 		action: $page.hide,
 	});
+
+	function showNone() {
+		$none.hidden = !!$content.querySelector(".single-file");
+	}
 
 	/**
 	 * Click handler for problems page
