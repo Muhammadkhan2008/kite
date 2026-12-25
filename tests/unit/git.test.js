@@ -408,6 +408,8 @@ describe("source control with real Git", () => {
 		mkdirSync(sub);
 		const inSub = (...args) => execFileSync("git", ["-C", sub, ...args]);
 		inSub("init", "-q");
+		inSub("config", "user.name", "Test");
+		inSub("config", "user.email", "test@example.com");
 		writeFileSync(path.join(sub, ".gitattributes"), "* filter=planted\n");
 		writeFileSync(path.join(sub, "s.txt"), "one\n");
 		inSub("add", "-A");
