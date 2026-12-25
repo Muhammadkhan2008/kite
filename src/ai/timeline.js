@@ -4,6 +4,7 @@ import duration from "./duration";
 import { addUsage, usageText } from "./formats/usage";
 import drawMessage, { liveDrawing } from "./messageBody";
 import planCard from "./planCard";
+import saidText from "./saidText";
 import StepGroup from "./stepGroup";
 import stickToEnd from "./stickToEnd";
 import storageCard from "./storageCard";
@@ -88,7 +89,7 @@ export default class Timeline {
 
 	/** What the user said while the agent worked. */
 	said(text, images = []) {
-		const $bubble = <div className="ai-message user">{text}</div>;
+		const $bubble = <div className="ai-message user">{saidText(text)}</div>;
 		$bubble.append(...images.map((url) => <img src={url} alt="Attached" />));
 		$bubble.append(messageButtons([["copy", "Copy", () => copyText(text)]]));
 		return this.#append($bubble);

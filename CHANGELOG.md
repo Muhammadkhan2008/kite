@@ -13,7 +13,7 @@ What came out of the first recordings from a real phone, and new features.
 - **Commands with `/`.** Type `/` in the message box: review, fix, tests, explain, commit and rules. A project can bring its own as text files in `.kite/commands`, and those made for Claude Code, Cursor and Copilot work too.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
-- Copy buttons on every question and answer.
+- Copy buttons on every question and answer. A long message of yours is folded, with **Show all**.
 - **New task** in Ask no longer stops what the agent is doing.
 - **Edits fail less often.** When a model gets the spaces of a line wrong, Kite finds the place if only one can be meant, and keeps the file's own indentation. Otherwise the model sees the closest lines and corrects itself in one step. It can also rename something in the whole file at once.
 - **Security: a link in a project no longer leads out of it.** A project from someone else can hold a link with a harmless name that points to your SSH key. The agent's file tools and the previews followed it. They refuse it now and say why; links inside a project work as before.
