@@ -22,6 +22,9 @@ module.exports = [
 			await look("dialog");
 			await closeAll(js);
 			await look("afterDialog");
+			await js(
+				"acode.newEditorFile('bars.txt', { text: 'text' }); await sleep(1000); return 1",
+			);
 			await kite.tap(".editor-container .cm-line");
 			await kite.until(kite.keyboardShown, 10000);
 			await look("keyboard");
