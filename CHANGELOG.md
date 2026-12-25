@@ -5,11 +5,12 @@
 What came out of the first recordings from a real phone, and new features.
 
 ### The agent
-- **It goes on when you leave Kite.** Android keeps Kite awake while the agent works, and a notification shows the step and has Stop. Questions come as a notification with Allow and Deny, and so does the result. A locked phone allows nothing, and steps that can do harm are only answered in Kite.
+- **It goes on when you leave Kite.** Android keeps Kite awake while the agent works, and a notification shows the step and has Stop. Questions come as a notification with Allow and Deny, and so does the result. A locked phone allows nothing. A step that can do harm can be denied from the notification, but only allowed in Kite.
 - With the chat closed, a mark on the menu button shows that the agent works, asks or is done. A bar over the editor opens the question or the result.
 - **Talk to it while it works.** What you send waits above the message box and is read after the running step. You can take it back until then. Before, a message sent during a task was ignored without a word.
 - **Go back to an earlier message.** The pencil on a message takes the chat back to before it, to change it and send it again. The files can go back too. What you wrote since is never overwritten, and the chat as it was stays in the list.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
+- A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
 - Copy buttons on every question and answer.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.
 - Finished steps fold into one line, such as "Edited 2 files · ran 3 commands", with the lines added and removed. The chat keeps its place when you close and open it.
@@ -34,9 +35,10 @@ What came out of the first recordings from a real phone, and new features.
 
 ### Editor and app
 - A tap on the Emmet suggestion inserts it.
-- Problems are a button in the header with their number. The red button at the edge covered code.
+- Problems are a button in the header with the number of errors and warnings. The red button at the edge covered code. The page shows errors first.
+- **Android 11:** the phone's back, home and recents buttons can be seen on a light theme. They were white on white.
 - A theme extension has **Use this theme** on its page.
-- One start screen without the grey flash, and no more messages at every start.
+- One start screen without the grey flash or light bars around it, and no more messages at every start.
 
 ## v1.0.0
 
