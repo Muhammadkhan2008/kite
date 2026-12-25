@@ -765,14 +765,20 @@ export async function installServer(
 				displayLabel,
 			),
 			type: "warning",
-			action: async (notification) => {
-				notificationManager.closeNotification(notification);
-				try {
-					resolveThis(await installServer(server, mode));
-				} catch (error) {
-					rejectThis(error as Error);
-				}
-			},
+			// A button, not the whole card: it comes up while the user types.
+			actions: [
+				{
+					text: strings.install,
+					action: async (notification) => {
+						notificationManager.closeNotification(notification);
+						try {
+							resolveThis(await installServer(server, mode));
+						} catch (error) {
+							rejectThis(error as Error);
+						}
+					},
+				},
+			],
 			onDismiss: () => {
 				resolveThis(false);
 				if (cacheKey) {

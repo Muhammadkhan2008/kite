@@ -35,11 +35,10 @@ function tell(status) {
 	} else {
 		stop();
 	}
-	if (!document.hidden || state === "working") return withdraw();
-	if (state === "asking") ask(status);
-	else if (RESULTS[state]) {
+	if (document.hidden && state === "asking") ask(status);
+	else if (document.hidden && RESULTS[state]) {
 		post(agentWork.tell(RESULTS[state], short(text)));
-	}
+	} else withdraw();
 }
 
 function ask({ text, question, choices }) {

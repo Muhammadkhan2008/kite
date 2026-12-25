@@ -28,6 +28,7 @@ What came out of the first recordings from a real phone, and new features.
 - An answer that was cut off is refused. It could replace half of a file.
 - **The agent checks its own code.** After a change it asks the editor's language servers for errors, in JavaScript, TypeScript, HTML, CSS and JSON without installing anything, and fixes them before it says it is done. When no server knows a file, it says so instead of calling it clean. In a terminal: `kite problems app.js`.
 - The agent no longer says that it opened a file that does not exist.
+- **Stop** in the notification also takes the agent's open question away. It stayed there, and its button did nothing.
 - **Fix problems with one tap.** On the Problems page, **Fix with agent** hands the errors and warnings of a file to the agent.
 - **Security:** these actions no longer send a secret file such as `.env` to Kite Cloud. The agent and Tab already did not.
 
@@ -51,6 +52,7 @@ What came out of the first recordings from a real phone, and new features.
 - **Format keeps your place.** The cursor jumped to the start of the file each time, also with format on save. Folded parts stay folded.
 - When an agent or a command writes the file you look at, only the changed lines are replaced. Before, the editor took the keyboard, so what you typed in the terminal or the chat could end up in your code.
 - A tap on the Emmet suggestion inserts it.
+- Messages such as "Python is not installed" no longer lie over the key row. A tap for Tab or Ctrl hit them and started an install. They have an **Install** button now.
 - Problems are a button in the header with the number of errors and warnings. The red button at the edge covered code. The page shows errors first.
 - The command "Open file explorer" (Ctrl-Shift-E) opens what you choose. Before, nothing happened.
 - Choosing no folder for a backup is no error any more, and a file that could not be inserted into a folder says why.

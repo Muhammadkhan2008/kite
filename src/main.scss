@@ -893,6 +893,13 @@ input[type="search"]::-webkit-search-results-decoration {
     }
   }
 
+  // Over the key row a tap for Tab or Ctrl would land on the card.
+  @for $rows from 1 through 3 {
+    #root[footer-height="#{$rows}"]~& {
+      bottom: #{$rows * 40 + 10}px;
+    }
+  }
+
   @media (max-width: 768px) {
     align-items: stretch;
 

@@ -3,11 +3,14 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const toast = vi.hoisted(() => vi.fn());
 const confirm = vi.hoisted(() => vi.fn());
+const push = vi.hoisted(() => vi.fn());
 vi.mock("components/toast", () => ({ default: toast }));
 vi.mock("dialogs/confirm", () => ({ default: confirm }));
 vi.mock("dialogs/loader", () => ({ default: {} }));
 vi.mock("components/lspStatusBar", () => ({ default: {} }));
-vi.mock("lib/notificationManager", () => ({ default: {} }));
+vi.mock("lib/notificationManager", () => ({
+	default: { pushNotification: push },
+}));
 vi.mock("utils/helpers", () => ({ default: {} }));
 
 beforeEach(() => {
@@ -32,6 +35,31 @@ it("stays quiet for someone who asked not to be told", async () => {
 	localStorage.setItem("dontAskTerminalRequiredForLsp", "true");
 	await open("python");
 	expect(toast).not.toHaveBeenCalled();
+});
+
+it("offers a server with a button, so a tap on the card installs nothing", async () => {
+	Object.assign(globalThis, {
+		strings: {
+			install: "Install",
+			"lsp-install-notification": "{server} is not installed. Tap to install.",
+		},
+	});
+	const { installServer } = await import("cm/lsp/serverLauncher");
+	const server = {
+		id: "ty",
+		label: "Python (ty)",
+		launcher: { install: { kind: "shell", command: "apk add ty" } },
+	};
+	const answer = installServer(server as never, "install", {
+		promptConfirm: true,
+	});
+	const [offer] = push.mock.calls[0];
+	expect(offer.action).toBeUndefined();
+	expect(offer.actions.map(({ text }: { text: string }) => text)).toEqual([
+		"Install",
+	]);
+	offer.onDismiss();
+	expect(await answer).toBe(false);
 });
 
 /** What opening a file of this language does on a phone without Linux. */
