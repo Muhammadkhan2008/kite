@@ -82,6 +82,37 @@ it("waits as long as the provider says", async () => {
 	expect(seconds).toBe(7);
 });
 
+it.each([
+	[
+		"Groq",
+		"Rate limit reached for model `m` on tokens per minute (TPM): Limit 8000, Used 7371, Requested 2889. Please try again in 16.95s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+		17,
+	],
+	[
+		"Gemini",
+		"You exceeded your current quota, please check your plan and billing details.\nPlease retry in 12.3s.",
+		13,
+	],
+	[
+		"a gateway",
+		"All models rate-limited after 1 attempt. Soonest cooldown reset ~16s. Attempt trail: key1: daily_quota_exhausted.",
+		16,
+	],
+])("waits the seconds %s names, though it also names the bill", async (_, message, wait) => {
+	provider(json(429, { error: { message } }), said("Done"));
+	const { reply, seconds } = await agent();
+	expect(reply.text).toBe("Done");
+	expect(seconds).toBe(wait);
+});
+
+it("does not wait longer than the user would for a gateway", async () => {
+	const message = "All models rate-limited. Soonest cooldown reset ~78s.";
+	provider(json(429, { error: { message } }));
+	const { error } = await agent();
+	expect(error.message).toContain(message);
+	expect(sent).toBe(1);
+});
+
 /** One answer after the other; the last one stays. */
 function provider(...answers) {
 	sent = 0;

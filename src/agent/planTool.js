@@ -30,7 +30,11 @@ export default {
 		const steps = (Array.isArray(args.steps) ? args.steps : [])
 			.slice(0, 20)
 			.map((step) => ({
-				text: String(step?.text || "").slice(0, 200),
+				// Some models, such as Gemini 2.5 Flash, send the bare texts.
+				text: String(typeof step === "string" ? step : step?.text || "").slice(
+					0,
+					200,
+				),
 				status: ["todo", "doing", "done"].includes(step?.status)
 					? step.status
 					: "todo",
