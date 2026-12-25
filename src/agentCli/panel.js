@@ -1,6 +1,6 @@
 import "./panel.scss";
 import vault from "devTools/vault";
-import { askWorkspace, getWorkspace } from "agent/workspace";
+import { askWorkspace, getWorkspace, missingProject } from "agent/workspace";
 import aiConfig from "ai/config";
 import { getProvider } from "ai/providers";
 import terminalPanel from "components/terminalPanel";
@@ -129,6 +129,11 @@ export default function createPanel(cli) {
 	}
 
 	async function refreshFolder() {
+		const missing = missingProject();
+		if (missing) {
+			$folder.textContent = `${missing.name} (closed)`;
+			return;
+		}
 		const workspace = await getWorkspace();
 		$folder.textContent =
 			workspace.terminalPath ||
