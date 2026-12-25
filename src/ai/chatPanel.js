@@ -90,8 +90,8 @@ let restored = Promise.resolve();
 let mode = localStorage.getItem("ai.panel.mode") === "ask" ? "ask" : "agent";
 /** @type {AbortController|null} */
 let controller = null;
-/** Where the agent works right now. */
-let agentAt = null;
+/** The conversation of the running request; the other one can be on the screen. */
+let runningAt = null;
 /** The running request; it settles once its last step has ended. */
 let running = Promise.resolve();
 let pending = null;
@@ -299,7 +299,7 @@ async function send() {
 	const text = ui.input.value.trim();
 	if (!text) return;
 	if (controller) {
-		if (agentAt !== timeline) {
+		if (runningAt !== timeline || mode !== "agent") {
 			toast("Stop the running task first, or wait for its end");
 			return;
 		}
@@ -346,10 +346,8 @@ function execute(tl, agentMode, task) {
 async function attempt(tl, agentMode, task) {
 	const started = Date.now();
 	composer.setBusy(true);
-	if (agentMode) {
-		agentAt = tl;
-		agentStatus.begin(requestStop);
-	}
+	runningAt = tl;
+	if (agentMode) agentStatus.begin(requestStop);
 	try {
 		await startOfflineModel(tl);
 		await task(controller.signal);
@@ -363,7 +361,7 @@ async function attempt(tl, agentMode, task) {
 		if (agentMode) agentStatus.end(isStopped ? "idle" : "failed", notice[0]);
 	} finally {
 		controller = null;
-		agentAt = null;
+		runningAt = null;
 		for (const { onLeft } of agent.said.splice(0)) onLeft();
 		tl.hideThinking();
 		tl.settle();
@@ -424,7 +422,7 @@ function failureNotice(tl, error, agentMode) {
 /** Stop: says it was asked for; "Stopped" only shows once it has ended. */
 function requestStop() {
 	if (!controller || controller.signal.aborted) return;
-	timeline
+	runningAt
 		.notice("Stop requested… waiting for the running step to end.", false)
 		.classList.add("ai-stop-requested");
 	controller.abort();
@@ -579,9 +577,12 @@ async function runAsk(timeline, text, signal, images) {
 
 async function clearChat() {
 	const ended = mode;
-	requestStop();
-	// Its last step still belongs to the old chat.
-	await running;
+	// A new question does not end what the agent does, and the other way round.
+	if (runningAt === timelines[ended]) {
+		requestStop();
+		// Its last step still belongs to the old chat.
+		await running;
+	}
 	saved.close(ended);
 }
 
