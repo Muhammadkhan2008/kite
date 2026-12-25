@@ -14,6 +14,7 @@ export default function cliDetail(cli, actions) {
 	const page = Page(cli.name);
 	const $actions = <div className="cli-detail-actions" />;
 	const $status = <small className="cli-detail-status" />;
+	let drawn = "";
 
 	page.body = (
 		<main className="main scroll cli-detail">
@@ -75,6 +76,10 @@ export default function cliDetail(cli, actions) {
 		const busy = actions.busy();
 		const ready = runner.isInstalled(cli);
 		$status.textContent = busy || (ready ? "Installed in Alpine" : "");
+		// A button that is replaced under the finger would not get the tap.
+		const look = `${!!busy} ${ready}`;
+		if (look === drawn) return;
+		drawn = look;
 		if (busy) {
 			$actions.replaceChildren(
 				<button type="button" className="cli-detail-btn" disabled>

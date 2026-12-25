@@ -51,6 +51,7 @@ What came out of the first recordings from a real phone, and new features.
 - The tab of a finished installation becomes a shell. It stayed as a dead tab.
 - A command that needs a package runs by itself after the package was installed.
 - The terminal panel no longer opens empty.
+- The Install and Uninstall buttons of Codex, Claude Code and the others take every tap. The page made them anew all the time, and some taps were lost.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
 
 ### Source control
