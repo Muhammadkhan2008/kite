@@ -105,7 +105,23 @@ it.each([
 	expect(seconds).toBe(wait);
 });
 
-it("does not wait longer than the user would for a gateway", async () => {
+it("waits out a limit per minute and says for how long", async () => {
+	const message = "Rate limit reached. Please try again in 41.2s.";
+	provider(json(429, { error: { message } }), said("Done"));
+	const { reply, notes, seconds } = await agent();
+	expect(reply.text).toBe("Done");
+	expect(notes).toEqual(["rate limit, free again in 42 s"]);
+	expect(seconds).toBe(42);
+});
+
+it("does not keep a question in Ask waiting that long", async () => {
+	const message = "Rate limit reached. Please try again in 41.2s.";
+	provider(json(429, { error: { message } }));
+	await expect(chat({ messages })).rejects.toThrow(/rate limit reached/);
+	expect(sent).toBe(1);
+});
+
+it("does not wait longer than a minute", async () => {
 	const message = "All models rate-limited. Soonest cooldown reset ~78s.";
 	provider(json(429, { error: { message } }));
 	const { error } = await agent();

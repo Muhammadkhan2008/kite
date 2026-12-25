@@ -10,7 +10,7 @@ import { tidyCalls } from "ai/formats/toolCalls";
 import readLive from "ai/liveReply";
 import providerFetch, { MOVED, READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
-import rateLimitWait from "ai/rateLimit";
+import rateLimitWait, { MINUTE_WAIT, QUIET_WAIT } from "ai/rateLimit";
 
 const MAX_ATTEMPTS = 4;
 /** What a thinking model gets when its first try was all thoughts. */
@@ -185,9 +185,13 @@ async function attempts({
 		}
 		const wait = provider.cloud
 			? 0
-			: rateLimitWait(status, response.headers, message, attempt);
+			: rateLimitWait(status, response.headers, message, {
+					attempt,
+					longest: MINUTE_WAIT,
+				});
 		if (wait && attempt < MAX_ATTEMPTS) {
-			onRetry?.(attempt, "rate limit");
+			const until = wait > QUIET_WAIT ? `, free again in ${wait} s` : "";
+			onRetry?.(attempt, `rate limit${until}`);
 			await sleep(wait * 1000, signal);
 			continue;
 		}
