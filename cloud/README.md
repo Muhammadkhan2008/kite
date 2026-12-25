@@ -15,9 +15,12 @@ limits. The console then has an **ApiDoct** tab in place of Providers:
 
 - **Models for Kite's users**: tick what the app offers. Nothing ticked:
   users get `auto`, ApiDoct's own choice. **Test** asks each ticked model.
+- **Find models** under a key: what its provider offers today; a ticked model
+  is added after it answered a question with that key.
 - **Keys**: add, test with a real question, turn off, delete, and own limits per key (requests
   per minute and day, tokens per day). A key goes in and is never shown again.
-- **Limits per model**, the way ApiDoct chooses (balanced, fastest, …), and
+- **Every model**: on or off, its limits and how strong it is. ApiDoct turns a
+  model off itself when its provider drops it. Also here: the way ApiDoct chooses (balanced, fastest, …), and
   today's requests.
 
 | Kite Cloud | ApiDoct | |

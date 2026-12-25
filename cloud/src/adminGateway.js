@@ -3,6 +3,7 @@ import { AUTO } from "./gateway.js";
 import { count } from "./settings.js";
 
 const LIMITS = ["rpmLimit", "rpdLimit", "tpdLimit"];
+const SIZES = ["Small", "Medium", "Large", "Frontier"];
 const STRATEGIES = ["priority", "balanced", "smartest", "fastest", "reliable"];
 const NO_GATEWAY = "ApiDoct is not set up on this server (APIDOCT_URL, APIDOCT_KEY).";
 
@@ -22,6 +23,8 @@ export default function adminGateway({ gateway, pool, settings, now }) {
 		["PATCH", "/keys/(\\d+)", "providers", changeKey],
 		["DELETE", "/keys/(\\d+)", "providers", removeKey],
 		["POST", "/keys/(\\d+)/test", "providers", testKey],
+		["GET", "/keys/(\\d+)/models", "providers", findModels],
+		["POST", "/keys/(\\d+)/models", "providers", addModel],
 		["PATCH", "/models/(\\d+)", "providers", changeModel],
 	];
 	return routes.map(([method, path, need, run]) => ({
@@ -112,15 +115,48 @@ export default function adminGateway({ gateway, pool, settings, now }) {
 	/** Does the provider know this key, and does it answer a question? */
 	async function testKey({ match }) {
 		const { status } = await gateway.manage("POST", `health/check/${match[1]}`);
-		const asked = await gateway.manage("POST", "models/test", { keyId: Number(match[1]) });
-		const reply = String(asked.content || "").slice(0, 40);
-		return json({
+		return json({ status, ...(await question({ keyId: Number(match[1]) })) });
+	}
+
+	async function question(target) {
+		const asked = await gateway.manage("POST", "models/test", target);
+		const reply = String(asked.content || "").trim().slice(0, 40);
+		return {
 			ok: Boolean(asked.success),
-			status,
 			note: asked.success
 				? `Works: ${asked.modelId} replied "${reply}" (${asked.latencyMs} ms).`
-				: `Not working: ${String(asked.error || status).slice(0, 300)}`,
+				: `Not working: ${String(asked.error || "no answer").slice(0, 300)}`,
+		};
+	}
+
+	/** What the provider of this key offers today. */
+	async function findModels({ match }) {
+		const { models } = await gateway.manage("GET", `keys/${match[1]}/models`);
+		return json({
+			models: models.map(({ id, name, contextWindow, supportsTools, supportsVision, isFree, enabled }) => ({
+				id, name, enabled, isFree, context: contextWindow || 0, tools: supportsTools, pictures: supportsVision,
+			})),
 		});
+	}
+
+	/** A model comes in only after it answered with this key. */
+	async function addModel({ request, match, audit }) {
+		const { model } = await body(request);
+		const id = String(model?.id || "").trim();
+		if (!id) return bad("Which model?");
+		const keyId = Number(match[1]);
+		const tested = await question({ keyId, modelId: id });
+		if (!tested.ok) return json({ ...tested, note: `Not added. ${tested.note}` });
+		const abilities = { supportsTools: model.tools !== false, supportsVision: model.pictures === true };
+		const key = (await gateway.manage("GET", "keys")).find((one) => one.id === keyId);
+		if (key?.platform === "custom") {
+			await gateway.manage("POST", "keys/custom", { keyId, models: [{ model: id, ...abilities }] });
+		} else {
+			const contextWindow = Number(model.context) || null;
+			await gateway.manage("POST", `keys/${keyId}/models`, { models: [{ id, name: String(model.name || id), contextWindow, ...abilities }] });
+		}
+		await audit("gateway.model.add", id, { key: keyId, platform: key?.platform });
+		return json({ ...tested, note: `Added. ${tested.note}` });
 	}
 
 	async function addKey({ request, audit }) {
@@ -164,7 +200,9 @@ export default function adminGateway({ gateway, pool, settings, now }) {
 		const change = Object.fromEntries(
 			Object.entries(limitsOf(input)).map(([name, limit]) => [name, limit || null]),
 		);
-		if (typeof input.enabled === "boolean") change.enabled = input.enabled;
+		// The second one is ApiDoct's own list for "auto".
+		if (typeof input.enabled === "boolean") Object.assign(change, { enabled: input.enabled, fallbackEnabled: input.enabled });
+		if (SIZES.includes(input.size)) change.sizeLabel = input.size;
 		if (!Object.keys(change).length) return bad("Nothing to change.");
 		await gateway.manage("PATCH", `models/${match[1]}`, change);
 		await audit("gateway.model.change", match[1], change);
@@ -202,7 +240,9 @@ function modelOf(model) {
 		platform: model.platform,
 		name: model.modelId,
 		title: model.displayName,
-		enabled: model.enabled,
+		enabled: model.enabled && model.fallbackEnabled !== false,
+		offReason: model.offReason || "",
+		size: model.sizeLabel,
 		context: model.contextWindow || 0,
 		tools: model.supportsTools,
 		pictures: model.supportsVision,

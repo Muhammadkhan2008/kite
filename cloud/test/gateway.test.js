@@ -101,7 +101,7 @@ describe("Kite Cloud on ApiDoct", () => {
 		const sent = seen.filter(({ method }) => !["GET", "POST"].includes(method) || method === "POST");
 		expect(sent.map(({ method, path, body }) => [method, path, body])).toEqual([
 			["PATCH", "/api/keys/7", { rpmLimit: 20, rpdLimit: null, tpdLimit: 0 }],
-			["PATCH", "/api/models/3", { rpmLimit: null, enabled: false }],
+			["PATCH", "/api/models/3", { rpmLimit: null, enabled: false, fallbackEnabled: false }],
 			["PUT", "/api/fallback/routing", { strategy: "fastest" }],
 			["POST", "/api/keys", { platform: "groq", label: "New", key: "gsk_SECRET" }],
 		]);
@@ -122,6 +122,33 @@ describe("Kite Cloud on ApiDoct", () => {
 		const { data } = await cloud.call("POST", "/v1/admin/gateway/keys/7/test", null, cloud.owner);
 		expect(data).toEqual({ ok: false, status: "healthy", note: "Not working: No credit left" });
 		expect(seen.at(-1).body).toEqual({ keyId: 7 });
+	});
+
+	it("adds a model of the provider only after it answered with this key", async () => {
+		const model = { id: "gemini-new", name: "Gemini New", context: 1000, tools: true, pictures: true };
+		let asked = { success: false, error: "404 no such model" };
+		const offered = { models: [{ id: "gemini-new", name: "Gemini New", contextWindow: 1000, supportsTools: true, supportsVision: true, isFree: false, enabled: false }] };
+		const { cloud, seen } = await start({
+			api: (path) => {
+				if (path === "/api/models/test") return json(asked);
+				return path === "/api/keys/7/models" ? json(offered) : manage(path);
+			},
+		});
+		const add = async () => (await cloud.call("POST", "/v1/admin/gateway/keys/7/models", { model }, cloud.owner)).data;
+		const found = await cloud.call("GET", "/v1/admin/gateway/keys/7/models", null, cloud.owner);
+		expect(found.data.models).toEqual([{ ...model, isFree: false, enabled: false }]);
+
+		expect(await add()).toEqual({ ok: false, note: "Not added. Not working: 404 no such model" });
+		expect(seen.some((call) => call.method === "POST" && call.path === "/api/keys/7/models")).toBe(false);
+
+		asked = { success: true, modelId: "gemini-new", content: "OK", latencyMs: 5 };
+		expect(await add()).toEqual({ ok: true, note: 'Added. Works: gemini-new replied "OK" (5 ms).' });
+		expect(seen.at(-1)).toMatchObject({
+			method: "POST",
+			path: "/api/keys/7/models",
+			body: { models: [{ id: "gemini-new", name: "Gemini New", contextWindow: 1000, supportsTools: true, supportsVision: true }] },
+		});
+		expect((await cloud.call("GET", "/v1/admin/audit", null, cloud.owner)).data.entries[0]).toMatchObject({ action: "gateway.model.add", target: "gemini-new" });
 	});
 
 	it("is closed for strangers, and support may only look", async () => {

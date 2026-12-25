@@ -3,7 +3,7 @@
  * @param {any} ui
  * @param {any} parts what the tab shares: change() and small builders
  */
-export default function gatewayKeysPart(ui, { change, limitsForm, field, button, row, pill }) {
+export default function gatewayKeysPart(ui, { change, limitsForm, findModels, field, button, row, pill }) {
 	const { el, fmt, say, me } = ui;
 	const manage = me.can.includes("providers");
 	const WORDS = { healthy: "works", unknown: "not checked yet", rate_limited: "at its limit", invalid: "refused by the provider", error: "not reachable" };
@@ -28,6 +28,7 @@ export default function gatewayKeysPart(ui, { change, limitsForm, field, button,
 			manage
 				? row(
 						button("Test", () => test(key), ""),
+						button("Find models", () => findModels($edit, key)),
 						button("Limits", () => limitsForm($edit, limits, path, "Empty: the provider's own limit. 0: no limit.")),
 						button(key.enabled ? "Turn off" : "Turn on", () => change("PATCH", path, { enabled: !key.enabled }, "Saved.")),
 						button("Delete", () => {

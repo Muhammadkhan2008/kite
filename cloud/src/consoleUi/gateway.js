@@ -6,6 +6,8 @@
 export default function gatewayTab(ui) {
 	const { api, el, say, fmt, card, plural, me } = ui;
 	const manage = me.can.includes("providers");
+	const SIZES = ["Small", "Medium", "Large", "Frontier"];
+	const OFF = { "no key": "off: no key", "not offered": "off: the provider does not offer it now" };
 	const WAYS = { priority: "In your order", balanced: "Balanced", smartest: "Smartest first", fastest: "Fastest first", reliable: "Most reliable first" };
 	const field = (label, node) => el("div", {}, el("label", { textContent: label }), node);
 	const button = (textContent, onclick, look = "plain") => el("button", { type: "button", className: look, textContent, onclick });
@@ -19,7 +21,8 @@ export default function gatewayTab(ui) {
 		$root = $place;
 		say("Asking ApiDoct… it needs up to a minute when it was asleep.", true);
 		const data = await api("GET", "/v1/admin/gateway");
-		const { keyCard, addForm } = ui.parts.gatewayKeys(ui, { change, limitsForm, field, button, row, pill });
+		const findModels = ui.parts.gatewayFind(ui, { refresh: () => render($root).then(() => say("")), filter, button, row });
+		const { keyCard, addForm } = ui.parts.gatewayKeys(ui, { change, limitsForm, findModels, field, button, row, pill });
 		const working = data.keys.filter((key) => key.enabled && ["healthy", "unknown"].includes(key.status));
 		const $form = el("div");
 		$root.replaceChildren(
@@ -99,8 +102,8 @@ export default function gatewayTab(ui) {
 		const $find = el("input", { type: "search", placeholder: "Find a model or provider", ariaLabel: "Find a model or provider" });
 		$find.oninput = () => filter($rows, $find.value);
 		return card(
-			"Limits per model",
-			el("p", { className: "mut", textContent: `${plural(mine.length, "model")} with a key. A model that is off is never used, also not by "auto".` }),
+			"Every model",
+			el("p", { className: "mut", textContent: `${plural(mine.length, "model")} with a key. A model that is off is never used, also not by "auto". How strong a model is decides when "auto" takes it.` }),
 			$find,
 			$rows,
 		);
@@ -111,6 +114,9 @@ export default function gatewayTab(ui) {
 		const text = [limits.rpm ? `${limits.rpm}/min` : "", limits.rpd ? `${fmt(limits.rpd)}/day` : "", limits.tpd ? `${fmt(limits.tpd)} tokens/day` : ""].filter(Boolean).join(" · ") || "no limits";
 		const $edit = el("div");
 		const path = `models/${model.id}`;
+		const $size = el("select", { ariaLabel: `How strong ${model.name} is` }, ...[...new Set([...SIZES, model.size])].map((size) => el("option", { value: size, textContent: size })));
+		$size.value = model.size;
+		$size.onchange = () => change("PATCH", path, { size: $size.value }, "Saved.");
 		return el(
 			"div",
 			{},
@@ -118,12 +124,13 @@ export default function gatewayTab(ui) {
 				"div",
 				{ className: "split" },
 				el("span", { textContent: `${model.name} · ${model.platform}` }),
-				el("span", { className: "mut", textContent: model.enabled ? text : "off" }),
+				el("span", { className: "mut", textContent: model.enabled ? text : OFF[model.offReason] || "off" }),
 			),
 			manage
 				? row(
 						button(model.enabled ? "Turn off" : "Turn on", () => change("PATCH", path, { enabled: !model.enabled }, "Saved.")),
 						button("Limits", () => limitsForm($edit, limits, path, "Empty or 0: no limit.")),
+						$size,
 					)
 				: "",
 			$edit,
