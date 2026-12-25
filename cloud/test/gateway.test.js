@@ -40,6 +40,20 @@ describe("Kite Cloud on ApiDoct", () => {
 		expect(seen.filter(({ path }) => path === "/v1/chat/completions")).toHaveLength(2);
 	});
 
+	it("wakes ApiDoct when a user opens Kite, not for the host's health check", async () => {
+		let pings = 0;
+		const { cloud } = await start({ ping: () => json({ ok: ++pings }) });
+		const session = await cloud.user();
+		await cloud.call("GET", "/v1/status");
+		expect(pings).toBe(0);
+		await cloud.call("GET", "/v1/me", null, session);
+		await cloud.call("GET", "/v1/me", null, session);
+		expect(pings).toBe(1);
+		cloud.tick(11 * 60 * 1000);
+		await cloud.call("GET", "/v1/me", null, session);
+		expect(pings).toBe(2);
+	});
+
 	it("gives up on an ApiDoct that never wakes", async () => {
 		const { cloud } = await start({ chat: starting, ping: starting });
 		const session = await cloud.user();

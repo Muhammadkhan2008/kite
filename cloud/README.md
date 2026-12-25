@@ -34,7 +34,7 @@ which only ApiDoct has, and loads it at its next start. The last five starts
 are kept in `kite_cloud.gateway_backup`. Set `KEYS_WRITE_ONLY=true` there, so
 no address hands out a key.
 
-A sleeping ApiDoct is woken when someone opens Kite Cloud in the app, and a
+A sleeping ApiDoct is woken when a signed-in user opens Kite, and a
 question waits for it (up to about a minute and a half).
 
 ## Many providers and keys

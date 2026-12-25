@@ -143,7 +143,12 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 				403,
 			);
 		}
-		if (method === "GET" && pathname === "/v1/me") return me(user);
+		if (method === "GET" && pathname === "/v1/me") {
+			// A user opens Kite: a question may follow. Not for /v1/status, which
+			// the host asks all day long.
+			gateway?.wakeEarly();
+			return me(user);
+		}
 		if (method === "POST" && pathname === "/v1/chat/completions") {
 			return chat(request, user);
 		}
@@ -173,8 +178,6 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	}
 
 	async function status() {
-		// Someone looks at Kite Cloud: a question may follow.
-		gateway?.wakeEarly();
 		const models = await pool.models();
 		const current = await settings.get();
 		return json({
