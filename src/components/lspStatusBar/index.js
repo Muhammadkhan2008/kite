@@ -6,6 +6,15 @@ let $statusBar = null;
 /**@type {number | null} */
 let hideTimeout = null;
 
+/** Work that ends sooner is not worth a box over what the user looks at. */
+const SLOW = 1500;
+
+/**@type {number | null} */
+let showTimeout = null;
+
+/** The box holds a message for a while, not the running work. */
+let isMessage = false;
+
 /**
  * @typedef {Object} ProgressItem
  * @property {string} title - Task title
@@ -158,7 +167,7 @@ function updateStatusBarDisplay() {
 	}
 
 	bar.className = "lsp-status info";
-	bar.classList.remove("hiding");
+	isMessage = false;
 }
 
 /**
@@ -169,15 +178,21 @@ function hideStatusBar() {
 		clearTimeout(hideTimeout);
 		hideTimeout = null;
 	}
-	if ($statusBar) {
-		$statusBar.classList.add("hiding");
-		setTimeout(() => {
-			if ($statusBar) {
-				$statusBar.remove();
-				$statusBar = null;
-			}
-		}, 300);
-	}
+	const $old = $statusBar;
+	if (!$old) return;
+	$statusBar = null;
+	$old.classList.add("hiding");
+	setTimeout(() => $old.remove(), 300);
+}
+
+function showProgressLater() {
+	if (showTimeout) return;
+	showTimeout = window.setTimeout(() => {
+		showTimeout = null;
+		if (!activeProgress.size || $statusBar) return;
+		ensureStatusBar();
+		updateStatusBarDisplay();
+	}, SLOW);
 }
 
 /**
@@ -197,12 +212,6 @@ export function showLspStatus(options) {
 		id,
 	} = options;
 
-	// Clear any existing hide timeout
-	if (hideTimeout) {
-		clearTimeout(hideTimeout);
-		hideTimeout = null;
-	}
-
 	// If this is a progress item (has id), track it
 	if (id && id.includes("-progress-")) {
 		// Extract server info from id (format: serverId-progress-token)
@@ -218,13 +227,18 @@ export function showLspStatus(options) {
 			percentage: progress,
 		});
 
-		ensureStatusBar();
-		updateStatusBarDisplay();
+		if (!$statusBar) showProgressLater();
+		else if (!isMessage) {
+			clearTimeout(hideTimeout);
+			updateStatusBarDisplay();
+		}
 		return id;
 	}
 
 	// For non-progress messages (errors, warnings, etc.)
+	clearTimeout(hideTimeout);
 	const bar = ensureStatusBar();
+	isMessage = true;
 
 	const $title = bar.querySelector(".lsp-status-title");
 	const $message = bar.querySelector(".lsp-status-message");
@@ -248,16 +262,13 @@ export function showLspStatus(options) {
 	}
 
 	bar.className = `lsp-status ${type}`;
-	bar.classList.remove("hiding");
 
 	// Auto-hide after duration unless duration is false
 	if (duration !== false) {
 		const ms = duration || 5000;
 		hideTimeout = window.setTimeout(() => {
-			// Only hide if no progress is active
-			if (activeProgress.size === 0) {
-				hideStatusBar();
-			}
+			if (activeProgress.size) updateStatusBarDisplay();
+			else hideStatusBar();
 		}, ms);
 	}
 
@@ -271,6 +282,7 @@ export function showLspStatus(options) {
 export function hideStatus(id) {
 	if (activeProgress.has(id)) {
 		activeProgress.delete(id);
+		if (isMessage) return;
 
 		if (activeProgress.size === 0) {
 			// All progress complete - hide after a brief delay
@@ -308,7 +320,7 @@ export function updateLspStatus(options) {
 		if (message !== undefined) item.message = message;
 		if (progress !== undefined) item.percentage = progress;
 		activeProgress.set(id, item);
-		updateStatusBarDisplay();
+		if (!isMessage) updateStatusBarDisplay();
 	}
 
 	return id;
