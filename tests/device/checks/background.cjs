@@ -192,9 +192,13 @@ module.exports = [
 				shots.push(kite.shot("locked-after-allow"));
 				const whileLocked = made();
 				await unlock(kite);
-				sh(OPEN_SHADE);
-				await press(kite, "Allow");
-				sh(CLOSE_SHADE);
+				await kite.sleep(2500);
+				// Android does what was tapped as soon as the PIN is right.
+				if (!tapped || !made()) {
+					sh(OPEN_SHADE);
+					await press(kite, "Allow", 25000);
+					sh(CLOSE_SHADE);
+				}
 				const unlocked = await kite.until(made, 15000);
 				const seen = { asked, seenLocked, tapped, whileLocked, unlocked };
 				if (whileLocked || !asked.text.includes("locked.txt"))

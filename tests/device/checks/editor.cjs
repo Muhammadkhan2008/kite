@@ -10,7 +10,7 @@ const KEYS_FROM = 33;
 
 module.exports = [
 	{
-		id: "TAB-1",
+		id: "TABS-1",
 		title: "A closed tab comes back from the tab's menu, at the same line",
 		seconds: 120,
 		async run(kite) {
@@ -68,7 +68,7 @@ module.exports = [
 		},
 	},
 	{
-		id: "TAB-2",
+		id: "INDENT-1",
 		title: "The Tab key writes what the file is indented with",
 		async run(kite) {
 			const { js, sh, dir, uri } = kite;
@@ -97,7 +97,7 @@ module.exports = [
 		},
 	},
 	{
-		id: "TAB-3",
+		id: "WRITE-1",
 		title:
 			"Words typed in the chat stay there while a program writes the open file",
 		seconds: 120,

@@ -33,6 +33,7 @@ const FILES = [
 	"editor",
 	"phone",
 	"store",
+	"random",
 ];
 const only = (process.env.CHECKS || FILES.join()).split(",");
 

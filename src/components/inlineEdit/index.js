@@ -9,6 +9,7 @@ import aiConfig from "ai/config";
 import diffView from "ai/diffView";
 import editRange from "ai/editRange";
 import { activeView, copyText } from "builtins/editorUtils";
+import Sidebar from "components/sidebar";
 import toast from "components/toast";
 import select from "dialogs/select";
 import actionStack from "lib/actionStack";
@@ -37,6 +38,8 @@ export default function inlineEdit({ instruction, atCursor } = {}) {
 		return;
 	}
 	closeOpen();
+	// On a phone the open chat would lie over the sheet.
+	Sidebar.hide();
 
 	const range = editRange(view.state, atCursor);
 	const messages = [];

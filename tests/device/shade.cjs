@@ -30,14 +30,28 @@ function notice({ sh, APP }, id) {
 	};
 }
 
-/** Taps the text on Android's screen, inside or outside of Kite. */
+/**
+ * Taps the text on Android's screen, inside or outside of Kite. The buttons of
+ * a folded notification are only there after it was unfolded.
+ */
 async function press(kite, text, ms = 15000) {
 	const wanted = text.toLowerCase();
-	const at = await kite.until(
-		() => nodes(kite).find((it) => it.text.toLowerCase() === wanted)?.at,
-		ms,
-	);
-	kite.sh(`input tap ${at.join(" ")}`);
+	const unfolded = new Set();
+	const tap = (at) => kite.sh(`input tap ${at.join(" ")}`);
+	const at = await kite.until(async () => {
+		const all = nodes(kite);
+		const found = all.find((it) => it.text.toLowerCase() === wanted);
+		if (found) return found.at;
+		const arrow = all.find(
+			({ label, at }) => label === "Expand" && !unfolded.has(at.join()),
+		);
+		if (!arrow) return null;
+		unfolded.add(arrow.at.join());
+		tap(arrow.at);
+		await kite.sleep(900);
+		return null;
+	}, ms);
+	tap(at);
 	await kite.sleep(1000);
 }
 
@@ -59,6 +73,7 @@ function nodes({ sh }) {
 			.map(Number);
 		return {
 			text: node.match(/ text="([^"]*)"/)[1],
+			label: node.match(/ content-desc="([^"]*)"/)[1],
 			at: [(left + right) >> 1, (top + bottom) >> 1],
 		};
 	});

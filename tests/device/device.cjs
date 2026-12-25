@@ -40,6 +40,7 @@ module.exports = {
 	js: page.js,
 	pageErrors: page.errors,
 	tap,
+	tapAt,
 	hold,
 	keyboardShown,
 	lostTaps,
@@ -115,8 +116,18 @@ async function place(selector, text = "") {
 		return { x: box.x + box.width / 2, y: box.y + box.height / 2 };`,
 		{ selector, text },
 	);
+	return onScreen(at.x, at.y);
+}
+
+/** A tap on a point of the page; with `ms` the finger stays there. */
+async function tapAt(x, y, ms = 0) {
+	const at = (await onScreen(x, y)).join(" ");
+	sh(ms ? `input swipe ${at} ${at} ${ms}` : `input tap ${at}`);
+}
+
+async function onScreen(x, y) {
 	const { scale, left, top } = await screenOffset();
-	return [at.x * scale + left, at.y * scale + top].map(Math.round);
+	return [x * scale + left, y * scale + top].map(Math.round);
 }
 
 /** Where the page starts on the screen: taps once and asks where it landed. */
