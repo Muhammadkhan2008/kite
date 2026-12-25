@@ -118,6 +118,25 @@ describe("a Kite Cloud server that was asleep", () => {
 		expect(new Set(keys).size).toBe(1);
 	});
 
+	it("is waited for when it is busy, as long as it says", async () => {
+		signedIn();
+		const busy = { code: "kite_provider", message: "Busy.", retryAfter: 41 };
+		fetch.mockResolvedValueOnce(json({ error: busy }, 503));
+		fetch.mockImplementation(async () => answer());
+		const notices = [];
+		const reply = complete({
+			system: "",
+			messages: [{ role: "user", content: "hi" }],
+			tools: [],
+			onRetry: (_attempt, reason) => notices.push(reason),
+		});
+		await vi.advanceTimersByTimeAsync(40_000);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(2000);
+		expect((await reply).text).toBe("done");
+		expect(notices).toEqual(["Kite Cloud is busy, free again in 41 s"]);
+	});
+
 	it("is waited for in Ask mode, and Stop ends the wait", async () => {
 		signedIn();
 		fetch.mockImplementation(async () => gateway());

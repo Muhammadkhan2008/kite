@@ -2,8 +2,9 @@
  * Kite Cloud's model providers: many OpenAI-compatible endpoints and keys,
  * each with its own limits. A request for a model goes to the first
  * provider (by priority) that serves it and has room: requests per minute,
- * requests at once and tokens per day. Busy, failing or refused keys are
- * skipped for a while and the next one is tried, so users see one service.
+ * requests at once and tokens per day. A refused key is skipped for a while,
+ * and so is a model that is busy or fails there; the provider's other models
+ * go on. The next provider is tried, so users see one service.
  *
  * Providers come from the store (added on the admin page, keys encrypted)
  * and, for a quick start, from UPSTREAM_URL / UPSTREAM_KEY / MODEL.
@@ -16,7 +17,11 @@ const MINUTE = 60 * 1000;
 const COOL_BUSY = MINUTE;
 const COOL_FAILING = 30 * 1000;
 const COOL_REFUSED = 10 * MINUTE;
-/** Longer than any normal answer; then the key counts as failing. */
+/** When a place gets free after a running answer is not known. */
+const NEXT_TRY = 5 * 1000;
+const TOLD_SECONDS =
+	/(?:(?:retry|again) (?:in|after)|resets?(?: in)?) ~?(\d+(?:\.\d+)?) ?s/i;
+/** Longer than any normal answer; then the model counts as failing. */
 const ANSWER_MS = 3 * MINUTE;
 
 /**
@@ -90,12 +95,14 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 	async function complete(body, modelId, dayStart, signal) {
 		let busy = false;
 		let missing = null;
+		let wait = Infinity;
 		for (const provider of await all()) {
 			const model = provider.models.find((item) => item.id === modelId);
 			if (!model) continue;
-			const state = await takePlace(provider, dayStart);
+			const { state, full } = await takePlace(provider, model.upstream, dayStart);
 			if (!state) {
 				busy = true;
+				wait = Math.min(wait, full);
 				continue;
 			}
 			try {
@@ -107,9 +114,13 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 					continue;
 				}
 				if (result.retry) {
-					state.coolUntil = now() + result.retry;
-					state.reason = result.reason;
-					if (result.reason === "busy") busy = true;
+					const pause = { until: now() + result.retry, reason: result.reason };
+					if (result.whole) state.pause = pause;
+					else state.paused.set(model.upstream, pause);
+					if (result.reason === "busy") {
+						busy = true;
+						wait = Math.min(wait, result.retry);
+					}
 					continue;
 				}
 				return { error: result.error, providerId: provider.id };
@@ -125,6 +136,7 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 				message: busy
 					? "Kite Cloud is busy right now. Try again in a minute."
 					: "Kite Cloud cannot use this model right now. Try again later.",
+				...(Number.isFinite(wait) ? { retryAfter: Math.max(1, Math.ceil(wait / 1000)) } : {}),
 			},
 		};
 	}
@@ -161,16 +173,18 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 			});
 			text = await response.text();
 		} catch {
-			return { retry: COOL_FAILING, reason: timeout.aborted ? "too slow" : "unreachable" };
+			return timeout.aborted
+				? { retry: COOL_FAILING, reason: "too slow" }
+				: { retry: COOL_FAILING, reason: "unreachable", whole: true };
 		}
 		// An unreadable answer counts as a failing provider.
 		const data = readAnswer(text);
 		if (response.ok && Array.isArray(data?.choices)) return { data };
 		const status = response.status;
 		const refused = String(data?.error?.metadata?.raw || data?.error?.message || data?.message || "");
-		if (status === 429) return { retry: retryAfter(response), reason: "busy" };
+		if (status === 429) return { retry: retryAfter(response, refused), reason: "busy" };
 		if (status === 401 || (status === 403 && !isFlagged(data?.error))) {
-			return { retry: COOL_REFUSED, reason: "key refused" };
+			return { retry: COOL_REFUSED, reason: "key refused", whole: true };
 		}
 		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
 		if (status >= 500 || response.ok) {
@@ -182,32 +196,48 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		};
 	}
 
-	/** Takes a place at this provider; null when it is paused or full. */
-	async function takePlace(provider, dayStart) {
+	/**
+	 * Takes a place for this model at this provider.
+	 * @returns {Promise<{state?: any, full?: number}>} full: no place, and for how
+	 *   many ms, as far as that is known
+	 */
+	async function takePlace(provider, upstream, dayStart) {
 		if (provider.dailyTokens && store.providerTokensSince) {
 			const used = await store.providerTokensSince(provider.id, dayStart);
-			if (used >= provider.dailyTokens) return null;
+			if (used >= provider.dailyTokens) return { full: Infinity };
 		}
 		// Nothing may be waited for from here to taking the place: requests
 		// that arrive together would all see the same free place.
 		const state = stateOf(provider.id);
-		if (state.coolUntil > now()) return null;
-		if (provider.concurrency && state.active >= provider.concurrency) return null;
+		const pause = pauseOf(state, upstream);
+		if (pause) return { full: pause.until - now() };
+		if (provider.concurrency && state.active >= provider.concurrency) return { full: NEXT_TRY };
 		state.times = state.times.filter((time) => time > now() - MINUTE);
-		if (provider.rpm && state.times.length >= provider.rpm) return null;
+		if (provider.rpm && state.times.length >= provider.rpm) {
+			return { full: state.times.at(-provider.rpm) + MINUTE - now() };
+		}
 		state.active++;
 		state.times.push(now());
-		return state;
+		return { state };
 	}
 
-	/** What each provider is doing now, for the admin page. */
-	function health(id) {
+	/** Why nothing goes to this model now: the provider's pause, or its own. */
+	function pauseOf(state, upstream) {
+		return [state.pause, state.paused.get(upstream)].find((pause) => pause?.until > now());
+	}
+
+	/** What a provider is doing now, for the admin page. */
+	function health({ id, models: served }) {
 		const state = stateOf(id);
+		const resting = served.filter((model) => pauseOf(state, model.upstream));
+		const pause = resting.length ? pauseOf(state, resting[0].upstream) : null;
+		const names = resting.map((model) => model.id).join(", ");
+		const isPart = resting.length < served.length;
 		return {
 			active: state.active,
 			lastMinute: state.times.filter((time) => time > now() - MINUTE).length,
-			pausedFor: Math.max(0, Math.round((state.coolUntil - now()) / 1000)),
-			reason: state.coolUntil > now() ? state.reason : "",
+			pausedFor: pause ? Math.max(1, Math.round((pause.until - now()) / 1000)) : 0,
+			reason: pause ? `${pause.reason}${isPart ? ` (only ${names})` : ""}` : "",
 		};
 	}
 
@@ -218,7 +248,7 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 
 	function stateOf(id) {
 		if (!live.has(id)) {
-			live.set(id, { active: 0, times: [], coolUntil: 0, reason: "", dialects: new Map() });
+			live.set(id, { active: 0, times: [], pause: null, paused: new Map(), dialects: new Map() });
 		}
 		return live.get(id);
 	}
@@ -239,7 +269,13 @@ function redact(message) {
 		.slice(0, 500);
 }
 
-function retryAfter(response) {
-	const seconds = Number(response.headers.get("retry-after"));
-	return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 600) * 1000 : COOL_BUSY;
+/**
+ * How long a busy provider wants to be left alone. Gateways name the seconds in
+ * their words, next to a header that can be minutes too long.
+ */
+function retryAfter(response, message) {
+	const seconds = [response.headers.get("retry-after"), TOLD_SECONDS.exec(message)?.[1]]
+		.map(Number)
+		.filter((it) => it > 0);
+	return seconds.length ? Math.min(...seconds, 600) * 1000 : COOL_BUSY;
 }

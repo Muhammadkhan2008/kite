@@ -32,7 +32,7 @@ export default function adminProviders({ store, pool, box, now, dayStart }) {
 			providers: providers.map((provider) => ({
 				...withoutKey(provider),
 				today: today[provider.id] || { requests: 0, tokens: 0 },
-				health: pool.health(provider.id),
+				health: pool.health(provider),
 			})),
 		});
 	}

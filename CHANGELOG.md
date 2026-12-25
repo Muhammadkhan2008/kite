@@ -16,7 +16,7 @@ What came out of the first recordings from a real phone, and new features.
 - What you are writing in the message box is no longer lost when a button elsewhere, such as **Fix with agent**, asks the agent.
 - **Commands with `/`.** Type `/` in the message box: review, fix, tests, explain, commit and rules. A project can bring its own as text files in `.kite/commands`, and those made for Claude Code, Cursor and Copilot work too.
 - **Name a file with `@`.** The message box lists the project's files and folders. In Ask, the text of the named files goes with the question.
-- **Free models keep going.** When a provider says that it has room again within a minute, the agent waits and goes on. With Groq and Gemini it stopped with an error, because their message also names billing. Plans of Gemini 2.5 Flash are shown too.
+- **Free models keep going.** When a provider says that it has room again within a minute, the agent waits and goes on. With Groq and Gemini it stopped with an error, because their message also names billing. It waits for a busy Kite Cloud in the same way. Plans of Gemini 2.5 Flash are shown too.
 - A server of your own asks which model to use. Kite guessed a name there, and the first message failed.
 - The chat goes down to the buttons under a finished answer. They were hidden behind the message box.
 - Ask no longer shows the permission mode of the agent.

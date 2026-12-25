@@ -17,7 +17,7 @@ on **`<server>/admin`**, the founder console (see below):
 - **Limits per key**: requests per minute, requests at once, tokens per day
   (0 = no limit) and a priority (lower is tried first).
 - A request goes to the first key that serves the model and has room. A key
-  that answers 429 is paused (Retry-After or 60 s), a refused key
+  that answers 429 is paused for that model (as long as it says, or 60 s), a refused key
   (401/403/402) for 10 minutes, a failing one (5xx, unreachable) for 30 s, and
   the next key is tried. Other errors (e.g. context too long) go to the user.
 - **Test** sends a one-word request to check a key and model.

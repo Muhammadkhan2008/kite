@@ -42,7 +42,7 @@ export default function adminOverview({ store, pool, env, now, dayStart, setting
 					id: provider.id,
 					name: provider.name,
 					enabled: provider.enabled,
-					health: pool.health(provider.id),
+					health: pool.health(provider),
 				})),
 			},
 			errors: errors.list().slice(0, 10),

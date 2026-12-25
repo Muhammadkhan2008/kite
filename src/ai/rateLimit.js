@@ -24,13 +24,23 @@ export default function rateLimitWait(
 	{ attempt = 1, longest = QUIET_WAIT } = {},
 ) {
 	if (status !== 429) return 0;
-	const header = Number(headers?.get?.("retry-after"));
-	const said = TOLD_SECONDS.exec(message);
-	const seconds = header || Number(said?.[1] || 0);
+	// A gateway's header can be minutes too long next to the seconds it names.
+	const told = [headers?.get?.("retry-after"), TOLD_SECONDS.exec(message)?.[1]]
+		.map(Number)
+		.filter((it) => it > 0);
 	// Groq and Gemini name billing and quota even when a few seconds are enough.
-	if (seconds) return seconds <= longest ? Math.ceil(seconds) : 0;
+	if (told.length) {
+		const seconds = Math.ceil(Math.min(...told));
+		return seconds <= longest ? seconds : 0;
+	}
 	if (SPENT.test(message) || TOLD.test(message)) return 0;
 	return WAITS[attempt - 1] || 0;
+}
+
+/** Kite Cloud says in its answer when it has room again. */
+export function cloudWait(error) {
+	const seconds = Math.ceil(Number(error?.retryAfter) || 0);
+	return seconds <= MINUTE_WAIT ? seconds : 0;
 }
 
 /** The status for a failure that came inside of an answer, without a code. */

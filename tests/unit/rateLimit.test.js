@@ -105,6 +105,17 @@ it.each([
 	expect(seconds).toBe(wait);
 });
 
+it("believes the seconds in the words, not a header that is much longer", async () => {
+	const limited = json(429, {
+		error: { message: "All models rate-limited. Soonest cooldown reset ~16s." },
+	});
+	limited.init.headers["retry-after"] = "400";
+	provider(limited, said("Done"));
+	const { reply, seconds } = await agent();
+	expect(reply.text).toBe("Done");
+	expect(seconds).toBe(16);
+});
+
 it("waits out a limit per minute and says for how long", async () => {
 	const message = "Rate limit reached. Please try again in 41.2s.";
 	provider(json(429, { error: { message } }), said("Done"));

@@ -10,7 +10,11 @@ import { tidyCalls } from "ai/formats/toolCalls";
 import readLive from "ai/liveReply";
 import providerFetch, { MOVED, READ_TIMEOUT } from "ai/providerFetch";
 import learner from "ai/quirks";
-import rateLimitWait, { MINUTE_WAIT, QUIET_WAIT } from "ai/rateLimit";
+import rateLimitWait, {
+	cloudWait,
+	MINUTE_WAIT,
+	QUIET_WAIT,
+} from "ai/rateLimit";
 
 const MAX_ATTEMPTS = 4;
 /** What a thinking model gets when its first try was all thoughts. */
@@ -184,14 +188,15 @@ async function attempts({
 			continue;
 		}
 		const wait = provider.cloud
-			? 0
+			? cloudWait(data?.error)
 			: rateLimitWait(status, response.headers, message, {
 					attempt,
 					longest: MINUTE_WAIT,
 				});
 		if (wait && attempt < MAX_ATTEMPTS) {
 			const until = wait > QUIET_WAIT ? `, free again in ${wait} s` : "";
-			onRetry?.(attempt, `rate limit${until}`);
+			const reason = provider.cloud ? "Kite Cloud is busy" : "rate limit";
+			onRetry?.(attempt, `${reason}${until}`);
 			await sleep(wait * 1000, signal);
 			continue;
 		}

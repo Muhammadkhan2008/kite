@@ -146,7 +146,8 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 		}
 		if (result.error) {
 			await record(user, modelId, 0, 0, result.error.status, result.providerId);
-			return refuse(result.error.status, "kite_provider", result.error.message);
+			const { status, message, retryAfter } = result.error;
+			return refuse(status, "kite_provider", message, retryAfter ? { retryAfter } : {});
 		}
 		const { data } = result;
 		// A provider that reports no usage is counted by length (about 4

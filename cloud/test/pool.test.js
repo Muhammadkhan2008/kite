@@ -105,11 +105,54 @@ describe("Kite Cloud provider pool", () => {
 		const busy = await call("POST", "/v1/chat/completions", ask("m"), session);
 		expect(busy.status).toBe(503);
 		expect(busy.data.error.message).toContain("busy");
+		expect(busy.data.error.retryAfter).toBe(60);
 
 		tick(61 * 1000);
 		const later = await call("POST", "/v1/chat/completions", ask("m"), session);
 		expect(later.status).toBe(200);
 		expect(sent.at(-1).host).toBe("a.example");
+	});
+
+	it("lets the other models of a provider go on when one is busy", async () => {
+		const gateway = (body) =>
+			body.model === "groq/fast"
+				? new Response('{"error":{"message":"All models rate-limited. Soonest cooldown reset ~16s."}}', {
+						status: 429,
+						headers: { "retry-after": "400" },
+					})
+				: reply("gateway.example");
+		const { call, sent, addProvider, user, owner, tick } = await setup({ "gateway.example": gateway });
+		await addProvider({ name: "g", baseUrl: "https://gateway.example/v1", key: "kg", models: "auto\nfast = groq/fast" });
+		const session = await user();
+		const chat = (model) => call("POST", "/v1/chat/completions", ask(model), session);
+		const health = async () =>
+			(await call("GET", "/v1/admin/providers", null, owner)).data.providers[0].health;
+
+		const busy = await chat("fast");
+		expect(busy.status).toBe(503);
+		// The app waits that long; the header's 400 s are the gateway's own mistake.
+		expect(busy.data.error.retryAfter).toBe(16);
+		expect((await chat("auto")).status).toBe(200);
+		expect(await health()).toMatchObject({ pausedFor: 16, reason: "busy (only fast)" });
+
+		tick(6 * 1000);
+		expect((await chat("fast")).data.error.retryAfter).toBe(10);
+		expect(sent.map((item) => item.model)).toEqual(["groq/fast", "auto"]);
+		tick(11 * 1000);
+		await chat("fast");
+		expect(sent).toHaveLength(3);
+	});
+
+	it("leaves all models alone when the key is refused", async () => {
+		const { call, sent, addProvider, user } = await setup({
+			"a.example": () => new Response("{}", { status: 401 }),
+		});
+		await addProvider({ name: "a", baseUrl: "https://a.example/v1", key: "ka", models: "m\nn" });
+		const session = await user();
+		await call("POST", "/v1/chat/completions", ask("m"), session);
+		const other = await call("POST", "/v1/chat/completions", ask("n"), session);
+		expect(other.status).toBe(503);
+		expect(sent).toHaveLength(1);
 	});
 
 	it("passes a real request error to the user instead of trying other keys", async () => {
