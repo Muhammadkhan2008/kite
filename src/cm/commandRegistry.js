@@ -188,6 +188,16 @@ function registerCoreCommands() {
 		},
 	});
 	addCommand({
+		name: "reopenClosedTab",
+		description: "Reopen closed tab",
+		readOnly: true,
+		requiresView: false,
+		run() {
+			acode.exec("reopen-closed-tab");
+			return true;
+		},
+	});
+	addCommand({
 		name: "newPane",
 		description: "Create new editor pane",
 		readOnly: true,
@@ -674,7 +684,6 @@ function registerCoreCommands() {
 	addCommand({
 		name: "run-tests",
 		description: "Run Tests",
-		key: "Ctrl-Shift-T",
 		readOnly: true,
 		requiresView: false,
 		run() {

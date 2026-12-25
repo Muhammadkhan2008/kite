@@ -25,6 +25,7 @@ import helpers from "utils/helpers";
 import loadMimeTypes from "utils/mimeTypes";
 import { readRemoteFilePreview } from "utils/remoteFilePreview";
 import Url from "utils/Url";
+import closedTabs from "./closedTabs";
 import config from "./config";
 import openFolder from "./openFolder";
 import recommendModePlugin from "./recommendModePlugin";
@@ -1430,6 +1431,7 @@ export default class EditorFile {
 			if (!confirmation) return false;
 		}
 
+		closedTabs.add(this);
 		this.#destroy();
 
 		const removal = editorManager.removeFileFromPane?.(this);

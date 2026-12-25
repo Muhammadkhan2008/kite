@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import platform from "../../src/lib/platform";
 import { loadSourceModule } from "../helpers/loadSourceModule";
 
-function setup(files, capabilities = platform) {
+function setup(files, capabilities = platform, modules = {}) {
 	const manager = {
 		files,
 		activeFile: files[0],
@@ -25,6 +25,7 @@ function setup(files, capabilities = platform) {
 			"utils/renameEntry",
 			"utils/Url",
 			"./checkFiles",
+			"./closedTabs",
 			"./config",
 			"./editorFile",
 			"./lazyImports",
@@ -46,6 +47,7 @@ function setup(files, capabilities = platform) {
 			"dialogs/loader": { create: () => progress },
 			"./saveState": { deferSaveState: (task) => task() },
 			"utils/helpers": { error },
+			...modules,
 		},
 		{ editorManager: manager, strings: {}, toast },
 	);
@@ -306,4 +308,30 @@ it.each([
 	}
 	expect(commands.share).toBeTypeOf("function");
 	expect(commands["open-with"]).toBeTypeOf("function");
+});
+
+it("opens the tab that was closed last and passes over a file that is gone", async () => {
+	const closed = ["asleep.js", "here.js", "gone.js"].map((uri) => ({
+		uri,
+		scrollTop: 40,
+	}));
+	const openFile = vi.fn();
+	const f = setup([], platform, {
+		"./closedTabs": { take: () => closed.pop() },
+		"./openFile": openFile,
+		fileSystem: (uri) => ({
+			async exists() {
+				if (uri === "asleep.js") throw new Error("no answer");
+				return uri === "here.js";
+			},
+		}),
+	});
+	const options = { scrollTop: 40, render: true };
+	await f.default["reopen-closed-tab"]();
+	expect(openFile.mock.calls).toEqual([["here.js", options]]);
+	await f.default["reopen-closed-tab"]();
+	expect(openFile).toHaveBeenLastCalledWith("asleep.js", options);
+	await f.default["reopen-closed-tab"]();
+	expect(openFile).toHaveBeenCalledTimes(2);
+	expect(f.toast).toHaveBeenCalledWith("No closed tab to open");
 });

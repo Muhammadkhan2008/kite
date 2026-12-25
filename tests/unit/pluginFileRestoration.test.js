@@ -192,6 +192,7 @@ function setup() {
 			"utils/remoteFilePreview": { readRemoteFilePreview },
 			"utils/eol": { detectEol, getEolSeparator, normalizeEol },
 			"utils/helpers": helpers,
+			"./closedTabs": { add: vi.fn() },
 			"./config": { DEFAULT_FILE_SESSION: "default" },
 			"./recommendModePlugin": vi.fn(),
 			"./settings": settings,

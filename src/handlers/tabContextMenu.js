@@ -1,9 +1,10 @@
 import Contextmenu from "components/contextmenu";
+import closedTabs from "lib/closedTabs";
 
 const EDGE_MARGIN = 8;
 const MENU_WIDTH_ESTIMATE = 240;
 const MENU_ITEM_HEIGHT = 50;
-const MENU_ITEM_COUNT = 4;
+const MENU_ITEM_COUNT = 5;
 const MENU_HEIGHT_ESTIMATE = MENU_ITEM_COUNT * MENU_ITEM_HEIGHT;
 const GAP = 4;
 const SYNTHETIC_CLICK_WINDOW = 700;
@@ -25,6 +26,7 @@ const DRAG_MENU_SLOP = 8;
  *  - close-tabs-in-group close all tabs in the same tab group/pane
  *  - close-tabs-to-left  close tabs left of the pressed tab
  *  - close-tabs-to-right close tabs right of the pressed tab
+ *  - reopen-closed-tab   open the tab that was closed last
  *
  * @param {object} file The `EditorFile` whose tab was long pressed / right clicked
  * @returns {HTMLElement|undefined} The context menu element, if it was shown.
@@ -183,6 +185,7 @@ function getMenuItemsHtml() {
 		<li action="close-tabs-in-group">${closeAllText}</li>
 		<li action="close-tabs-to-left">${closeLeftText}</li>
 		<li action="close-tabs-to-right">${closeRightText}</li>
+		${closedTabs.any ? `<li action="reopen-closed-tab">Reopen closed tab</li>` : ""}
 	`;
 }
 

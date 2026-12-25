@@ -14,6 +14,7 @@ import helpers from "utils/helpers";
 import renameEntry from "utils/renameEntry";
 import Url from "utils/Url";
 import checkFiles from "./checkFiles";
+import closedTabs from "./closedTabs";
 import config from "./config";
 import EditorFile, { AUTO_SAVE } from "./editorFile";
 import { loadFileBrowser } from "./lazyImports";
@@ -327,6 +328,15 @@ const commands = {
 	},
 	"close-current-tab"() {
 		editorManager.activeFile?.remove();
+	},
+	/** Opens the tab that was closed last; a file that is gone is passed over. */
+	async "reopen-closed-tab"() {
+		for (let tab = closedTabs.take(); tab; tab = closedTabs.take()) {
+			const { uri, ...options } = tab;
+			if (await isThere(uri))
+				return openFile(uri, { ...options, render: true });
+		}
+		toast("No closed tab to open");
 	},
 	/**
 	 * Close the tab of the given file (which may not be the active file).
@@ -1011,3 +1021,13 @@ if (!platform.androidIntents) {
 	delete commands["pin-file-shortcut"];
 }
 export default commands;
+
+/** Only a certain no counts: a server that does not answer says so when opened. */
+async function isThere(uri) {
+	try {
+		return await fsOperation(uri).exists();
+	} catch (error) {
+		console.error(error);
+		return true;
+	}
+}

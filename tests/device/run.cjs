@@ -30,6 +30,7 @@ const FILES = [
 	"window",
 	"trouble",
 	"bars",
+	"tabs",
 	"phone",
 	"store",
 ];

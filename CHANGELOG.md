@@ -34,6 +34,7 @@ What came out of the first recordings from a real phone, and new features.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
 
 ### Editor and app
+- **Reopen a closed tab** with Ctrl-Shift-T, from the command list or by holding a tab. It opens at the line where you left it, up to twenty tabs back.
 - A tap on the Emmet suggestion inserts it.
 - Problems are a button in the header with the number of errors and warnings. The red button at the edge covered code. The page shows errors first.
 - **Android 11:** the phone's back, home and recents buttons can be seen on a light theme. They were white on white.

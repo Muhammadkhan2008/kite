@@ -1,5 +1,6 @@
-import { getAllFolds, getScrollPosition, getSelection } from "cm/editorUtils";
+import { getAllFolds } from "cm/editorUtils";
 import config from "./config";
+import filePlace from "./filePlace";
 import { addedFolder } from "./openFolder";
 import appSettings from "./settings";
 
@@ -36,7 +37,7 @@ export default function saveState() {
 
 	const filesToSave = [];
 	const folders = [];
-	const { editor, files, activeFile } = editorManager;
+	const { files, activeFile } = editorManager;
 	const { value: settings } = appSettings;
 
 	files.forEach((file) => {
@@ -45,47 +46,6 @@ export default function saveState() {
 		// Android lets Kite read a file from another app only once, so the tab
 		// does not come back. Its unsaved text exists nowhere else.
 		if (file.persistInSession === false && !file.isUnsaved) return;
-
-		// Selection per file:
-		// - Active file uses live EditorView selection
-		// - Inactive files use their persisted EditorState selection
-		let cursorPos;
-		if (!file.loaded && file.restoredSelection) {
-			cursorPos = file.restoredSelection;
-		} else if (activeFile?.id === file.id) {
-			cursorPos = getSelection(editor);
-		} else {
-			const sel = file.session?.selection;
-			if (sel) {
-				cursorPos = {
-					ranges: sel.ranges.map((r) => ({ from: r.from, to: r.to })),
-					mainIndex: sel.mainIndex ?? 0,
-				};
-			} else {
-				cursorPos = null;
-			}
-		}
-		cursorPos = collapseSelectionForRestore(cursorPos);
-
-		// Scroll per file:
-		// - Active file uses live scroll from EditorView
-		// - Inactive files use lastScrollTop/Left captured on tab switch
-		let scrollTop, scrollLeft;
-		if (!file.loaded) {
-			scrollTop =
-				typeof file.lastScrollTop === "number" ? file.lastScrollTop : 0;
-			scrollLeft =
-				typeof file.lastScrollLeft === "number" ? file.lastScrollLeft : 0;
-		} else if (activeFile?.id === file.id) {
-			const sp = getScrollPosition(editor);
-			scrollTop = sp.scrollTop;
-			scrollLeft = sp.scrollLeft;
-		} else {
-			scrollTop =
-				typeof file.lastScrollTop === "number" ? file.lastScrollTop : 0;
-			scrollLeft =
-				typeof file.lastScrollLeft === "number" ? file.lastScrollLeft : 0;
-		}
 
 		const fileJson = {
 			id: file.id,
@@ -104,9 +64,7 @@ export default function saveState() {
 			readOnly: file.readOnly,
 			SAFMode: file.SAFMode,
 			deletedFile: file.deletedFile,
-			cursorPos,
-			scrollTop,
-			scrollLeft,
+			...filePlace(file),
 			editable: file.editable,
 			encoding: file.encoding,
 			eol: file.eol,
@@ -137,21 +95,4 @@ export default function saveState() {
 
 	localStorage.files = JSON.stringify(filesToSave);
 	localStorage.folders = JSON.stringify(folders);
-}
-
-function collapseSelectionForRestore(selection) {
-	if (!selection?.ranges?.length) return selection;
-
-	const mainIndex =
-		selection.mainIndex >= 0 && selection.mainIndex < selection.ranges.length
-			? selection.mainIndex
-			: 0;
-	const main = selection.ranges[mainIndex];
-	const head = Number.isFinite(main?.to) ? main.to : (main?.from ?? 0);
-	const cursor = Math.max(0, head | 0);
-
-	return {
-		ranges: [{ from: cursor, to: cursor }],
-		mainIndex: 0,
-	};
 }

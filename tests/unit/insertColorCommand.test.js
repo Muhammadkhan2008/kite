@@ -67,6 +67,7 @@ function setup(active) {
 			"utils/renameEntry",
 			"utils/Url",
 			"./checkFiles",
+			"./closedTabs",
 			"./config",
 			"./editorFile",
 			"./lazyImports",

@@ -44,6 +44,13 @@ const APP_BINDING_CONFIG = [
 		readOnly: false,
 	},
 	{
+		name: "reopenClosedTab",
+		description: "Reopen closed tab.",
+		key: "Ctrl-Shift-T",
+		action: "reopen-closed-tab",
+		readOnly: true,
+	},
+	{
 		name: "closeAllTabs",
 		description: "Close all tabs.",
 		key: "Ctrl-Shift-Q",

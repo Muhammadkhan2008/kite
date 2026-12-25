@@ -44,6 +44,7 @@ function preloadLanguageFor(filename) {
  * @typedef {object} FileOptions
  * @property {string} text
  * @property {{ row: number, column: number }} cursorPos
+ * @property {number} scrollTop
  * @property {boolean} render
  * @property {function} onsave
  * @property {string} encoding
@@ -173,6 +174,7 @@ export default async function openFile(file, options = {}) {
 				uri,
 				text,
 				cursorPos,
+				scrollTop: options.scrollTop,
 				isUnsaved,
 				render,
 				onsave,

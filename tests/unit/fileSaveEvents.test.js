@@ -76,6 +76,7 @@ function setup() {
 				normalizeMtime: () => null,
 				getIconForFile: () => "file",
 			},
+			"./closedTabs": { add: vi.fn() },
 			"./config": { DEFAULT_FILE_SESSION: "default" },
 			"./settings": { value: {}, on: vi.fn(), off: vi.fn() },
 			"./saveFile": write,
