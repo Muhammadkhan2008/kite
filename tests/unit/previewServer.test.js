@@ -105,6 +105,25 @@ it("gives a script the text of a Markdown file, and a reader a page", async () =
 	expect((await ask("/missing.md")).status).toBe(404);
 });
 
+it("does not follow a link to the user's keys", async () => {
+	const secrets = ["notes.txt", "README.md", "about.html", "LICENSE"];
+	vi.stubGlobal("system", {
+		realPlace(folder, url, resolve) {
+			const name = url.slice(folder.length).replace(/^\//, "");
+			resolve(secrets.includes(name) ? "../.ssh/id_rsa" : name);
+		},
+	});
+	await start("index.html", "<h1>Hi</h1>");
+	disk.set("file:///p/app.js", "1");
+	for (const name of secrets) disk.set(`file:///p/${name}`, "my key");
+	for (const name of [...secrets, "about"]) {
+		expect((await ask(`/${name}`)).status, name).toBe(404);
+	}
+	expect((await ask("/app.js")).status).toBe(200);
+	expect((await ask("/index.html")).body).toContain("Hi");
+	vi.unstubAllGlobals();
+});
+
 it("takes the next port when one is taken, and gives up in the end", async () => {
 	portIsFree = (port) => port === 8160;
 	await start("index.html", "");

@@ -37,6 +37,14 @@ const api = {
 	) {
 		exec(success, error, "fileExists", [path, String(countSymlinks)]);
 	},
+	realPlace(
+		folderUrl: string,
+		fileUrl: string,
+		success: NativeCallback,
+		error: NativeCallback,
+	) {
+		exec(success, error, "realPlace", [folderUrl, fileUrl]);
+	},
 	createSymlink(
 		target: string,
 		linkPath: string,

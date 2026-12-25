@@ -1,7 +1,7 @@
 import fsOperation from "fileSystem";
 import { readText } from "./fileText";
+import placeOf, { linkTarget } from "./placeOf";
 import { isSecretPath } from "./secrets";
-import { resolvePath } from "./workspace";
 
 const MAX_SEARCH_FILES = 2000;
 const MAX_MATCHES = 100;
@@ -27,17 +27,18 @@ export default async function searchText(
 	args,
 	{ workspace, signal, privateFiles },
 ) {
-	const { url, relative } = resolvePath(workspace, args.path);
+	const { url, relative } = await placeOf(workspace, args.path);
 	const query = String(args.query || "");
 	const pattern = args.regex
 		? new RegExp(query, "i")
 		: new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 	const scan = { files: [], locked: [], capped: false };
-	await collectFiles(url, relative === "." ? "" : `${relative}/`, scan);
+	const prefix = relative === "." ? "" : `${relative}/`;
+	await collectFiles(workspace, url, prefix, scan);
 	// With Kite Cloud, secret files are not searched (their lines would leave
 	// the phone).
 	if (privateFiles) {
-		scan.files = scan.files.filter((file) => !isSecretPath(file.path));
+		scan.files = scan.files.filter((file) => !file.isSecret);
 	}
 	const matches = [];
 	let searched = 0;
@@ -107,7 +108,7 @@ export default async function searchText(
 	return `${head}\n\n${notes.join(" ")}`;
 }
 
-async function collectFiles(url, prefix, scan) {
+async function collectFiles(workspace, url, prefix, scan) {
 	const entries = await fsOperation(url).lsDir();
 	entries.sort((a, b) => naturalCompare(a.name, b.name));
 	for (const entry of entries) {
@@ -115,10 +116,13 @@ async function collectFiles(url, prefix, scan) {
 			scan.capped = true;
 			return;
 		}
+		const { isOut, isSecret } = await linkTarget(workspace, entry);
+		if (isOut) continue;
 		if (entry.isDirectory) {
 			if (!IGNORED.has(entry.name) && !entry.name.startsWith(".")) {
-				await collectFiles(entry.url, `${prefix}${entry.name}/`, scan).catch(
-					() => scan.locked.push(`${prefix}${entry.name}`),
+				const path = `${prefix}${entry.name}`;
+				await collectFiles(workspace, entry.url, `${path}/`, scan).catch(() =>
+					scan.locked.push(path),
 				);
 			}
 		} else if (
@@ -126,7 +130,12 @@ async function collectFiles(url, prefix, scan) {
 				entry.name,
 			)
 		) {
-			scan.files.push({ url: entry.url, path: `${prefix}${entry.name}` });
+			const path = `${prefix}${entry.name}`;
+			scan.files.push({
+				url: entry.url,
+				path,
+				isSecret: isSecret || isSecretPath(path),
+			});
 		}
 	}
 }

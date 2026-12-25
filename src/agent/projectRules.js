@@ -1,6 +1,7 @@
 import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
 import { readText } from "./fileText";
+import placeOf from "./placeOf";
 import { getWorkspace, resolvePath } from "./workspace";
 
 /** Projects often keep the same rules for every tool, so the first one is used. */
@@ -91,9 +92,9 @@ async function cursorFiles(workspace) {
 }
 
 async function read(workspace, path) {
-	const url = urlOf(workspace, path);
 	try {
-		if (!(await fsOperation(url).exists())) return "";
+		const { url, isSecret } = await placeOf(workspace, path);
+		if (isSecret || !(await fsOperation(url).exists())) return "";
 		return (await readText(url)).trim();
 	} catch (error) {
 		console.error(`Could not read the project rules in ${path}`, error);

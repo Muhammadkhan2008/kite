@@ -1,8 +1,7 @@
 import { countLines } from "./changes";
 import { plain, readText, writeText } from "./fileText";
 import findEdit, { closestLines } from "./findEdit";
-import { isSecretPath } from "./secrets";
-import { resolvePath } from "./workspace";
+import placeOf from "./placeOf";
 
 /** @type {import("./tools").AgentTool} */
 export default {
@@ -35,13 +34,14 @@ export default {
 };
 
 async function run(args, { workspace, changes, report, privateFiles }) {
-	const { url, relative, parts } = resolvePath(workspace, args.path);
+	const place = await placeOf(workspace, args.path);
+	const { url, relative, parts } = place;
 	const text = await readText(url);
 	const wanted = plain(args.old_text);
 	if (!wanted) throw new Error("old_text is empty");
 	const edits = findEdit(text, wanted, plain(args.new_text));
 	if (!edits.length) {
-		const isHidden = privateFiles && isSecretPath(relative);
+		const isHidden = privateFiles && place.isSecret;
 		throw new Error(notFound(relative, isHidden ? "" : text, wanted));
 	}
 	const lineOf = ({ from }) => text.slice(0, from).split("\n").length;

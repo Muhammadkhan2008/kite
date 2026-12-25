@@ -10,13 +10,13 @@ import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
 import gitTool from "./gitTool";
+import placeOf, { linkTarget } from "./placeOf";
 import planTool from "./planTool";
 import problemsTool from "./problemsTool";
 import searchText, { IGNORED } from "./search";
 import { isSecretPath, secretRefusal } from "./secrets";
 import serverTools from "./serverTools";
 import webTools from "./webTools";
-import { resolvePath } from "./workspace";
 
 const MAX_READ = 80000;
 const MAX_OUTPUT = 12000;
@@ -181,42 +181,44 @@ export function getTool(name) {
 
 async function listFiles(args, { workspace }) {
 	const depth = clamp(args.depth ?? 2, 1, 4);
-	const { url, relative } = resolvePath(workspace, args.path);
+	const { url, relative } = await placeOf(workspace, args.path);
 	const lines = [];
-	await walk(url, relative === "." ? "" : `${relative}/`, depth, lines);
+	await walk(url, relative === "." ? "" : `${relative}/`, depth);
 	if (!lines.length) return `${relative} is empty`;
 	const suffix = lines.length >= MAX_LIST ? "\n… (truncated)" : "";
 	return lines.join("\n") + suffix;
-}
 
-async function walk(url, prefix, depth, lines) {
-	const entries = await fsOperation(url).lsDir();
-	entries.sort((a, b) =>
-		a.isDirectory === b.isDirectory
-			? a.name.localeCompare(b.name)
-			: a.isDirectory
-				? -1
-				: 1,
-	);
-	for (const entry of entries) {
-		if (lines.length >= MAX_LIST) return;
-		if (entry.isDirectory) {
-			lines.push(`${prefix}${entry.name}/`);
-			if (depth === 1 || IGNORED.has(entry.name)) continue;
-			// One locked folder does not hide the rest of the project.
-			await walk(entry.url, `${prefix}${entry.name}/`, depth - 1, lines).catch(
-				() => lines.push(`${prefix}${entry.name}/ (cannot be read)`),
-			);
-		} else {
-			lines.push(`${prefix}${entry.name}`);
+	async function walk(folder, prefix, levels) {
+		const entries = await fsOperation(folder).lsDir();
+		entries.sort((a, b) =>
+			a.isDirectory === b.isDirectory
+				? a.name.localeCompare(b.name)
+				: a.isDirectory
+					? -1
+					: 1,
+		);
+		for (const entry of entries) {
+			if (lines.length >= MAX_LIST) return;
+			const path = `${prefix}${entry.name}`;
+			if ((await linkTarget(workspace, entry)).isOut) {
+				lines.push(`${path} (a link the file tools do not follow)`);
+			} else if (!entry.isDirectory) {
+				lines.push(path);
+			} else {
+				lines.push(`${path}/`);
+				if (levels === 1 || IGNORED.has(entry.name)) continue;
+				// One locked folder does not hide the rest of the project.
+				await walk(entry.url, `${path}/`, levels - 1).catch(() =>
+					lines.push(`${path}/ (cannot be read)`),
+				);
+			}
 		}
 	}
 }
 
 async function readFileTool(args, { workspace, privateFiles }) {
-	const { url, relative } = resolvePath(workspace, args.path);
-	if (privateFiles && isSecretPath(relative))
-		throw new Error(secretRefusal(relative));
+	const { url, relative, isSecret } = await placeOf(workspace, args.path);
+	if (privateFiles && isSecret) throw new Error(secretRefusal(relative));
 	const text = await readText(url);
 	if (text.slice(0, 8000).includes("\0")) {
 		throw new Error(`${relative} is not a text file, so it cannot be read.`);
@@ -235,7 +237,7 @@ async function readFileTool(args, { workspace, privateFiles }) {
 }
 
 async function writeFileTool(args, { workspace, changes, report }) {
-	const { url, relative, parts } = resolvePath(workspace, args.path);
+	const { url, relative, parts } = await placeOf(workspace, args.path);
 	if (!parts.length) throw new Error("A file path is required");
 	const content = plain(args.content);
 	const before = await currentText(url);
@@ -247,7 +249,7 @@ async function writeFileTool(args, { workspace, changes, report }) {
 }
 
 async function deletePath(args, { workspace, changes }) {
-	const { url, relative, parts } = resolvePath(workspace, args.path);
+	const { url, relative, parts } = await placeOf(workspace, args.path);
 	if (!parts.length) throw new Error("Refusing to delete the workspace root");
 	if (changes) {
 		const folder = !!(
@@ -383,7 +385,7 @@ async function startInTerminal(args, { workspace }) {
 }
 
 async function openFileTool(args, { workspace }) {
-	const { url, relative } = resolvePath(workspace, args.path);
+	const { url, relative } = await placeOf(workspace, args.path);
 	// The editor only shows the user a short message about it.
 	if (!(await fsOperation(url).exists())) {
 		throw new Error(`${relative} does not exist`);

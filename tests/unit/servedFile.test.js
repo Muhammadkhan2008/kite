@@ -84,6 +84,25 @@ it("finds about.html for a link to about, and still answers 404", async () => {
 	expect((await ask("/nothing.png")).status).toBe(404);
 });
 
+it("does not follow a link to the user's keys", async () => {
+	files.set(`${ROOT}/notes.txt`, "my key");
+	files.set(`${ROOT}/plain.txt`, "hello");
+	files.set(`${ROOT}/broken.txt`, "");
+	vi.stubGlobal("system", {
+		realPlace(folder, url, resolve, reject) {
+			if (url.endsWith("broken.txt")) reject("broken.txt is a link to nothing");
+			else if (url.endsWith("notes.txt")) resolve("../.ssh/id_rsa");
+			else resolve(url.slice(folder.length + 1));
+		},
+	});
+	expect(await ask("/notes.txt")).toEqual({
+		status: 403,
+		body: "Outside of the project",
+	});
+	expect((await ask("/broken.txt")).status).toBe(404);
+	expect((await ask("/plain.txt")).status).toBe(200);
+});
+
 it("streams a picked folder's file itself, without a copy in the cache", async () => {
 	expect(await servedFile("content://tree/pic.png")).toBe(
 		"content://tree/pic.png#real",

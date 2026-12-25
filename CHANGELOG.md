@@ -15,6 +15,7 @@ What came out of the first recordings from a real phone, and new features.
 - Copy buttons on every question and answer.
 - **New task** in Ask no longer stops what the agent is doing.
 - **Edits fail less often.** When a model gets the spaces of a line wrong, Kite finds the place if only one can be meant, and keeps the file's own indentation. Otherwise the model sees the closest lines and corrects itself in one step. It can also rename something in the whole file at once.
+- **Security: a link in a project no longer leads out of it.** A project from someone else can hold a link with a harmless name that points to your SSH key. The agent's file tools and the previews followed it. They refuse it now and say why; links inside a project work as before.
 - A folder that cannot be read no longer ends a search of the whole project, and pictures are not sent to the model as text.
 - The diff of a large file takes a tenth of the time and memory. It could make Kite run out of memory.
 - Answers appear while they are written. A command shows its output and its time, one step can be stopped alone, and a command that failed looks failed.

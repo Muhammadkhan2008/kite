@@ -23,6 +23,7 @@ import $_markdown from "views/markdown.hbs";
 import config from "./config";
 import EditorFile from "./editorFile";
 import openFolder from "./openFolder";
+import realPlace from "./realPlace";
 import appSettings from "./settings";
 
 /**@type {Server} */
@@ -321,12 +322,16 @@ async function run(
 				return;
 			}
 
+			if (url && !(await isShown(url))) {
+				error(reqId);
+				return;
+			}
+
 			// Handle extensionless URLs (e.g., "about" -> "about.html" or "about/index.html")
 			if (!ext && pathName) {
 				// Try exact match first for extensionless files (LICENSE, README, etc.)
 				const exactUrl = Url.join(pathName, reqPath);
-				const exactFs = fsOperation(exactUrl);
-				if (await exactFs.exists()) {
+				if (await fsOperation(exactUrl).exists()) {
 					sendFile(exactUrl, reqId);
 					return;
 				}
@@ -338,16 +343,14 @@ async function run(
 					sendHTML(getDocText(htmlFile.session?.doc), reqId);
 					return;
 				}
-				const htmlFs = fsOperation(htmlUrl);
-				if (await htmlFs.exists()) {
+				if (await isPage(htmlUrl)) {
 					sendFileContent(htmlUrl, reqId, MIMETYPE_HTML);
 					return;
 				}
 
 				// Try path/index.html
 				const indexUrl = Url.join(pathName, reqPath, "index.html");
-				const indexFs = fsOperation(indexUrl);
-				if (await indexFs.exists()) {
+				if (await isPage(indexUrl)) {
 					sendFileContent(indexUrl, reqId, MIMETYPE_HTML);
 					return;
 				}
@@ -388,6 +391,21 @@ async function run(
 					}
 					break;
 			}
+		}
+	}
+
+	async function isPage(url) {
+		return (await fsOperation(url).exists()) && isShown(url);
+	}
+
+	/** Every app on the phone can ask: a link must not open the user's keys. */
+	async function isShown(url) {
+		// The user asked for this one.
+		if (!pathName || url === activeFile.uri) return true;
+		try {
+			return !refusal({ path: await realPlace(pathName, url) });
+		} catch {
+			return false;
 		}
 	}
 

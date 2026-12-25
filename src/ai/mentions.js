@@ -1,7 +1,8 @@
 import { readText } from "agent/fileText";
+import placeOf, { LINK_OUT } from "agent/placeOf";
 import projectFiles from "agent/projectFiles";
 import { isSecretPath } from "agent/secrets";
-import { getWorkspace, resolvePath } from "agent/workspace";
+import { getWorkspace } from "agent/workspace";
 import aiConfig from "./config";
 
 const MENTION = /(?:^|\s)@(?:"([^"\n]+)"|(\S+))/g;
@@ -36,11 +37,11 @@ export async function mentionedFiles(question) {
 	let hasSecret = false;
 	for (const name of names) {
 		if (texts.length === MOST_FILES) break;
-		const isSecret = isSecretPath(name);
-		const text =
-			cloud && isSecret
-				? `[Kite: "${name}" looks like a secret file, so its text was not sent.]`
-				: await textOf(name, workspace);
+		const place = await placeOf(workspace, name).catch(({ code }) => ({
+			code,
+		}));
+		const isSecret = isSecretPath(name) || !!place.isSecret;
+		const text = await textOf(name, place, cloud && isSecret);
 		if (text === null) continue;
 		texts.push(`\n\n${text}`);
 		hasSecret ||= isSecret && !cloud;
@@ -49,9 +50,15 @@ export async function mentionedFiles(question) {
 }
 
 /** Null for a word that only looks like a file, such as "@media". */
-async function textOf(name, workspace) {
+async function textOf(name, { url, code }, isPrivate) {
+	if (isPrivate) {
+		return `[Kite: "${name}" looks like a secret file, so its text was not sent.]`;
+	}
+	if (code === LINK_OUT) {
+		return `[Kite: "${name}" is a link that leads out of the project, so its text was not sent.]`;
+	}
+	if (!url) return null;
 	try {
-		const { url } = resolvePath(workspace, name);
 		if (name.endsWith("/")) {
 			const paths = await projectFiles(url);
 			return paths.length

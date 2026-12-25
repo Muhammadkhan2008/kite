@@ -38,6 +38,7 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.documentfile.provider.DocumentFile;
 import com.foxdebug.acode.file.FolderCopy;
+import com.foxdebug.acode.file.RealPlace;
 import com.foxdebug.acode.BuildConfig;
 import java.io.BufferedReader;
 import java.io.File;
@@ -263,6 +264,13 @@ public class System extends Service {
         callbackContext.success(
           fileExists(args.getString(0), args.getString(1)) ? 1 : 0
         );
+        return true;
+      case "realPlace":
+        try {
+          callbackContext.success(RealPlace.of(args.getString(0), args.getString(1)));
+        } catch (IOException error) {
+          callbackContext.error(error.getMessage());
+        }
         return true;
       case "createSymlink":
         boolean success = createSymlink(args.getString(0), args.getString(1));

@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import realPlace from "lib/realPlace";
 import mimeType from "mime-types";
 import intoHead from "preview/intoHead";
 import problems from "preview/problems";
@@ -79,11 +80,7 @@ export default function startStaticServer(rootUrl, port, onLog) {
 		// The phone's server has decoded the path already.
 		const relative = String(path || "/").replace(/^\/+/, "");
 		const refused = refusal(request);
-		if (refused) {
-			onLog(`403 /${relative}: ${refused}`);
-			send({ status: 403, body: refused });
-			return;
-		}
+		if (refused) return refuse(refused);
 		if (relative === PROBLEM_ROUTE) {
 			problems.report(rootUrl, query);
 			send({ status: 200, body: "" });
@@ -104,10 +101,19 @@ export default function startStaticServer(rootUrl, port, onLog) {
 			const name = found.isDirectory
 				? Url.join(relative, "index.html")
 				: found.name;
+			// Every app on the phone can ask: a link must not open the user's keys.
+			const real = await realPlace(rootUrl, Url.join(rootUrl, name));
+			const secret = refusal({ path: real });
+			if (secret) return refuse(secret);
 			await sendFile(name, send);
 		} catch {
 			onLog(`404 /${relative}`);
 			send({ status: 404, body: "File not found" });
+		}
+
+		function refuse(reason) {
+			onLog(`403 /${relative}: ${reason}`);
+			send({ status: 403, body: reason });
 		}
 	}
 

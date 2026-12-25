@@ -3,8 +3,8 @@ import checkFile from "lib/checkFile";
 import { problemLines, problemReport } from "lib/fileProblems";
 import { pathInside } from "lib/projectFolders";
 import previewProblems from "preview/problems";
+import placeOf from "./placeOf";
 import { isSecretPath, secretRefusal } from "./secrets";
-import { resolvePath } from "./workspace";
 
 /** @type {import("./tools").AgentTool} */
 export default {
@@ -27,8 +27,8 @@ export default {
 
 async function run(args, { workspace, signal, privateFiles }) {
 	if (!args.path) return known(workspace, privateFiles);
-	const { url, relative } = resolvePath(workspace, args.path);
-	if (privateFiles && isSecretPath(relative)) {
+	const { url, relative, isSecret } = await placeOf(workspace, args.path);
+	if (privateFiles && isSecret) {
 		throw new Error(secretRefusal(relative));
 	}
 	if (!(await fsOperation(url).exists())) {
