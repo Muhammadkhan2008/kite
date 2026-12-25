@@ -15,7 +15,15 @@ import { describe, expect, it } from "vitest";
 type Config = { jsx?: boolean; typescript?: boolean };
 
 function createState(doc: string, config: Config = {}) {
-	return EditorState.create({ doc, extensions: javascriptSupport(config) });
+	const state = EditorState.create({
+		doc,
+		extensions: javascriptSupport(config),
+	});
+	// A new state parses for 20 ms, too short for all of it on a busy computer.
+	if (!ensureSyntaxTree(state, doc.length, 5000)) {
+		throw new Error("parse did not finish");
+	}
+	return state.update({}).state;
 }
 
 /** Highlighted ranges as `[tags, text, from]`, skipping whitespace. */
