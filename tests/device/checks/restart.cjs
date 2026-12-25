@@ -47,8 +47,7 @@ module.exports = [
 		seconds: 150,
 		async run(kite) {
 			const { js, sh, dir, provider, APP } = kite;
-			if (!provider.requests.length)
-				return { skipped: "no provider was set up" };
+			if (!provider.wasAsked()) return { skipped: "no provider was set up" };
 			provider.play([
 				{
 					text: "I write the note. ",
@@ -86,8 +85,7 @@ module.exports = [
 		title: "The API key still works after the restart",
 		async run(kite) {
 			const { js, provider } = kite;
-			if (!provider.requests.length)
-				return { skipped: "no provider was set up" };
+			if (!provider.wasAsked()) return { skipped: "no provider was set up" };
 			provider.play([{ text: "Still here." }]);
 			await ask(js, "Hello");
 			await says(js, "Still here.");

@@ -37,6 +37,7 @@ module.exports = function fakeProvider(port) {
 	const requests = [];
 	let failures = 0;
 	let script = [];
+	let asked = false;
 	const server = http.createServer(async (request, response) => {
 		if (request.url.startsWith("/app/")) return page(response, request.url);
 		if (request.url.endsWith("/models"))
@@ -46,6 +47,7 @@ module.exports = function fakeProvider(port) {
 		let raw = "";
 		for await (const part of request) raw += part;
 		const body = raw ? JSON.parse(raw) : {};
+		asked = true;
 		requests.push({
 			url: request.url,
 			body,
@@ -79,6 +81,8 @@ module.exports = function fakeProvider(port) {
 			script = [...steps];
 			requests.length = 0;
 		},
+		/** Kite was set up with this provider by an earlier check. */
+		wasAsked: () => asked,
 		failNext(times) {
 			failures = times;
 		},
