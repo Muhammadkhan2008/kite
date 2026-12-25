@@ -1,0 +1,126 @@
+{
+	"facts": {
+		"startMs": 15653,
+		"android": "16",
+		"api": "36",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "133.0.6943.137",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39447579,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 15653,
+				"android": "16",
+				"api": "36",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "133.0.6943.137",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39447579,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 31.1
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.5
+		},
+		{
+			"id": "TAB-1",
+			"title": "A closed tab comes back from the tab's menu, at the same line",
+			"status": "FAIL",
+			"evidence": "Error: {\"before\":{\"row\":212,\"top\":3244,\"isVisible\":true},\"after\":{\"row\":1,\"top\":0,\"isVisible\":true},\"shots\":[\"02-tab-menu.png\",\"03-tab-reopened.png\"],\"byKeys\":{\"row\":1,\"top\":0,\"isVisible\":true}}\n    at run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:64:12)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:93:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:69:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "long.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 28570 ms",
+				"System.set-intent-handler 27648 ms",
+				"SDcard.watch file 27647 ms",
+				"Server.setOnRequestHandler 18424 ms"
+			],
+			"pageErrors": [],
+			"seconds": 17.3
+		},
+		{
+			"id": "BARS-1",
+			"title": "Android's own buttons can be seen below Kite, also after a dialog",
+			"evidence": {
+				"page": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"dialog": {
+					"darkest": 58.3,
+					"lightest": 146.4,
+					"most": 146.4
+				},
+				"afterDialog": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"keyboard": {
+					"darkest": 95.3,
+					"lightest": 238,
+					"most": 238
+				},
+				"afterKeyboard": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"cameBack": {
+					"darkest": 97.8,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"shot": "04-bottom-bar.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.5
+		},
+		{
+			"id": "TAB-1",
+			"title": "A closed tab comes back from the tab's menu, at the same line",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => editorManager.activeFile.filename === \"stays.txt\"\n    at until (<anonymous>:12:8)\n    at async <anonymous>:17:5\n    at js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/tabs.cjs:34:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:93:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:69:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "bars.txt"
+			},
+			"unanswered": [
+				"AgentWork.listen 56489 ms",
+				"SDcard.watch file 55566 ms",
+				"Server.setOnRequestHandler 46343 ms"
+			],
+			"pageErrors": [],
+			"seconds": 10.4
+		}
+	]
+}
