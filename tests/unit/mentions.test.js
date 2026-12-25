@@ -3,7 +3,13 @@ import tag from "html-tag-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 globalThis.tag = tag;
-const state = vi.hoisted(() => ({ cloud: false, files: {}, listed: 0 }));
+const state = vi.hoisted(() => ({
+	cloud: false,
+	files: {},
+	listed: 0,
+	/** What one look into a folder takes, in ms. */
+	slow: 0,
+}));
 vi.mock("ai/config", () => ({
 	default: {
 		value: { includeFileContext: false },
@@ -29,6 +35,7 @@ vi.mock("fileSystem", () => ({
 	default: (folder) => ({
 		async lsDir() {
 			state.listed++;
+			if (state.slow) await new Promise((r) => setTimeout(r, state.slow));
 			if (folder.endsWith("locked")) throw new Error("No permission");
 			const names = new Map();
 			for (const url of Object.keys(state.files)) {
@@ -54,6 +61,7 @@ const { default: projectFiles } = await import("agent/projectFiles");
 beforeEach(() => {
 	state.cloud = false;
 	state.listed = 0;
+	state.slow = 0;
 	state.files = {
 		"file:///shop/index.html": "<h1>",
 		"file:///shop/.env": "KEY=1234",
@@ -78,6 +86,19 @@ it("lists a project from the top, without what was installed or built", async ()
 	]);
 	expect(quiet).toHaveBeenCalledOnce();
 	quiet.mockRestore();
+});
+
+it("ends early in a large project on a slow server", async () => {
+	for (let i = 0; i < 400; i++) state.files[`file:///shop/f${i}/a.js`] = "";
+	state.slow = 1000;
+	vi.useFakeTimers();
+	const listing = projectFiles("file:///shop");
+	await vi.advanceTimersByTimeAsync(8000);
+	const paths = await listing;
+	vi.useRealTimers();
+	expect(paths).toContain("f399/");
+	expect(paths).toContain("f1/a.js");
+	expect(state.listed).toBeLessThan(80);
 });
 
 it("puts the file that fits best first", () => {

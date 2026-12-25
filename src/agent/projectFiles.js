@@ -3,6 +3,7 @@ import { IGNORED } from "./search";
 
 const MOST = 3000;
 const LONGEST = 6000;
+const AT_ONCE = 12;
 
 /**
  * The files and folders of a project, the top ones first. A very large or slow
@@ -13,11 +14,15 @@ const LONGEST = 6000;
 export default async function projectFiles(root) {
 	const until = Date.now() + LONGEST;
 	const paths = [];
-	let level = [{ url: root, path: "" }];
-	while (level.length && paths.length < MOST && Date.now() < until) {
-		const lists = await Promise.all(level.map(entriesOf));
-		level = lists.flat().filter(({ isFolder }) => isFolder);
-		paths.push(...lists.flat().map(({ path }) => path));
+	const folders = [{ url: root, path: "" }];
+	while (folders.length && paths.length < MOST && Date.now() < until) {
+		// A few at a time: a server answers one after the other, and what was
+		// asked cannot be taken back.
+		const lists = await Promise.all(folders.splice(0, AT_ONCE).map(entriesOf));
+		for (const entry of lists.flat()) {
+			paths.push(entry.path);
+			if (entry.isFolder) folders.push(entry);
+		}
 	}
 	return paths.slice(0, MOST);
 }
