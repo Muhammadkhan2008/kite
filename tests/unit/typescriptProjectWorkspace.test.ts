@@ -8,7 +8,10 @@ import {
 } from "../../src/cm/lsp/workers/typescript/navigation";
 import { createWorkspace, projectFiles } from "../helpers/typescriptWorkspace";
 
-describe("TypeScript worker project mode", () => {
+/** Each one loads the whole of TypeScript, which takes a busy computer long. */
+const SLOW = { timeout: 20_000 };
+
+describe("TypeScript worker project mode", SLOW, () => {
 	it("resolves unopened project files and node_modules types", async () => {
 		const { workspace, open, settle, progress } = createWorkspace(projectFiles);
 		workspace.addFolder("file:///p");

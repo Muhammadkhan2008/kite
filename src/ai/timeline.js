@@ -186,12 +186,8 @@ export default class Timeline {
 		const cost = this.#usage ? ` · ${usageText(this.#usage)}` : "";
 		this.#usage = null;
 		if (ms < SAY_TOOK) return;
-		this.#append(
-			<div className="ai-took">
-				Worked for {duration(ms)}
-				{cost}
-			</div>,
-		);
+		const text = `Worked for ${duration(ms)}${cost}`;
+		this.#append(<div className="ai-took">{text}</div>);
 	}
 
 	/** What the model thought before it answered, folded, above the answer. */
