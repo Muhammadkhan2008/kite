@@ -1,5 +1,6 @@
 import * as alpine from "lib/alpine";
 import { toBase64 } from "utils/base64Text";
+import noFilters from "./noFilters";
 
 const MARK = "@@KITE_GIT";
 /** One shell argument may hold 128 KB on Linux; base64 adds a third. */
@@ -18,6 +19,7 @@ const GIT = [
 	"-c core.quotePath=false",
 	"-c core.fileMode=false",
 	"-c core.fsmonitor=false",
+	"-c log.showSignature=false",
 	"-c color.ui=false",
 	"-c core.editor=true",
 ].join(" ");
@@ -45,6 +47,7 @@ export default async function shell(folder, commands, { input = "" } = {}) {
 		"command -v git >/dev/null || exit 96",
 		"export GIT_TERMINAL_PROMPT=0 GIT_PAGER=cat LC_ALL=C.UTF-8",
 		"export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=15'",
+		noFilters(GIT),
 		"T=$(mktemp -d) || exit 95",
 		`trap 'rm -rf "$T"' EXIT`,
 		`printf %s ${alpine.quote(encoded)} | base64 -d > "$T/in"`,

@@ -2,8 +2,10 @@ import shell, { git } from "./shell";
 import parseStatus from "./status";
 
 const TRASH = "kite-discarded";
+/** Looking into a submodule would run what its own settings name. */
+const OUTSIDE = "--ignore-submodules=dirty";
 /** Git's own text, not that of a program the repository names. */
-export const PLAIN = ["--no-ext-diff", "--no-textconv"];
+export const PLAIN = ["--no-ext-diff", "--no-textconv", OUTSIDE];
 
 /**
  * Looks at the project's repository.
@@ -15,7 +17,7 @@ export async function overview(folder) {
 	const [top, prefix, state, dir] = await shell(folder, [
 		git("rev-parse", "--show-toplevel"),
 		git("rev-parse", "--show-prefix"),
-		git("status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"),
+		git("status", "--porcelain=v2", "--branch", "-uall", OUTSIDE, "-z"),
 		`cd "$(${git("rev-parse", "--absolute-git-dir")})" && ls -d MERGE_HEAD rebase-merge rebase-apply ${TRASH} 2>/dev/null; true`,
 	]);
 	if (top.code) {
