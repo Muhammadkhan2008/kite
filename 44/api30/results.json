@@ -1,0 +1,209 @@
+{
+	"facts": {
+		"startMs": 13515,
+		"android": "11",
+		"api": "30",
+		"device": "sdk_gphone_x86_64",
+		"webview": "83.0.4103.106",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39451463,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 13515,
+				"android": "11",
+				"api": "30",
+				"device": "sdk_gphone_x86_64",
+				"webview": "83.0.4103.106",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39451463,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 22.9
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "TAB-1",
+			"title": "A closed tab comes back from the tab's menu, at the same line",
+			"evidence": {
+				"before": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"after": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"shots": [
+					"02-tab-menu.png",
+					"03-tab-reopened.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.1
+		},
+		{
+			"id": "TAB-2",
+			"title": "The Tab key writes what the file is indented with",
+			"evidence": {
+				"four.py": "    ",
+				"Makefile": "\t",
+				"two.css": "  "
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.2
+		},
+		{
+			"id": "TAB-3",
+			"title": "Words typed in the chat stay there while a program writes the open file",
+			"evidence": {
+				"before": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"after": {
+					"row": 213,
+					"top": 3260,
+					"isVisible": true
+				},
+				"chat": "onetwo",
+				"lines": 302,
+				"keyboard": true,
+				"shots": [
+					"04-written-while-typing.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 10.1
+		},
+		{
+			"id": "BARS-1",
+			"title": "Android's own buttons can be seen below Kite, also after a dialog",
+			"evidence": {
+				"page": {
+					"darkest": 102,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"dialog": {
+					"darkest": 102,
+					"lightest": 146.4,
+					"most": 146.4
+				},
+				"afterDialog": {
+					"darkest": 102,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"keyboard": {
+					"darkest": 102,
+					"lightest": 255,
+					"most": 255
+				},
+				"afterKeyboard": {
+					"darkest": 102,
+					"lightest": 244.2,
+					"most": 244.2
+				},
+				"cameBack": {
+					"darkest": 102,
+					"lightest": 255,
+					"most": 255
+				},
+				"shot": "05-bottom-bar.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 17.6
+		},
+		{
+			"id": "TAB-1",
+			"title": "A closed tab comes back from the tab's menu, at the same line",
+			"evidence": {
+				"before": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"after": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"shots": [
+					"06-tab-menu.png",
+					"07-tab-reopened.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 8.8
+		},
+		{
+			"id": "TAB-2",
+			"title": "The Tab key writes what the file is indented with",
+			"evidence": {
+				"four.py": "    ",
+				"Makefile": "\t",
+				"two.css": "  "
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.9
+		},
+		{
+			"id": "TAB-3",
+			"title": "Words typed in the chat stay there while a program writes the open file",
+			"evidence": {
+				"before": {
+					"row": 212,
+					"top": 3244,
+					"isVisible": true
+				},
+				"after": {
+					"row": 213,
+					"top": 3260,
+					"isVisible": true
+				},
+				"chat": "onetwo",
+				"lines": 302,
+				"keyboard": true,
+				"shots": [
+					"08-written-while-typing.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 12.5
+		}
+	]
+}
