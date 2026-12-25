@@ -1,6 +1,14 @@
 // Run panel, previews and their errors (Review 6: P1-01, P1-02, C01, B01-B04).
 const http = require("node:http");
-const { answer, closeAll, openFolder } = require("../app.cjs");
+const {
+	answer,
+	ask,
+	atRest,
+	closeAll,
+	openFolder,
+	says,
+	useProvider,
+} = require("../app.cjs");
 const { type, content } = require("../shell.cjs");
 const CARDS = `$$(".rp-card").map((it) => it.innerText.replace(/\\n+/g, " | "))`;
 
@@ -140,6 +148,63 @@ module.exports = [
 			if (!rows.some((it) => /missing/.test(it) && /app\.js:2/.test(it)))
 				throw new Error(JSON.stringify(rows));
 			return { rows, count, shots: [preview, header, shot] };
+		},
+	},
+	{
+		id: "LINK-1",
+		title:
+			"A link in a project takes neither the agent nor a preview to the user's keys",
+		seconds: 150,
+		async run(kite) {
+			const { js, dir, provider } = kite;
+			await closeAll(js);
+			await atRest(js);
+			await js(
+				"for (const it of [...addedFolder]) it.remove?.(); localStorage.removeItem('kite.project'); return 1",
+			);
+			// The phone's shared storage knows no links, Kite's Linux does.
+			await type(
+				kite,
+				`mkdir -p ~/private ~/linked; echo KEY-OF-THE-USER > ~/private/key; echo hello > ~/linked/plain.txt; ln -sf ../private/key ~/linked/notes.txt; ln -sf plain.txt ~/linked/same.txt; kite ~/linked; (cat ~/linked/notes.txt; echo end) > ${dir}/linked.txt`,
+			);
+			const [behind] = await content(kite, `${dir}/linked.txt`);
+			await js(
+				"return await until(() => addedFolder.some((it) => it.title === 'linked'), 30000) && 1",
+			);
+			await useProvider(js);
+			provider.play([
+				{ tool: "read_file", args: { path: "notes.txt" } },
+				{ tool: "read_file", args: { path: "same.txt" } },
+				{ text: "Read what I could." },
+			]);
+			await ask(js, "Read the notes");
+			await says(js, "Read what I could.");
+			const [, notes, same] = provider.requests.map(
+				({ body }) => body.messages.at(-1).content,
+			);
+			const shots = [kite.shot("link-out")];
+			await closeAll(js);
+			await openPanel(js);
+			await press(js, "Serve static files");
+			const at = await port(js);
+			const preview = {};
+			for (const name of ["notes.txt", "same.txt", "plain.txt"]) {
+				const { status, body } = await get(kite, at, `/${name}`);
+				preview[name] = `${status} ${body.trim()}`;
+			}
+			await press(js, "Stop");
+			await openFolder(kite, "shop");
+			const seen = { behind, notes, same, preview, shots };
+			if (
+				behind !== "KEY-OF-THE-USER" ||
+				!notes.includes("leads out of the project") ||
+				!same.includes("hello") ||
+				preview["notes.txt"] !== "403 Outside of the project" ||
+				preview["same.txt"] !== "200 hello" ||
+				preview["plain.txt"] !== "200 hello"
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
 		},
 	},
 ];
