@@ -19,9 +19,11 @@ import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -107,6 +109,31 @@ public class NanoHTTPDWebserverTest {
             assertEquals(it[0], Integer.parseInt(it[1]), connection.getResponseCode());
             assertEquals(it[0], it[2], read(connection.getInputStream()));
             assertEquals(it[0], it[3], connection.getHeaderField("Content-Range"));
+        }
+    }
+
+    // Node refuses an answer that names its length twice. A packed one has no length at all.
+    @Test
+    public void saysTheLengthOfAFileOnce() throws Exception {
+        File file = File.createTempFile("page", ".html");
+        Files.write(file.toPath(), "0123456789".getBytes(StandardCharsets.UTF_8));
+        answerWith(request -> new JSONObject().put("path", file.toURI().toString().replace("file:/", "file:///")));
+        String[][] asked = {
+            { "", "content-length: 10" },
+            { "Range: bytes=2-4\r\n", "content-length: 3" },
+            { "Accept-Encoding: gzip\r\n", "" },
+        };
+        for (String[] it : asked) {
+            try (Socket socket = new Socket("127.0.0.1", server.getListeningPort())) {
+                socket.setSoTimeout(5000);
+                socket.getOutputStream().write(("GET /page.html HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                    + it[0] + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                String answer = new String(socket.getInputStream().readAllBytes(), StandardCharsets.ISO_8859_1);
+                String lengths = answer.substring(0, answer.indexOf("\r\n\r\n")).toLowerCase(Locale.ROOT).lines()
+                    .filter(line -> line.startsWith("content-length"))
+                    .collect(Collectors.joining(", "));
+                assertEquals(it[0], it[1], lengths);
+            }
         }
     }
 

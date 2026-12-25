@@ -164,7 +164,6 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
               range.length()
             );
           res.addHeader("Accept-Ranges", "bytes");
-          res.addHeader("Content-Length", "" + range.length());
 
           String contentRange =
             "bytes " + range.start + "-" + range.end + "/" + fileLen;
@@ -204,7 +203,6 @@ public class NanoHTTPDWebserver extends NanoHTTPD {
         } else {
           // supply the file
           res = newFixedFileResponse(file, mime);
-          res.addHeader("Content-Length", "" + fileLen);
           res.addHeader("ETag", etag);
         }
       }
