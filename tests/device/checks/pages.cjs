@@ -13,6 +13,8 @@ const PAGES = [
 	"builtin-extensions",
 ];
 const TITLES = `return $$("wc-page:not(#root)").map((it) => it.querySelector("header")?.innerText.trim() || "?");`;
+/** Elements that the code hides and the styles show all the same. */
+const SHOWN = `return $$("[hidden]").filter((it) => getComputedStyle(it).display !== "none").map((it) => it.className || it.tagName);`;
 const WIDER = `
 	const wide = $$("body *").filter((it) => it.offsetParent && it.getBoundingClientRect().right > innerWidth + 2 && !it.closest(".kite-panel-tabs, .open-file-list, .cm-editor, pre, .xterm, #quick-tools, footer, .scroll-x"));
 	return wide.slice(0, 5).map((it) => [it.tagName, it.className, it.textContent.trim().slice(0, 30), it.parentElement.className].join(" | "));`;
@@ -106,6 +108,8 @@ async function visit(kite, prefix) {
 		opened[page] = titles[0];
 		const wide = await js(WIDER);
 		if (wide.length) tooWide[page] = wide;
+		const shown = await js(SHOWN);
+		if (shown.length) throw new Error(`${page}: hidden but shown: ${shown}`);
 		shots.push(kite.shot(`${prefix}${page}`));
 		await closeAll(js);
 	}
