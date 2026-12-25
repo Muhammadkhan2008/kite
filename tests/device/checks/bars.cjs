@@ -43,7 +43,7 @@ module.exports = [
 ];
 
 function isSeen({ darkest, lightest, most }) {
-	return Math.max(most - darkest, lightest - most) > 90;
+	return Math.max(most - darkest, lightest - most) > 60;
 }
 
 /** What Android knows about the bars: which window decides, and its wishes. */

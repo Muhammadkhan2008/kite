@@ -1,6 +1,5 @@
 package com.foxdebug.acode.system;
 
-import static android.os.Build.VERSION.SDK_INT;
 
 import android.Manifest;
 import android.app.Activity;
@@ -29,7 +28,6 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowInsetsController;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.MimeTypeMap;
 import android.webkit.WebView;
@@ -67,6 +65,7 @@ import com.foxdebug.acode.customtabs.BrowserIntent;
 import com.foxdebug.acode.runtime.BridgeContext;
 import com.foxdebug.acode.runtime.Callback;
 import com.foxdebug.acode.runtime.Service;
+import com.foxdebug.acode.runtime.SystemBars;
 import com.foxdebug.acode.runtime.webview.AppWebView;
 import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.settings.AppPreferences;
@@ -2460,115 +2459,11 @@ public class System extends Service {
       rootView.setBackgroundColor(this.systemBarColor);
     }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-      window.setStatusBarColor(this.systemBarColor);
-      window.setNavigationBarColor(this.systemBarColor);
-    }
+    window.setStatusBarColor(this.systemBarColor);
+    window.setNavigationBarColor(this.systemBarColor);
 
-    setStatusBarStyle(window);
-    setNavigationBarStyle(window);
-  }
-
-  private void setStatusBarStyle(final Window window) {
-    boolean lightBackground = isColorLight(this.systemBarColor);
-    View decorView = window.getDecorView();
-    int uiOptions;
-    int lightStatusBar;
-
-    if (SDK_INT <= 30) {
-      uiOptions = getDeprecatedSystemUiVisibility(decorView);
-      lightStatusBar = deprecatedFlagUiLightStatusBar();
-
-      if (lightBackground) {
-        setDeprecatedSystemUiVisibility(decorView, uiOptions | lightStatusBar);
-        return;
-      }
-      setDeprecatedSystemUiVisibility(decorView, uiOptions & ~lightStatusBar);
-      return;
-    }
-
-    uiOptions = Objects.requireNonNull(
-      decorView.getWindowInsetsController()
-    ).getSystemBarsAppearance();
-    lightStatusBar = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
-
-    if (lightBackground) {
-      decorView
-        .getWindowInsetsController()
-        .setSystemBarsAppearance(uiOptions | lightStatusBar, lightStatusBar);
-      return;
-    }
-
-    decorView
-      .getWindowInsetsController()
-      .setSystemBarsAppearance(uiOptions & ~lightStatusBar, lightStatusBar);
-  }
-
-  private void setNavigationBarStyle(final Window window) {
-    boolean lightBackground = isColorLight(this.systemBarColor);
-    View decorView = window.getDecorView();
-    int uiOptions;
-    int lightNavigationBar;
-
-    if (SDK_INT <= 30) {
-      uiOptions = getDeprecatedSystemUiVisibility(decorView);
-      lightNavigationBar = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-
-      if (lightBackground) {
-        setDeprecatedSystemUiVisibility(
-          decorView,
-          uiOptions | lightNavigationBar
-        );
-        return;
-      }
-      setDeprecatedSystemUiVisibility(
-        decorView,
-        uiOptions & ~lightNavigationBar
-      );
-      return;
-    }
-
-    uiOptions = Objects.requireNonNull(
-      decorView.getWindowInsetsController()
-    ).getSystemBarsAppearance();
-    lightNavigationBar =
-      WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-
-    if (lightBackground) {
-      decorView
-        .getWindowInsetsController()
-        .setSystemBarsAppearance(
-          uiOptions | lightNavigationBar,
-          lightNavigationBar
-        );
-      return;
-    }
-
-    decorView
-      .getWindowInsetsController()
-      .setSystemBarsAppearance(
-        uiOptions & ~lightNavigationBar,
-        lightNavigationBar
-      );
-  }
-
-  private boolean isColorLight(int color) {
-    double r = Color.red(color) / 255.0;
-    double g = Color.green(color) / 255.0;
-    double b = Color.blue(color) / 255.0;
-    return 0.299 * r + 0.587 * g + 0.114 * b > 0.5;
-  }
-
-  private int deprecatedFlagUiLightStatusBar() {
-    return View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-  }
-
-  private int getDeprecatedSystemUiVisibility(View decorView) {
-    return decorView.getSystemUiVisibility();
-  }
-
-  private void setDeprecatedSystemUiVisibility(View decorView, int visibility) {
-    decorView.setSystemUiVisibility(visibility);
+    SystemBars.setStatusIcons(window, this.systemBarColor);
+    SystemBars.setNavigationIcons(window, this.systemBarColor);
   }
 
   private void getIntent(Callback callback) {

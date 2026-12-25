@@ -429,6 +429,7 @@ async function onAppRendered(proPurchaseCheck) {
 	reviewPrompt.recordLaunch();
 	document.body.removeAttribute("data-small-msg");
 	app.classList.remove("loading", "splash");
+	themes.showBars();
 	if (settings.value.developerMode) setTimeout(startDevTools);
 
 	// load plugins

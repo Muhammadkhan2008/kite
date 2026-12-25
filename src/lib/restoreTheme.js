@@ -15,7 +15,7 @@ export default function restoreTheme(darken = false) {
 	if (!count && !darken) return;
 	count += darken ? 1 : -1;
 	if (darken !== !!count) return;
-	if (darken && document.body.classList.contains("loading")) return;
+	if (document.body.classList.contains("loading")) return;
 
 	let themeName = DOES_SUPPORT_THEME ? appSettings.value.appTheme : "default";
 	let theme = themes.get(themeName);

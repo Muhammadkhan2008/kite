@@ -142,7 +142,11 @@ dependencies {
 // Robolectric's own Maven fetcher fails on hosted CI runners; let Gradle resolve the
 // android-all jars (one per @Config sdk) and run Robolectric offline against them.
 // Each version gets its own configuration so Gradle doesn't collapse them to the newest.
-val robolectricRuntime = listOf("9-robolectric-4913185-2-i7", "10-robolectric-5803371-i7").map { version ->
+val robolectricRuntime = listOf(
+    "9-robolectric-4913185-2-i7",
+    "10-robolectric-5803371-i7",
+    "11-robolectric-6757853-i7",
+).map { version ->
     configurations.detachedConfiguration(
         dependencies.create("org.robolectric:android-all-instrumented:$version"),
     ).apply { isTransitive = false }

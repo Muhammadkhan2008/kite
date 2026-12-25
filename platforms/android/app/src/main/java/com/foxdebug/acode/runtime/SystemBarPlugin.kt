@@ -24,14 +24,11 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
-import android.os.Build
 import android.util.Log
 import android.view.View
-import android.view.WindowInsetsController
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import com.foxdebug.acode.runtime.webview.AppWebView
 import org.json.JSONArray
 import org.json.JSONException
@@ -45,7 +42,6 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import okhttp3.Dispatcher
 
 class SystemBarPlugin : Service() {
     // Internal variables
@@ -54,6 +50,9 @@ class SystemBarPlugin : Service() {
     private var overrideStatusBarBackgroundColor: Int? = null
 
     private var canEdgeToEdge = false
+
+    /** Up to the page's first word the bars belong to the start screen. */
+    private var isPageShown = false
 
     private lateinit var bridgeContext: BridgeContext
 
@@ -102,6 +101,7 @@ class SystemBarPlugin : Service() {
 
     override fun onMessage(id: String?, data: Any?): Any? {
         if (id == "updateSystemBars") {
+            isPageShown = true
             GlobalScope.launch(Dispatchers.Main) {
                 updateSystemBars()
             }
@@ -158,6 +158,7 @@ class SystemBarPlugin : Service() {
      * 3. App transitions from SplashScreen Theme to App's Theme
      */
     private fun updateSystemBars() {
+        if (!isPageShown) return
         // Update Root View Background Color
         var rootViewBackgroundColor = this.preferenceBackgroundColor
         if (rootViewBackgroundColor == null) {
@@ -202,26 +203,9 @@ class SystemBarPlugin : Service() {
         val root = bridgeContext.webActivity.findViewById<View?>(R.id.content)
         if (root != null) root.setBackgroundColor(bgColor)
 
-        // Automatically set the font and icon color of the system bars based on background color.
-        val isBackgroundColorLight: Boolean
-        if (bgColor == Color.TRANSPARENT) {
-            isBackgroundColorLight = isColorLight(this.uiModeColor)
-        } else {
-            isBackgroundColorLight = isColorLight(bgColor)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val controller = window.insetsController
-            if (controller != null) {
-                val appearance = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                if (isBackgroundColorLight) {
-                    controller.setSystemBarsAppearance(appearance, appearance)
-                } else {
-                    controller.setSystemBarsAppearance(0, appearance)
-                }
-            }
-        }
-        val controllerCompat = WindowCompat.getInsetsController(window, window.getDecorView())
-        controllerCompat.isAppearanceLightNavigationBars = isBackgroundColorLight
+        val seenColor = if (bgColor == Color.TRANSPARENT) this.uiModeColor else bgColor
+        SystemBars.setStatusIcons(window, seenColor)
+        SystemBars.setNavigationIcons(window, seenColor)
 
         window.navigationBarColor = bgColor
     }
@@ -239,15 +223,10 @@ class SystemBarPlugin : Service() {
         val statusBar = getStatusBarView(bridgeContext.webView)
         statusBar?.setBackgroundColor(bgColor)
 
-        // Automatically set the font and icon color of the system bars based on background color.
-        val isStatusBarBackgroundColorLight: Boolean
-        if (bgColor == Color.TRANSPARENT) {
-            isStatusBarBackgroundColorLight = isColorLight(this.uiModeColor)
-        } else {
-            isStatusBarBackgroundColorLight = isColorLight(bgColor)
-        }
-        val controllerCompat = WindowCompat.getInsetsController(window, window.decorView)
-        controllerCompat.isAppearanceLightStatusBars = isStatusBarBackgroundColorLight
+        SystemBars.setStatusIcons(
+            window,
+            if (bgColor == Color.TRANSPARENT) this.uiModeColor else bgColor
+        )
     }
 
     private val preferenceStatusBarBackgroundColor: Int
@@ -375,19 +354,5 @@ class SystemBarPlugin : Service() {
 
     companion object {
         const val PLUGIN_NAME: String = "SystemBarPlugin"
-
-        /**
-         * Determines if the supplied color's appearance is light.
-         * 
-         * @param color color
-         * @return boolean value true is returned when the color is light.
-         */
-        private fun isColorLight(color: Int): Boolean {
-            val r = Color.red(color) / 255.0
-            val g = Color.green(color) / 255.0
-            val b = Color.blue(color) / 255.0
-            val luminance = 0.299 * r + 0.587 * g + 0.114 * b
-            return luminance > 0.5
-        }
     }
 }

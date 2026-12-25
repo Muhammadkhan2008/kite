@@ -93,7 +93,7 @@ async function runCheck({ id, title, seconds = 90, run }, context, out) {
 		result.status = result.evidence?.skipped ? "SKIPPED" : "PASS";
 	} catch (error) {
 		result.status = "FAIL";
-		result.evidence = String(error.stack || error).slice(0, 1200);
+		result.evidence = String(error.stack || error).slice(0, 3000);
 		try {
 			device.screenshot(path.join(out, `fail-${id}.png`));
 			result.scene = await scene(context.js);

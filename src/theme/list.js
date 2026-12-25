@@ -10,8 +10,7 @@ import setTerminalTheme from "./terminalTheme";
 /** @type {Map<string, ThemeBuilder>} */
 const appThemes = new Map();
 let themeApplied = false;
-let firstTime = true;
-let systemBarRetry;
+let paintBars = () => {};
 
 const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 let systemThemeWatcherActive = false;
@@ -133,17 +132,13 @@ export async function apply(id, init) {
 
 	const primaryColor = color(theme.primaryColor).hex.toString();
 	const scheme = theme.toJSON("hex");
-	// Set status bar and navigation bar color
-	clearTimeout(systemBarRetry);
-	system.setUiTheme(primaryColor, scheme);
+	paintBars = () => system.setUiTheme(primaryColor, scheme);
+	if (!document.body.classList.contains("loading")) paintBars();
+}
 
-	if (firstTime) {
-		// Retry at startup only if no newer theme has replaced this one.
-		systemBarRetry = setTimeout(() => {
-			system.setUiTheme(primaryColor, scheme);
-		}, 1000);
-		firstTime = false;
-	}
+/** The start screen is gone, and with it its own colors of Android's bars. */
+export function showBars() {
+	paintBars();
 }
 
 /**
@@ -214,6 +209,7 @@ export default {
 	get,
 	add,
 	apply,
+	showBars,
 	update,
 	updateSystemThemeWatcher,
 };
