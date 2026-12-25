@@ -1,6 +1,12 @@
 // Help from the AI outside its chat: the commit message, and problems of a
 // file. The provider answers from a script.
-const { atRest, closeAll, openFolder, useProvider } = require("../app.cjs");
+const {
+	atRest,
+	closeAll,
+	openFolder,
+	says,
+	useProvider,
+} = require("../app.cjs");
 const { type, content } = require("../shell.cjs");
 
 const BROKEN = "const total = (a, b) =>\n\treturn a + b;\n";
@@ -11,7 +17,8 @@ const TERMINAL =
 module.exports = [
 	{
 		id: "COMMIT-1",
-		title: "The commit message is written from the changes, and committed",
+		title:
+			"The agent reviews the changes; the commit message is written from them",
 		seconds: 240,
 		async run(kite) {
 			const { js, sh, dir, provider } = kite;
@@ -27,6 +34,8 @@ module.exports = [
 			sh(`echo two >> ${dir}/diary/day.txt`);
 			sh(`echo TOKEN=not-for-the-model > ${dir}/diary/.env`);
 			provider.play([
+				{ tool: "get_changes", args: {} },
+				{ text: "Nothing wrong in day.txt." },
 				{ text: "docs: write about the second day\n\n- one line more" },
 			]);
 			await js(
@@ -35,13 +44,21 @@ module.exports = [
 				$('.app-icons-container [title="Source control"]').click();
 				return await until(() => $$(".sc-file .sc-open").length === 2, 40000) && 1`,
 			);
+			await kite.tap(".sc-commit .sc-link", "Review with agent");
+			await says(js, "Nothing wrong in day.txt.");
+			const shots = [kite.shot("review-changes")];
+			const seen = provider.requests[1].body.messages.at(-1).content;
+			await js(
+				`$('.app-icons-container [title="Source control"]').click();
+				return await until(() => $$(".sc-file .sc-open").length === 2, 40000) && 1`,
+			);
 			await kite.tap(".sc-write");
 			const message = await js(
 				`const box = $(".sc-message");
 				return await until(() => !box.readOnly && box.value.includes("one line more") && box.value, 30000);`,
 			);
-			const shots = [kite.shot("commit-message")];
-			const question = provider.requests[0].body.messages.at(-1).content;
+			shots.push(kite.shot("commit-message"));
+			const question = provider.requests[2].body.messages.at(-1).content;
 			await kite.tap(".sc-commit .sc-primary");
 			const committed = await js(
 				"return await until(() => !$('.sc-file'), 40000).then(() => true, () => false)",
@@ -56,8 +73,10 @@ module.exports = [
 			const titles = await content(kite, `${dir}/diary-log.txt`);
 			await js(TERMINAL);
 			await openFolder(kite, "shop");
-			const facts = { setup, message, committed, titles, shots };
+			const facts = { setup, seen, message, committed, titles, shots };
 			const isRight =
+				seen.includes("+two") &&
+				!seen.includes("not-for-the-model") &&
 				question.includes("+two") &&
 				question.includes("docs: first day") &&
 				question.includes(".env") &&
@@ -65,6 +84,41 @@ module.exports = [
 				titles[0] === "docs: write about the second day";
 			if (!isRight) throw new Error(JSON.stringify({ ...facts, question }));
 			return facts;
+		},
+	},
+	{
+		id: "ASK-1",
+		title: "An error that is selected in the terminal goes to the agent",
+		seconds: 90,
+		async run(kite) {
+			const { js, provider } = kite;
+			await ready(kite);
+			await js(`if ($('.kite-terminal-panel')?.hidden !== false) ${TERMINAL}`);
+			await type(kite, "clear; echo planted-error");
+			const at = await js(
+				`await sleep(1500);
+				const screen = $$(".kite-terminal-panel .xterm-screen").find((it) => it.offsetParent);
+				const { left, top } = screen.getBoundingClientRect();
+				return { x: left + 45, y: top + 9 };`,
+			);
+			await kite.tapAt(at.x, at.y, 900);
+			await js(
+				"return await until(() => $$('.terminal-context-menu button').some((it) => it.offsetParent), 8000) && 1",
+			);
+			const shots = [kite.shot("terminal-selection")];
+			const wide = await js(
+				"const box = $$('.terminal-context-menu').find((it) => it.offsetParent).getBoundingClientRect(); return [Math.round(box.left), Math.round(box.right), innerWidth]",
+			);
+			provider.play([{ text: "It was only planted." }]);
+			await kite.tap(".terminal-context-menu button", "Fix with agent");
+			await says(js, "It was only planted.");
+			shots.push(kite.shot("terminal-asked"));
+			const task = provider.requests[0].body.messages.at(-1).content;
+			await closeAll(js);
+			await js(TERMINAL);
+			if (!/planted/.test(task) || wide[0] < 0 || wide[1] > wide[2])
+				throw new Error(JSON.stringify({ task, wide, at }));
+			return { task: task.slice(-300), wide, shots };
 		},
 	},
 	{

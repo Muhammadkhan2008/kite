@@ -6,6 +6,7 @@ import * as repo from "git/repo";
 import * as alpine from "lib/alpine";
 import actions from "./actions";
 import fileGroup from "./fileGroup";
+import reviewButton from "./reviewButton";
 import writeMessage from "./writeMessage";
 
 /** @type {HTMLElement} */
@@ -148,6 +149,7 @@ function render() {
 					{$commit}
 					{$write}
 				</div>
+				{!clean && reviewButton()}
 			</div>,
 			fileGroup("Conflicts", conflicts, [
 				["check", "Mark as resolved", act.resolve],

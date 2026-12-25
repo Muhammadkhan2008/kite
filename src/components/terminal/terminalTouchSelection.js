@@ -1,6 +1,7 @@
 import "./terminalTouchSelection.css";
 import select from "dialogs/select";
 import haptic from "utils/haptic";
+import askAgent from "./askAgent";
 import guardedPaste from "./pasteGuard";
 
 const DEFAULT_MORE_OPTION_ID = "__acode_terminal_select_all__";
@@ -1118,6 +1119,7 @@ export default class TerminalTouchSelection {
 		const menuItems = [
 			{ label: strings["copy"], action: this.copySelection.bind(this) },
 			{ label: strings["paste"], action: this.pasteFromClipboard.bind(this) },
+			{ label: "Fix with agent", action: this.giveToAgent.bind(this) },
 			{
 				label: `${strings["more"] || "More"}...`,
 				action: this.showMoreOptions.bind(this),
@@ -1199,6 +1201,12 @@ export default class TerminalTouchSelection {
 		}
 
 		this.forceClearSelection();
+	}
+
+	giveToAgent() {
+		const selection = this.currentSelection || this.terminal.getSelection();
+		this.forceClearSelection();
+		askAgent(selection);
 	}
 
 	pasteFromClipboard() {

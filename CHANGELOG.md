@@ -37,12 +37,15 @@ What came out of the first recordings from a real phone, and new features.
 - The sign-in is easy to find: on Home, in Profile, in Settings and in the agent. A provider you added yourself is counted as connected.
 
 ### Terminal
+- **Fix with agent.** Hold on an error in the terminal, choose how much of it to select, and give it to the agent.
 - The tab of a finished installation becomes a shell. It stayed as a dead tab.
 - A command that needs a package runs by itself after the package was installed.
 - The terminal panel no longer opens empty.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
 
 ### Source control
+- **Review with agent.** Before you commit, the agent reads your changes and the code around them and lists the mistakes it finds. It changes nothing.
+- **A folder from someone else can no longer start a program just because you look at it.** Its Git settings can name programs (`filter`, a check of signatures, the settings of a submodule), and Git ran them as soon as Source control showed the project.
 - **The AI writes the commit message.** Tap the button next to Commit: it reads the changes and writes a message in the style of your earlier commits. You can stop it and change the text. Of a secret file such as `.env` it only gets the name.
 
 ### Editor and app

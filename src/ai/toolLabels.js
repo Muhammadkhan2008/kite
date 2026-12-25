@@ -12,6 +12,7 @@ const LABELS = {
 	open_file: ["launchopen_in_new", "Open"],
 	get_editor_state: ["code", "Check editor"],
 	get_problems: ["error_outline", "Check code"],
+	get_changes: ["git", "Look at the changes"],
 	start_server: ["play_arrow", "Server"],
 	stop_server: ["power_settings_new", "Stop server"],
 	list_servers: ["public", "Servers"],

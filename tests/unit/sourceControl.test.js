@@ -20,6 +20,7 @@ const phone = vi.hoisted(() => ({
 	alerts: [],
 	terminal: [],
 	closedProject: "",
+	tasks: [],
 }));
 vi.mock("lib/alpine", () => ({
 	quote: (value) => `'${String(value).replaceAll("'", `'"'"'`)}'`,
@@ -69,6 +70,9 @@ vi.mock("dialogs/alert", () => ({
 vi.mock("agent/projectRules", () => ({ currentRules: async () => "RULES" }));
 vi.mock("ai/agentEvents", () => ({ failureText: (error) => error.message }));
 vi.mock("ai/composer", () => ({ openAiSettings: vi.fn() }));
+vi.mock("ai/chatPanel", () => ({
+	openAgent: (task) => phone.tasks.push(task),
+}));
 vi.mock("ai/config", () => ({
 	default: {
 		isReady: () => true,
@@ -302,6 +306,16 @@ describe("the source control panel", () => {
 		button("Commit all (4)").click();
 		await until(() => expect(files("Changes")).toEqual([]));
 		expect(git("log", "-n1", "--format=%s")).toBe("feat: add a second page\n");
+	});
+
+	it("lets the agent review the changes, when there are some", async () => {
+		git("init", "-q", "-b", "main");
+		await refresh();
+		expect(button("Review with agent")).toBeUndefined();
+		write("a.txt", "in\n");
+		await refresh();
+		button("Review with agent").click();
+		expect(phone.tasks).toEqual([expect.stringContaining("get_changes")]);
 	});
 
 	it("names only what is staged, and gives your text back when stopped", async () => {

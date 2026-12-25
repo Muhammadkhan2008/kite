@@ -9,6 +9,7 @@ import { countLines } from "./changes";
 import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
+import gitTool from "./gitTool";
 import planTool from "./planTool";
 import problemsTool from "./problemsTool";
 import searchText, { IGNORED } from "./search";
@@ -167,6 +168,7 @@ const tools = [
 	...serverTools,
 	...webTools,
 	problemsTool,
+	gitTool,
 	planTool,
 	copyTool,
 ];

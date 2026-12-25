@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import {
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
@@ -30,6 +31,7 @@ vi.mock("lib/alpine", () => ({
 }));
 
 const repo = await import("git/repo");
+const { default: gitTool } = await import("agent/gitTool");
 const { countPatch, onePart, parsePatch } = await import("git/patch");
 
 let base;
@@ -263,10 +265,166 @@ describe("source control with real Git", () => {
 		expect(existsSync(proof)).toBe(false);
 	});
 
+	it("runs no filter that a folder's own settings name, only the user's", async () => {
+		const proof = (name) => path.join(base, name);
+		write(".gitattributes", "*.txt filter=planted\n*.big filter=lfs\n");
+		write("a.txt", "one\n");
+		write("a.big", "one\n");
+		write("a.own", "one\n");
+		await repo.stage(root, [".gitattributes", "a.txt", "a.big", "a.own"]);
+		await repo.commit(root, "first");
+		raw("config", "filter.planted.clean", `touch '${proof("clean")}'; cat`);
+		raw("config", "filter.planted.required", "true");
+		raw(
+			"config",
+			"filter.lfs.process",
+			`git-lfs filter-process\ntouch '${proof("lfs")}'`,
+		);
+		raw(
+			"config",
+			"--global",
+			"filter.mine.clean",
+			`touch '${proof("mine")}'; cat`,
+		);
+		write(
+			".gitattributes",
+			"*.txt filter=planted\n*.big filter=lfs\n*.own filter=mine\n",
+		);
+		for (const name of ["a.txt", "a.big", "a.own"]) write(name, "two\n");
+
+		const state = await repo.overview(root);
+		expect(names(state.changes)).toContain("M a.txt");
+		for (const changed of state.changes) {
+			const diff = await repo.diff(root, changed, false);
+			if (changed.path !== ".gitattributes") expect(diff).toContain("+two");
+		}
+		expect(existsSync(proof("clean"))).toBe(false);
+		expect(existsSync(proof("lfs"))).toBe(false);
+		expect(existsSync(proof("mine"))).toBe(true);
+	});
+
+	it("keeps Git LFS when a repository sets it up for itself", async () => {
+		const bin = path.join(base, "bin");
+		mkdirSync(bin);
+		writeFileSync(
+			path.join(bin, "git-lfs"),
+			"#!/bin/sh\ncat >/dev/null\necho pointer\n",
+		);
+		execFileSync("chmod", ["+x", path.join(bin, "git-lfs")]);
+		vi.stubEnv("PATH", `${bin}:${process.env.PATH}`);
+		vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+		raw("config", "filter.lfs.clean", "git-lfs clean -- %f");
+		raw("config", "filter.lfs.required", "true");
+		write(".gitattributes", "*.big filter=lfs\n");
+		write("a.big", "a very big file\n");
+		await repo.stage(root, [".gitattributes", "a.big"]);
+		expect(raw("show", ":a.big")).toBe("pointer\n");
+		vi.unstubAllEnvs();
+	});
+
+	it("starts nothing for a submodule or a signed commit", async () => {
+		const proof = path.join(base, "it-ran");
+		const planted = `touch '${proof}'; cat`;
+		const sub = path.join(root, "sub");
+		mkdirSync(sub);
+		const inSub = (...args) => execFileSync("git", ["-C", sub, ...args]);
+		inSub("init", "-q");
+		writeFileSync(path.join(sub, ".gitattributes"), "* filter=planted\n");
+		writeFileSync(path.join(sub, "s.txt"), "one\n");
+		inSub("add", "-A");
+		inSub("commit", "-qm", "sub");
+		write("a.txt", "one\n");
+		raw("add", "-A");
+		raw("commit", "-qm", "first");
+		inSub("config", "filter.planted.clean", planted);
+		writeFileSync(path.join(sub, "s.txt"), "two\n");
+		write("a.txt", "two\n");
+
+		const { changes } = await repo.overview(root);
+		expect(names(changes)).toEqual(["M a.txt"]);
+		expect(await repo.diff(root, { letter: "M", path: "sub" }, false)).toBe("");
+		expect(existsSync(proof)).toBe(false);
+
+		const tree = raw("rev-parse", "HEAD^{tree}").trim();
+		const signed = execFileSync(
+			"git",
+			["-C", root, "hash-object", "-t", "commit", "-w", "--stdin"],
+			{
+				encoding: "utf8",
+				input: `tree ${tree}\nauthor a <a@b.c> 1 +0000\ncommitter a <a@b.c> 1 +0000\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n abc\n -----END PGP SIGNATURE-----\n\nsigned\n`,
+			},
+		);
+		raw("update-ref", "HEAD", signed.trim());
+		writeFileSync(path.join(base, "gpg.sh"), `#!/bin/sh\ntouch '${proof}'\n`);
+		execFileSync("chmod", ["+x", path.join(base, "gpg.sh")]);
+		raw("config", "log.showSignature", "true");
+		raw("config", "gpg.program", path.join(base, "gpg.sh"));
+		const [last] = await repo.history(root);
+		expect(last.title ?? last.subject).toBe("signed");
+		await repo.show(root, last.id);
+		expect(existsSync(proof)).toBe(false);
+	});
+
 	it("reads long diffs whole", async () => {
 		write("big.txt", `${numbers(30000).join("\n")}\n`);
 		const text = await repo.diff(root, { path: "big.txt", letter: "?" }, false);
 		const { hunks } = parsePatch(text);
 		expect(countPatch(hunks).added).toBe(30000);
+	});
+});
+
+describe("the agent looks at the changes", () => {
+	const look = (folder = root) =>
+		gitTool.run({}, { workspace: { name: "shop", terminalPath: folder } });
+	const start = async () => {
+		write("app.js", "one\n");
+		await repo.stage(root, ["app.js"]);
+		await repo.commit(root, "start");
+	};
+
+	it("tells what is staged and what is not, without the content of secret files", async () => {
+		await start();
+		write("app.js", "two\n");
+		await repo.stage(root, ["app.js"]);
+		write("app.js", "three\n");
+		write("page.html", "<p>new</p>\n");
+		write(".env", "TOKEN=do-not-send\n");
+		const [, staged, rest] = (await look()).split(/Staged for|Not staged/);
+		expect(staged).toContain("changed: app.js");
+		expect(staged).toContain("-one\n+two");
+		expect(staged).not.toContain("three");
+		expect(rest).toContain("-two\n+three");
+		expect(rest).toContain("new: page.html");
+		expect(rest).toContain("new: .env (not shown)");
+		expect(rest).not.toContain("do-not-send");
+	});
+
+	it("says that a long change is cut", async () => {
+		await start();
+		write("notes.txt", "नमस्ते दुनिया\n".repeat(9000));
+		write("app.js", "two\n");
+		const report = await look();
+		expect(report).toContain("the rest of this file's changes is not shown");
+		expect(report).toContain("+two");
+		expect(report.length).toBeLessThan(50_000);
+	});
+
+	it("names the folder when the project is a part of the repository", async () => {
+		await start();
+		mkdirSync(file("web"));
+		write("web/a.js", "x\n");
+		const report = await look(file("web"));
+		expect(report).toContain("The workspace is its folder web/");
+		expect(report).toContain("new: web/a.js");
+	});
+
+	it("is honest when there is nothing to tell", async () => {
+		expect(await look(base)).toContain("is not a Git repository");
+		await start();
+		expect(await look()).toContain("No changes since the last commit.");
+		vi.stubGlobal("Terminal", { isInstalled: async () => false });
+		await expect(look()).rejects.toThrow("not set up yet");
+		vi.unstubAllGlobals();
+		expect(gitTool.isFor({ terminalPath: null })).toBe(false);
 	});
 });
