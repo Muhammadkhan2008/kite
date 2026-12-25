@@ -154,6 +154,12 @@ public class AgentWorkTest {
         assertEquals("The agent was interrupted", notices().getNotification(AgentNotices.NEWS).extras.getString(Notification.EXTRA_TITLE));
         assertTrue(Shadows.shadowOf(service.get()).isStoppedBySelf());
         assertFalse(AgentService.Companion.isWanted());
+        assertNull(notices().getNotification(AgentNotices.WORK));
+
+        // The page lives a little longer than its place in the recent apps.
+        run("say", "Thinking", false);
+        assertNull(notices().getNotification(AgentNotices.WORK));
+        assertFalse(ShadowPowerManager.getLatestWakeLock().isHeld());
     }
 
     private void begin(String text) throws Exception {

@@ -81,7 +81,8 @@ class AgentService : Service() {
 
         fun say(text: String, isWaiting: Boolean) {
             this.text = text
-            running?.say(isWaiting)
+            // A page that is being closed still talks: its notice would stay for good.
+            if (isWanted) running?.say(isWaiting)
         }
 
         /** A service that is still starting ends itself in onStartCommand. */

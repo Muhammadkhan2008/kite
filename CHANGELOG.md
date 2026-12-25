@@ -7,6 +7,7 @@ What came out of the first recordings from a real phone, and new features.
 ### The agent
 - **What a task cost.** Under a longer task you see how many tokens the model read, how many of them came from its cache, and how many it wrote. The numbers are the provider's own; when it sends none, Kite shows none.
 - **It goes on when you leave Kite.** Android keeps Kite awake while the agent works, and a notification shows the step and has Stop. Questions come as a notification with Allow and Deny, and so does the result. A locked phone allows nothing. A step that can do harm can be denied from the notification, but only allowed in Kite.
+- Swiping Kite away during a task no longer leaves "Agent is working" behind for good.
 - With the chat closed, a mark on the menu button shows that the agent works, asks or is done. A bar over the editor opens the question or the result.
 - **Talk to it while it works.** What you send waits above the message box and is read after the running step. You can take it back until then. Before, a message sent during a task was ignored without a word.
 - **Go back to an earlier message.** The pencil on a message takes the chat back to before it, to change it and send it again. The files can go back too. What you wrote since is never overwritten, and the chat as it was stays in the list.
@@ -68,6 +69,7 @@ What came out of the first recordings from a real phone, and new features.
 - **The AI writes the commit message.** Tap the button next to Commit: it reads the changes and writes a message in the style of your earlier commits. You can stop it and change the text. Of a secret file such as `.env` it only gets the name.
 
 ### Editor and app
+- The Problems page says when there are no problems. It was an empty page.
 - **Reopen a closed tab** with Ctrl-Shift-T, from the command list or by holding a tab. It opens at the line where you left it, up to twenty tabs back.
 - **Kite indents like the file.** The Tab key and Format use the tabs, two or four spaces that a file already has. Before, they always used the settings, which broke Makefiles and Python files of others. Go files and Makefiles start with tabs. Settings › Editor › Indent like the file turns it off.
 - **`.editorconfig` is read.** In an open project its indentation counts for the Tab key and Format, its line length for Format, and saving takes away spaces at the end of lines and adds the last line break if it says so.
