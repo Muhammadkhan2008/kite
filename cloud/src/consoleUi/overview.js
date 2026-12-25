@@ -73,7 +73,7 @@ export default function overviewTab(ui) {
 				line("ok", `Server up ${ui.ago(h.uptimeSeconds * 1000)}${h.version ? ` · version ${h.version}` : ""}`),
 				line(h.models ? "ok" : "bad", plural(h.models, "model") + " for users"),
 				...h.providers.map((p) => {
-					const state = !p.enabled ? "off" : p.health?.pausedFor ? `paused ${p.health.pausedFor}s: ${p.health.reason}` : "ready";
+					const state = !p.enabled ? "off" : p.health?.pausedFor ? `paused ${p.health.pausedFor}s: ${p.health.reason}` : p.health?.reason ? `last request: ${p.health.reason}` : "ready";
 					return line(state === "ready" ? "ok" : "bad", `${p.name}: ${state}`);
 				}),
 			),

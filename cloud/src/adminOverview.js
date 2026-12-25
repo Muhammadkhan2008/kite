@@ -1,4 +1,5 @@
 import { body, json } from "./admin.js";
+import { GATEWAY_ID } from "./gateway.js";
 import { ROLES } from "./roles.js";
 import { planOf } from "./settings.js";
 
@@ -24,7 +25,7 @@ export default function adminOverview({ store, pool, env, now, dayStart, setting
 			report(daysOf(request)),
 			store.countUsers(),
 			store.usersByPlan(),
-			store.listProviders(),
+			pool.configured(),
 			checkDatabase(),
 			settings.get(),
 			pool.models(),
@@ -71,7 +72,8 @@ export default function adminOverview({ store, pool, env, now, dayStart, setting
 		const since = today - (days - 1) * DAY;
 		const [raw, providers] = await Promise.all([store.usageReport(since), store.listProviders()]);
 		const byDay = new Map(raw.days.map((day) => [day.day, day]));
-		const names = Object.fromEntries(providers.map((provider) => [provider.id, provider.name]));
+		const names = { [GATEWAY_ID]: "ApiDoct" };
+		for (const provider of providers) names[provider.id] = provider.name;
 		const sum = (rows) => rows.reduce((total, row) => total + row.errors, 0);
 		return {
 			// Failed requests that no key took (every key paused, busy or failing).

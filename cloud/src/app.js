@@ -19,6 +19,8 @@ import adminRoutes from "./admin.js";
 import chatOf, { dayStart } from "./chat.js";
 import clerkAuth from "./clerk.js";
 import errorLog from "./errorLog.js";
+import gatewayOf from "./gateway.js";
+import gatewayBackup from "./gatewayBackup.js";
 import limiter from "./limiter.js";
 import providerPool from "./providerPool.js";
 import secretBox from "./secretBox.js";
@@ -51,10 +53,10 @@ const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ23456789";
  */
 
 /**
- * @param {{store: Store, env: Record<string, string>, fetch?: typeof fetch, now?: () => number}} deps
+ * @param {{store: Store, env: Record<string, string>, fetch?: typeof fetch, now?: () => number, pause?: (ms: number) => Promise<void>}} deps
  * @returns {(request: Request) => Promise<Response>}
  */
-export default function createApp({ store, env, fetch: send = fetch, now = Date.now }) {
+export default function createApp({ store, env, fetch: send = fetch, now = Date.now, pause = sleep }) {
 	const settings = settingsOf({ store, env, now });
 	const github = env.GITHUB_URL || "https://github.com";
 	const githubApi = env.GITHUB_API_URL || "https://api.github.com";
@@ -68,11 +70,13 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			})
 		: null;
 	const box = secretBox(env.PROVIDER_KEY_SECRET);
-	const pool = providerPool({ store, box, env, fetch: send, now });
+	const gateway = gatewayOf({ env, settings, fetch: send, now, pause });
+	const pool = providerPool({ store, box, env, fetch: send, now, gateway });
+	const backup = gatewayBackup({ store, env, now });
 	const accounts = accountsOf({ store, now, dayStart, sha256 });
 	const errors = errorLog({ now });
 	const limits = limiter({ now });
-	const admin = adminRoutes({ store, pool, box, clerk, env, now, dayStart, settings, accounts, errors, fetch: send });
+	const admin = adminRoutes({ store, pool, box, gateway, clerk, env, now, dayStart, settings, accounts, errors, fetch: send });
 	const { chat, stop, todayUsage } = chatOf({ store, pool, settings, accounts, now });
 
 	return async function handle(request) {
@@ -104,6 +108,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		if (method === "GET" && pathname === "/v1/health") return health();
 		if (method === "GET" && ["/", "/signin", "/admin"].includes(pathname)) return page(pathname);
 		if (pathname.startsWith("/v1/admin/")) return admin(request, pathname);
+		if (pathname === "/v1/gateway/backup") return backup(request);
 		if (pathname.startsWith("/v1/auth/")) {
 			// The phone asks for its token every few seconds; codes are rare.
 			const perMinute = pathname === "/v1/auth/token" ? 240 : 30;
@@ -168,6 +173,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	}
 
 	async function status() {
+		// Someone looks at Kite Cloud: a question may follow.
+		gateway?.wakeEarly();
 		const models = await pool.models();
 		const current = await settings.get();
 		return json({
@@ -201,6 +208,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 
 	/** The providers' names, for the "where your messages go" note. */
 	async function providerNames() {
+		if (gateway) return "ApiDoct, which passes them to the provider of the model,";
 		const names = [...new Set((await pool.all()).map((provider) => provider.name))];
 		return names.join(", ");
 	}
@@ -450,4 +458,8 @@ function cors(response) {
 	// Accounts, keys' hints and user lists must not stay in any cache.
 	if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
 	return new Response(response.body, { status: response.status, headers });
+}
+
+function sleep(ms) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
 }

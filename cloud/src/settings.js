@@ -17,6 +17,8 @@ export const FIELDS = {
 	planNote: { fallback: "", clean: text(120) },
 	upgradeEmail: { fallback: "", clean: email },
 	plans: { fallback: [], clean: plans },
+	/** What users may pick from the gateway; empty: only its own choice. */
+	gatewayModels: { fallback: [], clean: modelIds },
 	signupsOpen: { fallback: true, clean: (value) => value !== false },
 	maintenance: { fallback: "", clean: text(300) },
 	announcement: { fallback: "", clean: text(500) },
@@ -86,6 +88,14 @@ export function count(value) {
 	return Math.max(0, Math.min(number, 1e12));
 }
 
+/** @param {string[]|string} value names in a list or a text */
+function modelIds(value) {
+	const names = (Array.isArray(value) ? value : String(value || "").split(/[\s,]+/))
+		.map((name) => String(name).trim())
+		.filter((name) => /^[\w.:/@+-]{1,120}$/.test(name));
+	return [...new Set(names)].slice(0, 200);
+}
+
 /**
  * Extra plans the founder gives to users (no payments: a plan is only a
  * set of limits). The default plan is the top-level fields, id "".
@@ -104,16 +114,13 @@ function plans(value) {
 			.slice(0, 30);
 		if (!id || seen.has(id)) continue;
 		seen.add(id);
-		const models = (Array.isArray(item.models) ? item.models : String(item.models || "").split(/[\s,]+/))
-			.map((model) => String(model).trim())
-			.filter((model) => /^[\w.:/@+-]{1,120}$/.test(model));
 		result.push({
 			id,
 			name: text(30)(item.name) || id,
 			dailyRequests: count(item.dailyRequests),
 			dailyTokens: count(item.dailyTokens),
 			maxOutputTokens: Math.max(256, count(item.maxOutputTokens)),
-			models: [...new Set(models)].slice(0, 50),
+			models: modelIds(item.models).slice(0, 50),
 			note: text(120)(item.note),
 		});
 	}

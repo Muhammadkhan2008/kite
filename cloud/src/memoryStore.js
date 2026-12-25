@@ -11,6 +11,7 @@ export default function memoryStore() {
 	const pending = new Map();
 	const gone = new Map();
 	const providers = new Map();
+	let backups = [];
 	let ledger = [];
 	return {
 		...memoryConsole({ users, sessions, ledger: () => ledger }),
@@ -22,6 +23,15 @@ export default function memoryStore() {
 		},
 		async removeProvider(id) {
 			providers.delete(id);
+		},
+		async readGatewayBackup() {
+			return backups[0]?.data || null;
+		},
+		async saveGatewayBackup(copy) {
+			if (backups[0]?.startedAt > copy.startedAt) return false;
+			const older = backups.filter(({ startedAt }) => startedAt !== copy.startedAt);
+			backups = [copy, ...older].slice(0, 5);
+			return true;
 		},
 		async providerTokensSince(providerId, since) {
 			return ledger

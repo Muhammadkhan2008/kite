@@ -6,7 +6,40 @@ daily limit, and sees their usage and reset time in the app.
 
 Until a server is set, the app shows Kite Cloud as **Coming soon**.
 
+## ApiDoct in front
+
+With `APIDOCT_URL` and `APIDOCT_KEY` set, Kite Cloud asks only
+[ApiDoct](https://github.com/Muhammadkhan-2008/apidoct), a gateway that keeps
+all provider keys, picks a key and model for each request and counts their
+limits. The console then has an **ApiDoct** tab in place of Providers:
+
+- **Models for Kite's users**: tick what the app offers. Nothing ticked:
+  users get `auto`, ApiDoct's own choice. **Test** asks each ticked model.
+- **Keys**: add, check, turn off, delete, and own limits per key (requests
+  per minute and day, tokens per day). A key goes in and is never shown again.
+- **Limits per model**, the way ApiDoct chooses (balanced, fastest, …), and
+  today's requests.
+
+| Kite Cloud | ApiDoct | |
+| --- | --- | --- |
+| `APIDOCT_URL` | | its https address |
+| `APIDOCT_KEY` | `UNIFIED_API_KEY` | opens the chat |
+| `APIDOCT_ADMIN_TOKEN` | `MANAGEMENT_TOKEN` | opens the management, at least 32 characters |
+| `APIDOCT_BACKUP_TOKEN` | `FREEAPI_DB_BACKUP_TOKEN` | opens `/v1/gateway/backup`, at least 32 characters |
+
+A free host empties ApiDoct's disk at every start. So ApiDoct sends its
+database here a few seconds after each change (`FREEAPI_DB_BACKUP_URL` =
+`<PUBLIC_URL>/v1/gateway/backup`), encrypted with `FREEAPI_DB_BACKUP_KEY`,
+which only ApiDoct has, and loads it at its next start. The last five starts
+are kept in `kite_cloud.gateway_backup`. Set `KEYS_WRITE_ONLY=true` there, so
+no address hands out a key.
+
+A sleeping ApiDoct is woken when someone opens Kite Cloud in the app, and a
+question waits for it (up to about a minute and a half).
+
 ## Many providers and keys
+
+Without ApiDoct, Kite Cloud talks to the providers itself.
 
 Kite Cloud can use many OpenAI-compatible providers and keys at once (for
 example several DeepSeek, Kimi, GLM or OpenRouter keys). The owner adds them
@@ -41,7 +74,7 @@ One page to run Kite Cloud from a phone. Sign in with Clerk.
 | Users | Search, filter (active today, own limits, blocked, plan) and sort; usage today and all time; Details (use against the limits, plan, use per model, last 30 requests); Block (signs out everywhere), Sign out, personal daily limits (empty = the plan's, 0 = none), Delete, Make team member |
 | Plans | Named sets of daily limits, longest answer and models, given to users under Details; deleting one puts its users back on the default plan. Nothing is sold |
 | Team | The founder appoints people by their Clerk id (`user_…`, shown to them on `/admin`) as Admin, Support or Viewer, changes or removes them |
-| Providers | Providers, keys, models and per-key limits, with Test |
+| Providers | Providers, keys, models and per-key limits, with Test. With ApiDoct set up this tab is called ApiDoct (see above) |
 | Settings | Plan (requests and tokens per day, longest answer of at least 256 tokens), the email users write to for a bigger plan (public), per-model daily limits (e.g. `opus = 20`; ids no provider offers are flagged), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app. An emptied number box keeps its old value |
 | Log | Every change made on the page, who made it (by name) and when; settings show old → new (never keys) |
 

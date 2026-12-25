@@ -1,3 +1,5 @@
+import gatewayTab from "./consoleUi/gateway.js";
+import gatewayKeysPart from "./consoleUi/gatewayKeys.js";
 import logTab from "./consoleUi/log.js";
 import modelPickerPart from "./consoleUi/modelPicker.js";
 import overviewTab from "./consoleUi/overview.js";
@@ -18,7 +20,7 @@ import usersTab from "./consoleUi/users.js";
  */
 export default function adminPage({ frontendApi, publishableKey }) {
 	const base = `https://${frontendApi}/npm`;
-	const makers = { overviewTab, usersTab, plansTab, teamTab, providersTab, settingsTab, logTab, userDetailPart, modelPickerPart };
+	const makers = { overviewTab, usersTab, plansTab, teamTab, providersTab, gatewayTab, settingsTab, logTab, userDetailPart, modelPickerPart, gatewayKeysPart };
 	const script = `(${consoleShell})({ ${Object.entries(makers)
 		.map(([name, make]) => `${name.replace(/Tab$|Part$/, "")}: ${make}`)
 		.join(", ")} });`;

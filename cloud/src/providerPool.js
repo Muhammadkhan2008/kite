@@ -7,10 +7,12 @@
  * go on. The next provider is tried, so users see one service.
  *
  * Providers come from the store (added on the admin page, keys encrypted)
- * and, for a quick start, from UPSTREAM_URL / UPSTREAM_KEY / MODEL.
+ * and, for a quick start, from UPSTREAM_URL / UPSTREAM_KEY / MODEL. With an
+ * ApiDoct gateway (gateway.js) that one is the only provider.
  */
 
 import { learn, readAnswer, speak } from "./dialect.js";
+import { isAsleep, withoutTrail } from "./gateway.js";
 
 const CACHE_MS = 15 * 1000;
 const MINUTE = 60 * 1000;
@@ -40,17 +42,18 @@ const ANSWER_MS = 3 * MINUTE;
  */
 
 /**
- * @param {{store: any, box: ReturnType<import("./secretBox.js").default>, env: Record<string, string>, fetch: typeof fetch, now: () => number}} deps
+ * @param {{store: any, box: ReturnType<import("./secretBox.js").default>, env: Record<string, string>, fetch: typeof fetch, now: () => number, gateway?: any}} deps
  */
-export default function providerPool({ store, box, env, fetch: send, now }) {
+export default function providerPool({ store, box, env, fetch: send, now, gateway = null }) {
 	const live = new Map();
 	let cache = null;
 	let cachedAt = 0;
 
-	return { all, models, complete, ask, health, forget };
+	return { all, configured, models, complete, ask, health, forget };
 
 	/** @returns {Promise<Provider[]>} enabled providers, best first */
 	async function all() {
+		if (gateway) return [await gateway.provider()];
 		if (!cache || now() - cachedAt > CACHE_MS) {
 			const stored = (await store.listProviders?.()) || [];
 			const list = stored.filter((provider) => provider.enabled);
@@ -72,6 +75,11 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 			cachedAt = now();
 		}
 		return cache;
+	}
+
+	/** Also the ones that are turned off, for the console. */
+	async function configured() {
+		return gateway ? all() : store.listProviders();
 	}
 
 	/** The models users can pick, in provider priority order. */
@@ -115,7 +123,10 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 				}
 				if (result.retry) {
 					const pause = { until: now() + result.retry, reason: result.reason };
-					if (result.whole) state.pause = pause;
+					// The gateway rests its keys itself: what it refuses one user may
+					// work for the next.
+					if (provider.isGateway) state.trouble = { reason: result.reason, at: now() };
+					else if (result.whole) state.pause = pause;
 					else state.paused.set(model.upstream, pause);
 					if (result.reason === "busy") {
 						busy = true;
@@ -150,9 +161,14 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		const { dialects } = stateOf(provider.id);
 		let dialect = dialects.get(body.model) || {};
 		const tried = new Set();
+		let isAwake = !provider.wake;
 		for (;;) {
 			tried.add(JSON.stringify(dialect));
 			const result = await call(provider, speak(body, dialect), signal, timeout);
+			if (result.asleep && !isAwake) {
+				isAwake = await provider.wake(signal);
+				if (isAwake) continue;
+			}
 			if (result.data) dialects.set(body.model, dialect);
 			const next = result.refused && learn(result.refused, dialect);
 			if (!next || tried.has(JSON.stringify(next)) || signal?.aborted) return result;
@@ -175,7 +191,7 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		} catch {
 			return timeout.aborted
 				? { retry: COOL_FAILING, reason: "too slow" }
-				: { retry: COOL_FAILING, reason: "unreachable", whole: true };
+				: { retry: COOL_FAILING, reason: "unreachable", whole: true, asleep: true };
 		}
 		// An unreadable answer counts as a failing provider.
 		const data = readAnswer(text);
@@ -188,11 +204,12 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		}
 		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
 		if (status >= 500 || response.ok) {
-			return { retry: COOL_FAILING, reason: `failing (${status})`, refused };
+			const asleep = isAsleep(response);
+			return { retry: COOL_FAILING, reason: `failing (${status})`, refused, asleep };
 		}
 		return {
 			refused,
-			error: { status, message: redact(data?.error?.message) || `The model provider answered ${status}.` },
+			error: { status, message: redact(withoutTrail(String(data?.error?.message || ""))) || `The model provider answered ${status}.` },
 		};
 	}
 
@@ -233,11 +250,16 @@ export default function providerPool({ store, box, env, fetch: send, now }) {
 		const pause = resting.length ? pauseOf(state, resting[0].upstream) : null;
 		const names = resting.map((model) => model.id).join(", ");
 		const isPart = resting.length < served.length;
+		const isTroubled = state.trouble?.at > now() - MINUTE;
 		return {
 			active: state.active,
 			lastMinute: state.times.filter((time) => time > now() - MINUTE).length,
 			pausedFor: pause ? Math.max(1, Math.round((pause.until - now()) / 1000)) : 0,
-			reason: pause ? `${pause.reason}${isPart ? ` (only ${names})` : ""}` : "",
+			reason: pause
+				? `${pause.reason}${isPart ? ` (only ${names})` : ""}`
+				: isTroubled
+					? state.trouble.reason
+					: "",
 		};
 	}
 

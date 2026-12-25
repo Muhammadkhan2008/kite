@@ -20,5 +20,5 @@ export default function backends() {
 async function empty() {
 	await sql`TRUNCATE kite_cloud.users, kite_cloud.sessions, kite_cloud.pending,
 		kite_cloud.usage, kite_cloud.providers, kite_cloud.team, kite_cloud.settings,
-		kite_cloud.audit, kite_cloud.departed CASCADE`;
+		kite_cloud.audit, kite_cloud.departed, kite_cloud.gateway_backup CASCADE`;
 }

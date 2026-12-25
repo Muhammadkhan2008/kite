@@ -17,7 +17,7 @@ const ENV = {
 
 /**
  * A Kite Cloud with providers whose answers the test decides:
- * behaviour[providerHost] = (body) => Response
+ * behaviour[providerHost] = (body, init, url) => Response
  */
 export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()) {
 	const { pair, jwk } = await keys();
@@ -29,11 +29,11 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 		}
 		const host = new URL(url).host;
 		const body = init.body ? JSON.parse(init.body) : {};
-		sent.push({ host, model: body.model, auth: init.headers.Authorization });
+		sent.push({ host, model: body.model, auth: init.headers?.Authorization });
 		const answer = behaviour[host] || (() => reply(host));
-		return answer(body, init);
+		return answer(body, init, url);
 	};
-	const app = createApp({ store, env: { ...ENV, ...extraEnv }, fetch, now: () => clock });
+	const app = createApp({ store, env: { ...ENV, ...extraEnv }, fetch, now: () => clock, pause: async () => {} });
 	const call = async (method, path, body, auth, extra = {}) => {
 		const response = await app(
 			new Request(`${ORIGIN}${path}`, {
@@ -73,7 +73,7 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 	const tick = (ms) => {
 		clock += ms;
 	};
-	return { call, store, sent, owner, clerkToken, addProvider, user, tick };
+	return { app, call, store, sent, owner, clerkToken, addProvider, user, tick };
 }
 
 export function reply(host, tokens = 10) {

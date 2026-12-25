@@ -47,7 +47,7 @@ export default async function consoleShell(makers) {
 	};
 	const TABS = [
 		["overview", "Overview"], ["users", "Users"], ["plans", "Plans"], ["team", "Team"],
-		["providers", "Providers"], ["settings", "Settings"], ["log", "Log"],
+		["providers", "Providers"], ["gateway", "ApiDoct"], ["settings", "Settings"], ["log", "Log"],
 	];
 	let shown = null;
 	let current = "overview";
@@ -80,9 +80,11 @@ export default async function consoleShell(makers) {
 			return;
 		}
 		$("lead").textContent = `Signed in as ${ui.me.name || clerk.user.fullName || ui.me.userId} · ${ui.me.label}`;
-		for (const [id] of TABS) tabs[id] = makers[id](ui);
+		// With ApiDoct in front, the providers are its business.
+		const mine = TABS.filter(([id]) => id !== (ui.me.gateway ? "providers" : "gateway"));
+		for (const [id] of mine) tabs[id] = makers[id](ui);
 		$("tabs").replaceChildren(
-			...TABS.map(([id, label]) => {
+			...mine.map(([id, label]) => {
 				const $tab = el("button", { type: "button", className: "tab", textContent: label, onclick: () => go(id) });
 				$tab.dataset.tab = id;
 				return $tab;

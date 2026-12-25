@@ -111,6 +111,13 @@ CREATE TABLE IF NOT EXISTS kite_cloud.departed (
   blocked boolean NOT NULL DEFAULT false
 );
 
+-- ApiDoct's database, encrypted by ApiDoct itself, one copy per start.
+CREATE TABLE IF NOT EXISTS kite_cloud.gateway_backup (
+  started_at bigint PRIMARY KEY,
+  saved_at bigint NOT NULL,
+  data bytea NOT NULL
+);
+
 ALTER TABLE kite_cloud.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.pending ENABLE ROW LEVEL SECURITY;
@@ -120,6 +127,7 @@ ALTER TABLE kite_cloud.team ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.audit ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kite_cloud.departed ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kite_cloud.gateway_backup ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA kite_cloud FROM PUBLIC, anon, authenticated;
@@ -144,6 +152,7 @@ DROP POLICY IF EXISTS server_only ON kite_cloud.team;
 DROP POLICY IF EXISTS server_only ON kite_cloud.settings;
 DROP POLICY IF EXISTS server_only ON kite_cloud.audit;
 DROP POLICY IF EXISTS server_only ON kite_cloud.departed;
+DROP POLICY IF EXISTS server_only ON kite_cloud.gateway_backup;
 CREATE POLICY server_only ON kite_cloud.users TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.sessions TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.pending TO kite_cloud_server USING (true) WITH CHECK (true);
@@ -153,3 +162,4 @@ CREATE POLICY server_only ON kite_cloud.team TO kite_cloud_server USING (true) W
 CREATE POLICY server_only ON kite_cloud.settings TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.audit TO kite_cloud_server USING (true) WITH CHECK (true);
 CREATE POLICY server_only ON kite_cloud.departed TO kite_cloud_server USING (true) WITH CHECK (true);
+CREATE POLICY server_only ON kite_cloud.gateway_backup TO kite_cloud_server USING (true) WITH CHECK (true);

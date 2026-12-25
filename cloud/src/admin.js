@@ -5,6 +5,7 @@
  * written to the audit log.
  */
 
+import adminGateway from "./adminGateway.js";
 import adminModels from "./adminModels.js";
 import adminOverview from "./adminOverview.js";
 import adminPlans from "./adminPlans.js";
@@ -14,16 +15,17 @@ import adminUsers from "./adminUsers.js";
 import { can, ownerIds, ROLES, roleOf } from "./roles.js";
 
 /**
- * @param {{store: any, pool: any, box: any, clerk: any, env: Record<string, string>, now: () => number, dayStart: (time: number) => number, settings: any}} deps
+ * @param {{store: any, pool: any, box: any, clerk: any, gateway: any, env: Record<string, string>, now: () => number, dayStart: (time: number) => number, settings: any}} deps
  * @returns {(request: Request, pathname: string) => Promise<Response>}
  */
 export default function adminRoutes(deps) {
-	const { store, clerk, env, now } = deps;
+	const { store, clerk, env, now, gateway } = deps;
 	const owners = ownerIds(env);
 	const routes = [
 		...adminOverview({ ...deps, owners }),
 		...adminProviders(deps),
 		...adminModels(deps),
+		...adminGateway(deps),
 		...adminPlans(deps),
 		...adminUsers({ ...deps, owners }),
 		...adminTeam({ ...deps, owners }),
@@ -54,7 +56,7 @@ export default function adminRoutes(deps) {
 		}
 		if (request.method === "GET" && pathname === "/v1/admin/me") {
 			const name = team.find((member) => member.userId === userId)?.name || "";
-			return json({ userId, role, label: ROLES[role].label, name, can: ROLES[role].can });
+			return json({ userId, role, label: ROLES[role].label, name, can: ROLES[role].can, gateway: Boolean(gateway) });
 		}
 		for (const route of routes) {
 			if (route.method !== request.method) continue;

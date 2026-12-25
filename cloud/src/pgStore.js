@@ -39,6 +39,24 @@ export default function pgStore(sql) {
 		async removeProvider(id) {
 			await sql`DELETE FROM kite_cloud.providers WHERE id = ${id}`;
 		},
+		async readGatewayBackup() {
+			const [row] = await sql`
+				SELECT data FROM kite_cloud.gateway_backup ORDER BY started_at DESC LIMIT 1`;
+			return row?.data || null;
+		},
+		/** One copy per start of the gateway, the last five starts. */
+		async saveGatewayBackup({ startedAt, savedAt, data }) {
+			const saved = await sql`
+				INSERT INTO kite_cloud.gateway_backup (started_at, saved_at, data)
+				SELECT ${startedAt}, ${savedAt}, ${Buffer.from(data)}
+				WHERE NOT EXISTS (SELECT 1 FROM kite_cloud.gateway_backup WHERE started_at > ${startedAt})
+				ON CONFLICT (started_at) DO UPDATE SET saved_at = EXCLUDED.saved_at, data = EXCLUDED.data
+				RETURNING started_at`;
+			await sql`
+				DELETE FROM kite_cloud.gateway_backup WHERE started_at NOT IN
+					(SELECT started_at FROM kite_cloud.gateway_backup ORDER BY started_at DESC LIMIT 5)`;
+			return saved.length > 0;
+		},
 		async providerTokensSince(providerId, since) {
 			const [row] = await sql`
 				SELECT COALESCE(SUM(input + output), 0) AS tokens FROM kite_cloud.usage
