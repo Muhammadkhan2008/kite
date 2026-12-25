@@ -121,6 +121,47 @@ module.exports = [
 		},
 	},
 	{
+		id: "CMD-1",
+		title: "/ lists the commands, and the model reads what one stands for",
+		seconds: 100,
+		async run(kite) {
+			const { js, dir, provider, sh } = kite;
+			await ready(kite);
+			sh(
+				`mkdir -p ${dir}/shop/.kite/commands; echo 'Run deploy.sh for $1.' > ${dir}/shop/.kite/commands/deploy.md`,
+			);
+			await js("acode.exec('ai-chat'); await sleep(900); return 1");
+			await kite.tap(".ai-input");
+			await kite.sleep(800);
+			typeText(kite, "/");
+			await js("return await until(() => $('.ai-mention'), 10000) && 1");
+			await kite.sleep(1500);
+			const rows = await js(
+				"$$('.ai-mention').map((it) => it.innerText.replace(/\\s+/g, ' ').trim())",
+			);
+			const shots = [kite.shot("command-list")];
+			await kite.tap(".ai-mention", "/deploy");
+			typeText(kite, "staging");
+			await kite.sleep(1000);
+			const text = await js("$('.ai-input').value");
+			provider.play([{ text: "It is online." }]);
+			await kite.tap(".ai-send");
+			await says(js, "It is online.");
+			const { messages } = provider.requests.at(-1).body;
+			const sent = JSON.stringify(messages.at(-1).content);
+			shots.push(kite.shot("command-sent"));
+			const seen = { rows, text, sent: sent.slice(0, 80), shots };
+			if (
+				!rows[0]?.startsWith("/deploy Run deploy.sh") ||
+				!rows.some((it) => it.startsWith("/review")) ||
+				text !== "/deploy staging" ||
+				!sent.includes("Run deploy.sh for staging.")
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+	{
 		id: "CHAT-3",
 		title: "Words sent while the agent works reach it after its step",
 		seconds: 120,

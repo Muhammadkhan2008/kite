@@ -16,6 +16,9 @@ vi.mock("ai/config", () => ({
 	},
 }));
 vi.mock("ai/cloud", () => ({ default: { onChange: () => () => {} } }));
+vi.mock("ai/commandList", () => ({
+	default: () => ({ $el: document.createElement("div"), hide: vi.fn() }),
+}));
 vi.mock("ai/mentionList", () => ({
 	default: () => ({
 		$el: document.createElement("div"),

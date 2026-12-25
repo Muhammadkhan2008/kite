@@ -5,6 +5,7 @@ import decodeText from "utils/decodeText";
 import complete from "./adapters";
 import readArguments from "./arguments";
 import ChangeSet from "./changes";
+import { withCommand } from "./commands";
 import {
 	compactHistory,
 	cutOffText,
@@ -102,12 +103,13 @@ export default class Agent {
 			: await projectSnapshot(workspace, getTool, {
 					privateFiles: onKiteCloud(),
 				});
+		const task = await withCommand(prompt, workspace);
 		const notes = this.#notes.splice(0).join("\n");
 		this.changes = new ChangeSet();
 		this.changeSets.push(this.changes);
 		const message = {
 			role: "user",
-			content: [notes, prompt, context].filter(Boolean).join("\n\n"),
+			content: [notes, task, context].filter(Boolean).join("\n\n"),
 			prompt,
 			changes: this.changes.id,
 			...(images.length && { images }),
@@ -250,7 +252,7 @@ export default class Agent {
 		let continues = 0;
 		for (let step = 1; step <= MAX_STEPS; step++) {
 			throwIfAborted(signal);
-			this.#readSaid(events);
+			await this.#readSaid(workspace, events);
 			events.onStep?.(step);
 			const messages = compactHistory(this.messages);
 			const reply = await complete({
@@ -341,12 +343,12 @@ export default class Agent {
 		);
 	}
 
-	#readSaid(events) {
+	async #readSaid(workspace, events) {
 		for (const { prompt, images, onRead } of this.said.splice(0)) {
 			const message = {
 				role: "user",
 				said: true,
-				content: `${prompt}\n\n${SAID}`,
+				content: `${await withCommand(prompt, workspace)}\n\n${SAID}`,
 				prompt,
 				...(images.length && { images }),
 			};

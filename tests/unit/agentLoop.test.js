@@ -24,6 +24,9 @@ vi.mock("ai/config", () => ({
 	},
 }));
 vi.mock("mcp/index", () => ({ default: async () => state.outside }));
+vi.mock("agent/commands", () => ({
+	withCommand: async (text) => text.replace(/^\/review/, "Look for mistakes"),
+}));
 vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
 vi.mock("agent/withoutSecrets", () => ({
 	default: vi.fn(async () => [{ role: "user", content: "clean" }]),
@@ -443,6 +446,27 @@ describe("agent loop", () => {
 		expect(
 			agent.messages[agent.messages.length - 2].results[0].content,
 		).toMatch(/cut off/);
+	});
+
+	it("reads what a command stands for, and keeps what the user typed", async () => {
+		state.replies = [{ text: "Nothing wrong.", toolCalls: [] }];
+		const agent = new Agent();
+		await agent.run("/review app.js", events());
+		const [message] = agent.messages;
+		expect(message.content).toContain("Look for mistakes app.js");
+		expect(message.prompt).toBe("/review app.js");
+
+		// The same for what is said while it works.
+		state.replies = [
+			{ text: "", toolCalls: [call("1", "read_file")] },
+			{ text: "Done.", toolCalls: [] },
+		];
+		state.onRun = () =>
+			agent.said.push({ prompt: "/review b.js", images: [], onRead() {} });
+		await agent.run("Go on", events());
+		const said = agent.messages.find((it) => it.said);
+		expect(said.content).toContain("Look for mistakes b.js");
+		expect(said.prompt).toBe("/review b.js");
 	});
 
 	it("asks before it opens an address of its own, once for a site after Always", async () => {

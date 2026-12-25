@@ -1,6 +1,7 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
 import { currentRules } from "agent/projectRules";
+import { RULES } from "agent/tasks";
 import {
 	chooseProject,
 	otherProjectOfActiveFile,
@@ -42,10 +43,7 @@ const SUGGESTIONS = [
 		"Fix current file",
 		"Check the file open in the editor for bugs and fix them.",
 	],
-	[
-		"Write project rules",
-		"Explore this project and write AGENTS.md in its root for coding agents: what the project is, how to run and test it, how the folders are organised and the code style in use. Only write what you checked, in at most 60 lines.",
-	],
+	["Write project rules", RULES],
 ];
 
 /** Kite Cloud answers that stay the same until something is changed. */
@@ -231,7 +229,7 @@ function setMode(next) {
 	}
 	composer.setPlaceholder(
 		mode === "agent"
-			? "Tell the agent what to build or fix…"
+			? "Say what to build or fix, or type / for commands"
 			: "Ask about your code…",
 	);
 	composer.showPermission(mode === "agent");

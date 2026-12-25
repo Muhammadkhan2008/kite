@@ -26,6 +26,8 @@ Tap a tool card to see the full diff or command output. Press **Stop** to end a 
 
 **Name files:** type \`@\` in a message and pick a file or folder of the project.
 
+**Commands:** type \`/\` at the start of a message, for example \`/review\` or \`/tests src/cart.js\`. A project can bring its own: \`.kite/commands/deploy.md\` becomes \`/deploy\`, and \`$ARGUMENTS\` in it stands for what you type after the name. The commands in \`.claude/commands\`, \`.cursor/commands\` and \`.github/prompts\` work too.
+
 **Go back:** the pencil on one of your messages takes the chat back to before it, and the files too if you want.
 
 **Project rules:** write how the agent should work in \`AGENTS.md\` in the project's folder. \`CLAUDE.md\` and Cursor's rules are read too.`,

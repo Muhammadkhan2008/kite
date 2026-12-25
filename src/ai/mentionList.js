@@ -1,10 +1,10 @@
-import "./mentionList.scss";
 import projectFiles from "agent/projectFiles";
 import { getWorkspace } from "agent/workspace";
 import decodeText from "utils/decodeText";
 import helpers from "utils/helpers";
 import matchFiles from "./matchFiles";
 import { mention } from "./mentions";
+import pickList, { stay } from "./pickList";
 
 const TYPED = /(^|\s)@([^\s@"]*)$/;
 /** The agent and the terminal add files all the time. */
@@ -17,9 +17,7 @@ const FRESH = 10_000;
  */
 export default function mentionList($input, onChange) {
 	let known = { root: "", paths: [], at: 0 };
-	let shown = [];
-	let active = 0;
-	const $el = <div className="ai-mentions scroll" hidden={true}></div>;
+	const list = pickList($input, { row, pick });
 	const $button = (
 		<span
 			className="ai-chip ai-at"
@@ -32,12 +30,10 @@ export default function mentionList($input, onChange) {
 	);
 	$input.addEventListener("input", look);
 	$input.addEventListener("click", look);
-	$input.addEventListener("keydown", onKey);
-	$input.addEventListener("blur", hide);
-	return { $el, $button, hide };
+	return { $el: list.$el, $button, hide: list.hide };
 
 	async function look() {
-		if (typed() === null) return hide();
+		if (typed() === null) return list.hide();
 		show();
 		try {
 			const { url } = await getWorkspace();
@@ -54,16 +50,8 @@ export default function mentionList($input, onChange) {
 
 	function show() {
 		const query = typed();
-		if (query === null) return hide();
-		shown = matchFiles(known.paths, query, openFiles(known.root));
-		active = 0;
-		$el.replaceChildren(...shown.map(row));
-		$el.hidden = !shown.length;
-		mark();
-	}
-
-	function hide() {
-		$el.hidden = true;
+		if (query === null) return list.hide();
+		list.show(matchFiles(known.paths, query, openFiles(known.root)));
 	}
 
 	/** What stands between "@" and the cursor, or null. */
@@ -92,32 +80,7 @@ export default function mentionList($input, onChange) {
 		$input.setRangeText(words, from, end, "end");
 		onChange();
 		if (isFolder) show();
-		else hide();
-	}
-
-	function onKey(event) {
-		if ($el.hidden) return;
-		const { key } = event;
-		if (key === "ArrowDown" || key === "ArrowUp") {
-			const by = key === "ArrowDown" ? 1 : -1;
-			active = (active + by + shown.length) % shown.length;
-			mark();
-		} else if ((key === "Enter" && !event.ctrlKey) || key === "Tab") {
-			pick(shown[active]);
-		} else if (key === "Escape") {
-			hide();
-		} else {
-			return;
-		}
-		event.preventDefault();
-		event.stopPropagation();
-	}
-
-	function mark() {
-		[...$el.children].forEach(($row, index) => {
-			$row.classList.toggle("active", index === active);
-			if (index === active) $row.scrollIntoView?.({ block: "nearest" });
-		});
+		else list.hide();
 	}
 
 	function row(path) {
@@ -127,24 +90,12 @@ export default function mentionList($input, onChange) {
 		const icon = isFolder
 			? helpers.getIconForFolder(name)
 			: helpers.getIconForFile(name);
-		return (
-			<button
-				type="button"
-				className="ai-mention"
-				onmousedown={stay}
-				onclick={() => pick(path)}
-			>
-				<span className={icon}></span>
-				<span className="name">{name}</span>
-				<span className="folder">{parts.join("/")}</span>
-			</button>
-		);
+		return [
+			<span className={icon}></span>,
+			<span className="name">{name}</span>,
+			<span className="folder">{parts.join("/")}</span>,
+		];
 	}
-}
-
-/** A tap must not close the keyboard. */
-function stay(event) {
-	event.preventDefault();
 }
 
 function openFiles(root) {

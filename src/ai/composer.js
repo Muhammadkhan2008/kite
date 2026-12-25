@@ -7,6 +7,7 @@ import {
 } from "agent/workspace";
 import toast from "components/toast";
 import cloud from "./cloud";
+import commandList from "./commandList";
 import aiConfig from "./config";
 import mentionList from "./mentionList";
 import pictureTray from "./pictureTray";
@@ -49,6 +50,7 @@ export default function createComposer({
 		></textarea>
 	);
 	const files = mentionList($input, onInput);
+	const commands = commandList($input, onInput);
 	const $send = (
 		<button
 			type="button"
@@ -100,6 +102,7 @@ export default function createComposer({
 	const $el = (
 		<div className="ai-composer">
 			{files.$el}
+			{commands.$el}
 			<div className="ai-box">
 				{tray.$el}
 				{$input}
@@ -159,10 +162,12 @@ export default function createComposer({
 		},
 		showPermission(visible) {
 			$permission.hidden = !visible;
+			commands.isOff = !visible;
 		},
 		clear() {
 			$input.value = "";
 			files.hide();
+			commands.hide();
 			tray.clear();
 			onInput();
 		},

@@ -1,6 +1,7 @@
 import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
 import { readText } from "./fileText";
+import frontMatter from "./frontMatter";
 import placeOf from "./placeOf";
 import { getWorkspace, resolvePath } from "./workspace";
 
@@ -16,7 +17,6 @@ const FILES = [
 const CURSOR_FOLDER = ".cursor/rules";
 /** Letters; a small model must still have room for the task. */
 const MOST = 12000;
-const HEAD = /^---\n([\s\S]*?)\n---\n?/;
 
 /**
  * What a project says about how to work on it.
@@ -78,14 +78,14 @@ async function cursorFiles(workspace) {
 		const path = `${CURSOR_FOLDER}/${name}`;
 		const text = await read(workspace, path);
 		if (!text) continue;
-		const head = HEAD.exec(text)?.[1];
+		const { head, body, field } = frontMatter(text);
 		files.push({
 			path,
 			url: urlOf(workspace, path),
-			text: text.replace(HEAD, "").trim(),
+			text: body,
 			always: !head || /^alwaysApply:\s*true\s*$/m.test(head),
-			about: field(head, "description"),
-			globs: field(head, "globs"),
+			about: field("description"),
+			globs: field("globs"),
 		});
 	}
 	return files;
@@ -118,11 +118,6 @@ function fitting(files) {
 
 function hint({ path, about, globs }) {
 	return `- ${path}${globs ? ` (for ${globs})` : ""}${about ? `: ${about}` : ""}`;
-}
-
-function field(head, name) {
-	const line = new RegExp(`^${name}:[ \\t]*(.*)$`, "m").exec(head || "")?.[1];
-	return (line || "").trim().replace(/^(["'])(.*)\1$/, "$2");
 }
 
 function urlOf(workspace, path) {
