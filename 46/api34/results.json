@@ -1,0 +1,185 @@
+{
+	"facts": {
+		"startMs": 12974,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39460555,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 12974,
+				"android": "14",
+				"api": "34",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "113.0.5672.136",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39460555,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 22.1
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "TERM-1",
+			"title": "Sets up Linux and opens a shell in the project",
+			"status": "FAIL",
+			"evidence": "Error: the shell is not in the project: /public,x86_64,PRETTY_NAME=\"Alpine Linux v3.21\",/dev/pts/0\n    at run (/home/runner/work/kite/kite/tests/device/checks/terminal.cjs:28:11)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:95:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:71:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [
+					"Confirm\nKite can check for new app updates when you're online. Enable update checks?\nCancel\nOK"
+				],
+				"file": "Home"
+			},
+			"unanswered": [
+				"AgentWork.listen 42225 ms",
+				"System.set-intent-handler 41133 ms",
+				"SDcard.watch file 41131 ms",
+				"Server.setOnRequestHandler 36808 ms"
+			],
+			"pageErrors": [],
+			"seconds": 33
+		},
+		{
+			"id": "SEC-2",
+			"title": "Another app cannot use the terminal server",
+			"evidence": {
+				"withoutKey": 401,
+				"wrongKey": 401,
+				"withKitesKey": 200,
+				"otherAppReadsTheKeyFile": "cat: /data/data/com.kite.editor/files/axs-key: Permission denied"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.1
+		},
+		{
+			"id": "TERM-2",
+			"title": "A folder's name is never a command, and closing a tab ends only its own shell",
+			"evidence": {
+				"folder": "/storage/emulated/0/Kite-check/odd/50% off $(touch hacked) it's",
+				"files": "0",
+				"after": "alive",
+				"shot": "03-odd-folder.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 19.6
+		},
+		{
+			"id": "KITE-1",
+			"title": "`kite` in the terminal opens a folder and a file at a line",
+			"evidence": {
+				"file": "file:///sdcard/Kite-check/made-by-agent/src/main.py",
+				"line": 3,
+				"folders": [
+					"50% off $(touch hacked) it's",
+					"made-by-agent"
+				],
+				"status": [
+					"Folders in the explorer:",
+					"- /storage/emulated/0/Kite-check/odd/50% off $(touch hacked) it's",
+					"- /sdcard/Kite-check/made-by-agent",
+					"Open files:",
+					"- /sdcard/Kite-check/made-by-agent/src/main.py (on screen)",
+					"Cursor: line 3"
+				],
+				"shot": "04-kite-command.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 4
+		},
+		{
+			"id": "KITE-2",
+			"title": "`kite run` runs a command in a terminal the user sees",
+			"evidence": {
+				"said": [
+					"/dev/pts/1"
+				],
+				"shot": "05-kite-run.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 2.2
+		},
+		{
+			"id": "COMMIT-1",
+			"title": "The commit message is written from the changes, and committed",
+			"evidence": {
+				"setup": [
+					"(1/3) Installing libexpat (2.11.0-r0)",
+					"(2/3) Installing git (2.47.3-r0)",
+					"(3/3) Installing git-init-template (2.47.3-r0)",
+					"Executing busybox-1.37.0-r15.trigger",
+					"OK: 24 MiB in 37 packages",
+					"Initialized empty Git repository in /sdcard/Kite-check/diary/.git/",
+					"[main (root-commit) f38c21e] docs: first day",
+					"1 file changed, 1 insertion(+)",
+					"create mode 100644 day.txt"
+				],
+				"message": "docs: write about the second day\n\n- one line more",
+				"committed": true,
+				"titles": [
+					"docs: write about the second day",
+					"docs: first day"
+				],
+				"shots": [
+					"06-commit-message.png",
+					"07-commit-made.png"
+				]
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 16.3
+		},
+		{
+			"id": "FIX-1",
+			"title": "The problems of a file go to the agent, which fixes them",
+			"status": "FAIL",
+			"evidence": "Error: Command failed: adb shell cat > /sdcard/Kite-check/shop/broken.js <<'END'\nconst total = (a, b) =>\n\treturn a + b;\nEND\n/system/bin/sh: can't create /sdcard/Kite-check/shop/broken.js: No such file or directory\n\n    at genericNodeError (node:internal/errors:999:15)\n    at wrappedFn (node:internal/errors:544:14)\n    at checkExecSyncError (node:child_process:999:11)\n    at execFileSync (node:child_process:1035:15)\n    at adb (/home/runner/work/kite/kite/tests/device/device.cjs:56:9)\n    at sh (/home/runner/work/kite/kite/tests/device/device.cjs:67:9)\n    at run (/home/runner/work/kite/kite/tests/device/checks/assist.cjs:77:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:95:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:71:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "(tty;"
+			},
+			"unanswered": [
+				"AgentWork.listen 86005 ms",
+				"System.set-intent-handler 84913 ms",
+				"SDcard.watch file 84911 ms",
+				"SDcard.watch folder 42380 ms",
+				"SDcard.unwatch folder 23032 ms",
+				"SDcard.watch folder 23023 ms",
+				"SDcard.watch folder 16359 ms"
+			],
+			"pageErrors": [],
+			"seconds": 1.1
+		}
+	]
+}
