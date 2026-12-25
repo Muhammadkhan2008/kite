@@ -1,4 +1,5 @@
 import { formatTokens, localTime, nextMidnightUtc } from "./format";
+import upgradePart from "./upgradePart";
 
 /** What the server wants users to know now: paused, being set up, news. */
 export function noticeCards({ ok, maintenance, announcement, signupsOpen }) {
@@ -45,7 +46,8 @@ export function noticeCards({ ok, maintenance, announcement, signupsOpen }) {
 }
 
 /** The plan: the account's own when signed in, else the one new users get. */
-export function planCard({ plan, models, ok, maintenance }) {
+export function planCard(status) {
+	const { plan, models, ok, maintenance } = status;
 	const names = (models || []).map((model) => model.id);
 	return (
 		<section className="plan-card highlight">
@@ -68,6 +70,7 @@ export function planCard({ plan, models, ok, maintenance }) {
 				)}
 				{feature("Free. No payment is collected.")}
 			</ul>
+			{upgradePart(status)}
 		</section>
 	);
 }

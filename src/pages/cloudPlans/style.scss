@@ -129,6 +129,25 @@
     line-height: 1.5;
   }
 
+  .cloud-upgrade {
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 12px 0;
+    }
+
+    strong {
+      user-select: text;
+    }
+
+    button + button {
+      margin-top: 8px;
+    }
+  }
+
   .cloud-error {
     color: var(--error-text-color, #f85149);
   }

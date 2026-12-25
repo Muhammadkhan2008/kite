@@ -177,6 +177,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			plan: await publicPlan(current),
 			announcement: current.announcement,
 			maintenance: current.maintenance,
+			upgradeEmail: current.upgradeEmail,
 			signupsOpen: current.signupsOpen,
 			model: models[0]?.id || "",
 			models,

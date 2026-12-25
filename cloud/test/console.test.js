@@ -129,6 +129,26 @@ describe.each(backends())("Kite Cloud founder console on %s", (name, make, empty
 		expect(owner).toBeTruthy();
 	});
 
+	it("tells who hits a limit where to ask for a bigger plan", async () => {
+		const { call, owner, user, addProvider } = await setup();
+		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "fast, smart" });
+		const amy = await user("user_amy");
+		const refusal = async (model) => (await call("POST", "/v1/chat/completions", ask(model), amy)).data.error.message;
+		const save = (input) => call("POST", "/v1/admin/settings", input, owner);
+
+		await save({ dailyRequests: 1, modelLimits: "smart = 1", upgradeEmail: " plans@kite.example " });
+		expect((await call("GET", "/v1/status")).data.upgradeEmail).toBe("plans@kite.example");
+		await call("POST", "/v1/chat/completions", ask("smart"), amy);
+		expect(await refusal("fast")).toMatch(/limit is used up .* write to plans@kite\.example\.$/);
+		await save({ dailyRequests: 9 });
+		expect(await refusal("smart")).toMatch(/limit for smart .* write to plans@kite\.example\.$/);
+
+		// It becomes part of a mail link in the app.
+		await save({ upgradeEmail: "plans@kite.example?bcc=eve@evil.example" });
+		expect((await call("GET", "/v1/status")).data.upgradeEmail).toBe("");
+		expect(await refusal("smart")).not.toContain("write to");
+	});
+
 	it("runs maintenance, announcements, sign-ups and limits from the settings", async () => {
 		const { call, owner, user, addProvider } = await setup();
 		await addProvider({ name: "A", baseUrl: "https://a.example/v1", key: "k-a", models: "fast, smart" });

@@ -15,6 +15,7 @@ export const FIELDS = {
 	maxOutputTokens: { env: "MAX_OUTPUT_TOKENS", fallback: 8192, clean: (value) => Math.max(256, count(value)) },
 	modelLimits: { fallback: {}, clean: modelLimits },
 	planNote: { fallback: "", clean: text(120) },
+	upgradeEmail: { fallback: "", clean: email },
 	plans: { fallback: [], clean: plans },
 	signupsOpen: { fallback: true, clean: (value) => value !== false },
 	maintenance: { fallback: "", clean: text(300) },
@@ -73,6 +74,11 @@ function text(max) {
 			.replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
 			.trim()
 			.slice(0, max);
+}
+
+function email(value) {
+	const address = String(value ?? "").trim();
+	return /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(address) ? address.slice(0, 120) : "";
 }
 
 export function count(value) {

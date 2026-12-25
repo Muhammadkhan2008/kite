@@ -23,12 +23,14 @@ vi.mock("lib/settings", () => ({
 vi.mock("components/toast", () => ({ default: vi.fn() }));
 vi.mock("dialogs/confirm", () => ({ default: vi.fn(async () => true) }));
 vi.mock("builtins/editorUtils", () => ({ copyText: vi.fn() }));
+vi.stubGlobal("system", { openInBrowser: vi.fn() });
 
 globalThis.tag = (await import("html-tag-js")).default;
 const { default: cloud } = await import("ai/cloud");
 const { default: cloudStore } = await import("ai/cloudStore");
 const { default: cloudNotice } = await import("ai/cloudNotice");
 const { default: cloudAccount } = await import("pages/cloudPlans/account");
+const { copyText } = await import("builtins/editorUtils");
 const { default: complete } = await import("agent/adapters");
 const { default: chat } = await import("ai/client");
 
@@ -214,6 +216,30 @@ describe("Kite Cloud notices and plans in the app", () => {
 		expect(cloud.session()).toBe(null);
 		await expect(cloud.me()).rejects.toThrow(/Sign in/);
 		expect(calls.filter((call) => call.endsWith("/v1/me"))).toHaveLength(1);
+	});
+
+	it("asks for a bigger plan by email, with the account and its plan", async () => {
+		await signIn();
+		let $page = cloudAccount();
+		await vi.waitFor(() => expect($page.textContent).toContain("Sign out"));
+		expect($page.querySelector(".cloud-upgrade")).toBe(null);
+
+		await founderSaves({ upgradeEmail: "plans@kite.example" });
+		$page = cloudAccount();
+		await vi.waitFor(() => expect($page.textContent).toContain("Sign out"));
+		const $upgrade = $page.querySelector(".cloud-upgrade");
+		expect($upgrade.textContent).toContain("plans@kite.example");
+		const [ask, copy] = $upgrade.querySelectorAll("button");
+		ask.click();
+		const mail = new URL(system.openInBrowser.mock.lastCall[0]);
+		expect(mail.protocol + mail.pathname).toBe("mailto:plans@kite.example");
+		expect(mail.searchParams.get("subject")).toBe("Kite Cloud plan");
+		expect(mail.searchParams.get("body")).toMatch(
+			/Account: kite-tester\r\nPlan now: /,
+		);
+		copy.click();
+		expect(copyText).toHaveBeenCalledWith("plans@kite.example");
+		await founderSaves({ upgradeEmail: "" });
 	});
 
 	it("keeps the account reachable while Kite Cloud is paused", async () => {

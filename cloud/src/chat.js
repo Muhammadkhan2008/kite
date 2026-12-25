@@ -81,7 +81,7 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 			return refuse(
 				403,
 				"kite_plan",
-				`Your plan (${plan.name}) does not include ${modelId}. Models on your plan: ${mine.map((item) => item.id).join(", ") || "none right now"}.`,
+				`Your plan (${plan.name}) does not include ${modelId}. Models on your plan: ${mine.map((item) => item.id).join(", ") || "none right now"}.${upgradeHint(current)}`,
 			);
 		}
 		const ticket = jobs.begin(user.id, modelId);
@@ -116,7 +116,7 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 				refusal: refuse(
 					429,
 					"kite_quota",
-					`Today's Kite Cloud limit is used up (${usage.requests}/${usage.limitRequests} requests, ${usage.tokens}/${usage.limitTokens} tokens). It resets at ${usage.resetAt}. You can add your own API key to keep going.`,
+					`Today's Kite Cloud limit is used up (${usage.requests}/${usage.limitRequests} requests, ${usage.tokens}/${usage.limitTokens} tokens). It resets at ${usage.resetAt}. You can add your own API key to keep going.${upgradeHint(current)}`,
 					{ resetAt: usage.resetAt },
 				),
 			};
@@ -127,7 +127,7 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 				refusal: refuse(
 					429,
 					"kite_quota",
-					`Today's limit for ${ticket.model} is used up (${ofModel.requests}/${limit} requests). Pick another model or try again after ${usage.resetAt}.`,
+					`Today's limit for ${ticket.model} is used up (${ofModel.requests}/${limit} requests). Pick another model or try again after ${usage.resetAt}.${upgradeHint(current)}`,
 					{ resetAt: usage.resetAt },
 				),
 			};
@@ -170,6 +170,11 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 			providerId,
 		});
 	}
+}
+
+/** Nothing is sold in the app: the owner changes plans by hand. */
+function upgradeHint({ upgradeEmail }) {
+	return upgradeEmail ? ` For a bigger plan, write to ${upgradeEmail}.` : "";
 }
 
 /** Midnight UTC of the day `time` falls in: daily limits reset then. */

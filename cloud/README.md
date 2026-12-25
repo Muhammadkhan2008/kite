@@ -42,7 +42,7 @@ One page to run Kite Cloud from a phone. Sign in with Clerk.
 | Plans | Named sets of daily limits, longest answer and models, given to users under Details; deleting one puts its users back on the default plan. Nothing is sold |
 | Team | The founder appoints people by their Clerk id (`user_…`, shown to them on `/admin`) as Admin, Support or Viewer, changes or removes them |
 | Providers | Providers, keys, models and per-key limits, with Test |
-| Settings | Plan (requests and tokens per day, longest answer of at least 256 tokens), per-model daily limits (e.g. `opus = 20`; ids no provider offers are flagged), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app. An emptied number box keeps its old value |
+| Settings | Plan (requests and tokens per day, longest answer of at least 256 tokens), the email users write to for a bigger plan (public), per-model daily limits (e.g. `opus = 20`; ids no provider offers are flagged), sign-ups open or closed, a maintenance message (stops all chat), an announcement for the app. An emptied number box keeps its old value |
 | Log | Every change made on the page, who made it (by name) and when; settings show old → new (never keys) |
 
 Roles:
