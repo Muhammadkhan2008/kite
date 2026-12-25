@@ -184,7 +184,7 @@ module.exports = [
 				await kite.sleep(2500);
 				const seenLocked = screenText(kite);
 				const shots = [kite.shot("locked-question")];
-				const tapped = await press(kite, "Allow", 6000).then(
+				const tapped = await press(kite, "Allow", 15000).then(
 					() => true,
 					() => false,
 				);
@@ -193,12 +193,9 @@ module.exports = [
 				const whileLocked = made();
 				await unlock(kite);
 				await kite.sleep(2500);
-				// Android does what was tapped as soon as the PIN is right.
-				if (!tapped || !made()) {
-					sh(OPEN_SHADE);
-					await press(kite, "Allow", 25000);
-					sh(CLOSE_SHADE);
-				}
+				// Android does what was tapped as soon as the PIN is right. If not,
+				// the question waits in the chat: Kite is on the screen again.
+				if (!tapped || !made()) await kite.tap(".ai-chat button", "Allow");
 				const unlocked = await kite.until(made, 15000);
 				const seen = { asked, seenLocked, tapped, whileLocked, unlocked };
 				if (whileLocked || !asked.text.includes("locked.txt"))

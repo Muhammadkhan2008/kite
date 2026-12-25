@@ -1,5 +1,5 @@
 // Somebody who taps on everything: no error of the page, no crash, no dead end.
-const { closeAll, openFolder, scene } = require("../app.cjs");
+const { closeAll, openFolder, scene, started } = require("../app.cjs");
 const TAPS = 260;
 const SEED = 20261225;
 /** Leaves Kite, or takes away what the next checks need. */
@@ -43,6 +43,12 @@ module.exports = [
 					trail.push("(came back to Kite)");
 					sh(`am start -n ${APP}/com.foxdebug.acode.MainActivity`);
 					await kite.sleep(1200);
+				}
+				// Back on the first screen ends the window, as everywhere in Android.
+				if (!kite.isConnected()) {
+					trail.push("(a new window)");
+					await kite.connect();
+					await started(js);
 				}
 				await act(kite, next, trail);
 				if (kite.pageErrors.length > before + 20) break;

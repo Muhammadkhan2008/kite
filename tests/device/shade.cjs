@@ -32,27 +32,39 @@ function notice({ sh, APP }, id) {
 
 /**
  * Taps the text on Android's screen, inside or outside of Kite. The buttons of
- * a folded notification are only there after it was unfolded.
+ * a folded notification are only there after it was unfolded; the others stay
+ * folded, or they would push it off the screen.
  */
-async function press(kite, text, ms = 15000) {
+async function press(kite, text, ms = 25000) {
 	const wanted = text.toLowerCase();
-	const unfolded = new Set();
 	const tap = (at) => kite.sh(`input tap ${at.join(" ")}`);
-	const at = await kite.until(async () => {
-		const all = nodes(kite);
-		const found = all.find((it) => it.text.toLowerCase() === wanted);
-		if (found) return found.at;
-		const arrow = all.find(
-			({ label, at }) => label === "Expand" && !unfolded.has(at.join()),
-		);
-		if (!arrow) return null;
-		unfolded.add(arrow.at.join());
-		tap(arrow.at);
-		await kite.sleep(900);
-		return null;
-	}, ms);
+	let seen = [];
+	const at = await kite
+		.until(async () => {
+			seen = nodes(kite);
+			const found = seen.find((it) => it.text.toLowerCase() === wanted);
+			if (found) return found.at;
+			const arrow = agentArrow(seen);
+			if (arrow) tap(arrow.at);
+			await kite.sleep(900);
+			return null;
+		}, ms)
+		.catch(() => {
+			const texts = seen.map((it) => it.text).filter(Boolean);
+			throw new Error(`no "${text}" on the screen: ${texts.join(" | ")}`);
+		});
 	tap(at);
 	await kite.sleep(1000);
+}
+
+/** The arrow that unfolds a notification of the agent, or their group. */
+function agentArrow(all) {
+	const titles = all.filter(({ text }) => /^(the )?agent /i.test(text));
+	const far = ({ at }) =>
+		Math.min(...titles.map((title) => Math.abs(title.at[1] - at[1])));
+	return all
+		.filter((it) => it.label === "Expand" && far(it) < 260)
+		.sort((a, b) => far(a) - far(b))[0];
 }
 
 function screenText(kite) {
