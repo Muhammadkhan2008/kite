@@ -64,9 +64,13 @@ export default {
 	collect(events) {
 		const content = [];
 		let stop_reason = null;
+		let usage;
 		for (const event of events) {
 			if (event.type === "error" || event.error) return { error: event.error };
 			const { index, delta } = event;
+			// What was read comes first, what was written with the end.
+			const counted = event.message?.usage || event.usage;
+			if (counted) usage = { ...usage, ...known(counted) };
 			if (event.type === "content_block_start") {
 				content[index] = { ...event.content_block, json: "" };
 			} else if (event.type === "content_block_delta" && content[index]) {
@@ -82,6 +86,7 @@ export default {
 		}
 		return {
 			stop_reason,
+			usage,
 			content: content
 				.filter(Boolean)
 				.map(({ json, ...block }) =>
@@ -93,6 +98,11 @@ export default {
 	delta: (event) =>
 		event.type === "content_block_delta" ? event.delta?.text || "" : "",
 };
+
+/** Some servers name every number at the end again, as 0 or null. */
+function known(usage) {
+	return Object.fromEntries(Object.entries(usage).filter(([, it]) => it));
+}
 
 /**
  * The agent sends the whole conversation again with every step. Marked like

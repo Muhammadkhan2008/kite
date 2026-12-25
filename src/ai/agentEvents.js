@@ -50,6 +50,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 			timeline.sayThinking(draftWords(draft));
 			if (draft.text) timeline.draft(draft.text);
 		},
+		onUsage: (usage) => timeline.spent(usage),
 		onText(reply, thought) {
 			timeline.hideThinking();
 			if (thought && thinkingSince) {

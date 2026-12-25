@@ -38,6 +38,7 @@ const LONG_TRY = 60_000;
  * @param {AbortSignal} [options.signal]
  * @param {(attempt: number, reason: string) => void} [options.onRetry]
  * @param {(draft: {text: string, thought?: string, toolCalls: object[]}) => void} [options.onDraft] the answer so far
+ * @param {(usage: import("ai/formats/usage").Usage) => void} [options.onUsage] what an answer cost, also one that was asked for again
  * @returns {Promise<{text: string, thought?: string, toolCalls: Array<{id: string, name: string, args: object}>, truncated?: boolean}>}
  */
 export default async function complete({
@@ -47,6 +48,7 @@ export default async function complete({
 	signal,
 	onRetry,
 	onDraft,
+	onUsage,
 }) {
 	const provider = aiConfig.activeProvider();
 	if (!aiConfig.isReady()) {
@@ -63,6 +65,7 @@ export default async function complete({
 			signal,
 			onRetry,
 			onDraft,
+			onUsage,
 			provider,
 			extra,
 		});
@@ -78,6 +81,7 @@ async function attempts({
 	signal,
 	onRetry,
 	onDraft,
+	onUsage,
 	provider,
 	extra,
 }) {
@@ -147,6 +151,7 @@ async function attempts({
 			if (!data) throw new Error("The model returned an invalid response");
 			extra.answered(response);
 			const reply = readReply(data, request.format, { tools, quirks });
+			if (reply.usage) onUsage?.(reply.usage);
 			// Thinking used every token before a word was said.
 			const roomier = Math.min(maxTokens * 4, THINKING_TOKENS);
 			if (isEmpty(reply) && reply.truncated && maxTokens < roomier) {

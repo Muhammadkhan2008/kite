@@ -5,6 +5,9 @@ import { newCallId, parseArgs } from "./toolCalls";
 /** Where servers put what the model thinks. */
 const THOUGHTS = ["reasoning_content", "reasoning_details", "reasoning"];
 
+/** Providers that tell what a streamed answer cost only on request. */
+const COUNTS_WHEN_ASKED = new Set(["openai", "groq", "deepseek", "ollama"]);
+
 /** Chat Completions: OpenAI and nearly every other provider. */
 export default {
 	request({
@@ -28,6 +31,10 @@ export default {
 			body[quirks.tokens || "max_tokens"] = settings.maxTokens;
 		}
 		if (stream) body.stream = true;
+		// Others count without being asked, or refuse a word they do not know.
+		if (stream && COUNTS_WHEN_ASKED.has(providerId) && !quirks.noCount) {
+			body.stream_options = { include_usage: true };
+		}
 		const source = `${providerId}|${model}`;
 		body.messages = [
 			...(system ? [{ role: "system", content: system }] : []),
@@ -73,8 +80,10 @@ export default {
 	collect(events) {
 		const message = { content: "", tool_calls: [] };
 		let finish = null;
+		let usage;
 		for (const event of events) {
 			if (event.error) return event;
+			usage = event.usage || event.x_groq?.usage || usage;
 			const choice = event.choices?.[0];
 			if (!choice) continue;
 			finish = choice.finish_reason || finish;
@@ -93,6 +102,7 @@ export default {
 		const tool_calls = message.tool_calls.filter(Boolean);
 		return {
 			choices: [{ message: { ...message, tool_calls }, finish_reason: finish }],
+			usage,
 		};
 	},
 

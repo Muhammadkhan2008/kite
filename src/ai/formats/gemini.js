@@ -75,7 +75,11 @@ export default {
 			.map((event) => event.candidates?.[0]?.finishReason)
 			.filter(Boolean)
 			.pop();
-		return { candidates: [{ content: { parts }, finishReason }] };
+		return {
+			candidates: [{ content: { parts }, finishReason }],
+			usageMetadata: events.findLast((event) => event.usageMetadata)
+				?.usageMetadata,
+		};
 	},
 
 	delta: (event) => spoken(event.candidates?.[0]?.content?.parts || []),

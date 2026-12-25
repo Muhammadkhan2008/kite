@@ -5,6 +5,7 @@
 What came out of the first recordings from a real phone, and new features.
 
 ### The agent
+- **What a task cost.** Under a longer task you see how many tokens the model read, how many of them came from its cache, and how many it wrote. The numbers are the provider's own; when it sends none, Kite shows none.
 - **It goes on when you leave Kite.** Android keeps Kite awake while the agent works, and a notification shows the step and has Stop. Questions come as a notification with Allow and Deny, and so does the result. A locked phone allows nothing. A step that can do harm can be denied from the notification, but only allowed in Kite.
 - With the chat closed, a mark on the menu button shows that the agent works, asks or is done. A bar over the editor opens the question or the result.
 - **Talk to it while it works.** What you send waits above the message box and is read after the running step. You can take it back until then. Before, a message sent during a task was ignored without a word.

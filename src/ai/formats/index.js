@@ -7,6 +7,7 @@ import responses from "./responses";
 import readEvents from "./sse";
 import { describeTools, readCalls, toText } from "./textTools";
 import { tidyCalls } from "./toolCalls";
+import readUsage from "./usage";
 
 export const FORMATS = { openai, responses, anthropic, gemini };
 const APIS = { chat: openai, responses, messages: anthropic };
@@ -97,6 +98,7 @@ export function readReply(data, format, { tools, quirks }) {
 		reply.toolCalls = found.calls;
 	}
 	reply.toolCalls = tidyCalls(reply.toolCalls, tools);
+	reply.usage = readUsage(data);
 	return reply;
 }
 

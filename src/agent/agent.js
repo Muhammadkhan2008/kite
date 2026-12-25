@@ -261,6 +261,7 @@ export default class Agent {
 				signal,
 				onRetry: events.onRetry,
 				onDraft: events.onDraft,
+				onUsage: events.onUsage,
 			});
 			throwIfAborted(signal);
 			this.messages.push({

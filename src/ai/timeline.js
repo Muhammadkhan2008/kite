@@ -1,6 +1,7 @@
 import { copyText } from "builtins/editorUtils";
 import approvalCard from "./approvalCard";
 import duration from "./duration";
+import { addUsage, usageText } from "./formats/usage";
 import drawMessage, { liveDrawing } from "./messageBody";
 import planCard from "./planCard";
 import StepGroup from "./stepGroup";
@@ -11,6 +12,8 @@ import waitingLine from "./waitingLine";
 
 /** The agent's own checklist has its card; it needs no second one. */
 const PLAN = "update_plan";
+/** A task longer than this says how long it took. */
+const SAY_TOOK = 15_000;
 
 /**
  * Renders the agent conversation: bubbles, steps, approval prompts and the
@@ -34,6 +37,8 @@ export default class Timeline {
 	/** The newest message of the user, and the newest answer. */
 	#question = null;
 	#answer = null;
+	/** What the running task cost so far, when the provider tells. */
+	#usage = null;
 	#place;
 
 	constructor() {
@@ -171,10 +176,21 @@ export default class Timeline {
 		return this.#answer?.$message.textContent.trim() || "";
 	}
 
-	/** How long a finished task took. */
+	/** @param {import("./formats/usage").Usage} usage of one more answer */
+	spent(usage) {
+		this.#usage = this.#usage ? addUsage(this.#usage, usage) : usage;
+	}
+
+	/** How long a finished task took and what it cost, unless it was short. */
 	took(ms) {
-		return this.#append(
-			<div className="ai-took">Worked for {duration(ms)}</div>,
+		const cost = this.#usage ? ` · ${usageText(this.#usage)}` : "";
+		this.#usage = null;
+		if (ms < SAY_TOOK) return;
+		this.#append(
+			<div className="ai-took">
+				Worked for {duration(ms)}
+				{cost}
+			</div>,
 		);
 	}
 

@@ -23,6 +23,7 @@ const NO =
  * @property {boolean} [alternate] a result may not be followed by the user
  * @property {boolean} [noTemperature]
  * @property {boolean} [noCache] it does not know Claude's cache marks
+ * @property {boolean} [noCount] it does not know how to be asked for the cost
  * @property {boolean} [stream] it only answers as a stream
  * @property {boolean} [whole] it cannot stream, or loses tool calls when it does
  * @property {boolean} [noSystem] no system message: put it in the first one
@@ -141,7 +142,8 @@ export function learn(failure, quirks, context) {
 	if ([504, 524].includes(status) && quirks.whole) {
 		return { ...quirks, whole: false, stream: true };
 	}
-	for (const rule of [cache, tokens, sampling, whole, stream, tools, shape]) {
+	const rules = [cache, count, tokens, sampling, whole, stream, tools, shape];
+	for (const rule of rules) {
 		const change = rule(message, quirks);
 		if (change) return { ...quirks, ...change };
 	}
@@ -161,6 +163,12 @@ function isBlind(message) {
 function cache(message, quirks) {
 	return /cache_control/i.test(message) && !quirks.noCache
 		? { noCache: true }
+		: null;
+}
+
+function count(message, quirks) {
+	return /stream_options|include_usage/i.test(message) && !quirks.noCount
+		? { noCount: true }
 		: null;
 }
 

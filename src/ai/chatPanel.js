@@ -57,9 +57,6 @@ const NO_RETRY = new Set([
 	"kite_signed_out",
 ]);
 
-/** Shorter tasks do not need their time under them. */
-const SAY_TOOK = 15_000;
-
 const agent = new Agent();
 /** Agent and Ask keep separate conversations. */
 const timelines = { agent: new Timeline(), ask: new Timeline() };
@@ -365,8 +362,7 @@ async function attempt(tl, agentMode, task) {
 		for (const { onLeft } of agent.said.splice(0)) onLeft();
 		tl.hideThinking();
 		tl.settle();
-		const took = Date.now() - started;
-		if (agentMode && took >= SAY_TOOK) tl.took(took);
+		if (agentMode) tl.took(Date.now() - started);
 		composer.setBusy(false);
 		void saved.chats[agentMode ? "agent" : "ask"].flush();
 	}

@@ -89,6 +89,21 @@ describe("a command of the agent", () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
+	it("says after a longer task what it took and cost, once", () => {
+		const cost = { read: 1000, cached: 0, written: 50 };
+		timeline.spent(cost);
+		timeline.spent(cost);
+		timeline.took(65_000);
+		expect(all(".ai-took")[0].textContent).toBe(
+			"Worked for 1 min 5 s · 2k tokens read, 100 written",
+		);
+		timeline.spent(cost);
+		timeline.took(3000);
+		expect(all(".ai-took")).toHaveLength(1);
+		timeline.took(20_000);
+		expect(all(".ai-took")[1].textContent).toBe("Worked for 20 s");
+	});
+
 	it("says that silence is normal, and can be stopped alone", async () => {
 		const stop = vi.fn();
 		const card = timeline.toolCard({
