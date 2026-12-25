@@ -63,6 +63,8 @@ vi.mock("builtins/terminalRunner", () => ({
 	default: (command) => phone.terminal.push(command),
 }));
 vi.mock("lib/checkFiles", () => ({ default: async () => {} }));
+const cloneProject = vi.hoisted(() => vi.fn());
+vi.mock("git/cloneProject", () => ({ default: cloneProject }));
 const openFile = vi.hoisted(() => vi.fn());
 vi.mock("lib/openFile", () => ({ default: openFile }));
 vi.mock("lib/actionStack", () => ({ default: { push() {}, remove() {} } }));
@@ -177,6 +179,8 @@ describe("the source control panel", () => {
 		git("config", "--global", "user.useConfigOnly", "true");
 		await refresh();
 		expect($panel.textContent).toContain("not a Git repository yet");
+		button("Clone a repository").click();
+		expect(cloneProject).toHaveBeenCalled();
 		button("Create a repository").click();
 		await until(() => expect(files("Changes")).toHaveLength(2));
 

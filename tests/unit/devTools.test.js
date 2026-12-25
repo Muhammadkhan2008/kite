@@ -15,19 +15,11 @@ import {
 	github,
 	huggingface,
 	npm,
-	parseRepo,
 	parseServer,
 	ssh,
 } from "../../src/devTools/scripts.js";
 
 describe("dev tools parsers", () => {
-	it("reads repos in several forms", () => {
-		expect(parseRepo("cli/cli")).toBe("cli/cli");
-		expect(parseRepo("https://github.com/cli/cli.git")).toBe("cli/cli");
-		expect(parseRepo("git@github.com:cli/cli")).toBe("cli/cli");
-		expect(parseRepo("not a repo")).toBeNull();
-	});
-
 	it("reads servers with and without ports", () => {
 		expect(parseServer("root@1.2.3.4")).toEqual({
 			user: "root",
@@ -111,7 +103,6 @@ describe("dev tools scripts", () => {
 	});
 
 	it("quotes user input", () => {
-		expect(github.clone("a/b")).toContain("gh repo clone 'a/b'");
 		expect(docker.login("/f", "me")).toContain("docker login -u 'me'");
 	});
 

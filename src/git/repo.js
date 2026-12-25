@@ -202,7 +202,7 @@ export async function run(folder, command, options) {
 }
 
 /** Git's own words, with a code for the cases Kite can help with. */
-function gitError({ code, err, out }) {
+export function gitError({ code, err, out }) {
 	const text = err || out.trim() || `Git stopped with exit code ${code}`;
 	const known = [
 		["conflict", /^CONFLICT |could not apply|fix conflicts/im],

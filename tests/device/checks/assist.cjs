@@ -161,6 +161,54 @@ module.exports = [
 		},
 	},
 	{
+		id: "CLONE-1",
+		title: "Home clones a repository from GitHub and opens it",
+		seconds: 180,
+		async run(kite) {
+			const { js } = kite;
+			await ready(kite);
+			// Home is a tab with its own shadow tree.
+			const row = await js(
+				`acode.exec("welcome");
+				const rows = () => $$(".tab-page-container").flatMap((it) => [...(it.shadowRoot?.querySelectorAll(".home-row") || [])]);
+				const row = await until(() => rows().find((it) => /Clone repository/.test(it.innerText)), 20000);
+				row.scrollIntoView({ block: "center" }); await sleep(700);
+				const { left, top, width, height } = row.getBoundingClientRect();
+				return { x: left + width / 2, y: top + height / 2 };`,
+			);
+			const home = kite.shot("home-start");
+			await kite.tapAt(row.x, row.y);
+			const answer = (value) =>
+				js(
+					`const input = await until(() => $(".prompt:not(.hide) input"), 40000);
+					input.value = data; input.dispatchEvent(new Event("input"));
+					await sleep(300); return 1`,
+					value,
+				);
+			await answer("not a repository");
+			const refused = await js(
+				"return $('.prompt:not(.hide) button[type=submit]').disabled",
+			);
+			await answer("octocat/Hello-World");
+			const shots = [home, kite.shot("clone-question")];
+			await kite.tap(".prompt:not(.hide) button[type=submit]");
+			await js("await sleep(1200); return 1");
+			shots.push(kite.shot("clone-working"));
+			const project = await js(
+				`return await until(() => (window.addedFolder || []).some(({ url }) => url.endsWith("/public/Hello-World")) && localStorage.getItem("kite.project"), 120000);`,
+			);
+			await js(
+				"return await until(() => $$('.sidebar .tile').some((it) => /README/.test(it.innerText)), 20000).then(() => true, () => false)",
+			);
+			shots.push(kite.shot("clone-opened"));
+			await closeAll(js);
+			await openFolder(kite, "shop");
+			if (!refused || !/Hello-World$/.test(project))
+				throw new Error(JSON.stringify({ refused, project, shots }));
+			return { refused, project, shots };
+		},
+	},
+	{
 		id: "ASK-1",
 		title: "An error that is selected in the terminal goes to the agent",
 		seconds: 90,

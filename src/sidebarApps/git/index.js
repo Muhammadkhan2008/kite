@@ -4,6 +4,7 @@ import { chooseProject, getWorkspace, onProjectChange } from "agent/workspace";
 import { openAgent } from "ai/chatPanel";
 import runInTerminal from "builtins/terminalRunner";
 import Sidebar from "components/sidebar";
+import cloneProject from "git/cloneProject";
 import * as repo from "git/repo";
 import * as alpine from "lib/alpine";
 import actions from "./actions";
@@ -99,6 +100,9 @@ async function load() {
 				`"${workspace.name}" is not a Git repository yet.`,
 				"Create a repository",
 				() => repo.init(workspace.terminalPath).then(refresh),
+				<button type="button" className="sc-link" onclick={cloneProject}>
+					Clone a repository
+				</button>,
 			);
 		}
 		current = { ...state, workspace };
@@ -121,7 +125,7 @@ async function load() {
 	}
 }
 
-function notice(text, label, onclick) {
+function notice(text, label, onclick, $more) {
 	current = null;
 	$body.replaceChildren(
 		<div className="sc-notice">
@@ -135,6 +139,7 @@ function notice(text, label, onclick) {
 					{label}
 				</button>
 			)}
+			{$more}
 		</div>,
 	);
 }

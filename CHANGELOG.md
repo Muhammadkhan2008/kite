@@ -52,6 +52,7 @@ What came out of the first recordings from a real phone, and new features.
 - `kite-home` copies a project out of the phone's storage, for tools that need links.
 
 ### Source control
+- **Clone a repository without the terminal.** On Home, in Source control, in Dev Tools or from the command list: type `owner/repo` or an address, or pick one of your own when you are signed in to GitHub. Kite installs Git when it is missing, shows how far it is, and opens the folder as your project. You can stop it, and nothing half done stays behind.
 - **Resolve conflicts with taps.** When a pull or a merge has conflicts, tap a file: the editor opens at the first one, with buttons over each of them for **Current**, **Incoming** or **Both**. You can also take one side of a whole file, or let the agent resolve them. Tapping such a file did nothing before.
 - **A rebase can be finished.** Kite only offered to abort it after a conflict. Now there is **Continue rebase**.
 - A merge brings its own commit message.

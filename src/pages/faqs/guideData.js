@@ -119,7 +119,9 @@ If a page you run from Kite has an error, it shows on the **Problems** page: tap
 	},
 	{
 		q: "Git, SFTP and FTP",
-		a: `**Source control** in the sidebar shows what changed: tap a file to see it, stage or discard parts, commit, pull and push. After a pull with conflicts, tap a file under **Conflicts** and choose **Current**, **Incoming** or **Both** over each one. Save it, tap the check mark, then commit.
+		a: `**Clone repository** on Home copies a project from GitHub or another server into Kite's folder and opens it.
+
+**Source control** in the sidebar shows what changed: tap a file to see it, stage or discard parts, commit, pull and push. After a pull with conflicts, tap a file under **Conflicts** and choose **Current**, **Incoming** or **Both** over each one. Save it, tap the check mark, then commit.
 
 Git also works in the terminal: \`apk add git\`, then \`git clone\`, \`git commit\` and \`git push\` as usual. Use a personal access token as the password for HTTPS remotes.
 

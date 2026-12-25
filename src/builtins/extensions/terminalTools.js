@@ -143,18 +143,8 @@ export const gitQuick = {
 				description: "Git: Clone repository",
 				requiresView: false,
 				async exec() {
-					const url = await prompt(
-						"Repository URL",
-						"https://github.com/",
-						"url",
-					);
-					if (!url) return;
-					if (!/^(https?:\/\/|git@)[\w.@:/~+-]+$/.test(url)) {
-						return toast("This is not the address of a repository");
-					}
-					runInTerminal(`cd /public 2>/dev/null || cd ~; git clone ${url}`, {
-						name: "git",
-					});
+					const { default: cloneProject } = await import("git/cloneProject");
+					await cloneProject();
 				},
 			},
 		]);

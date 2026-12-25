@@ -6,6 +6,7 @@ import builtins from "builtins";
 import { getResolvedKeyBindings } from "cm/commandRegistry";
 import Checkbox from "components/checkbox";
 import KiteLogo from "components/kiteLogo";
+import cloneProject from "git/cloneProject";
 import brand from "lib/brand";
 import EditorFile from "lib/editorFile";
 import platform from "lib/platform";
@@ -127,6 +128,13 @@ function createWelcomeContent($account) {
 						hint={kb("openFolder")}
 						onClick={() => acode.exec("open-folder")}
 					/>
+					{platform.localExecution && (
+						<QuickTile
+							icon="git"
+							label="Clone repository"
+							onClick={cloneProject}
+						/>
+					)}
 					{platform.localExecution && (
 						<QuickTile
 							icon="square-terminal"

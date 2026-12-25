@@ -65,10 +65,6 @@ export const github = {
 	identity(name, email) {
 		return `git config --global user.name ${quote(name)} && git config --global user.email ${quote(email)} && echo 'Git identity saved'`;
 	},
-	clone(repo, dir) {
-		const target = dir ? ` ${quote(dir)}` : "";
-		return `${github.install()} && gh repo clone ${quote(repo)}${target}`;
-	},
 	repos() {
 		return "gh repo list --limit 30";
 	},
@@ -174,18 +170,6 @@ function ifThere(program, command) {
 /** Only the command knows the token, not the terminal it runs in. */
 function withToken(envFile, command) {
 	return `(. ${quote(envFile)}; rm -f ${quote(envFile)}; ${command})`;
-}
-
-/** Accepts "owner/repo", a github.com URL or a .git URL. */
-export function parseRepo(input) {
-	const text = String(input || "")
-		.trim()
-		.replace(/\.git$/, "")
-		.replace(/\/+$/, "");
-	const match =
-		text.match(/github\.com[/:]([\w.-]+)\/([\w.-]+)$/) ||
-		text.match(/^([\w.-]+)\/([\w.-]+)$/);
-	return match ? `${match[1]}/${match[2]}` : null;
 }
 
 /** Accepts "user@host", "user@host:port" or "ssh user@host -p port". */

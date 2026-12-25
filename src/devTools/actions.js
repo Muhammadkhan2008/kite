@@ -10,7 +10,6 @@ import {
 	installPackages,
 	npm,
 	POPULAR_PACKAGES,
-	parseRepo,
 	parseServer,
 	quote,
 	ssh,
@@ -27,7 +26,6 @@ const PROGRAMS = { github, docker, npm, huggingface };
 export default function createActions(run) {
 	return {
 		githubLogin,
-		githubClone,
 		githubIdentity,
 		githubStatus: () => run(github.status()),
 		githubRepos: () => run(github.repos()),
@@ -76,23 +74,6 @@ export default function createActions(run) {
 	async function githubLogin() {
 		if (!vault.hasToken("github") && !(await editToken("github"))) return;
 		await run(github.login(await vault.writeTokenFile("github")));
-	}
-
-	async function githubClone() {
-		const input = await prompt("Repository", "", "text", {
-			placeholder: "owner/repo or GitHub URL",
-		});
-		if (input === null || input === undefined) return;
-		const repo = parseRepo(input);
-		if (!repo) {
-			toast("Use owner/repo, for example torvalds/linux");
-			return;
-		}
-		const folder = projectPathInTerminal() || "/sdcard";
-		const dir = repo.split("/")[1];
-		await run(
-			`cd ${quote(folder)} && ${github.clone(repo)} && echo ${quote(`Open it with: kite ${quote(`${folder}/${dir}`)}`)}`,
-		);
 	}
 
 	async function githubIdentity() {

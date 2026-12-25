@@ -264,14 +264,12 @@ describe("bookmarks", () => {
 });
 
 describe("names for the terminal", () => {
-	it("says why it does not run a name or address", async () => {
+	it("says why it does not run a name", async () => {
 		answers.select = "__custom__";
 		answers.prompt = "git; reboot";
 		await commands.get("apk-install").exec();
-		answers.prompt = "https://github.com/a b";
-		await commands.get("git-clone").exec();
 		expect(runInTerminal).not.toHaveBeenCalled();
-		expect(toast).toHaveBeenCalledTimes(2);
+		expect(toast).toHaveBeenCalledTimes(1);
 		answers.prompt = "ripgrep fd";
 		await commands.get("apk-install").exec();
 		expect(runInTerminal.mock.lastCall[0]).toContain("apk add ripgrep fd");

@@ -3,6 +3,7 @@ import createActions from "devTools/actions";
 import vault, { TOKEN_KINDS } from "devTools/vault";
 import Page from "components/page";
 import terminalPanel from "components/terminalPanel";
+import cloneProject from "git/cloneProject";
 import actionStack from "lib/actionStack";
 import platform from "lib/platform";
 
@@ -39,7 +40,13 @@ export default function devTools() {
 			)}
 			{card("github", "GitHub CLI", "Sign in, clone and push with gh.", [
 				["Sign in", actions.githubLogin, true],
-				["Clone repo", actions.githubClone],
+				[
+					"Clone repo",
+					() => {
+						page.hide();
+						void cloneProject();
+					},
+				],
 				["My repos", actions.githubRepos],
 				["Git name & email", actions.githubIdentity],
 				["Status", actions.githubStatus],
