@@ -64,6 +64,11 @@
 			) {
 				return true;
 			}
+			if (service === "System" && action === "realPlace") {
+				const [folder, file] = args.map(norm);
+				reply(id, 1, file.slice(folder.length + 1));
+				return true;
+			}
 			if (service === "System" && action === "has-permission") {
 				reply(id, 1, true);
 				return true;

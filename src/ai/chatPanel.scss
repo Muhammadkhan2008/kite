@@ -976,6 +976,7 @@
 
     .approval-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 6px;
       margin-top: 10px;
@@ -997,10 +998,10 @@
           margin-right: auto;
         }
 
-        // A long name must not push Deny off the screen.
+        // A long name gets a row of its own and does not push Deny off the screen.
         &.always {
-          flex-shrink: 1;
-          min-width: 0;
+          order: -1;
+          max-width: 100%;
           overflow: hidden;
           text-overflow: ellipsis;
         }

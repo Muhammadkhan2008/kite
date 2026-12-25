@@ -125,6 +125,18 @@
     }
   }
 
+  /* So the project's name can be read there too. */
+  @media (max-width: 380px) {
+    .ai-toolbar {
+      gap: 1px;
+    }
+
+    .ai-chip {
+      gap: 4px;
+      padding: 4px;
+    }
+  }
+
   /* Two buttons need the room, and a running task keeps its project. */
   .ai-toolbar:has(.ai-stop:not([hidden]) + .ai-send:not([hidden]))
     .ai-chip:first-child {
