@@ -1,0 +1,68 @@
+{
+	"facts": {
+		"startMs": 17650,
+		"android": "14",
+		"api": "34",
+		"device": "sdk_gphone64_x86_64",
+		"webview": "113.0.5672.136",
+		"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+		"apkBytes": 39447195,
+		"crashes": [],
+		"newWindows": 0,
+		"lostTaps": []
+	},
+	"results": [
+		{
+			"id": "START-1",
+			"title": "Installs clean and starts",
+			"evidence": {
+				"startMs": 17650,
+				"android": "14",
+				"api": "34",
+				"device": "sdk_gphone64_x86_64",
+				"webview": "113.0.5672.136",
+				"app": "versionCode=1042 minSdk=26 targetSdk=37 versionName=1.0.0",
+				"apkBytes": 39447195,
+				"shot": "01-first-start.png"
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 25.6
+		},
+		{
+			"id": "SEC-1",
+			"title": "A web page in a frame cannot call native code",
+			"evidence": {
+				"said": {
+					"bridge": "object",
+					"without": false,
+					"old": "Error: Method not found"
+				},
+				"app": "/data/user/0/com.kite.editor/files",
+				"inPage": false
+			},
+			"status": "PASS",
+			"pageErrors": [],
+			"seconds": 0.4
+		},
+		{
+			"id": "BARS-1",
+			"title": "Android's own buttons can be seen below Kite, also after a dialog",
+			"status": "FAIL",
+			"evidence": "Error: Error: waited too long for () => $$(data.selector).find((e) => e.offsetParent !== null && (!data.text || e.textContent.includes(data.text)))\n    at until (<anonymous>:12:8)\n    at async <anonymous>:14:12\n    at Object.js (/home/runner/work/kite/kite/tests/device/page.cjs:96:9)\n    at async place (/home/runner/work/kite/kite/tests/device/device.cjs:102:13)\n    at async Object.tap (/home/runner/work/kite/kite/tests/device/device.cjs:90:19)\n    at async run (/home/runner/work/kite/kite/tests/device/checks/bars.cjs:25:4)\n    at async runCheck (/home/runner/work/kite/kite/tests/device/run.cjs:92:21)\n    at async main (/home/runner/work/kite/kite/tests/device/run.cjs:68:17)",
+			"scene": {
+				"pages": [],
+				"prompts": [],
+				"file": "Home"
+			},
+			"unanswered": [
+				"AgentWork.listen 31383 ms",
+				"System.set-intent-handler 30202 ms",
+				"SDcard.watch file 30118 ms",
+				"Server.setOnRequestHandler 26648 ms"
+			],
+			"pageErrors": [],
+			"seconds": 22.2
+		}
+	]
+}

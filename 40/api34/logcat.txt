@@ -1,0 +1,255 @@
+12-25 05:15:47.330 I/ActivityTaskManager(  517): START u0 {flg=0x10000000 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 05:15:47.371 I/ActivityManager(  517): Start proc 2482:com.kite.editor/u0a192 for next-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-25 05:15:47.544 D/CoreBackPreview(  517): Window{9e6af21 u0 Splash Screen com.kite.editor}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@db5c507, mPriority=0, mIsAnimationCallback=false}
+12-25 05:15:47.917 I/com.kite.editor( 2482): Late-enabling -Xcheck:jni
+12-25 05:15:47.936 I/com.kite.editor( 2482): Using CollectorTypeCC GC.
+12-25 05:15:47.937 W/com.kite.editor( 2482): Unexpected CPU variant for x86: x86_64.
+12-25 05:15:47.937 W/com.kite.editor( 2482): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 05:15:47.961 D/MediaGrants( 1663): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-25 05:15:48.159 D/MediaGrants( 1663): Removed 0 media_grants for 0 user for com.kite.editor. Reason: Mode changed: android:read_external_storage
+12-25 05:15:48.513 I/BLASTSyncEngine(  517): Unfinished container: Task{bfc3344 #8 type=standard A=10192:com.kite.editor}
+12-25 05:15:48.513 I/BLASTSyncEngine(  517): Unfinished container: ActivityRecord{b07f1f1 u0 com.kite.editor/com.foxdebug.acode.MainActivity t8}
+12-25 05:15:48.554 W/ziparchive( 2482): Unable to open '/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.dm': No such file or directory
+12-25 05:15:48.556 W/ziparchive( 2482): Unable to open '/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.dm': No such file or directory
+12-25 05:15:48.635 V/WindowManager(  517):     info={id=6 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3353572 Task{bfc3344 #8 type=standard A=10192:com.kite.editor}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x359b15e sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{c1cadc3 Task{1000313 #1 type=home}}} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0xa347f32 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-25 05:15:49.125 I/SdkSandboxManager(  517): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-25 05:15:49.243 D/nativeloader( 2482): Configuring clns-6 for other apk /data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/lib/x86_64:/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kite.editor
+12-25 05:15:49.289 V/GraphicsEnvironment( 2482): ANGLE GameManagerService for com.kite.editor: false
+12-25 05:15:49.289 V/GraphicsEnvironment( 2482): com.kite.editor is not listed in per-application setting
+12-25 05:15:49.417 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10143; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:15:49.462 I/ActivityManager(  517): Start proc 2644:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-25 05:15:49.730 W/com.kite.editor( 2482): Entry not found
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{15d7e74 com.android.cts.priv.ctsshim/10190} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{30e5f9d com.google.android.youtube/10139} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{eaebc12 com.android.internal.display.cutout.emulation.corner/10025} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{59fbfe3 com.android.internal.display.cutout.emulation.double/10048} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e0e0de0 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f765899 com.google.android.onetimeinitializer/10125} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3b8875e com.google.android.ext.shared/10101} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f84773f com.android.internal.systemui.navbar.gestural_wide_back/10007} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{176280c com.android.virtualmachine.res/10174} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4cae555 com.google.android.federatedcompute/10170} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{101bb6a com.android.managedprovisioning.auto_generated_rro_product__/10024} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{2d3485b com.android.carrierconfig.auto_generated_rro_vendor__/10078} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{563b8f8 com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5a181d1 com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3f82436 com.android.systemui.emulation.pixel_fold/10009} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3740f37 com.android.simappdialog.auto_generated_rro_product__/10030} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{976ca4 com.android.htmlviewer/10114} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e6b6a0d com.google.android.health.connect.backuprestore/10173} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{11a4dc2 com.android.systemui.auto_generated_rro_product__/10031} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{1f067d3 com.google.android.apps.messaging/10130} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{330af10 com.google.android.soundpicker/10136} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7719a09 com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{443840e com.google.android.configupdater/10129} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3cfae2f com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{dd9ac3c com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{a90cdc5 com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9b7d31a com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5b2fe4b com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{fb35028 com.android.internal.emulation.pixel_4a/10011} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{8b58141 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{bf006e6 com.android.internal.emulation.pixel_7a/10033} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3313427 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{70146d4 com.google.android.hotspot2.osulogin/10184} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b17f07d com.android.simappdialog/10112} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{225ab72 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{72ebc3 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{95fc40 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{c381779 com.android.camera2/10146} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b9f0cbe com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{18e811f com.google.android.deskclock/10152} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{1fe9c6c com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{499b235 com.google.android.as/10126} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3bb36ca com.google.android.gm/10142} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{ba4103b com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{a6f1358 com.android.systemui.emulation.pixel_3/10015} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7403cb1 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{abdf596 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{bb97517 com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{66e0d04 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9eaf2ed com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f5bd522 com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f564bb3 com.android.printspooler/10103} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{240f570 com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{510d0e9 com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{506216e com.android.dreams.basic/10104} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{adff00f com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{717f89c com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{79c92a5 com.google.android.as.oss/10121} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{2f6e67a com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9b57e2b com.google.android.devicelockcontroller/10175} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{efa0288 com.google.android.dialer/10128} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{a68b421 com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7fcf046 com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{40bd207 com.android.internal.emulation.pixel_5/10012} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b70bf34 com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f7b715d com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f07cad2 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{68987a3 com.google.android.captiveportallogin/10113} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{af49aa0 com.android.musicfx/10088} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{902c659 com.google.android.apps.docs/10153} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{2a2e193 com.google.android.apps.maps/10154} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{73c21e com.google.android.modulemetadata/10147} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7a2faff com.google.android.markup/10135} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{918c0cc com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4106f15 com.google.android.rkpdapp/10185} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{c15e22a com.google.android.contacts/10155} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{6b6481b com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5771db8 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{315e791 com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{807f6f6 com.google.android.apps.customization.pixel/10145} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e74af7 com.google.android.tag/10083} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{d5c5d64 com.google.android.overlay.permissioncontroller/10003} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4206bcd com.google.android.partnersetup/10124} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{348c82 com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7bb9f93 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{433ebd0 com.google.android.nearby.halfsheet/10177} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{ed4f7c9 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{2a2eece com.google.android.safetycenter.resources/10180} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{576a1ef com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{6b3f4fc com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{62c4785 com.google.android.connectivity.resources/10176} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{48329da com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b356e0b com.google.android.feedback/10162} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4c964e8 com.google.android.printservice.recommendation/10109} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9eed701 com.google.android.apps.photos/10140} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{c7e6cf7 com.google.android.calendar/10144} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{bfa09a6 com.google.android.documentsui/10098} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4cadfe7 com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e43e794 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3f0e23d com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{aad1a32 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e5b9383 com.google.mainline.telemetry/10151} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e41e900 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{d0e6539 com.android.providers.partnerbookmarks/10100} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{50ea77e com.android.wallpaper.livepicker/10090} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7b9e4df com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{15c952c com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5e71bf5 com.google.mainline.adservices/10137} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{269bd8a com.android.imsserviceentitlement/10117} BLOCKED
+12-25 05:15:49.734 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{181effb com.google.android.healthconnect.controller/10172} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{293d818 com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f5a8271 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{1ae2856 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{ff590d7 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{afa5dc4 com.android.bookmarkprovider/10115} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{ec3d4ad com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{efc73e2 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{f986373 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{219230 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9f60ea9 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5f1ec2e com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{78bc3cf com.google.android.settings.intelligence/10118} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{1c5b2d7 com.google.android.projection.gearhead/10123} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{d45a15c com.google.android.uwb.resources/10189} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{6f4d7c4 com.android.cts.ctsshim/10191} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{6f7ec65 com.google.android.wifi.resources/10182} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{cb49d3a com.google.android.wifi.dialog/10183} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5aacdeb com.google.android.apps.wallpaper/10160} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3397748 com.google.android.odad/10122} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b7fe9e1 com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3bf5306 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{665dc7 com.google.android.apps.youtube.music/10156} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b12bff4 com.android.bluetoothmidiservice/10106} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{830431d com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{66d9992 com.google.android.cellbroadcastreceiver/10187} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{a610f63 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{795e760 android.auto_generated_rro_product__/10069} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b92f419 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{847bcde com.google.android.inputmethod.latin/10143} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{3cb3ebf android.auto_generated_rro_vendor__/10075} BLOCKED
+12-25 05:15:49.735 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{162198c com.google.android.apps.restore/10120} BLOCKED
+12-25 05:15:49.817 W/com.kite.editor( 2482): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-25 05:15:49.817 W/com.kite.editor( 2482): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-25 05:15:49.817 W/com.kite.editor( 2482): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-25 05:15:49.817 W/com.kite.editor( 2482): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-25 05:15:49.817 W/com.kite.editor( 2482): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-25 05:15:49.870 D/CarrierSvcBindHelper( 1047): onPackageAdded: com.kite.editor
+12-25 05:15:50.009 I/cr_VariationsUtils( 2482): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed_new"
+12-25 05:15:50.009 I/cr_VariationsUtils( 2482): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed"
+12-25 05:15:50.531 I/ActivityManager(  517): Start proc 2783:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 05:15:50.991 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-25 05:15:51.009 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-25 05:15:51.009 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-25 05:15:51.107 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<33e98c android.intent.action.LOCKED_BOOT_COMPLETED/u0,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:15:51.126 I/ActivityManager(  517): Start proc 2851:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 05:15:51.205 I/cr_WebViewApkApp( 2851): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 05:15:51.796 D/ImsResolver( 1047): maybeAddedImsService, packageName: com.kite.editor
+12-25 05:15:52.002 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-25 05:15:52.002 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-25 05:15:52.002 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-25 05:15:52.035 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{30e5f9d com.google.android.youtube/10139} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{8aa69c5 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{273f1a com.google.android.as/10126} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e0bfa4b com.google.android.gm/10142} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9b57e2b com.google.android.devicelockcontroller/10175} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{25e9c28 com.google.android.contacts/10155} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4206bcd com.google.android.partnersetup/10124} BLOCKED
+12-25 05:15:52.037 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{4ccdd41 com.google.android.apps.youtube.music/10156} BLOCKED
+12-25 05:15:52.038 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{66d9992 com.google.android.cellbroadcastreceiver/10187} BLOCKED
+12-25 05:15:52.038 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{7ea32e6 com.google.android.inputmethod.latin/10143} BLOCKED
+12-25 05:15:52.142 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-25 05:15:52.233 I/SafetyLabelChangedBroadcastReceiver(  833): received broadcast packageName: com.kite.editor, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-25 05:15:52.316 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-25 05:15:52.319 D/AppWidgetServiceImpl(  517): Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-25 05:15:52.536 D/ConnectivityService(  517): requestNetwork for uid/pid:10192/2482 activeRequest: null callbackRequest: 70 [NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-25 05:15:52.703 W/com.kite.editor( 2482): Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-25 05:15:52.706 D/KiteAuth( 2482): Initializing Authenticator Plugin...
+12-25 05:15:52.942 D/KiteAuth( 2482): Migrating: clearing legacy host-scoped cookies
+12-25 05:15:53.212 I/Launcher.IconCache( 1098): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivityIconDefault}
+12-25 05:15:53.334 D/WifiNetworkFactory(  517): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:15:53.334 D/UntrustedWifiNetworkFactory(  517): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:15:53.334 D/OemPaidWifiNetworkFactory(  517): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:15:53.334 D/MultiInternetWifiNetworkFactory(  517): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:15:53.478 D/CoreBackPreview(  517): Window{9b39efe u0 com.kite.editor/com.foxdebug.acode.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@63c9a88, mPriority=0, mIsAnimationCallback=false}
+12-25 05:15:54.126 W/ziparchive(  517): Unable to open '/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.dm': No such file or directory
+12-25 05:15:54.127 I/ActivityTaskManager(  517): Displayed com.kite.editor/com.foxdebug.acode.MainActivity for user 0: +6s910ms
+12-25 05:15:54.164 W/InputManager-JNI(  517): Input channel object '9e6af21 Splash Screen com.kite.editor (client)' was disposed without first being removed with the input manager!
+12-25 05:15:54.353 I/ImeTracker(  517): com.kite.editor:6f8eeb94: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 05:15:54.353 I/ImeTracker(  517): com.kite.editor:6f8eeb94: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 05:15:54.402 I/GoogleInputMethodService( 1551): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kite.editor fieldId=0 fieldName=null extras=null}, false)
+12-25 05:15:54.906 I/ActivityManager(  517): Start proc 3231:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-25 05:15:55.593 D/BuildInfo( 2482): packageName    : "com.kite.editor"
+12-25 05:15:55.593 D/BuildInfo( 2482): basePackageName: "com.kite.editor"
+12-25 05:15:55.593 D/BuildInfo( 2482): displayName    : "Kite"
+12-25 05:15:55.593 D/BuildInfo( 2482): name           : "Kite"
+12-25 05:15:56.384 I/AiAiEcho( 1658): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is added.].
+12-25 05:15:56.900 W/cr_AWNetworkFetcherTask( 3231): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-25 05:15:57.424 I/com.kite.editor( 2482): Explicit concurrent copying GC freed 72345(4025KB) AllocSpace objects, 52(2064KB) LOS objects, 49% free, 4145KB/8290KB, paused 34us,22us total 79.966ms
+12-25 05:15:58.965 D/ProfileInstaller( 2482): Installing profile for com.kite.editor
+12-25 05:16:00.410 W/earchbox:search( 1751): Verification of void org.chromium.net.impl.CronetUrlRequest.onCanceled() took 149.916ms (60.03 bytecodes/s) (1448B approximate peak alloc)
+12-25 05:16:01.275 D/MyFileObserver( 2482): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-25 05:16:01.658 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5d81076 com.google.android.gm/10142} BLOCKED
+12-25 05:16:01.838 I/com.kite.editor( 2482): Background young concurrent copying GC freed 47226(2409KB) AllocSpace objects, 39(1560KB) LOS objects, 48% free, 4267KB/8290KB, paused 21us,27us total 103.517ms
+12-25 05:16:02.448 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{e98a3c1 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-25 05:16:02.448 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{128b766 com.android.camera2/10146} BLOCKED
+12-25 05:16:02.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{51b5aa7 com.google.android.devicelockcontroller/10175} BLOCKED
+12-25 05:16:02.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{66eab54 com.google.android.dialer/10128} BLOCKED
+12-25 05:16:02.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{c4abafd com.google.android.contacts/10155} BLOCKED
+12-25 05:16:02.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{d78e3f2 com.google.android.apps.youtube.music/10156} BLOCKED
+12-25 05:16:04.304 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<a819ec7 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:04.887 I/com.kite.editor( 2482): Explicit concurrent copying GC freed 24670(1194KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4162KB/8324KB, paused 24us,16us total 58.977ms
+12-25 05:16:05.022 W/.gms.persistent( 1415): Verification of void org.chromium.net.NetworkChangeNotifier.i(int, long) took 219.307ms (232.55 bytecodes/s) (2520B approximate peak alloc)
+12-25 05:16:05.159 W/ziparchive( 4087): Unable to open '/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.dm': No such file or directory
+12-25 05:16:05.159 W/ziparchive( 4087): Unable to open '/data/app/~~_DyJ_zkAwtIwoRPCJ--VBQ==/com.kite.editor-6ImIFbg54IASXfDxlWWlKA==/base.dm': No such file or directory
+12-25 05:16:05.236 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9f012c4 com.google.android.settings.intelligence/10118} BLOCKED
+12-25 05:16:05.241 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{887e5ad com.google.android.settings.intelligence/10118} BLOCKED
+12-25 05:16:05.896 I/BlockstoreStorage( 1494): Clearing Blockstore Data for package com.kite.editor [CONTEXT service_id=258 ]
+12-25 05:16:08.967 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:12.448 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{412dfc1 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-25 05:16:12.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{c7c4366 com.google.android.apps.messaging/10130} BLOCKED
+12-25 05:16:12.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{455f6a7 com.google.android.gm/10142} BLOCKED
+12-25 05:16:12.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{5eb1754 com.google.android.rkpdapp/10185} BLOCKED
+12-25 05:16:12.449 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{85d1301 com.google.android.projection.gearhead/10123} BLOCKED
+12-25 05:16:22.252 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<a819ec7 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:24.319 I/com.kite.editor( 2482): Explicit concurrent copying GC freed 5410(426KB) AllocSpace objects, 8(416KB) LOS objects, 49% free, 4088KB/8176KB, paused 13us,10us total 7.231ms
+12-25 05:16:24.344 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{63dc3d8 com.google.android.youtube/10139} BLOCKED
+12-25 05:16:24.345 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{b086331 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-25 05:16:24.345 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{9b15a16 com.google.android.apps.messaging/10130} BLOCKED
+12-25 05:16:24.345 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{cfa3f97 com.google.android.as/10126} BLOCKED
+12-25 05:16:24.345 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{42d0850 com.google.android.apps.maps/10154} BLOCKED
+12-25 05:16:24.345 I/AppsFilter(  517): interaction: PackageSetting{3430647 com.kite.editor/10192} -> PackageSetting{bb74584 com.google.android.contacts/10155} BLOCKED
+12-25 05:16:25.337 I/cr_CronetUrlRequestContext( 4326): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6c700fe
+12-25 05:16:27.558 I/ActivityManager(  517): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10143; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:27.984 V/ActivityThread( 2482): getPackageInfo() caused update to cached ApplicationInfo for package com.kite.editor
