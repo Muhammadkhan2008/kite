@@ -6,6 +6,7 @@ import platform from "lib/platform";
 import { pathInside } from "lib/projectFolders";
 import Url from "utils/Url";
 import { countLines } from "./changes";
+import cloudTool from "./cloudTool";
 import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
@@ -171,6 +172,7 @@ const tools = [
 	gitTool,
 	planTool,
 	copyTool,
+	cloudTool,
 ];
 
 export default tools;

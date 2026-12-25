@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- **The agent can use Windows, Mac, Linux and an Android emulator.** Ask it to test your project on one of them. The machines are those of GitHub Actions in your own repository, so the project has to be on GitHub and Dev Tools needs a GitHub token with the scopes "repo" and "workflow". Kite asks before each run. Your project goes to a branch of its own as it is now, and the branch is removed after the run. Your branches stay as they are, your other workflows do not start, and new or changed files that look secret, such as `.env`, are not sent. Public repositories run for free; private ones use the minutes of your GitHub plan, and a Mac minute uses the most.
+
 ## v1.0.1
 
 What came out of the first recordings from a real phone, and new features.
