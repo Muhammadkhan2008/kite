@@ -49,9 +49,15 @@
 		{
 			"id": "REL-1",
 			"title": "The new release starts on a clean device",
-			"status": "FAIL",
-			"evidence": "Error: \"What should we build?\" is not on the screen: Fri, Dec 25 | Fri, Dec 25 | Play Store | Play Store has 1 notification | Gmail | Gmail | Photos | Photos | YouTube | YouTube | Home | Phone | Phone | Messages | Messages | Chrome | Chrome | Kite | Predicted app: Kite | Search | Google app | Voice search | Google Lens\nIn front: topResumedActivity=ActivityRecord{e432ce9 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}\n  Resumed activities in task display areas (from top to bottom):\nKite's process: 6723\n    at waitFor (/home/runner/work/kite/kite/tests/device/upgrade.cjs:227:8)\n    at async /home/runner/work/kite/kite/tests/device/upgrade.cjs:91:18\n    at async check (/home/runner/work/kite/kite/tests/device/upgrade.cjs:121:21)\n    at async main (/home/runner/work/kite/kite/tests/device/upgrade.cjs:86:2)",
-			"shot": "release-2.png"
+			"status": "PASS",
+			"evidence": {
+				"version": {
+					"name": "1.0.1",
+					"code": 1043
+				},
+				"screen": "Kite |  | Home | Kite | Terminal panel |  |  | Home |  | Kite | Sign in | What should we build? | The agent writes code, edits files and runs commands in the Alpine terminal. | Project the agent works in. Tap to switch. |  | public | Agent permissions |  | Auto-edit | Name a file or folder | A",
+				"shot": "release-2.png"
+			}
 		},
 		{
 			"id": "REL-2",
