@@ -25,7 +25,10 @@ vi.mock("ai/config", () => ({
 }));
 vi.mock("mcp/index", () => ({ default: async () => state.outside }));
 vi.mock("agent/commands", () => ({
-	withCommand: async (text) => text.replace(/^\/review/, "Look for mistakes"),
+	async withCommand(text) {
+		state.onCommand?.(text);
+		return text.replace(/^\/review/, "Look for mistakes");
+	},
 }));
 vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
 vi.mock("agent/withoutSecrets", () => ({
@@ -467,6 +470,22 @@ describe("agent loop", () => {
 		const said = agent.messages.find((it) => it.said);
 		expect(said.content).toContain("Look for mistakes b.js");
 		expect(said.prompt).toBe("/review b.js");
+	});
+
+	it("does not read words that are taken back in that moment", async () => {
+		const agent = new Agent();
+		const onRead = vi.fn();
+		agent.said.push(
+			{ prompt: "one", images: [], onRead },
+			{ prompt: "two", images: [], onRead },
+		);
+		state.onCommand = (text) => text === "one" && agent.said.shift();
+		state.replies = [{ text: "Done.", toolCalls: [] }];
+		await agent.run("Go", events());
+		state.onCommand = null;
+		const said = agent.messages.filter((it) => it.said);
+		expect(said.map(({ prompt }) => prompt)).toEqual(["two"]);
+		expect(onRead).toHaveBeenCalledTimes(1);
 	});
 
 	it("asks before it opens an address of its own, once for a site after Always", async () => {

@@ -344,11 +344,17 @@ export default class Agent {
 	}
 
 	async #readSaid(workspace, events) {
-		for (const { prompt, images, onRead } of this.said.splice(0)) {
+		while (this.said.length) {
+			const [words] = this.said;
+			const { prompt, images, onRead } = words;
+			const task = await withCommand(prompt, workspace);
+			// The user can take words back until they are read.
+			if (this.said[0] !== words) continue;
+			this.said.shift();
 			const message = {
 				role: "user",
 				said: true,
-				content: `${await withCommand(prompt, workspace)}\n\n${SAID}`,
+				content: `${task}\n\n${SAID}`,
 				prompt,
 				...(images.length && { images }),
 			};
