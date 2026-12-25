@@ -56,6 +56,7 @@ import {
 	getLoadedEmmet,
 	loadEmmet,
 } from "cm/emmet";
+import fileIndentation from "cm/fileIndentation";
 import { handleLineNumberClick } from "cm/lineNumberSelection";
 import localWordCompletions, {
 	localWordCompletionSource,
@@ -1145,12 +1146,11 @@ async function EditorManager($header, $body) {
 		]);
 	}
 
-	function makeIndentExtensions() {
-		const { softTab = true, tabSize = 2 } = appSettings?.value || {};
-		const unit = softTab ? " ".repeat(Math.max(1, Number(tabSize) || 2)) : "\t";
+	function makeIndentExtensions(file) {
+		const { softTab, tabSize } = fileIndentation(file);
 		return {
-			indentExt: indentUnit.of(unit),
-			tabSizeExt: EditorState.tabSize.of(Math.max(1, Number(tabSize) || 2)),
+			indentExt: indentUnit.of(softTab ? " ".repeat(tabSize) : "\t"),
+			tabSizeExt: EditorState.tabSize.of(tabSize),
 		};
 	}
 
@@ -1276,10 +1276,10 @@ async function EditorManager($header, $body) {
 			},
 		},
 		{
-			keys: ["softTab", "tabSize"],
+			keys: ["softTab", "tabSize", "detectIndentation"],
 			compartments: [indentUnitCompartment, tabSizeCompartment],
-			build() {
-				const { indentExt, tabSizeExt } = makeIndentExtensions();
+			build(file) {
+				const { indentExt, tabSizeExt } = makeIndentExtensions(file);
 				return [indentExt, tabSizeExt];
 			},
 		},
@@ -1379,11 +1379,12 @@ async function EditorManager($header, $body) {
 		},
 	];
 
-	function getBaseExtensionsFromOptions() {
+	/** @param {EditorFile} [file] the file the editor is made for */
+	function getBaseExtensionsFromOptions(file) {
 		/** @type {import("@codemirror/state").Extension[]} */
 		const exts = [];
 		for (const spec of cmOptionSpecs) {
-			const built = spec.build();
+			const built = spec.build(file);
 			if (spec.compartments.length === 1) {
 				exts.push(spec.compartments[0].of(built));
 			} else {
@@ -1457,16 +1458,17 @@ async function EditorManager($header, $body) {
 		});
 	}
 
-	function applyOptions(keys, targetEditor = null) {
+	function applyOptions(keys, targetEditor = null, shownFile = null) {
 		const filter = keys ? new Set(keys) : null;
 		const targetEditors = targetEditor
 			? [targetEditor]
 			: panes.map((pane) => pane.editor).filter(Boolean);
 
 		for (const target of targetEditors) {
+			const file = shownFile || getEditorCompatibilityPane(target)?.activeFile;
 			for (const spec of cmOptionSpecs) {
 				if (filter && !spec.keys.some((k) => filter.has(k))) continue;
-				const built = spec.build();
+				const built = spec.build(file);
 				const effects = [];
 				if (spec.compartments.length === 1) {
 					effects.push(spec.compartments[0].reconfigure(built));
@@ -3083,7 +3085,7 @@ async function EditorManager($header, $body) {
 		if (forceOptions || file.__cmOptionsSignature !== optionsSignature) {
 			const desiredTheme = appSettings?.value?.editorTheme;
 			if (desiredTheme) targetEditor.setTheme(desiredTheme);
-			applyOptions(null, targetEditor);
+			applyOptions(null, targetEditor, file);
 			file.__cmOptionsSignature = optionsSignature;
 		}
 		try {
@@ -3228,7 +3230,7 @@ async function EditorManager($header, $body) {
 			quickToolsModifierInputExtension: quickToolsModifierInput(),
 			searchExtension: search(),
 			// Keep dynamic compartments across state swaps
-			optionExtensions: getBaseExtensionsFromOptions(),
+			optionExtensions: getBaseExtensionsFromOptions(file),
 		});
 		const exts = [...baseExtensions];
 		maybeAttachEmmetCompletions(exts, syntax);
@@ -3712,7 +3714,7 @@ async function EditorManager($header, $body) {
 	});
 
 	function updateEditorIndentationSettings() {
-		applyOptions(["softTab", "tabSize"]);
+		applyOptions(["softTab", "tabSize", "detectIndentation"]);
 	}
 
 	function updateEditorStyleFromSettings() {
@@ -3783,6 +3785,10 @@ async function EditorManager($header, $body) {
 	});
 
 	appSettings.on("update:softTab", function () {
+		updateEditorIndentationSettings();
+	});
+
+	appSettings.on("update:detectIndentation", function () {
 		updateEditorIndentationSettings();
 	});
 

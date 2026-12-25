@@ -146,6 +146,7 @@ class Settings {
 			wrappingIndent: "same",
 			softTab: true,
 			tabSize: 2,
+			detectIndentation: true,
 			retryRemoteFsAfterFail: true,
 			linenumbers: true,
 			formatOnSave: false,

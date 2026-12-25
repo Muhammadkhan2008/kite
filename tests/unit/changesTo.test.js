@@ -20,6 +20,18 @@ it("keeps the cursor at its word when a file is formatted", () => {
 	}
 });
 
+it("keeps the cursor when every line becomes three", () => {
+	const lines = Array.from({ length: 400 }, (_, at) => at);
+	const before = lines.map((at) => `function f${at}(a,b){return a+b+${at}}`);
+	const after = lines.map(
+		(at) => `function f${at}(a, b) {\n  return a + b + ${at};\n}`,
+	);
+	const text = before.join("\n");
+	const state = turn(text, after.join("\n"), text.indexOf("b+150}"));
+	const { head } = state.selection.main;
+	expect(state.sliceDoc(head, head + 9)).toBe("b + 150;\n");
+});
+
 it("touches only the lines that differ", () => {
 	const lines = Array.from({ length: 5000 }, (_, at) => `line ${at}`);
 	const doc = EditorState.create({ doc: lines.join("\n") }).doc;

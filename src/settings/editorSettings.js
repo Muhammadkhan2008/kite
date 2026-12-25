@@ -191,6 +191,13 @@ export default function editorSettings() {
 			category: categories.editing,
 		},
 		{
+			key: "detectIndentation",
+			text: "Indent like the file",
+			checkbox: values.detectIndentation,
+			info: "Use the tabs or spaces that a file already has. Soft tab and tab size are for the others.",
+			category: categories.editing,
+		},
+		{
 			key: "formatOnSave",
 			text: strings["format on save"],
 			checkbox: values.formatOnSave,

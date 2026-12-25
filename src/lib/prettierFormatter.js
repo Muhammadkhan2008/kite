@@ -1,4 +1,5 @@
 import { getDocText } from "cm/editorUtils";
+import fileIndentation from "cm/fileIndentation";
 import { getFormatAsMode } from "cm/modelist";
 import replaceText from "cm/replaceText";
 import toast from "components/toast";
@@ -107,14 +108,8 @@ async function resolvePrettierConfig(file) {
 		toast(error.message);
 	});
 	const result = { ...overrides, ...(projectConfig || {}) };
-	if (result.useTabs == null) {
-		result.useTabs = !appSettings?.value?.softTab;
-	}
-	if (
-		result.tabWidth == null &&
-		typeof appSettings?.value?.tabSize === "number"
-	) {
-		result.tabWidth = appSettings.value.tabSize;
-	}
+	const { softTab, tabSize } = fileIndentation(file);
+	result.useTabs ??= !softTab;
+	result.tabWidth ??= tabSize;
 	return result;
 }

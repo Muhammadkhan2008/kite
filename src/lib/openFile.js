@@ -44,8 +44,9 @@ function preloadLanguageFor(filename) {
 /**
  * @typedef {object} FileOptions
  * @property {string} text
- * @property {{ row: number, column: number }} cursorPos
+ * @property {{ row: number, column: number }|{ ranges: object[], mainIndex: number }} cursorPos
  * @property {number} scrollTop
+ * @property {number} scrollLeft
  * @property {boolean} render
  * @property {function} onsave
  * @property {string} encoding
@@ -170,6 +171,7 @@ export default async function openFile(file, options = {}) {
 				text,
 				cursorPos,
 				scrollTop: options.scrollTop,
+				scrollLeft: options.scrollLeft,
 				isUnsaved,
 				render,
 				onsave,
@@ -181,6 +183,8 @@ export default async function openFile(file, options = {}) {
 				paneId,
 				persistInSession,
 			});
+			if (cursorPos?.row && render !== false)
+				editorManager.editor.gotoLine(cursorPos.row, cursorPos.column);
 		};
 
 		// Check for registered file handlers

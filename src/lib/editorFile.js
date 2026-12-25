@@ -761,6 +761,9 @@ export default class EditorFile {
 				: 0;
 			this.restoredSelection = options?.cursorPos || null;
 			this.restoredFolds = options?.folds || null;
+		} else if (Number.isFinite(options?.scrollTop)) {
+			this.lastScrollTop = options.scrollTop;
+			this.lastScrollLeft = options.scrollLeft || 0;
 		}
 
 		this.#onFilePosChange = () => {
@@ -793,9 +796,10 @@ export default class EditorFile {
 		editorManager.emit("new-file", this);
 
 		if (this.#type === "editor") {
-			this.#rawSession = EditorState.create({
-				doc: options?.text || "",
-			});
+			this.#rawSession = restoreSessionSelection(
+				EditorState.create({ doc: options?.text || "" }),
+				options?.cursorPos,
+			);
 			if (!this.#isUnsaved) {
 				this.#savedDoc = this.#rawSession.doc;
 			}

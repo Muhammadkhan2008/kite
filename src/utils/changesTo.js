@@ -63,23 +63,52 @@ function blocksOf(before, after) {
 	return blocks;
 }
 
+/** Formatting changes mostly spaces, so words are compared without them. */
 function wordChanges(old, insert) {
-	const diff = lineDiff(wordsOf(old), wordsOf(insert), MOST_WORDS);
+	const [was, is] = [wordsOf(old), wordsOf(insert)];
+	const text = ({ word }) => word;
+	const diff = lineDiff(was.map(text), is.map(text), MOST_WORDS);
 	if (!diff) return [{ from: 0, to: old.length, text: insert }];
 	const changes = [];
-	let at = 0;
-	let isOpen = false;
-	for (const { type, text } of diff) {
-		if (type !== " " && !isOpen) changes.push({ from: at, to: at, text: "" });
-		isOpen = type !== " ";
-		if (type === "+") changes.at(-1).text += text;
-		else at += text.length;
-		if (type === "-") changes.at(-1).to = at;
+	let [before, after, at] = [0, 0, 0];
+	for (const { type } of diff) {
+		if (type === "+") {
+			const { space, word } = is[after++];
+			change(at, at, space + word);
+			continue;
+		}
+		const { space, word } = was[before++];
+		if (type === "-") change(at, at + space.length + word.length, "");
+		else if (space !== is[after++].space)
+			change(at, at + space.length, is[after - 1].space);
+		at += space.length + word.length;
 	}
-	return changes;
+	return changes.map(withoutSameSpace);
+
+	/** Another word after the same space. */
+	function withoutSameSpace({ from, to, text }) {
+		let same = 0;
+		while (from + same < to && /\s/.test(old[from + same])) {
+			if (old[from + same] !== text[same]) break;
+			same++;
+		}
+		return { from: from + same, to, text: text.slice(same) };
+	}
+
+	function change(from, to, text) {
+		const last = changes.at(-1);
+		if (last?.to !== from) return changes.push({ from, to, text });
+		last.to = to;
+		last.text += text;
+	}
 }
 
-/** Words, spaces and single signs. An emoji is one sign, not two halves. */
+/**
+ * Words and single signs, each with the space before it. An emoji is one
+ * sign, not two halves.
+ */
 function wordsOf(text) {
-	return text.match(/\w+|\s+|[^\w\s]/gu) || [];
+	return [...text.matchAll(/(\s*)(\w+|[^\w\s]|$)/gu)].map(
+		([, space, word]) => ({ space, word }),
+	);
 }

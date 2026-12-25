@@ -42,8 +42,9 @@ module.exports = [
 	},
 ];
 
+/** A quarter darker or lighter than what is behind it. White on white is 1.05. */
 function isSeen({ darkest, lightest, most }) {
-	return Math.max(most - darkest, lightest - most) > 60;
+	return darkest / most < 0.75 || lightest / most > 1.25;
 }
 
 /** What Android knows about the bars: which window decides, and its wishes. */

@@ -99,6 +99,7 @@ describe("prettier formatter", () => {
 			{
 				"./prettierConfig": async () => null,
 				"cm/editorUtils": { getDocText: (doc) => doc.toString() },
+				"cm/fileIndentation": () => ({ softTab: true, tabSize: 2 }),
 				"cm/replaceText": replaceText,
 				"cm/modelist": { getFormatAsMode: () => null },
 				"components/toast": vi.fn(),
