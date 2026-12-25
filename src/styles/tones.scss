@@ -8,3 +8,19 @@
 $good: rgb(40, 200, 120);
 $warn: rgb(255, 170, 0);
 $bad: rgb(248, 60, 50);
+
+/// What old WebViews show where a tap or a choice tints the ground a little.
+$tint: rgba(128, 128, 128, 0.16);
+
+/// The colours of the agent's chat and of its message box.
+@mixin ai-colors {
+  --ai-surface: var(--secondary-color);
+  --ai-surface: color-mix(in srgb, var(--secondary-color) 80%, var(--primary-color));
+  --ai-raised: #{$tint};
+  --ai-raised: color-mix(in srgb, var(--primary-text-color) 6%, var(--secondary-color));
+  --ai-muted: var(--secondary-text-color);
+  --ai-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
+  --ai-hover: #{$tint};
+  --ai-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+  --ai-mono: var(--kite-mono, ui-monospace, monospace);
+}

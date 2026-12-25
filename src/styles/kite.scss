@@ -1,14 +1,19 @@
 // Kite: the app's own look. Changes colour, shape, typography and depth only;
 // sizes that the layout depends on (header, tabs, footer) stay untouched.
 
+@use "tones.scss" as *;
+
 :root {
   --kite-mono: "JetBrains Mono", "Fira Code", ui-monospace, "Roboto Mono",
     monospace;
   --kite-solid: var(--button-background-color);
   --kite-on-solid: var(--button-text-color);
   --kite-radius: 14px;
+  --kite-surface: var(--secondary-color);
   --kite-surface: color-mix(in srgb, var(--secondary-color) 75%, var(--primary-color));
+  --kite-hover: #{$tint};
   --kite-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+  --kite-ring: 0 0 0 3px #{$tint};
   --kite-ring: 0 0 0 3px color-mix(in srgb, var(--primary-text-color) 10%, transparent);
 }
 

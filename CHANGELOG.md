@@ -42,6 +42,9 @@ What came out of the first recordings from a real phone, and new features.
 - When an agent or a command writes the file you look at, only the changed lines are replaced. Before, the editor took the keyboard, so what you typed in the terminal or the chat could end up in your code.
 - A tap on the Emmet suggestion inserts it.
 - Problems are a button in the header with the number of errors and warnings. The red button at the edge covered code. The page shows errors first.
+- The command "Open file explorer" (Ctrl-Shift-E) opens what you choose. Before, nothing happened.
+- Choosing no folder for a backup is no error any more, and a file that could not be inserted into a folder says why.
+- **Phones with an old Android System WebView:** the terminal panel was wider than the screen, so the ends of lines were cut off, and the agent's chat had no colours behind buttons and messages.
 - **Android 11:** the phone's back, home and recents buttons can be seen on a light theme. They were white on white.
 - A theme extension has **Use this theme** on its page.
 - One start screen without the grey flash or light bars around it, and no more messages at every start.

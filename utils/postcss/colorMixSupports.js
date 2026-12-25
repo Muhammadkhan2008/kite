@@ -13,8 +13,9 @@ const HAS_COLOR_MIX = /color-mix\(/i;
 
 const isColorMix = (node) =>
 	node.type === "decl" &&
-	!node.prop.startsWith("--") &&
-	HAS_COLOR_MIX.test(node.value);
+	HAS_COLOR_MIX.test(node.value) &&
+	// Without a plain value before it, a custom property must stay in its rule.
+	(!node.prop.startsWith("--") || hasOther(node, "prev"));
 
 const isKeyframes = (node) =>
 	node?.type === "atrule" && /keyframes$/i.test(node.name);
@@ -46,7 +47,7 @@ module.exports = () => ({
 			const decls = rule.nodes.filter(isColorMix);
 			for (const decl of decls) {
 				// A later declaration of the same property must keep winning.
-				if (hasLaterProp(decl, decl.prop)) continue;
+				if (hasOther(decl, "next")) continue;
 				guarded.append(decl.clone());
 				decl.remove();
 			}
@@ -71,9 +72,10 @@ module.exports = () => ({
 	},
 });
 
-function hasLaterProp(decl, prop) {
-	for (let n = decl.next(); n; n = n.next()) {
-		if (n.type === "decl" && n.prop === prop) return true;
+/** Whether the same property is declared before ("prev") or after ("next"). */
+function hasOther(decl, side) {
+	for (let n = decl[side](); n; n = n[side]()) {
+		if (n.type === "decl" && n.prop === decl.prop) return true;
 	}
 	return false;
 }

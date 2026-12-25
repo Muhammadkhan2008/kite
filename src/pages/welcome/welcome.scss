@@ -1,6 +1,11 @@
+@use "../../styles/tones.scss" as *;
+
 #welcome-tab.kite-home {
+  --home-muted: var(--secondary-text-color);
   --home-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
+  --home-surface: var(--secondary-color);
   --home-surface: color-mix(in srgb, var(--secondary-color) 80%, var(--primary-color));
+  --home-hover: #{$tint};
   --home-hover: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
 
   height: 100%;

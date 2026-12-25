@@ -1,3 +1,5 @@
+@use "../styles/tones.scss" as *;
+
 .ai-composer {
   position: relative;
 
@@ -64,6 +66,7 @@
   }
 
   &.active {
+    background: $tint;
     background: color-mix(in srgb, var(--popup-text-color) 9%, transparent);
   }
 }

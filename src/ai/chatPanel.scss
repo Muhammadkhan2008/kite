@@ -1,11 +1,7 @@
 @use "../styles/tones.scss" as *;
 
 .container.ai-chat {
-  --ai-surface: color-mix(in srgb, var(--secondary-color) 80%, var(--primary-color));
-  --ai-raised: color-mix(in srgb, var(--primary-text-color) 6%, var(--secondary-color));
-  --ai-muted: color-mix(in srgb, var(--secondary-text-color) 85%, transparent);
-  --ai-hover: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-  --ai-mono: var(--kite-mono, ui-monospace, monospace);
+  @include ai-colors;
 
   display: flex;
   flex-direction: column;
