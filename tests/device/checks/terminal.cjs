@@ -29,6 +29,10 @@ module.exports = [
 			const drawnBy = await js(
 				"$('.kite-terminal-panel .xterm-rows') ? 'DOM' : 'WebGL'",
 			);
+			const deadTabs = await js(
+				"return $$('.install-end').length + editorManager.files.filter((it) => /installation/i.test(it.filename)).length",
+			);
+			if (deadTabs) throw new Error(`${deadTabs} tabs of the setup are left`);
 			return { said, drawnBy, shots: [setup, kite.shot("terminal-ready")] };
 		},
 	},

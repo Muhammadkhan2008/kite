@@ -16,6 +16,10 @@ export default [
 		a: "Exit code 127 means the program is not installed in Alpine. Ask the agent to install it, or run `apk add <package>` yourself, for example `apk add python3 py3-pip` or `apk add nodejs npm`.",
 	},
 	{
+		q: "npm install fails in my project",
+		a: "Android's shared storage has no links and runs no programs, and npm needs both. Type `kite-home` in the project's folder: it copies the project to Kite's own storage, where npm works, and opens it. The agent offers the same.",
+	},
+	{
 		q: "How do I set up the terminal?",
 		a: "Open a terminal from the sidebar or with the **New terminal** command. The first start downloads a small Alpine Linux system (about 10 MB). After that it works offline. Install tools with `apk add`.",
 	},

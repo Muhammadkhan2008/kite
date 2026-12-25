@@ -21,12 +21,15 @@ const FILES = [
 	"agent",
 	"outside",
 	"pictures",
+	"background",
+	"chat",
 	"extensions",
 	"apk",
 	"pages",
 	"restart",
 	"window",
 	"trouble",
+	"phone",
 	"store",
 ];
 const only = (process.env.CHECKS || FILES.join()).split(",");
@@ -46,6 +49,7 @@ async function main() {
 	const context = {
 		...device,
 		apk,
+		out,
 		provider,
 		/** Folder of the test projects, for adb and for Kite. */
 		dir: "/sdcard/Kite-check",

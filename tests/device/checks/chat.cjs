@@ -1,0 +1,270 @@
+// The agent's chat and the inline edit, with a real finger and keyboard.
+const { ask, closeAll, openFolder, says, useProvider } = require("../app.cjs");
+const { typeText } = require("../shade.cjs");
+const LIST = ".ai-messages:not([hidden])";
+const SOURCE = `import { cart } from "./cart.js";
+
+export function total(items) {
+  let sum = 0;
+  for (let i = 0; i <= items.length; i++) {
+    sum += items[i].price;
+  }
+  return sum;
+}
+`;
+const BETTER = `export function total(items) {
+  return items.reduce((sum, { price }) => sum + price, 0);
+}`;
+
+module.exports = [
+	{
+		id: "CHAT-1",
+		title:
+			"Back to an earlier message: the files are as before it, the words are in the box",
+		seconds: 120,
+		async run(kite) {
+			const { js, sh, dir, provider } = kite;
+			await ready(kite);
+			const file = `${dir}/shop/title.html`;
+			const write = (content) => ({
+				tool: "write_file",
+				args: { path: "title.html", content },
+			});
+			provider.play([
+				write("<h1>Blue</h1>\n"),
+				{ text: "It is blue." },
+				write("<h1>Red</h1>\n"),
+				{ text: "It is red." },
+			]);
+			await ask(js, "Make it blue");
+			await says(js, "It is blue.");
+			await ask(js, "Make it red");
+			await says(js, "It is red.");
+			await kite.sleep(1500);
+			const before = sh(`cat ${file}`);
+			await js(
+				`const all = $$(data + " .ai-message.user .edit"); all.at(-1).id = "edit-last"; return all.length`,
+				LIST,
+			);
+			await kite.tap("#edit-last");
+			await js("return await until(() => $('.prompt.select li'), 8000) && 1");
+			const shots = [kite.shot("go-back-question")];
+			await kite.tap(".prompt.select li");
+			await kite.sleep(2000);
+			const after = sh(`cat ${file}`);
+			const chat = await js(
+				"return { box: $('.ai-input').value, text: $(data).innerText }",
+				LIST,
+			);
+			shots.push(kite.shot("went-back"));
+			const seen = { before, after, chat, shots };
+			if (
+				before !== "<h1>Red</h1>" ||
+				after !== "<h1>Blue</h1>" ||
+				chat.box !== "Make it red" ||
+				chat.text.includes("It is red.") ||
+				!chat.text.includes("It is blue.")
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+	{
+		id: "CHAT-2",
+		title: "@ lists the project's files while the keyboard stays open",
+		seconds: 100,
+		async run(kite) {
+			const { js, provider } = kite;
+			await ready(kite);
+			await js("acode.exec('ai-chat'); await sleep(900); return 1");
+			await kite.tap(".ai-at");
+			await js("return await until(() => $('.ai-mention'), 10000) && 1");
+			await kite.sleep(1500);
+			const shots = [kite.shot("mention-list")];
+			typeText(kite, "app");
+			await kite.sleep(1200);
+			const rows = await js(
+				"$$('.ai-mention').map((it) => it.innerText.replace(/\\n+/g, ' | '))",
+			);
+			const fits = await js(
+				"const box = $('.ai-mentions').getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight && box.right <= innerWidth",
+			);
+			await kite.tap(".ai-mention", "app.js");
+			typeText(kite, "needs a total");
+			await kite.sleep(1200);
+			const text = await js("$('.ai-input').value");
+			const keyboard = kite.keyboardShown();
+			shots.push(kite.shot("mention-taken"));
+			provider.play([{ text: "I read the file." }]);
+			await kite.tap(".ai-send");
+			await says(js, "I read the file.");
+			const seen = { rows, fits, text, keyboard, shots };
+			if (
+				!rows[0]?.includes("app.js") ||
+				!fits ||
+				!keyboard ||
+				!/^@\S*app\.js needs a total$/.test(text)
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+	{
+		id: "CHAT-3",
+		title: "Words sent while the agent works reach it after its step",
+		seconds: 120,
+		async run(kite) {
+			const { js, provider } = kite;
+			await ready(kite);
+			provider.play([
+				{
+					tool: "write_file",
+					args: { path: "said.txt", content: "1\n" },
+					wait: 15000,
+				},
+				{ text: "I heard you.", wait: 1000 },
+			]);
+			await ask(js, "Start the work");
+			await kite.tap(".ai-input");
+			typeText(kite, "Make it green");
+			await kite.sleep(1000);
+			const buttons = await js(
+				"return { send: !!$('.ai-send').offsetParent, stop: !!$('.ai-stop').offsetParent, wider: $('.ai-toolbar').scrollWidth - $('.ai-toolbar').clientWidth }",
+			);
+			await kite.tap(".ai-send");
+			const waits = await js(
+				"$('.ai-words')?.innerText.replace(/\\n+/g, ' | ') || ''",
+			);
+			const shot = kite.shot("said-while-working");
+			await says(js, "I heard you.");
+			const { messages } = provider.requests.at(-1).body;
+			const heard = messages
+				.filter((it) => it.role === "user")
+				.map((it) => JSON.stringify(it.content));
+			const seen = {
+				buttons,
+				waits,
+				heard: heard.slice(-2).map((it) => it.slice(-160)),
+				shot,
+			};
+			if (
+				!buttons.send ||
+				!buttons.stop ||
+				buttons.wider > 1 ||
+				!waits.includes("Make it green") ||
+				!heard.at(-1).includes("Make it green")
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+	{
+		id: "CHAT-4",
+		title:
+			"A command shows its output and time while it runs; a failed one looks failed",
+		seconds: 120,
+		async run(kite) {
+			const { js, provider } = kite;
+			await ready(kite, "auto");
+			provider.play([
+				{
+					tool: "run_command",
+					args: {
+						command: "for i in 1 2 3 4 5 6; do echo line-$i; sleep 1; done",
+					},
+				},
+				{ tool: "run_command", args: { command: "echo oops >&2; exit 3" } },
+				{ text: "One of them failed." },
+			]);
+			await ask(js, "Run two commands");
+			const live = await js(
+				"return await until(() => { const text = $$('.tool-live').at(-1)?.innerText || ''; return /line-3/.test(text) && !/line-6/.test(text) && text; }, 40000)",
+			);
+			const time = await js("$$('.tool-time').at(-1)?.innerText || ''");
+			const shots = [kite.shot("command-live")];
+			await says(js, "One of them failed.");
+			await kite.sleep(800);
+			const steps = await js(
+				`return [...$(data).querySelectorAll(".tool-card, .ai-steps")].slice(-4).map((it) => it.className + " :: " + it.innerText.replace(/\\n+/g, " | ").slice(0, 120))`,
+				LIST,
+			);
+			shots.push(kite.shot("command-failed"));
+			const seen = { live, time, steps, shots };
+			if (!/\d/.test(time) || !steps.some((it) => /fail|error/i.test(it)))
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+	{
+		id: "EDIT-2",
+		title:
+			"Edit with AI: say it, see the diff over the keyboard, use it, undo it",
+		seconds: 120,
+		async run(kite) {
+			const { js, sh, dir, uri, provider } = kite;
+			await ready(kite);
+			sh(`cat > ${dir}/shop/total.js <<'END'\n${SOURCE}END`);
+			await js(
+				`await acode.require("openFile")(data, { render: true });
+				await until(() => editorManager.activeFile.uri === data && editorManager.activeFile.loaded, 20000);
+				const view = editorManager.editor;
+				view.focus();
+				view.dispatch({ selection: { anchor: view.state.doc.line(3).from, head: view.state.doc.line(9).to } });
+				await sleep(700);
+				return 1;`,
+				`${uri}/shop/total.js`,
+			);
+			provider.play([
+				{ text: `<new_code>\n${BETTER}\n</new_code>`, wait: 1500 },
+			]);
+			await js(
+				"acode.require('selectionMenu')().find(({ id }) => id === 'ai-edit').onclick(); return await until(() => $('.inline-edit'), 8000) && 1",
+			);
+			await kite.tap(".edit-input");
+			typeText(kite, "Shorter please");
+			await kite.sleep(1500);
+			const place = () =>
+				js(
+					"const box = $('.inline-edit').getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom - innerHeight), right: Math.round(box.right - innerWidth) }",
+				);
+			const typing = { ...(await place()), keyboard: kite.keyboardShown() };
+			const shots = [kite.shot("edit-question")];
+			await kite.tap(".edit-send");
+			await js(
+				"return await until(() => !$('.edit-result').hidden, 20000) && 1",
+			);
+			await kite.sleep(600);
+			const answered = await place();
+			const diff = await js("$('.ai-diff').innerText");
+			shots.push(kite.shot("edit-diff"));
+			await kite.tap(".edit-result .use");
+			const text = "editorManager.editor.state.doc.toString()";
+			const used = await js(text);
+			await js("acode.execCommand('undo'); await sleep(300); return 1");
+			const undone = (await js(text)) === SOURCE;
+			const seen = { typing, answered, diff, used, undone, shots };
+			const isInside = ({ top, bottom, right }) =>
+				top >= 0 && bottom <= 1 && right <= 1;
+			if (
+				!isInside(typing) ||
+				!isInside(answered) ||
+				!typing.keyboard ||
+				!used.includes(BETTER) ||
+				used.includes("let sum") ||
+				!undone
+			)
+				throw new Error(JSON.stringify(seen));
+			return seen;
+		},
+	},
+];
+
+async function ready(kite, permissionMode) {
+	const { js } = kite;
+	await closeAll(js);
+	await openFolder(kite, "shop");
+	await useProvider(js, permissionMode);
+	await js(
+		"const input = $('.ai-input'); if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); } return 1",
+	);
+}

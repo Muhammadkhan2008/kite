@@ -1,0 +1,85 @@
+// Android's own screen around Kite: notifications, settings and the keyboard.
+const ID = { work: 20, news: 21 };
+
+module.exports = { ID, notice, press, screenText, isWorking, typeText, film };
+
+/** One of Kite's notifications: its texts and buttons, or null. */
+function notice({ sh, APP }, id) {
+	const all = sh("dumpsys notification --noredact", { timeout: 30000 });
+	const posted = all.split("NotificationRecord(").slice(1);
+	const mine = posted.find(
+		(it) => it.includes(`pkg=${APP} `) && it.includes(` id=${id} `),
+	);
+	if (!mine) return null;
+	const field = (name) =>
+		mine.match(new RegExp(`${name}=\\w+ \\(([^\\n]*)\\)`))?.[1] || "";
+	const buttons = [...mine.matchAll(/\[\d+\] "([^"]*)" -> PendingIntent/g)];
+	return {
+		title: field("android.title"),
+		text: field("android.text"),
+		buttons: [...new Set(buttons.map((it) => it[1]))],
+	};
+}
+
+/** Taps the text on Android's screen, inside or outside of Kite. */
+async function press(kite, text, ms = 15000) {
+	const wanted = text.toLowerCase();
+	const at = await kite.until(
+		() => nodes(kite).find((it) => it.text.toLowerCase() === wanted)?.at,
+		ms,
+	);
+	kite.sh(`input tap ${at.join(" ")}`);
+	await kite.sleep(1000);
+}
+
+function screenText(kite) {
+	return nodes(kite)
+		.map((it) => it.text)
+		.filter(Boolean)
+		.join(" | ");
+}
+
+function nodes({ sh }) {
+	const file = "/sdcard/kite-screen.xml";
+	sh(`uiautomator dump ${file} >/dev/null 2>&1 || true`, { timeout: 30000 });
+	const xml = sh(`cat ${file} 2>/dev/null; rm -f ${file}`);
+	return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
+		const [left, top, right, bottom] = node
+			.match(/bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"/)
+			.slice(1)
+			.map(Number);
+		return {
+			text: node.match(/ text="([^"]*)"/)[1],
+			at: [(left + right) >> 1, (top + bottom) >> 1],
+		};
+	});
+}
+
+/** Android knows that the agent is busy, so it leaves Kite alone. */
+function isWorking({ sh, APP }) {
+	const services = sh(`dumpsys activity services ${APP}`);
+	const agent = services
+		.split("ServiceRecord{")
+		.find((it) => it.includes("AgentService"));
+	return /isForeground=true/.test(agent || "");
+}
+
+/** Types on the phone's keyboard; the words may hold spaces and signs. */
+function typeText({ sh }, text) {
+	const typed = text.replaceAll(" ", "%s").replaceAll("'", "'\\''");
+	sh(`input text '${typed}'`);
+}
+
+/** Films the screen while `run` works, for what a picture cannot show. */
+async function film({ sh, adb, sleep, out }, name, seconds, run) {
+	const file = `/sdcard/${name}.mp4`;
+	sh(
+		`nohup screenrecord --size 540x1170 --bit-rate 3000000 --time-limit ${seconds} ${file} >/dev/null 2>&1 &`,
+	);
+	await sleep(1200);
+	const value = await run();
+	await sleep(seconds * 1000);
+	adb(["pull", file, `${out}/${name}.mp4`]);
+	sh(`rm -f ${file}`);
+	return { value, film: `${name}.mp4` };
+}

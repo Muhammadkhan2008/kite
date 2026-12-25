@@ -128,7 +128,10 @@ module.exports = [
 			const preview = kite.shot("preview");
 			sh("input keyevent 4");
 			await kite.sleep(1500);
-			await js("acode.exec('open', 'problems'); await sleep(1500); return 1");
+			const count = await js("$('header .problems-button')?.dataset.count");
+			const header = kite.shot("problems-in-header");
+			await kite.tap("header .problems-button");
+			await js("await until(() => $('.preview-problems'), 8000); return 1");
 			const rows = await js(
 				"$$('.preview-problems .problem').map((it) => it.innerText.replace(/\\n+/g, ' | '))",
 			);
@@ -136,7 +139,7 @@ module.exports = [
 			await closeAll(js);
 			if (!rows.some((it) => /missing/.test(it) && /app\.js:2/.test(it)))
 				throw new Error(JSON.stringify(rows));
-			return { rows, preview, shot };
+			return { rows, count, shots: [preview, header, shot] };
 		},
 	},
 ];

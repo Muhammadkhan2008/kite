@@ -66,6 +66,7 @@ module.exports = function fakeProvider(port) {
 				},
 			});
 		const step = script.shift() || { text: "Done." };
+		if (step.wait) await new Promise((done) => setTimeout(done, step.wait));
 		if (body.stream) return stream(response, step);
 		reply(response, 200, {
 			choices: [{ message: toMessage(step), finish_reason: reason(step) }],
@@ -73,7 +74,7 @@ module.exports = function fakeProvider(port) {
 	});
 	return {
 		requests,
-		/** Steps: {text} or {tool, args}, one per request. */
+		/** Steps: {text} or {tool, args}, one per request; wait: a slow answer, in ms. */
 		play(steps) {
 			script = [...steps];
 			requests.length = 0;

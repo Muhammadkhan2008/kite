@@ -20,7 +20,17 @@ export default [
 
 Tap a tool card to see the full diff or command output. Press **Stop** to end a run at any time. Your last 50 chats stay on the phone; open them with the clock button.
 
+**While it works:** you can leave Kite. The agent goes on, and asks and reports with notifications. What you send in the meantime is read after the running step.
+
+**Name files:** type \`@\` in a message and pick a file or folder of the project.
+
+**Go back:** the pencil on one of your messages takes the chat back to before it, and the files too if you want.
+
 **Project rules:** write how the agent should work in \`AGENTS.md\` in the project's folder. \`CLAUDE.md\` and Cursor's rules are read too.`,
+	},
+	{
+		q: "Edit with AI",
+		a: `Select code, tap **Edit with AI** in the menu of the selection (or press **Alt-K**) and say what should change. Kite shows the difference first: **Use it** takes it, or write what is still missing. One **Undo** takes it all back.`,
 	},
 	{
 		q: "AI Tab: suggestions while you type",

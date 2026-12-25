@@ -1,4 +1,6 @@
 // Small things several checks do in the app.
+const HOST = process.env.PROVIDER_HOST || "http://10.0.2.2:8791";
+
 module.exports = {
 	started,
 	closeAll,
@@ -10,6 +12,7 @@ module.exports = {
 	checkSaved,
 	says,
 	scene,
+	useProvider,
 };
 
 /** Waits until the start is over: a slow phone shows the splash for a while. */
@@ -115,6 +118,18 @@ async function says(js, text, limit = 60000) {
 		`return await until(() => { const chat = $(".ai-messages").innerText; return chat.includes(data) && chat; }, ${limit});`,
 		text,
 		limit / 1000 + 10,
+	);
+}
+
+/** The scripted provider, with this say over commands and edits. */
+async function useProvider(js, permissionMode = "edits") {
+	await js(
+		`const settings = acode.require("settings");
+		const { ai } = settings.value;
+		settings.value.ai = { ...ai, enabled: true, provider: "custom", permissionMode: data.permissionMode, baseUrls: { ...ai.baseUrls, custom: data.url }, models: { ...ai.models, custom: "test-model" } };
+		await settings.update(false);
+		return 1;`,
+		{ url: `${HOST}/v1`, permissionMode },
 	);
 }
 

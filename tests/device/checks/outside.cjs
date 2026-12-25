@@ -1,5 +1,12 @@
 // The agent uses tools of outside servers (Model Context Protocol).
-const { answer, ask, closeAll, openFolder, says } = require("../app.cjs");
+const {
+	answer,
+	ask,
+	closeAll,
+	openFolder,
+	says,
+	useProvider,
+} = require("../app.cjs");
 const HOST = process.env.PROVIDER_HOST || "http://10.0.2.2:8791";
 const TOKEN = "outside-check-token";
 
@@ -109,17 +116,6 @@ module.exports = [
 		},
 	},
 ];
-
-async function useProvider(js) {
-	await js(
-		`const settings = acode.require("settings");
-		const { ai } = settings.value;
-		settings.value.ai = { ...ai, enabled: true, provider: "custom", permissionMode: "edits", baseUrls: { ...ai.baseUrls, custom: data }, models: { ...ai.models, custom: "test-model" } };
-		await settings.update(false);
-		return 1;`,
-		`${HOST}/v1`,
-	);
-}
 
 /** Opens the page of outside tools and taps one of its rows. */
 async function open(js, row) {
