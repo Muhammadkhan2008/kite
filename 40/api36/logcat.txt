@@ -1,0 +1,163 @@
+12-25 05:16:15.055 D/MediaGrants( 1634): Removed 0 media_grants for 0 user for [com.kite.editor]. Reason: Mode changed: android:read_external_storage
+12-25 05:16:15.494 I/ActivityTaskManager(  588): START u0 {flg=0x10000000 xflg=0x5 cmp=com.kite.editor/com.foxdebug.acode.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 05:16:15.536 I/SdkSandboxManager(  588): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10216, mPackageName='com.kite.editor, mAppProcessToken='null'}
+12-25 05:16:15.629 I/ActivityManager(  588): Start proc 2044:com.kite.editor/u0a216 for next-top-activity {com.kite.editor/com.foxdebug.acode.MainActivity}
+12-25 05:16:15.963 I/AppsFilter(  588): interaction: PackageSetting{c13ea41 com.android.microdroid.empty_payload/10202} -> PackageSetting{520bbe6 com.kite.editor/10216} BLOCKED
+12-25 05:16:15.963 E/TransitionController(  588): Set visible without transition ActivityRecord{216542238 u0 com.kite.editor/com.foxdebug.acode.MainActivity t7} playing=true caller=com.android.server.wm.EnsureActivitiesVisibleHelper.makeVisibleAndRestartIfNeeded:246 
+12-25 05:16:16.289 I/com.kite.editor( 2044): Late-enabling -Xcheck:jni
+12-25 05:16:16.353 I/com.kite.editor( 2044): Using CollectorTypeCMC GC.
+12-25 05:16:16.356 W/com.kite.editor( 2044): Unexpected CPU variant for x86: x86_64.
+12-25 05:16:16.356 W/com.kite.editor( 2044): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:16:16.610 D/ShortcutService(  588): adding package: com.kite.editor userId=0
+12-25 05:16:16.726 I/AppWidgetServiceImpl(  588): Updating package stopped masked state for uid 10216 package com.kite.editor isStopped false
+12-25 05:16:17.291 E/AppHibernationService(  588): Package com.kite.editor is not installed for user 0
+12-25 05:16:17.291 E/AppHibernationService(  588): Package com.kite.editor is not installed for any user
+12-25 05:16:17.293 D/nativeloader( 2044): Configuring clns-9 for other apk /data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/lib/x86_64:/data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kite.editor
+12-25 05:16:17.305 I/com.kite.editor( 2044): AssetManager2(0x7177d2c9a038) locale list changing from [] to [en-US]
+12-25 05:16:17.356 V/GraphicsEnvironment( 2044): com.kite.editor is not listed in per-application setting
+12-25 05:16:17.356 V/GraphicsEnvironment( 2044): com.kite.editor is not listed in ANGLE allowlist or settings, returning default
+12-25 05:16:17.484 E/AppHibernationService(  588): Package com.kite.editor is not installed for user 0
+12-25 05:16:17.495 E/AppHibernationService(  588): Package com.kite.editor is not installed for any user
+12-25 05:16:17.577 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca8db8) locale list changing from [] to [en-US]
+12-25 05:16:17.607 D/NativePermissionController(  525): updatePackagesForUid, UidPackageState{uid: 10216, packageNames: [com.kite.editor]}
+12-25 05:16:17.618 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca3958) locale list changing from [] to [en-US]
+12-25 05:16:17.661 D/CoreBackPreview(  588): Window{cbec200 u0 Splash Screen com.kite.editor}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ee0b986, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-25 05:16:17.686 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca3c78) locale list changing from [] to [en-US]
+12-25 05:16:17.687 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca8778) locale list changing from [] to [en-US]
+12-25 05:16:17.688 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca5bb8) locale list changing from [] to [en-US]
+12-25 05:16:17.699 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca8a98) locale list changing from [] to [en-US]
+12-25 05:16:17.709 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca5898) locale list changing from [] to [en-US]
+12-25 05:16:17.738 W/com.kite.editor( 2044): Failed to find entry 'classes.dex': Entry not found
+12-25 05:16:17.799 I/AppsFilter(  588): interaction: PackageSetting{c13ea41 com.android.microdroid.empty_payload/10202} -> PackageSetting{520bbe6 com.kite.editor/10216} BLOCKED
+12-25 05:16:17.980 D/nativeloader( 2044): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~iJDYOfsQmOnsGf_JuowGvw==/com.google.android.webview-3wOm0AnP2JnNiFlZqzrEXQ==/WebViewGoogle.apk): ok
+12-25 05:16:18.135 I/chromium( 2044): [1225/051618.135038:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 05:16:18.135 I/cr_VariationsUtils( 2044): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed_new"
+12-25 05:16:18.135 I/chromium( 2044): [1225/051618.135502:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 05:16:18.135 I/cr_VariationsUtils( 2044): Failed reading seed file "/data/user/0/com.kite.editor/app_webview/variations_seed"
+12-25 05:16:18.314 I/ActivityManager(  588): Start proc 2195:com.google.android.webview:webview_service/u0a167 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 05:16:18.360 I/com.kite.editor( 2044): AssetManager2(0x7177d2c9b618) locale list changing from [] to [en-US]
+12-25 05:16:18.368 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca48f8) locale list changing from [] to [en-US]
+12-25 05:16:18.653 I/ActivityManager(  588): Start proc 2221:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kite.editor/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 05:16:18.740 E/chromium( 2044): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kite.editor/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 05:16:18.740 E/chromium( 2044): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 05:16:18.740 E/chromium( 2044): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kite.editor/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 05:16:18.740 E/chromium( 2044): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 05:16:18.763 I/cr_WebViewApkApp( 2221): version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 05:16:18.815 D/ConnectivityService(  588): requestNetwork for uid/pid:10216/2044 activeRequest: null callbackRequest: 54 [NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-25 05:16:18.824 D/OemPaidWifiNetworkFactory(  588): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:16:18.827 D/MultiInternetWifiNetworkFactory(  588): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:16:18.833 D/WifiNetworkFactory(  588): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:16:18.833 V/WifiNetworkFactory(  588): Accepted network request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:16:18.833 D/UntrustedWifiNetworkFactory(  588): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.kite.editor UnderlyingNetworks: Null] ]
+12-25 05:16:18.841 I/com.kite.editor( 2044): AssetManager2(0x7177d2ca6518) locale list changing from [] to [en-US]
+12-25 05:16:18.944 I/com.kite.editor( 2044): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domain=app) using reflection: allowed
+12-25 05:16:18.947 D/KiteAuth( 2044): Initializing Authenticator Plugin...
+12-25 05:16:19.203 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{50f8ef6 com.google.android.googlequicksearchbox/10146} BLOCKED
+12-25 05:16:19.203 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{d7302f7 com.google.android.as/10144} BLOCKED
+12-25 05:16:19.203 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{6e9b564 com.google.android.inputmethod.latin/10153} BLOCKED
+12-25 05:16:19.236 I/SatelliteAppTracker( 1212): onPackageAdded : com.kite.editor
+12-25 05:16:19.236 I/SatelliteAppTracker( 1212): onPackageModified : com.kite.editor
+12-25 05:16:19.239 D/SessionCommitReceiver( 1298): Removing unneeded PromiseIcon for package: com.kite.editor, install reason: 0, alreadyAddedPromiseIcon: false
+12-25 05:16:19.267 D/KiteAuth( 2044): Migrating: clearing legacy host-scoped cookies
+12-25 05:16:19.557 D/ShortcutService(  588): changing package: com.kite.editor userId=0
+12-25 05:16:19.674 D/vulkan  ( 2044): searching for layers in '/data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/lib/x86_64'
+12-25 05:16:19.675 D/vulkan  ( 2044): searching for layers in '/data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/base.apk!/lib/x86_64'
+12-25 05:16:19.753 W/chromium( 2044): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 05:16:19.882 I/ActivityManager(  588): Start proc 2348:com.google.android.webview:webview_apk/u0a167 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-25 05:16:19.977 W/chromium( 2221): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 05:16:19.977 W/chromium( 2221): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 05:16:19.977 W/chromium( 2221): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 05:16:20.057 D/CoreBackPreview(  588): Window{a5992fc u0 com.kite.editor/com.foxdebug.acode.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c1cbadf, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-25 05:16:20.280 D/LauncherAppsService(  588): onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.kite.editor
+12-25 05:16:20.282 D/LauncherAppsService(  588): onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.kite.editor
+12-25 05:16:20.282 D/LauncherAppsService(  588): onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.kite.editor
+12-25 05:16:20.846 I/ActivityTaskManager(  588): Displayed com.kite.editor/com.foxdebug.acode.MainActivity for user 0: +5s398ms
+12-25 05:16:20.923 I/ImeTracker(  588): com.kite.editor:8679efa: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-25 05:16:20.939 I/ImeTracker( 2044): com.kite.editor:8679efa: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 05:16:20.984 I/GoogleInputMethodService( 1504): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.kite.editor, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 05:16:20.993 W/PackageConfigPersister(  588): App-specific configuration not found for packageName: com.kite.editor and userId: 0
+12-25 05:16:21.830 I/Launcher.IconCache( 1298): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.kite.editor/com.foxdebug.acode.MainActivityIconDefault}
+12-25 05:16:22.079 D/BuildInfo( 2044): packageName    : "com.kite.editor"
+12-25 05:16:22.135 D/BuildInfo( 2044): basePackageName: "com.kite.editor"
+12-25 05:16:22.135 D/BuildInfo( 2044): displayName    : "Kite"
+12-25 05:16:22.135 D/BuildInfo( 2044): name           : "Kite"
+12-25 05:16:22.428 I/SafetyLabelChangedBroadcastReceiver( 1033): received broadcast packageName: com.kite.editor, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-25 05:16:22.440 D/CarrierSvcBindHelper( 1212): onPackageAdded: com.kite.editor
+12-25 05:16:22.513 D/ImsResolver( 1212): maybeAddedImsService, packageName: com.kite.editor
+12-25 05:16:22.513 V/ImsResolver( 1212): searchForImsServices: package=com.kite.editor, users=[UserHandle{0}]
+12-25 05:16:22.513 V/ImsResolver( 1212): searchForImsServices: package=com.kite.editor, users=[UserHandle{0}]
+12-25 05:16:22.517 W/VvmPkgInstalledRcvr( 1212): carrierVvmPkgAdded: carrier vvm packages doesn't contain com.kite.editor
+12-25 05:16:22.557 W/cr_AWNetworkFetcherTask( 2348): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+12-25 05:16:22.787 D/AlphabeticIndexCompat( 1298): computeSectionName: cs: Kite sectionName: K
+12-25 05:16:22.815 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:22.819 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:22.890 E/chromium( 2348): [1225/051622.890376:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 05:16:23.062 D/CarrierSvcBindHelper( 1212): onPackageModified: com.kite.editor
+12-25 05:16:23.186 D/ImsResolver( 1212): maybeAddedImsService, packageName: com.kite.editor
+12-25 05:16:23.186 V/ImsResolver( 1212): searchForImsServices: package=com.kite.editor, users=[UserHandle{0}]
+12-25 05:16:23.186 V/ImsResolver( 1212): searchForImsServices: package=com.kite.editor, users=[UserHandle{0}]
+12-25 05:16:23.249 D/SatelliteController( 1212): packageStateChanged: package:com.kite.editor DefaultSmsPackageName:com.google.android.apps.messaging
+12-25 05:16:23.440 W/.gms.persistent( 1382): Verification of byte[] org.chromium.net.impl.CronetLibraryLoader.getBaseFeatureOverrides() took 110.228ms (4109.65 bytecodes/s) (0B arena alloc)
+12-25 05:16:23.940 I/com.kite.editor( 2044): Explicit concurrent mark compact GC freed 6240KB AllocSpace bytes, 83(3332KB) LOS objects, 49% free, 4066KB/8133KB, paused 3.159ms,1.237ms total 91.057ms
+12-25 05:16:24.249 I/AiAiEcho( 1645): AppIndexer Package:[com.kite.editor] UserProfile:[0] Enabled:[true].
+12-25 05:16:24.250 I/AiAiEcho( 1645): AppFetcherImplV2 updateApps package:[com.kite.editor], userId:[0], reason:[package is updated.].
+12-25 05:16:25.141 D/ProfileInstaller( 2044): Installing profile for com.kite.editor
+12-25 05:16:25.915 D/MyFileObserver( 2044): MyFileObserver: /storage/emulated/0/Android/data/com.kite.editor/files/.key-bindings.json
+12-25 05:16:28.073 I/com.kite.editor( 2044): Compiler allocated 5042KB to compile void android.view.ViewRootImpl.performTraversals()
+12-25 05:16:29.278 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{5d30a6a com.google.android.googlequicksearchbox/10146} BLOCKED
+12-25 05:16:29.279 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{3eb5b com.android.camera2/10154} BLOCKED
+12-25 05:16:29.279 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{6c31ff8 com.google.android.as/10144} BLOCKED
+12-25 05:16:29.279 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{60f6336 com.google.android.partnersetup/10139} BLOCKED
+12-25 05:16:29.279 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{68be237 com.google.android.photopicker/10213} BLOCKED
+12-25 05:16:30.427 I/artd    (  801): GetBestInfo: /data/app/~~b1IrKaeIl8i-aiNDFHK17w==/com.kite.editor-XMpJw_mtzbxvVrIJcg4LvQ==/base.apk has no usable artifacts
+12-25 05:16:31.084 W/com.kite.editor( 2044): Suspending all threads took: 33.280ms
+12-25 05:16:31.138 I/com.kite.editor( 2044): Explicit concurrent mark compact GC freed 2722KB AllocSpace bytes, 12(528KB) LOS objects, 49% free, 3958KB/7917KB, paused 33.785ms,1.353ms total 268.019ms
+12-25 05:16:32.789 E/ActivityManager(  588): ANR in com.google.android.gms.persistent
+12-25 05:16:32.789 E/ActivityManager(  588): Reason: Broadcast of Intent { act=android.safetycenter.action.REFRESH_SAFETY_SOURCES flg=0x10000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-25 05:16:32.995 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{31352c4 com.google.android.dialer/10135} BLOCKED
+12-25 05:16:33.840 W/ActivityManager(  588): pid 2044 com.kite.editor sent binder code 1 with flags 2 to frozen apps and got error -32
+12-25 05:16:33.904 W/FontsProvider( 2044): 	at WV.yo.c(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:102)
+12-25 05:16:33.904 W/FontsProvider( 2044): 	at WV.yo.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:49)
+12-25 05:16:33.904 W/FontsProvider( 2044): 	at WV.Lo.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:24)
+12-25 05:16:33.904 W/FontsProvider( 2044): 	at WV.u1.c(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:65)
+12-25 05:16:33.904 W/FontsProvider( 2044): 	at WV.q1.run(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:33)
+12-25 05:16:34.750 I/ActivityManager(  588): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10141; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<3204734 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; allowWiu:58; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:36.055 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{843acab com.google.android.healthconnect.controller/10204} BLOCKED
+12-25 05:16:39.983 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{5b5620a com.google.android.googlequicksearchbox/10146} BLOCKED
+12-25 05:16:39.983 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{fd5fa7b com.google.android.dialer/10135} BLOCKED
+12-25 05:16:39.994 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{2882862 com.google.android.cellbroadcastreceiver/10191} BLOCKED
+12-25 05:16:42.730 D/LauncherAppsCallbackImpl( 1298): onPackageAdded triggered for packageName=com.kite.editor, user=UserHandle{0}
+12-25 05:16:42.740 D/PackageUpdatedTask( 1298): Package updated: mOp=ADD packages=[com.kite.editor], user=UserHandle{0}
+12-25 05:16:45.252 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{e911a3a com.google.android.settings.intelligence/10136} BLOCKED
+12-25 05:16:45.255 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{ca206eb com.google.android.settings.intelligence/10136} BLOCKED
+12-25 05:16:45.493 W/chromium( 1889): [1225/051645.493362:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 05:16:45.493 W/chromium( 1889): 
+12-25 05:16:47.728 D/PackageUpdatedTask( 1298): Package updated: mOp=UPDATE packages=[com.kite.editor], user=UserHandle{0}
+12-25 05:16:47.798 D/AlphabeticIndexCompat( 1298): computeSectionName: cs: Kite sectionName: K
+12-25 05:16:47.799 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:47.799 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:47.865 W/chromium( 1889): [1225/051647.865399:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 05:16:47.865 W/chromium( 1889): 
+12-25 05:16:48.034 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:48.035 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:48.377 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{e60a69a com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 05:16:48.401 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{197b2d8 com.google.android.apps.messaging/10145} BLOCKED
+12-25 05:16:50.922 I/com.kite.editor( 2044): Explicit concurrent mark compact GC freed 781KB AllocSpace bytes, 8(416KB) LOS objects, 49% free, 3914KB/7829KB, paused 148us,7.390ms total 47.182ms
+12-25 05:16:51.313 I/ActivityManager(  588): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10145; uidState: SVC ; uidBFSL: n/a; intent: Intent { xflg=0x4 cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; allowWiu:-1; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 05:16:51.420 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{efd2488 com.google.android.youtube/10152} BLOCKED
+12-25 05:16:51.420 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{c1a2e21 com.google.android.googlequicksearchbox/10146} BLOCKED
+12-25 05:16:51.420 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{fb9e246 com.google.android.apps.messaging/10145} BLOCKED
+12-25 05:16:51.420 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{d3adc07 com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 05:16:51.421 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{3ca8b5d com.google.android.dialer/10135} BLOCKED
+12-25 05:16:51.422 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{d655e3a com.google.android.apps.maps/10160} BLOCKED
+12-25 05:16:51.422 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{ff9fca0 com.google.android.rkpdapp/10199} BLOCKED
+12-25 05:16:51.422 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{c298059 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 05:16:52.921 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:52.922 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:53.044 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{8229991 com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 05:16:53.080 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:53.080 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:53.391 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:53.391 D/AlphabeticalAppsList( 1298): addAppsWithSections: adding sectionName: K with appInfoTitle: Kite
+12-25 05:16:58.359 I/AppsFilter(  588): interaction: PackageSetting{520bbe6 com.kite.editor/10216} -> PackageSetting{dc8fa0a com.google.android.apps.messaging/10145} BLOCKED
+12-25 05:16:58.998 I/ActivityManager(  588): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10145; uidState: FGS ; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService }; code:PROC_STATE_FGS; tempAllowListReason:<null>; allowWiu:-1; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:1; bindFromPackage:null: isBindService:false] (Called on SHORT_SERVICE)
