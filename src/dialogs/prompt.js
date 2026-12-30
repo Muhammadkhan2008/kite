@@ -16,6 +16,7 @@ let nextPromptId = 0;
  * @property {(any)=>boolean} [test]
  * @property {(value:string)=>string} [problem] - Asked on OK: what is wrong, to show below the field; "" when it is right
  * @property {number} [rows] - Lines a textarea has from the start
+ * @property {boolean} [fromTop] - A long text to read first: it shows its beginning
  */
 
 /**
@@ -145,6 +146,10 @@ export default function prompt(
 			}
 		}
 		if (inputType === "textarea") autosize(input);
+		if (options.fromTop) {
+			input.setSelectionRange(0, 0);
+			input.scrollTop = 0;
+		}
 
 		function submit(event) {
 			event.preventDefault();

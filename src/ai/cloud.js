@@ -5,6 +5,7 @@ import fetchAwake, { isWaking } from "./cloudWake";
 
 /** Once the user is back in Kite, a request gets this long to be answered. */
 const BACK_WAIT = 3000;
+const USED_OF_LIMIT = /^(\d+)\/(\d+)$/;
 
 /**
  * The Kite Cloud client: sign-in (a code the user approves in the browser),
@@ -91,13 +92,16 @@ export function chosenModel(picked) {
 export function requestsLeft() {
 	const usage = account().usage;
 	if (!usage) return null;
-	const used = Date.parse(usage.resetAt) > Date.now() ? usage.requests : 0;
-	return Math.max(0, usage.limitRequests - used);
+	if (Date.parse(usage.resetAt) <= Date.now()) return usage.limitRequests;
+	// The day also ends when its tokens are used up.
+	if (usage.tokens >= usage.limitTokens) return 0;
+	return Math.max(0, usage.limitRequests - usage.requests);
 }
 
-/** Takes the "used/limit" a chat answer carries. */
-export function noteUsage(header) {
-	const match = /^(\d+)\/(\d+)$/.exec(header || "");
+/** Takes the "used/limit" of requests and of tokens a chat answer carries. */
+export function noteUsage(header, tokenHeader) {
+	const match = USED_OF_LIMIT.exec(header || "");
+	const tokens = USED_OF_LIMIT.exec(tokenHeader || "");
 	const known = account();
 	if (!match || !known.usage) return;
 	const now = new Date();
@@ -110,6 +114,10 @@ export function noteUsage(header) {
 			...known.usage,
 			requests: Number(match[1]),
 			limitRequests: Number(match[2]),
+			...(tokens && {
+				tokens: Number(tokens[1]),
+				limitTokens: Number(tokens[2]),
+			}),
 			resetAt,
 		},
 	};

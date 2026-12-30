@@ -26,7 +26,10 @@ export default function cloudRequest(provider, signal) {
 		/** Keeps "requests left today" current without asking the server. */
 		answered: (response) =>
 			withCloud((cloud) =>
-				cloud.noteUsage(response.headers?.get?.("x-kite-usage")),
+				cloud.noteUsage(
+					response.headers?.get?.("x-kite-usage"),
+					response.headers?.get?.("x-kite-tokens"),
+				),
 			),
 		end: () => signal?.removeEventListener("abort", stop),
 	};

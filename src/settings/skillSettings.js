@@ -108,6 +108,7 @@ async function write(text, before) {
 		required: true,
 		capitalize: false,
 		rows: 8,
+		fromTop: true,
 		problem: whatIsWrong,
 	});
 	if (!source) return;

@@ -80,6 +80,7 @@ describe("Kite Cloud", () => {
 		const response = await call("POST", "/v1/chat/completions", ask("make a page"), token);
 		expect(response.status).toBe(200);
 		expect(response.headers.get("x-kite-usage")).toBe("1/3");
+		expect(response.headers.get("x-kite-tokens")).toMatch(/^[1-9]\d*\/[1-9]\d*$/);
 		const upstream = seen.find((item) => item.url.endsWith("/chat/completions"));
 		expect(upstream.url).toBe("https://model.example/v1/chat/completions");
 		expect(upstream.init.headers.Authorization).toBe("Bearer server-secret");

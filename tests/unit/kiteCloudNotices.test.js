@@ -169,6 +169,15 @@ describe("Kite Cloud notices and plans in the app", () => {
 		await vi.waitFor(() => expect(cloud.requestsLeft()).toBe(7));
 	});
 
+	it("says nothing is left when the day's tokens are used up", async () => {
+		await signIn();
+		await cloud.me();
+		cloud.noteUsage("2/10", "900/1000");
+		expect(cloud.requestsLeft()).toBe(8);
+		cloud.noteUsage("3/10", "1000/1000");
+		expect(cloud.requestsLeft()).toBe(0);
+	});
+
 	it("counts one request when the connection drops before the answer", async () => {
 		await signIn();
 		let drops = 1;

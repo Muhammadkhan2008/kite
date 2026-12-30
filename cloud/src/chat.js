@@ -157,6 +157,7 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 		await record(user, modelId, input, output, 200, result.providerId);
 		return json(data, 200, {
 			"X-Kite-Usage": `${usage.requests + 1}/${usage.limitRequests}`,
+			"X-Kite-Tokens": `${usage.tokens + input + output}/${usage.limitTokens}`,
 		});
 	}
 

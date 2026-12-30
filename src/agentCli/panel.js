@@ -1,4 +1,5 @@
 import "./panel.scss";
+import "./logos.scss";
 import vault from "devTools/vault";
 import { askWorkspace, getWorkspace, missingProject } from "agent/workspace";
 import aiConfig from "ai/config";

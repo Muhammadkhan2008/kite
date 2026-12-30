@@ -411,6 +411,8 @@
   }
 
   .button-container {
+    // A long text above must not squeeze the space below the buttons.
+    flex-shrink: 0;
     margin-top: 20px;
     padding: 0 8px 8px;
     gap: 4px;
