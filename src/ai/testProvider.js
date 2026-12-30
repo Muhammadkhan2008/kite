@@ -2,6 +2,7 @@ import complete, { silent } from "agent/adapters";
 import { testConnection } from "./client";
 import aiConfig from "./config";
 import { loadQuirks } from "./quirks";
+import dropsSystem from "./systemCheck";
 
 const PING = {
 	name: "ping",
@@ -18,11 +19,13 @@ const LIMIT = 60_000;
 
 /**
  * Checks what the user needs: that the model answers, and that the agent can
- * work with it, which takes tool calls.
- * @returns {Promise<{reply: string, agent: "tools"|"text"|"none", problem: string}>}
+ * work with it, which takes its rules and tool calls.
+ * @returns {Promise<{reply: string, agent: "tools"|"text"|"none", problem: string, isDeaf: boolean}>}
+ *   isDeaf: the message with the rules does not reach the model
  */
 export default async function testProvider() {
 	const reply = (await limited(testConnection)).trim();
+	const isDeaf = await dropsSystem();
 	let agent = "none";
 	let problem = "";
 	try {
@@ -46,12 +49,15 @@ export default async function testProvider() {
 	} catch (error) {
 		problem = error.message;
 	}
-	return { reply, agent, problem };
+	return { reply, agent, problem, isDeaf };
 }
 
 /** The result in one sentence. */
-export function describeTest({ reply, agent, problem }) {
-	const answer = `✓ Connected, the model answered "${reply.slice(0, 30)}".`;
+export function describeTest({ reply, agent, problem, isDeaf }) {
+	const connected = `✓ Connected, the model answered "${reply.slice(0, 30)}".`;
+	const answer = isDeaf
+		? `${connected} Kite's rules do not reach this model in the usual way, so Kite sends them with your first message.`
+		: connected;
 	if (agent === "tools") return `${answer} The agent can use its tools.`;
 	if (agent === "text") {
 		return `${answer} It has no tool calling, so the agent works with it through text. A bigger model makes fewer mistakes.`;

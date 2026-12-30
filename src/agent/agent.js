@@ -1,4 +1,5 @@
 import aiConfig from "ai/config";
+import { checkSystemOnce } from "ai/systemCheck";
 import connectors from "connectors/index";
 import outsideTools from "mcp/index";
 import decodeText from "utils/decodeText";
@@ -252,6 +253,7 @@ export default class Agent {
 		);
 		this.#outside = [...connectors.tools(), ...fromServers];
 		const skills = skillNames(await skillsOf(workspace));
+		await checkSystemOnce(signal);
 		throwIfAborted(signal);
 		const guard = new RepeatGuard();
 		let continues = 0;

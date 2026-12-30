@@ -27,6 +27,7 @@ const NO =
  * @property {boolean} [stream] it only answers as a stream
  * @property {boolean} [whole] it cannot stream, or loses tool calls when it does
  * @property {boolean} [noSystem] no system message: put it in the first one
+ * @property {boolean} [hears] it was checked that the system message arrives
  * @property {boolean} [textTools] no tool calling: tools are described in text
  * @property {boolean} [noPictures] the model cannot see pictures
  * @property {boolean} [noNull] message content may not be null or empty
