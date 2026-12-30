@@ -1,13 +1,15 @@
 import fsOperation from "fileSystem";
-import Url from "utils/Url";
 import { isSecretPath } from "./secrets";
+import secretsInCommand, { ENV_FILE, inProject } from "./secretsInCommand";
 import { resolvePath } from "./workspace";
 
 const LEFT_OUT =
 	"[Left out: it comes from a secret file, which Kite does not send to Kite Cloud.]";
 const HIDDEN = "•••";
-const ENV_FILE = /(^|\/)\.env(\.[\w-]+)?$/i;
 const ENV_LINE = /^\s*(?:export\s+)?([\w.-]+)\s*=\s*(.*?)\s*$/;
+/** The same as a command prints it, also with the file and line before it. */
+const PRINTED_LINE =
+	/^((?:\S*:\d+[:-])?[ \t]*(?:export +)?[A-Za-z_][\w.-]*[ \t]*=)(?!=).*$/gm;
 const KEY_BLOCK =
 	/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 const SECRET_NAME = /key|token|secret|pass|pwd|auth|private|credential|dsn/i;
@@ -27,7 +29,8 @@ export default async function withoutSecrets(messages, workspace) {
 			.flatMap((message) => message.toolCalls || [])
 			.map((call) => [call.id, call]),
 	);
-	const hide = hider(await envLines([...calls.values()], workspace));
+	const root = workspace.terminalPath || workspace.vm?.folder || null;
+	const hide = hider(await envLines([...calls.values()], workspace, root));
 	return messages.map((message) => {
 		if (message.role === "user") {
 			return { ...message, content: hide(withoutSelection(message.content)) };
@@ -39,7 +42,7 @@ export default async function withoutSecrets(messages, workspace) {
 			...message,
 			results: message.results.map((result) => ({
 				...result,
-				content: hide(cleanResult(calls.get(result.id), result.content)),
+				content: hide(cleanResult(calls.get(result.id), result.content, root)),
 			})),
 		};
 	});
@@ -55,10 +58,9 @@ function cleanCall(call) {
 	return { ...call, args };
 }
 
-function cleanResult(call, content) {
+function cleanResult(call, content, root) {
 	const text = String(content);
 	const { path } = call?.args || {};
-	const command = call?.command || call?.args?.command;
 	switch (call?.name) {
 		case "read_file":
 			return isSecretPath(path) ? LEFT_OUT : text;
@@ -70,9 +72,26 @@ function cleanResult(call, content) {
 				.filter((line) => !isSecretPath(line.match(/^(.+?):\d+: /)?.[1]))
 				.join("\n");
 	}
-	return secretPaths(command).some((it) => !ENV_FILE.test(it))
-		? `${text.split("\n", 1)[0]}\n${LEFT_OUT}`
-		: text;
+	const command = call?.command || call?.args?.command;
+	const { envFiles, hasOther } = secretsInCommand(command, root);
+	if (hasOther) return `${text.split("\n", 1)[0]}\n${LEFT_OUT}`;
+	return withoutSecretDiffs(
+		envFiles.length ? text.replace(PRINTED_LINE, `$1${HIDDEN}`) : text,
+	);
+}
+
+/** Git shows what a secret file was before, which nobody can look up. */
+function withoutSecretDiffs(text) {
+	return text
+		.split(/^(?=diff --git )/m)
+		.map((part) => {
+			const [head] = part.split("\n", 1);
+			const isSecret =
+				head.startsWith("diff --git ") &&
+				head.split(/[\s"]+/).some(isSecretPath);
+			return isSecret ? `${head}\n${LEFT_OUT}\n` : part;
+		})
+		.join("");
 }
 
 /** The selected text goes when the open file is a secret one. */
@@ -84,22 +103,17 @@ function withoutSelection(text) {
 	return text.replace(/^selection:\n[\s\S]*$/m, LEFT_OUT);
 }
 
-/** @returns {string[]} the secret files a command names */
-function secretPaths(command) {
-	return String(command || "")
-		.split(/[\s"'`;|&<>()=]+/)
-		.filter(isSecretPath);
-}
-
 /** The NAME=value lines of the project's .env files. */
-async function envLines(calls, workspace) {
-	const root = await fsOperation(workspace.url)
+async function envLines(calls, workspace, root) {
+	const entries = await fsOperation(workspace.url)
 		.lsDir()
 		.catch(() => []);
-	const paths = new Set(root.map((entry) => entry.name));
+	const paths = new Set(entries.map((entry) => entry.name));
 	for (const { args, command = args?.command } of calls) {
-		for (const path of [args?.path, ...secretPaths(command)]) {
-			paths.add(String(path || ""));
+		const path = args?.path && inProject("", String(args.path), root);
+		if (path) paths.add(path);
+		for (const file of secretsInCommand(command, root).envFiles) {
+			paths.add(file);
 		}
 	}
 	const files = [...paths].filter(
@@ -111,12 +125,7 @@ async function envLines(calls, workspace) {
 
 async function read(workspace, path) {
 	try {
-		const root = workspace.terminalPath;
-		const url =
-			root && path.startsWith(`${root}/`)
-				? Url.join(workspace.url, path.slice(root.length + 1))
-				: resolvePath(workspace, path).url;
-		return await fsOperation(url).readFile("utf8");
+		return await fsOperation(resolvePath(workspace, path).url).readFile("utf8");
 	} catch {
 		return "";
 	}

@@ -20,21 +20,21 @@ export default [
 		"html_check",
 		"Mistakes in HTML files: tags left open, pictures without alt, no title, no viewport, the same id twice",
 		{ files: paths("HTML files") },
-		({ files }) => sh`python3 -c ${HTML} ${files}`,
+		({ files }) => sh`python3 -I -c ${HTML} ${files}`,
 		{ ...READ, words: "validate accessibility seo lint" },
 	),
 	tool(
 		"site_links_check",
 		"Links and files that a site names but does not have",
 		{ site: SITE },
-		({ site }) => sh`python3 -c ${LINKS} ${site}`,
+		({ site }) => sh`python3 -I -c ${LINKS} ${site}`,
 		{ ...READ, words: "broken images 404" },
 	),
 	tool(
 		"site_pages",
 		"Title, description and size of each page",
 		{ site: SITE },
-		({ site }) => sh`python3 -c ${PAGES} ${site}`,
+		({ site }) => sh`python3 -I -c ${PAGES} ${site}`,
 		{ ...READ, words: "seo meta" },
 	),
 	tool(
@@ -49,7 +49,7 @@ export default [
 		"css_unused",
 		"Classes in CSS files that no page or code uses",
 		{ site: SITE },
-		({ site }) => sh`python3 -c ${CSS} ${site}`,
+		({ site }) => sh`python3 -I -c ${CSS} ${site}`,
 		{ ...READ, words: "clean style" },
 	),
 	tool(
@@ -59,7 +59,7 @@ export default [
 			text: name("Colour of the text, like #334155"),
 			background: name("Colour behind it, like #ffffff"),
 		},
-		(args) => sh`python3 -c ${CONTRAST} ${args.text} ${args.background}`,
+		(args) => sh`python3 -I -c ${CONTRAST} ${args.text} ${args.background}`,
 		{ ...READ, words: "accessibility color" },
 	),
 	tool(

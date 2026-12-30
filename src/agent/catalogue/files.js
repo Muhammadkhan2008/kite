@@ -247,7 +247,7 @@ export default [
 			really: maybe(flag("Rename them")),
 		},
 		({ path, find, put, really }) =>
-			sh`find ${path} -maxdepth 1 -name ${`*${find.replace(/[*?[\]\\]/g, "\\$&")}*`} | FIND=${find} PUT=${put || raw("''")} REALLY=${really ? "1" : raw("''")} python3 -c ${RENAME}`,
+			sh`find ${path} -maxdepth 1 -name ${`*${find.replace(/[*?[\]\\]/g, "\\$&")}*`} | FIND=${find} PUT=${put || raw("''")} REALLY=${really ? "1" : raw("''")} python3 -I -c ${RENAME}`,
 		{ needs: "python3" },
 	),
 	tool(

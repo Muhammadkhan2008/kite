@@ -1,3 +1,4 @@
+import { GREP_STEPS_OVER } from "../secrets";
 import {
 	flag,
 	maybe,
@@ -17,7 +18,7 @@ const READ = { reads: true };
 const HERE = path("Folder or file", ".");
 /** Secret files and folders that hold no work of the user stay out. */
 const GREP = raw(
-	"grep -rnIE --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv --exclude-dir=dist --exclude-dir=build --exclude='.env*' --exclude='*.pem' --exclude='*.key' --exclude='*.min.*' --exclude='package-lock.json' --exclude='credentials*' --exclude='secret*'",
+	`grep -rnIE --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv --exclude-dir=dist --exclude-dir=build --exclude='*.min.*' --exclude='package-lock.json' ${GREP_STEPS_OVER}`,
 );
 const MOST = raw("| cut -c 1-300 | head -n 300");
 const JQ = { ...READ, needs: "jq" };
@@ -116,7 +117,7 @@ export default [
 			really: maybe(flag("Change them")),
 		},
 		({ find, put, path, files, really }) =>
-			sh`FIND=${find} PUT=${put || raw("''")} REALLY=${really ? "1" : raw("''")} ONLY=${files || "*"} python3 -c ${REPLACE} ${path}`,
+			sh`FIND=${find} PUT=${put || raw("''")} REALLY=${really ? "1" : raw("''")} ONLY=${files || "*"} python3 -I -c ${REPLACE} ${path}`,
 		{ needs: "python3", words: "sed rename refactor" },
 	),
 	tool(
@@ -187,7 +188,7 @@ export default [
 		"csv_look",
 		"Columns, number of rows and the first rows of a CSV file",
 		{ path: path("CSV file"), rows: num("How many", 5) },
-		({ path, rows }) => sh`python3 -c ${CSV} ${path} ${rows}`,
+		({ path, rows }) => sh`python3 -I -c ${CSV} ${path} ${rows}`,
 		{ ...PY, words: "table spreadsheet" },
 	),
 	tool(
@@ -195,7 +196,7 @@ export default [
 		"Turn a CSV file into a JSON file",
 		{ path: path("CSV file"), to: path("New JSON file") },
 		({ path, to }) =>
-			sh`python3 -c ${`import csv, json, sys\nrows = list(csv.DictReader(open(sys.argv[1], newline="", encoding="utf-8-sig")))\njson.dump(rows, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=2)\nprint(len(rows), "rows")`} ${path} ${to}`,
+			sh`python3 -I -c ${`import csv, json, sys\nrows = list(csv.DictReader(open(sys.argv[1], newline="", encoding="utf-8-sig")))\njson.dump(rows, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=2)\nprint(len(rows), "rows")`} ${path} ${to}`,
 		{ needs: "python3" },
 	),
 	tool(
@@ -203,7 +204,7 @@ export default [
 		"Whether files are well-formed XML or SVG",
 		{ paths: paths("Files") },
 		({ paths }) =>
-			sh`python3 -c ${`import sys\nfrom xml.parsers import expat\nfor f in sys.argv[1:]:\n    try:\n        expat.ParserCreate().ParseFile(open(f, "rb")); print("valid  ", f)\n    except expat.ExpatError as e: print("INVALID", f, e)`} ${paths}`,
+			sh`python3 -I -c ${`import sys\nfrom xml.parsers import expat\nfor f in sys.argv[1:]:\n    try:\n        expat.ParserCreate().ParseFile(open(f, "rb")); print("valid  ", f)\n    except expat.ExpatError as e: print("INVALID", f, e)`} ${paths}`,
 		{ ...PY, words: "validate svg" },
 	),
 	tool(
@@ -228,7 +229,7 @@ export default [
 		"What is inside a JSON web token. Its signature is not checked",
 		{ token: name("The token") },
 		({ token }) =>
-			sh`python3 -c ${`import sys, base64\nfor part in sys.argv[1].split(".")[:2]:\n    print(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)).decode())`} ${token}`,
+			sh`python3 -I -c ${`import sys, base64\nfor part in sys.argv[1].split(".")[:2]:\n    print(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)).decode())`} ${token}`,
 		PY,
 	),
 	tool(
@@ -236,7 +237,7 @@ export default [
 		"A text made safe for a web address, or back",
 		{ value: text("Text"), back: maybe(flag("Decode it")) },
 		({ value, back }) =>
-			sh`python3 -c ${`import sys, urllib.parse as u\nprint(u.${back ? "unquote" : "quote"}(sys.argv[1]${back ? "" : ", safe=''"}))`} ${value}`,
+			sh`python3 -I -c ${`import sys, urllib.parse as u\nprint(u.${back ? "unquote" : "quote"}(sys.argv[1]${back ? "" : ", safe=''"}))`} ${value}`,
 		PY,
 	),
 	tool(
@@ -251,7 +252,7 @@ export default [
 		"calculate",
 		"Work out a sum exactly",
 		{ sum: text("Like (12.5*3)/7 or 2**64") },
-		({ sum }) => sh`python3 -c ${SUM} ${sum}`,
+		({ sum }) => sh`python3 -I -c ${SUM} ${sum}`,
 		{ ...PY, words: "math calculator" },
 	),
 ];

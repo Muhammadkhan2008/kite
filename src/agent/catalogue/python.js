@@ -35,7 +35,7 @@ export default [
 		"Version of Python and which one the project uses",
 		{},
 		() =>
-			sh`${PY} -c ${"import sys; print(sys.version); print(sys.executable)"}`,
+			sh`${PY} -I -c ${"import sys; print(sys.version); print(sys.executable)"}`,
 	),
 	py(
 		"python_run",
@@ -54,7 +54,7 @@ export default [
 		"Whether Python files have a syntax error",
 		{ files: paths("Files, from that folder") },
 		({ files }) =>
-			sh`${PY} -c ${`import ast, sys\nbad = 0\nfor f in sys.argv[1:]:\n    try: ast.parse(open(f, encoding="utf-8").read(), f); print("ok", f)\n    except SyntaxError as e: bad = 1; print("ERROR", f, "line", e.lineno, e.msg)\nsys.exit(bad)`} ${files}`,
+			sh`${PY} -I -c ${`import ast, sys\nbad = 0\nfor f in sys.argv[1:]:\n    try: ast.parse(open(f, encoding="utf-8").read(), f); print("ok", f)\n    except SyntaxError as e: bad = 1; print("ERROR", f, "line", e.lineno, e.msg)\nsys.exit(bad)`} ${files}`,
 		{ words: "lint" },
 	),
 	py(

@@ -279,8 +279,31 @@ describe("Text tools", () => {
 			"src/app.js",
 			"// TODO: price\nexport function price() {\n\treturn process.env.PRICE_KEY;\n}\nprice();\napp.get('/api/tea', x);\n",
 		);
-		write(".env", "TODO=secretvalue\n");
-		expect(await ok("list_todos")).not.toContain("secretvalue");
+		const secrets = [
+			".env",
+			".env.local",
+			".npmrc",
+			"src/id_rsa",
+			"src/upload.key",
+			"src/service-account-shop.json",
+			"src/secrets.yml",
+			"keystore.properties",
+			"google-services.json",
+		];
+		mkdirSync(path.join(folder, ".docker"));
+		for (const name of [...secrets, ".docker/config.json"]) {
+			write(name, "TODO: price() secretvalue\n");
+		}
+		for (const [name, args] of [
+			["list_todos"],
+			["search_pattern", { pattern: "price" }],
+			["find_uses", { word: "price" }],
+		]) {
+			expect(await ok(name, args), name).not.toContain("secretvalue");
+		}
+		for (const name of [...secrets.slice(1), ".docker"]) {
+			rmSync(path.join(folder, name), { recursive: true });
+		}
 		expect(await ok("list_todos")).toContain("src/app.js:1:");
 		expect(await ok("list_functions")).toContain("function price");
 		expect(await ok("find_uses", { word: "price" })).toContain("app.js:5:");
@@ -369,6 +392,36 @@ describe("Text tools", () => {
 		expect(await ok("xml_check", { paths: ["index.html"] })).toContain(
 			"INVALID",
 		);
+	});
+});
+
+describe("Kite's own Python lines", () => {
+	it("load no module of the project", async () => {
+		const names = ["re", "csv", "json", "ast", "os", "html", "xml", "base64"];
+		const files = [...names, "urllib", "fnmatch", "operator"].map(
+			(name) => `${name}.py`,
+		);
+		for (const file of files) write(file, `open("${home}/loaded", "w")\n`);
+		for (const [name, args] of [
+			["csv_look", { path: "data.csv" }],
+			["csv_to_json", { path: "data.csv", to: "data.json" }],
+			["xml_check", { paths: ["index.html"] }],
+			["read_jwt", { token: "eyJhIjoxfQ.eyJiIjoyfQ.x" }],
+			["url_encode", { value: "a b" }],
+			["calculate", { sum: "1+1" }],
+			["replace_text", { find: "nothing like this" }],
+			["rename_many", { find: "nothing like this" }],
+			["html_check", { files: ["index.html"] }],
+			["site_links_check"],
+			["site_pages"],
+			["css_unused"],
+			["colors_contrast", { text: "#777", background: "#fff" }],
+			["python_check", { files: ["run.py"] }],
+		]) {
+			await ok(name, args);
+			expect(existsSync(path.join(home, "loaded")), name).toBe(false);
+		}
+		for (const file of files) rmSync(path.join(folder, file));
 	});
 });
 

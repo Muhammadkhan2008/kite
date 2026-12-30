@@ -79,7 +79,8 @@ export const maybe = (parameter) => ({ ...parameter, isOptional: true });
  * @param {Record<string, object>} params made with the helpers above
  * @param {(args: object) => Raw|string} command
  * @param {{reads?: boolean, on?: "vm"|"phone", needs?: string, before?: string, timeout?: number, words?: string}} [options]
- * reads: it changes nothing and shows nothing secret, so nobody is asked;
+ * reads: it changes nothing and shows nothing secret, so nobody is asked. It
+ * must not start code of the project: Python needs -I for that;
  * needs: the program it cannot do without; before: shell lines that prepare it; words: more words to find it by
  */
 export function tool(toolName, description, params, command, options = {}) {

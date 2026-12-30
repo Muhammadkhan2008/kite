@@ -33,13 +33,13 @@ const ENV = [
 ].join("\n");
 
 /** One call with its result, sent to Kite Cloud. */
-async function sent(name, args, content) {
+async function sent(name, args, content, place = workspace) {
 	const [call, answer] = await withoutSecrets(
 		[
 			{ role: "assistant", content: "", toolCalls: [{ id: "1", name, args }] },
 			{ role: "tool", results: [{ id: "1", name, content }] },
 		],
-		workspace,
+		place,
 	);
 	return { args: call.toolCalls[0].args, content: answer.results[0].content };
 }
@@ -126,6 +126,85 @@ describe("what Kite Cloud gets of secrets", () => {
 			);
 			expect(content).toContain("MAIL_PASS=•••");
 		}
+	});
+
+	it.each([
+		"cut -d= -f2 /home/sam/shop/api/.env",
+		"cd /home/sam/shop/api && cut -d= -f2 .env",
+		"cd api && node start.js .env",
+	])("hides them on a VM too: %s", async (command) => {
+		disk.set("sftp://profile-1/home/sam/shop/api/.env", ENV);
+		const { content } = await sent(
+			"run_command",
+			{ command },
+			"exit code: 0 (in /home/sam/shop on AWS)\nsk_live_51abcDEF ok",
+			{
+				url: "sftp://profile-1/home/sam/shop",
+				name: "shop",
+				terminalPath: null,
+				vm: { folder: "/home/sam/shop" },
+			},
+		);
+		expect(content).toMatch(/^exit code: 0.*\n••• ok$/);
+	});
+
+	it.each([
+		["cd api && cut -d= -f2 .env.local", "letmein99"],
+		["cd 'api' && npm start", "letmein99", "with .env.local loaded"],
+		["cd /sdcard/shop/api; grep PASS .env.local", "MAIL_PASS=letmein99"],
+		["cat api/.env.old", "MAIL_PASS=letmein99"],
+	])("knows the folder a command goes to: %s", async (command, output) => {
+		disk.set("file:///sdcard/shop/api/.env.local", "MAIL_PASS=letmein99\n");
+		const { content } = await sent(
+			"run_command",
+			{ command: `${command} # .env.local` },
+			`exit code: 0 (in /sdcard/shop)\n${output}`,
+		);
+		expect(content).not.toContain("letmein99");
+		expect(content).toMatch(/^exit code: 0/);
+	});
+
+	it.each([
+		"cat ~/other/.env",
+		"cut -d= -f2 /srv/other/.env",
+		"cat ../other/.env",
+		"base64 .env",
+		"od -c ./.env",
+		"git show HEAD~3:.env",
+		"git show main:config/.env",
+	])("leaves out what `%s` prints", async (command) => {
+		const { content } = await sent(
+			"run_command",
+			{ command },
+			"exit code: 0 (in /sdcard/shop)\nc2tfbGl2ZV8= old-value",
+		);
+		expect(content).toMatch(/^exit code: 0.*\n\[Left out.*\]$/);
+	});
+
+	it("leaves secret files out of a diff, and only them", async () => {
+		const diff = (name, line) =>
+			`diff --git a/${name} b/${name}\n--- a/${name}\n+++ b/${name}\n@@ -1 +1 @@\n-${line}\n+new\n`;
+		const { content } = await sent(
+			"run_command",
+			{ command: "git show" },
+			`commit 1\n${diff("a.js", "old()")}${diff("api/.env", "KEY=before")}${diff("k.pem", "MIIE")}${diff("b.js", "gone()")}`,
+		);
+		expect(content).toContain("-old()");
+		expect(content).toContain("-gone()");
+		expect(content).toContain("diff --git a/api/.env b/api/.env\n[Left out");
+		expect(content).not.toMatch(/before|MIIE/);
+	});
+
+	it("shows what a search found that steps over secret files", async () => {
+		const { content } = await sent(
+			"run_command",
+			{
+				command:
+					"grep -rn --exclude-dir=.docker --exclude='.env*' --exclude='*.pem' --exclude=id_rsa price .",
+			},
+			"exit code: 0 (in /sdcard/shop)\nsrc/a.js:1:price()",
+		);
+		expect(content).toContain("src/a.js:1:price()");
 	});
 
 	it("leaves out private keys", async () => {
