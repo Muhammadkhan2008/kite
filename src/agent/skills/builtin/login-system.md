@@ -1,6 +1,7 @@
 ---
 name: login-system
 description: Add accounts, login, roles and password reset to an app.
+icon: vpn_key
 words: login, sign up, signup, authentication, oauth
 ---
 

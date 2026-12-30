@@ -1,6 +1,7 @@
 ---
 name: browser-test
 description: Test a website like a person, with the browser on the cloud VM.
+icon: check_circle_outline
 words: browser test, e2e, playwright
 ---
 

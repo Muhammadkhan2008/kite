@@ -1,6 +1,7 @@
 ---
 name: browser-game
 description: Make a small 2D game that runs in the browser and on phones.
+icon: play_circle_outline
 words: game
 ---
 

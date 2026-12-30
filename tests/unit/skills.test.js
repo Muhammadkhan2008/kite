@@ -62,6 +62,7 @@ beforeEach(() => {
 describe("Kite's own skills", () => {
 	it("are complete and name only tools that exist", async () => {
 		const skills = await builtIn();
+		expect(skills.filter(({ icon }) => !icon)).toEqual([]);
 		expect(skills.length).toBeGreaterThanOrEqual(25);
 		const tools = new Set(
 			[...catalogue, ...backgroundTools, ...screenTools].map(

@@ -1,6 +1,7 @@
 ---
 name: discord-bot
 description: Make a Discord bot with slash commands and keep it running.
+icon: chat_bubble
 words: discord
 ---
 

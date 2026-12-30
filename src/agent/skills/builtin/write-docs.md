@@ -1,6 +1,7 @@
 ---
 name: write-docs
 description: Write a README or a guide that gets a new person to a running project.
+icon: document-text-outline
 words: readme, documentation
 ---
 

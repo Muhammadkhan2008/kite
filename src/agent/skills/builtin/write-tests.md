@@ -1,6 +1,7 @@
 ---
 name: write-tests
 description: Add tests that catch real mistakes, with the tools the project already has.
+icon: document-checked-outline
 words: write tests, unit test, test coverage
 ---
 

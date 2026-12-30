@@ -1,6 +1,7 @@
 ---
 name: vm-care
 description: Look after the user's Linux VM: health, updates, safety, backups, disk full, slow.
+icon: cloud
 words: disk full, disk space, server is slow, update the server
 only: vm
 ---

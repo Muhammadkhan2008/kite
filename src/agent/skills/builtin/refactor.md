@@ -1,6 +1,7 @@
 ---
 name: refactor
 description: Make code simpler without changing what it does.
+icon: wand
 words: refactor, refactoring
 ---
 

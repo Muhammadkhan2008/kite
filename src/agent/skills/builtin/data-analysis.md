@@ -1,6 +1,7 @@
 ---
 name: data-analysis
 description: Answer a question from a CSV, Excel or database file with numbers and a chart.
+icon: insert_chartpollassessment
 words: csv, excel, data analysis, chart
 ---
 

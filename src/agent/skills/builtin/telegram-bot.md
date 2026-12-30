@@ -1,6 +1,7 @@
 ---
 name: telegram-bot
 description: Make a Telegram bot and keep it running.
+icon: telegram
 words: telegram
 ---
 

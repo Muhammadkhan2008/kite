@@ -1,6 +1,7 @@
 ---
 name: security-check
 description: Look for security holes in the user's own project and fix them.
+icon: httpslock
 words: security, vulnerability, vulnerabilities
 ---
 

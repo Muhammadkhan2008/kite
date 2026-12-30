@@ -15,6 +15,7 @@ export function bridgeItems(category) {
 		{
 			key: CONNECT,
 			text: "Connect agents in the terminal",
+			icon: "terminal",
 			info: "Lets Claude Code, Codex, OpenCode, Gemini, Qwen and Copilot open files, folders and terminals in Kite. Agents you install from Extensions are connected by themselves.",
 			chevron: true,
 			category,
@@ -22,6 +23,7 @@ export function bridgeItems(category) {
 		{
 			key: OUTSIDE,
 			text: "Allow Termux and other apps",
+			icon: "compare_arrows",
 			info: "An app you give the command to can open your files in Kite. Commands it wants to run are asked about.",
 			checkbox: bridge.outsideAllowed,
 			category,
@@ -29,6 +31,7 @@ export function bridgeItems(category) {
 		{
 			key: COMMAND,
 			text: "Command for Termux",
+			icon: "copy",
 			info: "Copies it. Paste it into Termux once.",
 			chevron: true,
 			hidden: !bridge.outsideAllowed,

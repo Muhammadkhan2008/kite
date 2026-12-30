@@ -1,6 +1,7 @@
 ---
 name: web-scraper
 description: Collect public data from websites politely and keep it in a file or database.
+icon: file_downloadget_app
 words: scrape, scraper, scraping, crawler
 ---
 

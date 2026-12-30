@@ -1,6 +1,7 @@
 ---
 name: database-design
 description: Design tables, relations, indexes and migrations for PostgreSQL, MySQL or SQLite.
+icon: library_add_check
 words: schema, migration, database design
 ---
 

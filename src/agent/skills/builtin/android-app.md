@@ -1,6 +1,7 @@
 ---
 name: android-app
 description: Make an Android app as an APK in Kite, also one that talks to a backend.
+icon: android
 words: apk, android app
 ---
 

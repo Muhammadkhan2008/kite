@@ -31,6 +31,7 @@ export default async function skillSettings() {
 			key: `${OWN}${name}`,
 			text: name,
 			info: about,
+			icon: "lightbulb",
 			value: own.isOff(name) ? "Off" : "On",
 			chevron: true,
 			category: "Your skills",
@@ -51,10 +52,11 @@ export default async function skillSettings() {
 			chevron: true,
 			category: "Add",
 		},
-		...kites.map(({ name, about }) => ({
+		...kites.map(({ name, about, icon }) => ({
 			key: `${KITE}${name}`,
 			text: name.replace(/-/g, " "),
 			info: about,
+			icon,
 			checkbox: !own.isOff(name),
 			category: "Made by Kite",
 		})),

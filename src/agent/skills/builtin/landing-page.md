@@ -1,6 +1,7 @@
 ---
 name: landing-page
 description: One page that explains a product and gets people to act: sign up, buy, call or download.
+icon: image
 words: landing page
 ---
 

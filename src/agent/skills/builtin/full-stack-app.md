@@ -1,6 +1,7 @@
 ---
 name: full-stack-app
 description: Build a complete web app: pages, API, database, login if needed, running and tested end to end.
+icon: stars
 words: web app, full stack, backend, admin page, admin panel, dashboard, database
 ---
 

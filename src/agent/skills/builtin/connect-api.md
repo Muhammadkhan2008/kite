@@ -1,6 +1,7 @@
 ---
 name: connect-api
 description: Connect the project to an outside API: payments, maps, messages, AI, anything with a key.
+icon: link
 words: webhook, third-party api, their api
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: debug
 description: Find the real cause of a bug and prove that it is fixed.
+icon: error_outline
 words: crash, crashes, stack trace, debug, bug, not working
 ---
 

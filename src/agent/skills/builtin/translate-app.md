@@ -1,6 +1,7 @@
 ---
 name: translate-app
 description: Make a site or app speak more languages, also from right to left such as Urdu and Arabic.
+icon: translate
 words: translate, translation
 ---
 

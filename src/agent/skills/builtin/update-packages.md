@@ -1,6 +1,7 @@
 ---
 name: update-packages
 description: Bring the packages of a project up to date without breaking it.
+icon: update
 words: update packages, update dependencies, outdated
 ---
 

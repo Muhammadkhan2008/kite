@@ -1,6 +1,7 @@
 ---
 name: deploy-to-vm
 description: Put a website or app on the user's Linux VM so that it runs by itself, behind nginx, with HTTPS when there is a domain.
+icon: cloud_uploadbackup
 words: deploy, nginx, systemd, go live, domain
 only: vm
 ---

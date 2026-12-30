@@ -1,6 +1,7 @@
 ---
 name: python-tool
 description: Write a Python script or command line tool that others can use safely.
+icon: python
 words: python script, python tool, command line tool
 ---
 

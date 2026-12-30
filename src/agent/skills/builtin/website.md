@@ -1,6 +1,7 @@
 ---
 name: website
 description: Design and build a complete website that looks made by a professional. Use for any site of a business, shop, person or event.
+icon: public
 words: website, web site, webpage, homepage, home page, portfolio, online shop, online store
 ---
 

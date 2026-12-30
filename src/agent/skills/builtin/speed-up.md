@@ -1,6 +1,7 @@
 ---
 name: speed-up
 description: Make a website, API or program faster, with numbers before and after.
+icon: zap
 words: slow, faster, performance
 ---
 

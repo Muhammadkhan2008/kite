@@ -1,6 +1,7 @@
 ---
 name: seo
 description: Help a site to be found by search engines and AI answers.
+icon: search
 words: seo, google ranking
 ---
 

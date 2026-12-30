@@ -1,6 +1,7 @@
 ---
 name: backend-api
 description: Build or extend a REST API with validation, errors, a database and tests.
+icon: compare_arrows
 words: rest api, api server, endpoint
 ---
 

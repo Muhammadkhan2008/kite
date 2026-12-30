@@ -1,6 +1,7 @@
 ---
 name: git-helper
 description: Clean Git work: branches, commits, conflicts, and getting lost work back.
+icon: git
 words: merge conflict, rebase, git history
 ---
 

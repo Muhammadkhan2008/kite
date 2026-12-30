@@ -45,12 +45,14 @@ export default function aiSettings() {
 		{
 			key: "enabled",
 			text: "Enable AI features",
+			icon: "wand-sparkles",
 			checkbox: values.enabled,
 			category: categories.byok,
 		},
 		{
 			key: "provider",
 			text: "Provider",
+			icon: "kite-agent",
 			value: provider.id,
 			valueText: (id) => providers.find((item) => item.id === id)?.name || id,
 			select: providers
@@ -61,6 +63,7 @@ export default function aiSettings() {
 		{
 			key: "apiKey",
 			text: `${provider.name} API key`,
+			icon: "vpn_key",
 			info: aiConfig.hasKey(provider.id)
 				? `Saved: ${maskKey(aiConfig.getKey(provider.id))} · stored only on this device`
 				: provider.needsKey
@@ -74,13 +77,14 @@ export default function aiSettings() {
 			key: "offline",
 			text: "Offline AI (Ollama)",
 			info: "Download a model and use AI without internet",
-			icon: "brain",
+			icon: "phone_android",
 			chevron: true,
 			category: categories.byok,
 		},
 		{
 			key: "model",
 			text: "Model",
+			icon: "brain",
 			info: provider.cloud
 				? `${aiConfig.activeModel()} · Kite Cloud`
 				: aiConfig.activeModel() || "Choose one",
@@ -90,6 +94,7 @@ export default function aiSettings() {
 		{
 			key: "baseUrl",
 			text: "Endpoint URL",
+			icon: "link",
 			info: aiConfig.activeBaseUrl(),
 			chevron: true,
 			hidden: !!provider.cloud,
@@ -98,6 +103,7 @@ export default function aiSettings() {
 		{
 			key: "getKey",
 			text: "Get an API key",
+			icon: "open_in_browser",
 			info: provider.keyUrl || "Not needed for this provider",
 			link: provider.keyUrl,
 			hidden: !provider.keyUrl,
@@ -106,6 +112,7 @@ export default function aiSettings() {
 		{
 			key: "test",
 			text: "Test connection",
+			icon: "zap",
 			info: "Asks the model something tiny and checks that the agent can use tools",
 			chevron: true,
 			category: categories.byok,
@@ -113,6 +120,7 @@ export default function aiSettings() {
 		{
 			key: "permissionMode",
 			text: "Agent permissions",
+			icon: "httpslock",
 			value: values.permissionMode,
 			valueText: (mode) => PERMISSION_LABELS[mode] || mode,
 			select: Object.entries(PERMISSION_LABELS),
@@ -122,6 +130,7 @@ export default function aiSettings() {
 		{
 			key: "agentInstructions",
 			text: "Agent instructions",
+			icon: "notes",
 			value: values.agentInstructions,
 			valueText: (text) => text || "None",
 			prompt: "Rules the agent always follows (style, stack, language…)",
@@ -131,6 +140,7 @@ export default function aiSettings() {
 		{
 			key: "projectRules",
 			text: "Follow the project's rules",
+			icon: "document-text-outline",
 			info: "Reads AGENTS.md, CLAUDE.md, .cursorrules or .cursor/rules of the project before every task",
 			checkbox: values.projectRules,
 			category: categories.agent,
@@ -138,6 +148,7 @@ export default function aiSettings() {
 		{
 			key: "outsideTools",
 			text: "Outside tools (MCP)",
+			icon: "extension",
 			info: "Lets the agent use other services, such as GitHub, a database or a browser. It works with the servers made for Cursor and Claude",
 			value: outsideCount(),
 			chevron: true,
@@ -146,6 +157,7 @@ export default function aiSettings() {
 		{
 			key: "skills",
 			text: "Skills",
+			icon: "lightbulb",
 			info: "Instructions for kinds of jobs, such as a website or a bot. Kite has some; add your own",
 			chevron: true,
 			category: categories.agent,
@@ -153,6 +165,7 @@ export default function aiSettings() {
 		{
 			key: "connectors",
 			text: "Connectors",
+			icon: "apps",
 			info: "Your accounts at GitHub, Supabase, Vercel, Notion and others, with a token you make there",
 			chevron: true,
 			category: categories.agent,
@@ -170,6 +183,7 @@ export default function aiSettings() {
 		{
 			key: "tabComplete",
 			text: "Suggest code while typing (AI Tab)",
+			icon: "keyboard_tab",
 			info: provider.cloud
 				? 'With Kite Cloud only on request, so your daily limit lasts: use "AI: Suggest code at cursor" or Alt+\\'
 				: "Grey text at the cursor: take it with Tab or a tap. Sends the open file to your provider when you pause, and each suggestion costs one request",
@@ -179,6 +193,7 @@ export default function aiSettings() {
 		{
 			key: "tabModel",
 			text: "Model for suggestions",
+			icon: "tune",
 			value: aiConfig.tabModel() || "Choose one",
 			info: "A small, fast model works best",
 			chevron: true,
@@ -187,12 +202,14 @@ export default function aiSettings() {
 		{
 			key: "includeFileContext",
 			text: "Send open file / selection as context",
+			icon: "attach_file",
 			checkbox: values.includeFileContext,
 			category: categories.generation,
 		},
 		{
 			key: "temperature",
 			text: "Temperature",
+			icon: "shuffle",
 			value: values.temperature,
 			prompt: "Temperature (0 – 2)",
 			promptType: "number",
@@ -204,6 +221,7 @@ export default function aiSettings() {
 		{
 			key: "maxTokens",
 			text: "Max output tokens",
+			icon: "format_size",
 			value: values.maxTokens,
 			prompt: "Max output tokens",
 			promptType: "number",
@@ -215,6 +233,7 @@ export default function aiSettings() {
 		{
 			key: "systemPrompt",
 			text: "System prompt",
+			icon: "message-circle",
 			value: values.systemPrompt,
 			prompt: "System prompt",
 			promptType: "textarea",
@@ -235,6 +254,7 @@ export default function aiSettings() {
 		{
 			key: "cloudUrl",
 			text: "Your own Kite Cloud server",
+			icon: "link",
 			value: values.cloudUrl,
 			valueText: (url) => url || "Kite's server",
 			prompt: "Address of a Kite Cloud server you run (empty = Kite's)",

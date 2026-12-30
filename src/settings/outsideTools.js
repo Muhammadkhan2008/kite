@@ -33,6 +33,7 @@ export default function outsideToolsSettings() {
 			key: `${SERVER}${server.name}`,
 			text: server.name,
 			value: server.enabled ? "On" : "Off",
+			icon: "extension",
 			info: server.url || [server.command, ...(server.args || [])].join(" "),
 			chevron: true,
 			category: "Your servers",

@@ -66,6 +66,7 @@ export default [
 	return {
 		name: field("name"),
 		about: field("description"),
+		icon: field("icon"),
 		text: body,
 		words: wordsOf(field("words")),
 		isForVm: field("only") === "vm",

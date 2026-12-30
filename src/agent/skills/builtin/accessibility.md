@@ -1,6 +1,7 @@
 ---
 name: accessibility
 description: Make a page usable for everybody: keyboard, screen reader, contrast, small screens.
+icon: account_circle
 words: accessibility, a11y, screen reader
 ---
 
