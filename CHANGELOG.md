@@ -1,6 +1,43 @@
 # Change Log
 
-## Unreleased
+## v1.0.2
+
+The agent gets hundreds of tools, skills, connectors and a cloud computer of your own.
+
+### Your own cloud VM
+- **Add a Linux server in Settings › AI Agent › Cloud VMs**: address, user name and password or key. Any provider works. Kite checks the login and shows the system, memory and free disk. The password is encrypted by the phone and never goes to a model.
+- **Local or Cloud, for each chat.** Tap **Local** in the chat and pick the VM. Files, commands and programs of that chat are then on the VM, also with the phone's own terminal not installed.
+- **Its screen.** The agent can start a desktop with a browser there, look at it and use it with mouse and keys. It needs a model that sees pictures.
+- **Websites on the VM open on the phone** through the SSH connection, without an open port. The agent looks at them itself, as a phone and as a desktop.
+- Commands that can lock you out of the VM, erase it or its data ask every time, in every mode.
+- SSH: the first login no longer fails when you take your time to read the fingerprint.
+
+### Tools
+- **More than 450 ready-made tools** for Git, GitHub, npm, Python, databases, Docker, web servers, services, networks, pictures, video, archives and more. The agent looks up the ones for a job. They work in the phone's terminal and on a VM, install what they need and say why something failed.
+
+### Skills
+- **29 skills made by Kite**: website, landing page, full stack app, API, database, Android app, bots, security check, tests and others. Kite gives the agent up to three that fit your message, and the chat names them.
+- Write or paste your own, get one from an address, or ask the agent to keep how you do something. Skills in a project (`.claude/skills`, `.cursor/skills`, `.agents/skills`, `.kite/skills`) are read too.
+
+### Connectors
+- **38 services with a token of your own account**: GitHub, Supabase, Render, Vercel, Netlify, Cloudflare, Stripe, Notion, Slack, Telegram and others, and any API by its address. The agent uses them without ever seeing the token.
+
+### The agent
+- Long tasks: after 200 steps it pauses and offers **Continue**. It keeps its plan and its skills until the end.
+- Full paths such as `/home/me/app/index.html` are understood. Before, a file could end in a wrong folder of the project.
+- A file that is open in the editor can be written again after a command deleted it. Every try showed "No such file".
+- It puts steps that do not wait for each other into one request, so free plans last longer.
+- It repairs a project instead of deleting it to start over.
+- Kite tells you when a reseller of models drops Kite's instructions.
+- A step with a long title no longer makes the chat scroll sideways.
+
+### Smaller things
+- **Kite Cloud:** you are signed in as soon as you are back from the browser. It could take more than a minute.
+- Many files deleted by a command are told in one message.
+- Fields for keys and tokens are hidden while you type. An address of a provider needs no `https://`.
+- **Kite opens faster:** the pages for the browser and the settings load when they are needed.
+
+### Other computers
 
 - **The agent can use Windows, Mac, Linux and an Android emulator.** Ask it to test your project on one of them. The machines are those of GitHub Actions in your own repository, so the project has to be on GitHub and Dev Tools needs a GitHub token with the scopes "repo" and "workflow". Kite asks before each run. Your project goes to a branch of its own as it is now, and the branch is removed after the run. Your branches stay as they are, your other workflows do not start, and new or changed files that look secret, such as `.env`, are not sent. Public repositories run for free; private ones use the minutes of your GitHub plan, and a Mac minute uses the most.
 
