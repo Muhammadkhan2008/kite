@@ -105,6 +105,17 @@ it("every service has its logo", () => {
 	expect(logoOf("vercel")).toContain(encodeURIComponent('fill="#fff"'));
 });
 
+it("Slack's refusal is told in plain words", async () => {
+	const fetch = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValue(new Response('{"ok":false,"error":"invalid_auth"}'));
+	const slack = catalogue.find(({ id }) => id === "slack");
+	await expect(connectors.connect(slack, { token: "x" })).rejects.toThrow(
+		"Slack does not accept this login (invalid_auth)",
+	);
+	fetch.mockRestore();
+});
+
 it("Linear gets a content type, also with a GET", async () => {
 	const fetch = vi
 		.spyOn(globalThis, "fetch")

@@ -147,6 +147,11 @@ function refusal({ name }, answer) {
 	if (isLoginRefused(answer)) {
 		return `${name} does not accept this login (${status}). Check that it is complete and has the rights it needs.`;
 	}
+	// Slack says 200 and why it refuses.
+	const reason = text.match(/"error"\s*:\s*"(\w*auth\w*|token_\w+)"/)?.[1];
+	if (reason) {
+		return `${name} does not accept this login (${reason}). Check that it is complete and has the rights it needs.`;
+	}
 	return `${name} answered ${status}: ${text.slice(0, 200)}`;
 }
 
