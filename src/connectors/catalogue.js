@@ -308,6 +308,7 @@ export default [
 		tokenHelp: "The token @BotFather gives you for a bot.",
 		base: "https://api.telegram.org/bot{token}",
 		test: "/getMe",
+		refusedWith: 404,
 		headers: () => ({}),
 		docs: 'POST /sendMessage {"chat_id": …, "text": "…"}, GET /getUpdates, POST /setMyCommands. People must have started the bot first.',
 	},
@@ -319,6 +320,7 @@ export default [
 		tokenHelp: "An API key with full access (re_…).",
 		base: "https://api.resend.com",
 		test: "/domains",
+		refusedWith: 400,
 		docs: 'POST /emails {"from": "…", "to": ["…"], "subject": "…", "html": "…"}, GET /domains.',
 	},
 	{

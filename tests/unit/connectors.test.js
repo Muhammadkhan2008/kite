@@ -116,6 +116,22 @@ it("Slack's refusal is told in plain words", async () => {
 	fetch.mockRestore();
 });
 
+it("Telegram and Resend refuse a login with a status of their own", async () => {
+	for (const [id, status] of [
+		["telegram", 404],
+		["resend", 400],
+	]) {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(new Response("{}", { status }));
+		const service = catalogue.find((it) => it.id === id);
+		await expect(connectors.connect(service, { token: "x" })).rejects.toThrow(
+			`${service.name} does not accept this login (${status})`,
+		);
+		fetch.mockRestore();
+	}
+});
+
 it("Linear gets a content type, also with a GET", async () => {
 	const fetch = vi
 		.spyOn(globalThis, "fetch")

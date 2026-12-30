@@ -144,9 +144,9 @@ function isLoginRefused({ status, message }) {
 	return status === 400 && /authorization header/i.test(message);
 }
 
-function refusal({ name }, answer) {
+function refusal({ name, refusedWith }, answer) {
 	const { status, text } = answer;
-	if (isLoginRefused(answer)) {
+	if (isLoginRefused(answer) || status === refusedWith) {
 		return `${name} does not accept this login (${status}). Check that it is complete and has the rights it needs.`;
 	}
 	// Slack says 200 and why it refuses.
