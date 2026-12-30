@@ -16,3 +16,9 @@ The HTTP MIT license is preserved from the [upstream license](https://github.com
 The iOS Alpine runtime has separate GPL licensing and retained upstream sources. See [the runtime provenance](../platforms/ios/Alpine/README.md) and its GPL and libarchive license texts.
 
 The Android PRoot compatibility layer is compiled from the in-tree sources under [`platforms/android/proot`](../platforms/android/proot/README.md). PRoot is GPL-2.0-or-later and the bundled Samba talloc is LGPL-3.0-or-later; see [proot-LICENSE](proot-LICENSE) and [talloc-LICENSE](talloc-LICENSE).
+
+The logos of the agents (`src/agentCli/logos.scss`) come from
+[lobe-icons](https://github.com/lobehub/lobe-icons) (MIT, see [lobe-icons-LICENSE](lobe-icons-LICENSE)),
+those of the connectors (`src/connectors/logos.json`) from
+[simple-icons](https://github.com/simple-icons/simple-icons) (CC0). The logos are
+trademarks of their owners and only name the service; Kite is not affiliated with them.
