@@ -3,6 +3,9 @@ import settings from "lib/settings";
 import store from "./cloudStore";
 import fetchAwake, { isWaking } from "./cloudWake";
 
+/** Once the user is back in Kite, a request gets this long to be answered. */
+const BACK_WAIT = 3000;
+
 /**
  * The Kite Cloud client: sign-in (a code the user approves in the browser),
  * account usage, and the session the agent uses instead of a provider key.
@@ -129,21 +132,33 @@ export function startSignIn() {
  */
 export async function finishSignIn(start, signal) {
 	const until = Date.now() + start.expiresIn * 1000;
-	let wait = Math.max(1, start.interval) * 1000;
+	const pace = (seconds) => Math.max(1, seconds || start.interval) * 1000;
+	let wait = pace();
 	while (Date.now() < until) {
-		await sleep(wait, signal);
+		const turn = untilBack(signal);
 		let data;
 		try {
+			await sleep(wait, turn.signal);
+			turn.asks();
 			const body = { deviceCode: start.deviceCode };
-			data = await call("POST", "/v1/auth/token", body, false, 0);
+			const { signal: stop } = turn;
+			data = await call("POST", "/v1/auth/token", body, false, 0, stop);
 		} catch (error) {
+			if (signal?.aborted) throw abortError();
+			if (turn.signal.aborted) {
+				wait = 0;
+				continue;
+			}
 			// The phone is in the browser now: a lost connection or a server
 			// that is starting must not end the sign-in. Ask again.
-			if (error.passing) continue;
-			throw error;
+			if (!error.passing) throw error;
+			wait = pace();
+			continue;
+		} finally {
+			turn.end();
 		}
 		if (data.pending) {
-			if (data.interval) wait = data.interval * 1000;
+			wait = pace(data.interval);
 			continue;
 		}
 		store.saveSession({
@@ -176,7 +191,7 @@ export async function deleteAccount() {
 	store.forgetSession();
 }
 
-async function call(method, path, body, auth = false, wakeLimit) {
+async function call(method, path, body, auth = false, wakeLimit, signal) {
 	if (!isAvailable()) throw new Error("Kite Cloud is not available yet");
 	const headers = { "Content-Type": "application/json" };
 	if (auth) {
@@ -191,6 +206,7 @@ async function call(method, path, body, auth = false, wakeLimit) {
 			method,
 			headers,
 			body: body ? JSON.stringify(body) : undefined,
+			signal,
 		};
 		({ response, data } = await fetchAwake(`${url()}${path}`, init, wakeLimit));
 	} catch {
@@ -213,6 +229,35 @@ async function call(method, path, body, auth = false, wakeLimit) {
 		);
 	}
 	return data || {};
+}
+
+/**
+ * One turn of waiting. It ends when the user is back from the browser: what
+ * Android froze in the background can hang for more than a minute. A request
+ * gets a moment more, the server hands a session out only once.
+ * @param {AbortSignal} [signal]
+ */
+function untilBack(signal) {
+	const turn = new AbortController();
+	let timer;
+	const stop = () => turn.abort();
+	const back = () => {
+		timer = setTimeout(stop, asked ? BACK_WAIT : 0);
+	};
+	let asked = false;
+	document.addEventListener("resume", back);
+	signal?.addEventListener("abort", stop);
+	return {
+		signal: turn.signal,
+		asks() {
+			asked = true;
+		},
+		end() {
+			clearTimeout(timer);
+			document.removeEventListener("resume", back);
+			signal?.removeEventListener("abort", stop);
+		},
+	};
 }
 
 function sleep(ms, signal) {

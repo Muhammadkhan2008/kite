@@ -62,14 +62,24 @@ beforeEach(() => {
 		},
 		"/v1/signout": {},
 	};
-	vi.stubGlobal("fetch", async (url) => {
+	vi.stubGlobal("fetch", async (url, { signal } = {}) => {
 		const answer = answers[new URL(url).pathname];
-		const data = typeof answer === "function" ? await answer() : answer;
+		const stopped = new Promise((_, reject) => {
+			signal?.addEventListener("abort", () => reject(signal.reason));
+		});
+		const data =
+			typeof answer === "function"
+				? await Promise.race([answer(), stopped])
+				: answer;
 		return Response.json(data);
 	});
 	vi.stubGlobal("system", { openInBrowser: vi.fn() });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+	// A sign-in that still waits would hear the next test's events.
+	button("Cancel")?.click();
+	vi.useRealTimers();
+});
 
 describe("signing in to Kite Cloud", () => {
 	it("offers it at once, while the server is still asleep", async () => {
@@ -126,6 +136,33 @@ describe("signing in to Kite Cloud", () => {
 		expect($page.textContent).toContain("ABCD-EFGH");
 		button("Open sign-in page").click();
 		expect(system.openInBrowser).toHaveBeenCalledWith(CODE.verificationUri);
+	});
+
+	it("asks again when the user is back and the last request hangs", async () => {
+		const asked = vi.fn(() => ({ token: "t", user: { login: "founder" } }));
+		asked.mockReturnValueOnce(new Promise(() => {}));
+		answers["/v1/auth/token"] = asked;
+		await openSignIn();
+		await vi.advanceTimersByTimeAsync(30_000);
+		expect(asked).toHaveBeenCalledTimes(1);
+		document.dispatchEvent(new Event("resume"));
+		await vi.advanceTimersByTimeAsync(3100);
+		expect(asked).toHaveBeenCalledTimes(2);
+		expect($page.textContent).toContain("founder");
+	});
+
+	it("keeps the answer that is on its way when the user is back", async () => {
+		let answer;
+		const asked = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+		answers["/v1/auth/token"] = asked;
+		await openSignIn();
+		await vi.advanceTimersByTimeAsync(1000);
+		document.dispatchEvent(new Event("resume"));
+		await vi.advanceTimersByTimeAsync(500);
+		answer({ token: "t", user: { login: "founder" } });
+		await vi.advanceTimersByTimeAsync(10);
+		expect(asked).toHaveBeenCalledTimes(1);
+		expect($page.textContent).toContain("founder");
 	});
 
 	it("keeps the code on the page when the status arrives later", async () => {
