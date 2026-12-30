@@ -86,7 +86,8 @@ function open(server, workspace) {
 	const key = keyOf(server, workspace);
 	let entry = pool.get(key);
 	if (!entry) {
-		const folder = workspace.terminalPath;
+		// Programs run on the phone, also while the agent works on a VM.
+		const folder = workspace.terminalPath || (workspace.vm ? "/root" : null);
 		const connection = new Connection(filledIn(server, folder), folder);
 		entry = { server, connection, tools: null, listedAt: 0, restUntil: 0 };
 		pool.set(key, entry);

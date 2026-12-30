@@ -8,6 +8,7 @@ export const SECRETS = {
 	outsideKey: "kite.bridge.outside",
 	outsideServers: "kite.mcp.servers",
 	ftpLogins: "kite.ftp.logins",
+	connectors: "kite.connectors",
 };
 const NAMES = Object.values(SECRETS);
 /** These hold one entry per provider or service, as a JSON object. */
@@ -16,6 +17,7 @@ const TABLES = new Set([
 	SECRETS.devTokens,
 	SECRETS.outsideServers,
 	SECRETS.ftpLogins,
+	SECRETS.connectors,
 ]);
 const PATIENCE_MS = 4000;
 /** Kept in plain storage for a secret forgotten while it could not be erased. */
