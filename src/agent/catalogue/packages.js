@@ -42,7 +42,7 @@ export default [
 		"apt_show",
 		"Version and description of a package",
 		{ package: name("The package") },
-		(args) => sh`apt-cache show ${args.package} | head -n 40`,
+		(args) => sh`apt-cache show ${args.package} | head -n 40 | grep .`,
 		{ ...VM, reads: true, words: "info package" },
 	),
 	tool(
@@ -82,7 +82,7 @@ export default [
 			version,
 		}) => sh`case $(uname -m) in x86_64) a=x64;; aarch64) a=arm64;; *) echo "No build for $(uname -m)"; exit 1;; esac
 base=https://nodejs.org/dist/${`latest-v${version}.x`}
-d=$(mktemp -d) && cd "$d" && curl -fsSLO "$base/SHASUMS256.txt" && f=$(grep -o ${`node-v${version}[.0-9]*-linux-`}$a.tar.gz SHASUMS256.txt | head -n 1) && curl -fsSLO "$base/$f" && grep " $f\$" SHASUMS256.txt | sha256sum -c - && sudo -n tar xzf "$f" -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE; code=$?; rm -rf "$d"; [ $code = 0 ] && node -v && npm -v`,
+d=$(mktemp -d) && (cd "$d" && curl -fsSLO "$base/SHASUMS256.txt" && f=$(grep -o ${`node-v${version}[.0-9]*-linux-`}$a.tar.gz SHASUMS256.txt | head -n 1) && curl -fsSLO "$base/$f" && grep " $f\$" SHASUMS256.txt | sha256sum -c - && sudo -n tar xzf "$f" -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE); code=$?; rm -rf "$d"; [ $code = 0 ] && node -v && npm -v`,
 		{ on: "vm", timeout: 600, needs: "curl", words: "npm nodejs" },
 	),
 	tool(
@@ -111,7 +111,8 @@ d=$(mktemp -d) && cd "$d" && curl -fsSLO "$base/SHASUMS256.txt" && f=$(grep -o $
 		"apk_search",
 		"Find an Alpine package",
 		{ query: text("Part of its name") },
-		({ query }) => sh`apk search -v -- ${query} | head -n 60`,
+		({ query }) =>
+			sh`{ apk search -ev -- ${query}; apk search -v -- ${query}; } | awk ${"!seen[$0]++"} | head -n 60`,
 		{ ...PHONE, words: "package" },
 	),
 	tool(

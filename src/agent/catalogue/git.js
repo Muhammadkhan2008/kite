@@ -85,11 +85,11 @@ export default [
 		"git_compare_branches",
 		"Commits and files that one branch has and another has not",
 		{
-			base: name("Branch to compare with", "main"),
+			base: maybe(name("Branch to compare with. Else main or master")),
 			branch: name("The branch", "HEAD"),
 		},
 		({ base, branch }) =>
-			sh`${git} log --oneline ${`${base}..${branch}`} -- && ${git} diff ${plain} --stat ${`${base}...${branch}`} --`,
+			sh`base=${base || raw("$(git rev-parse -q --verify main >/dev/null && echo main || echo master)")}; ${git} log --oneline "$base"..${branch} -- && ${git} diff ${plain} --stat "$base"...${branch} --`,
 	),
 	look(
 		"git_blame",
@@ -172,8 +172,7 @@ export default [
 		"git_file_at_commit",
 		"What a file looked like in another commit or branch",
 		{ path: path("The file"), commit: name("Commit or branch", "HEAD") },
-		({ path, commit }) =>
-			sh`${git} show --no-textconv ${`${commit}:${path}`} --`,
+		({ path, commit }) => sh`${git} show --no-textconv ${`${commit}:${path}`}`,
 	),
 	look(
 		"git_conflicts",

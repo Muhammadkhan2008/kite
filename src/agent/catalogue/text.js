@@ -103,7 +103,7 @@ export default [
 		"Web addresses in the files",
 		{ path: HERE },
 		({ path }) =>
-			sh`${GREP} -oh -e ${String.raw`https?://[A-Za-z0-9._~:/?#@!$&*+,;=%-]+`} -- ${path} | sort | uniq -c | sort -rn | head -n 200`,
+			sh`${GREP} -oh -e ${String.raw`https?://[A-Za-z0-9._~:/?#@!$&*+,;=%-]+`} -- ${path} | sed ${"s/^[0-9]*://"} | sort | uniq -c | sort -rn | head -n 200`,
 		{ ...READ, words: "urls" },
 	),
 	tool(

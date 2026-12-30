@@ -41,7 +41,7 @@ export default [
 		"Folders and files as a tree with sizes",
 		{ path: HERE, depth: num("Levels", 3) },
 		({ path, depth }) =>
-			sh`find ${path} -maxdepth ${depth} ${SKIP} -print | sort | head -n 500`,
+			sh`find ${path} -maxdepth ${depth} ${SKIP} -printf ${"%p\t%y\t%s\n"} | sort | head -n 500 | awk -F "\t" ${'$2 == "d" { print $1 "/"; next } { print $1 "  " $3 " bytes" }'}`,
 		READ,
 	),
 	tool(
@@ -234,7 +234,7 @@ export default [
 		"A symbolic link",
 		{ target: path("What it leads to"), link: path("The new link") },
 		({ target, link }) =>
-			sh`ln -s -- "$(realpath ${target})" ${link} && ls -l ${link}`,
+			sh`to=$(realpath -e -- ${target}) && ln -s -- "$to" ${link} && ls -l ${link}`,
 		{ words: "symlink ln" },
 	),
 	tool(
@@ -279,7 +279,7 @@ export default [
 		"Change the text encoding of a file to UTF-8",
 		{ path: path("File"), from: name("Its encoding", "WINDOWS-1252") },
 		({ path, from }) =>
-			sh`iconv -f ${from} -t UTF-8 ${path} > ${`${path}.utf8`} && cat ${`${path}.utf8`} > ${path} && rm -- ${`${path}.utf8`}`,
+			sh`new=$(mktemp) && iconv -f ${from} -t UTF-8 ${path} > "$new" && cat "$new" > ${path}; code=$?; rm -f "$new"; exit $code`,
 		{ needs: "iconv", words: "charset encoding" },
 	),
 	tool(

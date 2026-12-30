@@ -32,6 +32,7 @@ const PACKAGES = {
 		ping: "iputils",
 		iconv: "musl-utils",
 		keytool: "openjdk17",
+		dotnet: "dotnet9-sdk",
 	},
 	debian: {
 		node: "nodejs",
@@ -76,6 +77,10 @@ const OTHER = {
 	sdkmanager: "install the Android command line tools",
 };
 
+/** BusyBox's own grep, find, cp and others know too few options: once, the phone gets the ones every Linux server has. */
+const FULL_PROGRAMS =
+	'[ "$(readlink "$(command -v grep)")" != /bin/busybox ] || timeout 60 apk add -q coreutils findutils grep tar >/dev/null 2>&1';
+
 /**
  * A command that first says what to install when its program is missing, and
  * never waits for a person.
@@ -91,7 +96,7 @@ export default function withPrograms(command, { needs, before, vm }) {
 		lines.push(
 			'command -v sudo >/dev/null || sudo() { [ "$1" != -n ] || shift; [ "$1" != -u ] || { u=$2; shift 2; set -- runuser -u "$u" -- "$@"; }; env "$@"; }',
 		);
-	}
+	} else lines.push(FULL_PROGRAMS);
 	if (needs) {
 		const programs = needs.split("|");
 		const has = programs

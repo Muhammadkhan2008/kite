@@ -83,6 +83,35 @@ async function ok(name, args) {
 	return answer.slice(answer.indexOf("\n") + 1);
 }
 
+describe("Tools that said yes and did something else", () => {
+	it("tell sizes, lost links and how often an address is there", async () => {
+		mkdirSync(path.join(folder, "odd"));
+		write("odd/a.txt", "1 https://a.io/x\n2 https://a.io/x\n");
+		const tree = await ok("file_tree", { path: "odd" });
+		expect(tree).toMatch(/^\.\/odd\/$/m);
+		expect(tree).toContain("./odd/a.txt  36 bytes");
+		expect(await ok("list_links", { path: "odd" })).toMatch(
+			/^ *2 https:\/\/a\.io\/x$/m,
+		);
+		const lost = { target: "none", link: "odd/l" };
+		expect(await run("make_link", lost)).toMatch(/^exit code: 1/);
+		expect(existsSync(path.join(folder, "odd/l"))).toBe(false);
+	});
+
+	it("keep files that are there, and leave nothing behind", async () => {
+		await ok("tar_make", { to: "odd.tar.gz", from: ["odd"] });
+		write("odd/a.txt", "mine");
+		await ok("tar_open", { path: "odd.tar.gz", into: "." });
+		expect(read("odd/a.txt")).toBe("mine");
+		const wrong = { path: "odd/a.txt", from: "NOPE-1" };
+		expect(await run("to_utf8", wrong)).toMatch(/^exit code: 1/);
+		expect(read("odd/a.txt")).toBe("mine");
+		expect(existsSync(path.join(folder, "odd/a.txt.utf8"))).toBe(false);
+		rmSync(path.join(folder, "odd"), { recursive: true });
+		rmSync(path.join(folder, "odd.tar.gz"));
+	});
+});
+
 describe("Git tools", () => {
 	it("work from the first commit to a merge", async () => {
 		await ok("git_init");

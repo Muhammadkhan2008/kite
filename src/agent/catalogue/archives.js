@@ -62,7 +62,7 @@ export default [
 		"Unpack a .tar file, also a compressed one. Existing files stay as they are",
 		{ path: path("The file"), into: INTO },
 		({ path, into }) =>
-			sh`mkdir -p ${into} && tar xkf ${path} -C ${into} && ls ${into}`,
+			sh`mkdir -p ${into} && tar xf ${path} --skip-old-files -C ${into} && ls ${into}`,
 		{ words: "extract tgz decompress" },
 	),
 	tool(
