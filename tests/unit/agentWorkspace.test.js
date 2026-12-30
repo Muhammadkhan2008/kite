@@ -28,6 +28,23 @@ describe("agent workspace", () => {
 		expect(resolvePath(workspace, "a/../b.txt").relative).toBe("b.txt");
 	});
 
+	it("understands full paths of the machine", () => {
+		const onVm = {
+			url: "sftp://vm/home/me/app",
+			vm: { folder: "/home/me/app" },
+		};
+		const local = { ...workspace, terminalPath: "/sdcard/proj" };
+		const relative = (place, path) => resolvePath(place, path).relative;
+		expect(relative(onVm, "/home/me/app/src/a.js")).toBe("src/a.js");
+		expect(relative(onVm, "/home/me/app")).toBe(".");
+		expect(relative(local, "/sdcard/proj/a.js")).toBe("a.js");
+		expect(relative(onVm, "/index.html")).toBe("index.html");
+		for (const path of ["/home/me/app2/a.js", "/etc/nginx/nginx.conf", "~/a"]) {
+			expect(() => resolvePath(onVm, path)).toThrow(/outside the workspace/);
+		}
+		expect(() => resolvePath(onVm, "/home/me/app/../x")).toThrow(/escapes/);
+	});
+
 	it("refuses paths that leave the workspace", () => {
 		expect(() => resolvePath(workspace, "../secret")).toThrow(/escapes/);
 		expect(() => resolvePath(workspace, "a/../../x")).toThrow(/escapes/);

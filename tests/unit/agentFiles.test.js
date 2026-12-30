@@ -118,6 +118,7 @@ describe("files with Windows line breaks", () => {
 
 describe("files that are open in the editor", () => {
 	it("are read again when a command changed them on disk", async () => {
+		disk.set(URL, "new from the command");
 		const tab = openTab("old");
 		checkFiles.quietly.mockImplementation(async ([file]) => {
 			file.session.doc = "new from the command";
@@ -133,12 +134,34 @@ describe("files that are open in the editor", () => {
 	});
 
 	it("are waited for while their text still loads", async () => {
+		disk.set(URL, "the text");
 		const tab = openTab("", {
 			load: async () => {
 				tab.session.doc = "the text";
 			},
 		});
 		expect(await run("read_file", { path: "a.js" })).toContain("the text");
+	});
+
+	it("are written again after a command deleted them", async () => {
+		const tab = openTab("old\n", { eol: "unix" });
+		tab.save = vi.fn(async () => {
+			// As lib/saveFile, which reads the file first.
+			if (!disk.has(URL)) return false;
+			disk.set(URL, tab.session.doc);
+			return true;
+		});
+		expect(await run("write_file", { path: "a.js", content: "new\n" })).toMatch(
+			/a\.js/,
+		);
+		expect(disk.get(URL)).toBe("new\n");
+	});
+
+	it("are not shown to the model once they are gone", async () => {
+		openTab("old\n");
+		await expect(run("read_file", { path: "a.js" })).rejects.toThrow(
+			/not exist/,
+		);
 	});
 
 	it("are not reported as written when saving failed", async () => {

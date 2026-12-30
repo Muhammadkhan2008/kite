@@ -16,6 +16,9 @@ export async function readText(url) {
 	const open = openEditor(url);
 	if (!open) return plain((await readTextFile(fsOperation(url))).text);
 	await open.load?.();
+	if (!open.isUnsaved && !(await fsOperation(url).exists())) {
+		throw new Error("The file does not exist any more");
+	}
 	// A command may have changed it a moment ago.
 	if (!open.isUnsaved) await checkFiles.quietly([open]);
 	return open.session.doc.toString();
@@ -23,7 +26,9 @@ export async function readText(url) {
 
 /** The file's text now (editor buffer first), or null if it does not exist. */
 export async function currentText(url) {
-	if (!openEditor(url) && !(await fsOperation(url).exists())) return null;
+	if (!openEditor(url)?.isUnsaved && !(await fsOperation(url).exists())) {
+		return null;
+	}
 	return readText(url);
 }
 
@@ -47,6 +52,11 @@ export async function writeText(workspace, parts, url, content, eol) {
 	const open = openEditor(url);
 	if (open) {
 		await open.load?.();
+		// A command deleted it: the editor saves into a file that is there.
+		if (!(await fsOperation(url).exists())) {
+			const folder = await ensureFolders(workspace, parts.slice(0, -1));
+			await fsOperation(folder).createFile(name, withEol(content, open.eol));
+		}
 		open.makeActive();
 		const view = editorManager.editor;
 		view.dispatch(replaceText(view.state, content));

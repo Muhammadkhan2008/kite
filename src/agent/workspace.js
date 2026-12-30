@@ -11,6 +11,9 @@ const listeners = new Set();
 let filesDir = null;
 
 const PUBLIC = "public";
+/** Models also write "/index.html" for a file of the workspace. */
+const SYSTEM_FOLDER =
+	/^(~|\/(boot|dev|etc|home|mnt|opt|proc|root|run|sdcard|srv|storage|sys|tmp|usr|var))(\/|$)/;
 
 /**
  * The project the agent, CLIs and runners work in. The user's pick wins. A
@@ -153,7 +156,8 @@ export async function kiteFolder() {
  */
 export function resolvePath(workspace, path = ".") {
 	const parts = [];
-	for (const part of String(path).replace(/\\/g, "/").split("/")) {
+	const inside = belowRoot(workspace, String(path).replace(/\\/g, "/"));
+	for (const part of inside.split("/")) {
 		if (!part || part === ".") continue;
 		if (part === "..") {
 			if (!parts.length) throw new Error(`Path escapes the workspace: ${path}`);
@@ -180,6 +184,16 @@ export async function ensureFolders(workspace, parts) {
 		current = next;
 	}
 	return current;
+}
+
+/** A full path of the machine becomes one below the workspace. */
+function belowRoot({ vm, terminalPath }, path) {
+	const root = (vm?.folder || terminalPath || "").replace(/\/+$/, "");
+	if (root && `${path}/`.startsWith(`${root}/`)) return path.slice(root.length);
+	if (!SYSTEM_FOLDER.test(path)) return path;
+	throw new Error(
+		`${path} is outside the workspace${root ? ` ${root}` : ""}, where the file tools work. For a path in the workspace leave out the "/" at the start. If the task needs that place, use run_command, or tell the user to choose that folder for this chat.`,
+	);
 }
 
 function getFilesDir() {
