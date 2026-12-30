@@ -308,6 +308,7 @@ export function sleep(ms, signal) {
 export function friendlyError(status, answer, provider) {
 	// A gateway's error page is HTML: its code says more than its markup.
 	const message = /^\s*</.test(answer) ? "" : answer;
+	const name = provider?.needsUrl ? aiConfig.providerName() : provider?.name;
 	if (isTooLong(message)) {
 		return `This conversation is too long for the model "${aiConfig.activeModel()}". Start a new chat, or pick a model with a bigger context in Settings › AI Agent › Model. (${message})`;
 	}
@@ -334,16 +335,16 @@ export function friendlyError(status, answer, provider) {
 		return `The model "${aiConfig.activeModel()}" cannot use tools, so the agent cannot edit files or run commands with it. Pick another model in Settings › AI Agent › Model (models marked "tools"), or use Ask mode.`;
 	}
 	if (refusesApp(message)) {
-		return `${provider.name} only lets certain apps in, such as Claude Code or Codex, and refused Kite's agent. Open Claude Code or Codex CLI in Kite's extensions and use this provider there, or pick another provider in Settings › AI Agent. (${message})`;
+		return `${name} only lets certain apps in, such as Claude Code or Codex, and refused Kite's agent. Open Claude Code or Codex CLI in Kite's extensions and use this provider there, or pick another provider in Settings › AI Agent. (${message})`;
 	}
 	if (status === 402) {
-		return `${provider.name} has no credit left for this request. Add credit on ${provider.name}, pick a free model, or lower "Max tokens" in Settings › AI Agent.`;
+		return `${name} has no credit left for this request. Add credit on ${name}, pick a free model, or lower "Max tokens" in Settings › AI Agent.${message && ` (${message})`}`;
 	}
 	if (status === 401 || status === 403) {
-		return `${provider.name} rejected the API key (${status}: ${message}). Check the key in Settings › AI Agent.`;
+		return `${name} rejected the API key (${status}: ${message}). Check the key in Settings › AI Agent.`;
 	}
 	if (status === 429) {
-		return `${provider.name} rate limit reached. Wait a moment and try again. ${message}`.trim();
+		return `${name} rate limit reached. Wait a moment and try again. ${message}`.trim();
 	}
 	if (status === 504 || status === 524) {
 		return silent(provider, aiConfig.activeModel()).message;

@@ -8,6 +8,7 @@ import {
 	raw,
 	sh,
 	shell,
+	start,
 	text,
 	tool,
 } from "./kit";
@@ -72,7 +73,10 @@ const redis = (toolName, description, params, rest) =>
 		description,
 		{ ...params, url: REDIS },
 		(args) =>
-			sh`redis-cli ${option("-u", args.url)} --no-auth-warning ${rest(args)}`,
+			start(
+				sh`redis-cli ${option("-u", args.url)} --no-auth-warning ${rest(args)}`,
+				1000,
+			),
 		{ needs: "redis-cli", words: "database cache" },
 	);
 
@@ -109,7 +113,7 @@ export default [
 		"Look something up in a SQLite file. It cannot change anything",
 		{ sql: SQL },
 		({ db, sql }) =>
-			sh`sqlite3 -readonly -header -column ${db} ${` ${sql}`} | head -n 300`,
+			start(sh`sqlite3 -readonly -header -column ${db} ${` ${sql}`}`, 300),
 	),
 	sqlite(
 		"sqlite_run",
@@ -167,7 +171,7 @@ export default [
 		({ database, env_file }) => {
 			if (!/^[a-z_][a-z0-9_]*$/.test(database))
 				throw new Error("database may only have a-z, 0-9 and _");
-			return sh`here=$PWD; sudo -n DEBIAN_FRONTEND=noninteractive apt-get -y -o DPkg::Lock::Timeout=180 update && sudo -n DEBIAN_FRONTEND=noninteractive apt-get -y -o DPkg::Lock::Timeout=180 install postgresql && word=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n') && cd /tmp && printf '%s\n' ${`CREATE ROLE ${database} LOGIN PASSWORD '`}"$word"${"';"} ${`CREATE DATABASE ${database} OWNER ${database};`} | sudo -n -u postgres psql -v ON_ERROR_STOP=1 -X && cd "$here" && umask 077 && printf 'DATABASE_URL=postgresql://%s:%s@127.0.0.1:5432/%s\n' ${database} "$word" ${database} >> ${env_file} && chmod 600 ${env_file} && echo "PostgreSQL runs. DATABASE_URL is in "${env_file}`;
+			return sh`here=$PWD; sudo -n DEBIAN_FRONTEND=noninteractive apt-get -y -o DPkg::Lock::Timeout=180 update && sudo -n DEBIAN_FRONTEND=noninteractive apt-get -y -o DPkg::Lock::Timeout=180 install postgresql && { sudo -n systemctl start postgresql || sudo -n service postgresql start; } >/dev/null 2>&1; timeout 60 sh -c 'until pg_isready -q; do sleep 1; done' && word=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n') && cd /tmp && printf '%s\n' ${`CREATE ROLE ${database} LOGIN PASSWORD '`}"$word"${"';"} ${`CREATE DATABASE ${database} OWNER ${database};`} | sudo -n -u postgres psql -v ON_ERROR_STOP=1 -X && cd "$here" && umask 077 && printf 'DATABASE_URL=postgresql://%s:%s@127.0.0.1:5432/%s\n' ${database} "$word" ${database} >> ${env_file} && chmod 600 ${env_file} && echo "PostgreSQL runs. DATABASE_URL is in "${env_file}`;
 		},
 		{ on: "vm", needs: "apt-get", timeout: 600, words: "database setup sql" },
 	),
@@ -295,7 +299,7 @@ export default [
 		"redis_keys",
 		"Keys that match a pattern",
 		{ pattern: text("Like user:*", "*") },
-		({ pattern }) => sh`--scan --pattern ${pattern} | head -n 200`,
+		({ pattern }) => sh`--scan --pattern ${pattern}`,
 	),
 	redis(
 		"redis_get",

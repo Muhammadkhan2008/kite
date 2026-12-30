@@ -657,8 +657,8 @@ describe.runIf(has("sqlite3"))("SQLite tools", () => {
 		expect(
 			await ok("sqlite_query", { db, sql: "SELECT * FROM tea" }),
 		).toContain("it's");
-		expect(await run("sqlite_query", { db, sql: "DELETE FROM tea" })).toContain(
-			"readonly",
+		expect(await run("sqlite_query", { db, sql: "DELETE FROM tea" })).toMatch(
+			/^exit code: [1-9][\s\S]*readonly/,
 		);
 		await ok("sqlite_import_csv", { db, csv: "data.csv", table: "goods" });
 		expect(await ok("sqlite_tables", { db })).toContain("goods  2 rows");

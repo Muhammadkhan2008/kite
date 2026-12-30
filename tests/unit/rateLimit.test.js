@@ -6,10 +6,12 @@ vi.mock("ai/config", () => ({
 		value: { maxTokens: 4096, temperature: 0.2, systemPrompt: "" },
 		activeProvider: () => ({
 			id: "own",
-			name: "Relay",
+			name: "Custom (OpenAI-compatible)",
 			format: "openai",
 			editableUrl: true,
+			needsUrl: true,
 		}),
+		providerName: () => "Relay",
 		isReady: () => true,
 		activeModel: () => "m",
 		activeBaseUrl: () => "https://relay.example/v1",
@@ -54,6 +56,14 @@ it("says that it is the rate limit when the provider stays busy", async () => {
 		/^Relay rate limit reached\..*Upstream rate limit exceeded/,
 	);
 	expect(sent).toBe(4);
+});
+
+it("says whose credit is used up, and why in the provider's own words", async () => {
+	const message = "This model needs a paid plan.";
+	provider(json(402, { error: { message } }));
+	const { error } = await agent();
+	expect(error.message).toMatch(/^Relay has no credit left/);
+	expect(error.message).toContain(message);
 });
 
 it("says so in Ask mode too, where the answer looked empty", async () => {
