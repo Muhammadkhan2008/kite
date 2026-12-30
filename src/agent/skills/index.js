@@ -56,7 +56,7 @@ export async function builtIn() {
 export function skillNames(skills) {
 	if (!skills.length) return "";
 	const lines = skills.map(({ name, about }) => `- ${name}: ${about}`);
-	return `Skills are instructions for one kind of job. When a task fits one, read it with use_skill before you start, and follow it; several can fit. Do not name them for small questions.\n${lines.join("\n")}`;
+	return `Skills: instructions for one kind of job, with the tools for it. When a task fits one or more, call use_skill for each before anything else, then follow them. Not needed for small questions.\n${lines.join("\n")}`;
 }
 
 async function inProject(workspace) {

@@ -1,3 +1,4 @@
+import { loadCatalogue } from "./findTools";
 import skillsOf from "./skills/index";
 import own from "./skills/own";
 
@@ -14,7 +15,7 @@ const useSkill = {
 		required: ["name"],
 	},
 	title: ({ name }) => `Use the skill ${name}`,
-	async run({ name }, { workspace }) {
+	async run({ name }, { workspace, found }) {
 		const skills = await skillsOf(workspace);
 		const skill = skills.find((it) => it.name === name);
 		if (!skill) {
@@ -24,7 +25,8 @@ const useSkill = {
 		const more = skill.folder
 			? `\n\nIts folder is ${skill.folder}: files it names are there.`
 			: "";
-		return `${skill.text}${more}`;
+		const opened = await openTools(skill.text, workspace, found);
+		return `${skill.text}${more}${opened}`;
 	},
 };
 
@@ -61,3 +63,16 @@ const saveSkill = {
 };
 
 export default [useSkill, saveSkill];
+
+/** The ready-made tools a skill names can be called right away. */
+async function openTools(text, workspace, found) {
+	const { getCatalogueTool } = await loadCatalogue();
+	const names = new Set(text.match(/[a-z]+(_[a-z]+)+/g));
+	const tools = [...names]
+		.map(getCatalogueTool)
+		.filter((tool) => tool?.isFor(workspace));
+	if (!tools.length) return "";
+	found.add(tools);
+	const list = tools.map((tool) => tool.name).join(", ");
+	return `\n\nThese tools are open now, call them instead of writing the command yourself: ${list}`;
+}

@@ -97,13 +97,28 @@ describe("skills of the user and the project", () => {
 		expect(find("website")).toMatchObject([{ from: "user", about: "My way" }]);
 		expect(find("seo")).toEqual([]);
 		expect(skillNames(skills)).toContain("- tea: The project's tea");
-		const answer = await useSkill.run({ name: "tea" }, { workspace });
+		const found = { add: vi.fn() };
+		const answer = await useSkill.run({ name: "tea" }, { workspace, found });
 		expect(answer).toBe(
 			"Boil it.\n\nIts folder is .claude/skills/tea: files it names are there.",
 		);
 		await expect(useSkill.run({ name: "seo" }, { workspace })).rejects.toThrow(
 			/no skill "seo".*website/,
 		);
+	});
+
+	it("open the ready-made tools they name", async () => {
+		const found = { add: vi.fn() };
+		const vm = { ...workspace, vm: { id: "1" } };
+		const answer = await useSkill.run(
+			{ name: "deploy-to-vm" },
+			{ workspace: vm, found },
+		);
+		const names = found.add.mock.calls[0][0].map(({ name }) => name);
+		expect(names).toEqual(
+			expect.arrayContaining(["service_create", "nginx_site", "swap_make"]),
+		);
+		expect(answer).toMatch(/These tools are open now.*service_create/);
 	});
 
 	it("start a message with their name", async () => {
