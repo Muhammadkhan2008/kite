@@ -1,5 +1,3 @@
-import settings from "lib/settings";
-import browser from "native/browser";
 import { keepOpen } from "./ports";
 
 const LOOPBACK = /^(localhost|127(\.\d+){3}|0\.0\.0\.0|\[::1\])$/i;
@@ -13,6 +11,9 @@ const LOOPBACK = /^(localhost|127(\.\d+){3}|0\.0\.0\.0|\[::1\])$/i;
 export default async function openSite(vm, url) {
 	const port = portOf(url);
 	const page = throughTunnel(url, vm ? await keepOpen(vm, port) : port);
+	// These bring half of the app with them, and few pages are opened.
+	const { default: settings } = await import("lib/settings");
+	const { default: browser } = await import("native/browser");
 	if (settings.value.previewMode === "browser") system.openInBrowser(page);
 	else browser.open(page);
 }
