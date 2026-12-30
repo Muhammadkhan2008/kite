@@ -141,6 +141,7 @@ public class Sftp extends Service {
     private final String hostname;
     private final int port;
     private volatile JSONObject failure;
+    private volatile boolean askedUser;
 
     private ConnectionSecurity(String hostname, int port) {
       this.hostname = hostname;
@@ -186,6 +187,7 @@ public class Sftp extends Service {
                   fingerprint,
                   encodedKey
                 );
+                askedUser = true;
                 return true;
               }
               failure = hostKeyFailure(
@@ -208,6 +210,22 @@ public class Sftp extends Service {
           }
         }
       );
+    }
+
+    /**
+     * Logs in. While the user compared the fingerprint the server may have
+     * given up on the connection: the host is trusted now, so once more.
+     */
+    private SshClient connect(SshClientBuilder builder)
+      throws IOException, SshException {
+      try {
+        SshClient client = builder.onConfigure(this::configure).build();
+        if (!askedUser || client.isConnected()) return client;
+      } catch (IOException | SshException e) {
+        if (!askedUser) throw e;
+      }
+      askedUser = false;
+      return builder.onConfigure(this::configure).build();
     }
 
     private boolean report(Callback callback) {
@@ -381,7 +399,7 @@ public class Sftp extends Service {
   ) throws IOException, SshException, PermissionDeniedException {
     synchronized (connectionLock) {
       closeConnectionQuietly();
-      ssh = builder.onConfigure(security::configure).build();
+      ssh = security.connect(builder);
       if (attempt.isCancelled()) {
         closeConnectionQuietly();
         return false;
@@ -686,7 +704,7 @@ public class Sftp extends Service {
       profile.optInt("port", 22)
     );
     try {
-      return buildProfileBuilder(profile).onConfigure(security::configure).build();
+      return security.connect(buildProfileBuilder(profile));
     } catch (Exception e) {
       JSONObject reason = security.takeFailure();
       if (reason != null) throw new LoginRefused(reason);
@@ -1135,7 +1153,7 @@ public class Sftp extends Service {
             attempt.error(securityError);
             return null;
           }
-          attempt.error("Failed to connect SFTP profile: " + errMessage(e));
+          attempt.error(errMessage(e));
           Log.e(TAG, "Failed to connect SFTP profile", e);
         } catch (OutOfMemoryError e) {
           synchronized (connectionLock) {

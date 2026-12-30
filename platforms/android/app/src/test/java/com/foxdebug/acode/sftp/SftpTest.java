@@ -198,6 +198,14 @@ public class SftpTest {
     }
 
     @Test
+    public void connectsWhenTheServerHungUpWhileTheUserReadTheFingerprint() throws Exception {
+        CompletableFuture<Object> connecting = call("connectUsingProfile", "profile-one");
+        press(connecting, server::hangUp);
+        wait(connecting);
+        assertEquals("profile-one", wait(call("isConnected")));
+    }
+
+    @Test
     public void noticesThatTheServerHungUp() throws Exception {
         connect();
         assertEquals("profile-one", wait(call("isConnected")));
@@ -252,11 +260,16 @@ public class SftpTest {
 
     /** Trusts the server, which is unknown at first. */
     private void press(CompletableFuture<Object> connecting) throws Exception {
+        press(connecting, () -> {});
+    }
+
+    private void press(CompletableFuture<Object> connecting, Runnable whileReading) throws Exception {
         long end = System.currentTimeMillis() + 20000;
         while (System.currentTimeMillis() < end && !connecting.isDone()) {
             shadowOf(Looper.getMainLooper()).idle();
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
             if (dialog != null && dialog.isShowing()) {
+                whileReading.run();
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
                 shadowOf(Looper.getMainLooper()).idle();
                 return;
