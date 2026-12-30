@@ -19,6 +19,7 @@ import actions from "handlers/quickTools";
 import { openTabContextMenuOnRelease } from "handlers/tabContextMenu";
 import tag from "html-tag-js";
 import quickToolsAdapters from "lib/quickToolsAdapter";
+import clearSelectionIn from "utils/clearSelectionIn";
 import { applyHighlightStyles } from "utils/codeHighlight";
 import { detectEol, normalizeEol } from "utils/eol";
 import haptic from "utils/haptic";
@@ -1680,7 +1681,7 @@ export default class EditorFile {
 				editor.contentDOM.blur();
 				// Ensure any native DOM selection is cleared on blur to avoid sticky selection handles
 				try {
-					document.getSelection()?.removeAllRanges();
+					clearSelectionIn(editor.dom);
 				} catch (error) {
 					console.warn("Failed to clear native text selection.", error);
 				}

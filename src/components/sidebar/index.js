@@ -3,6 +3,7 @@ import Ref from "html-tag-js/ref";
 import actionStack from "lib/actionStack";
 import config from "lib/config";
 import profile from "lib/profile";
+import clearSelectionIn from "utils/clearSelectionIn";
 import safeAreaInsets from "utils/safeAreaInsets";
 
 /**
@@ -267,7 +268,7 @@ function create($container, $toggler) {
 		}
 
 		try {
-			document.getSelection()?.removeAllRanges();
+			clearSelectionIn(editor.dom);
 		} catch (error) {
 			console.warn("Failed to clear native text selection.", error);
 		}

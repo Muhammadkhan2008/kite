@@ -30,6 +30,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - It repairs a project instead of deleting it to start over.
 - Kite tells you when a reseller of models drops Kite's instructions.
 - A step with a long title no longer makes the chat scroll sideways.
+- You can write a message while the agent changes files. The keyboard closed at each file and the next letters were lost.
 
 ### Smaller things
 - **Kite Cloud:** you are signed in as soon as you are back from the browser. It could take more than a minute.
