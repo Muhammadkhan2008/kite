@@ -1,9 +1,10 @@
 /**
  * How much of a conversation is sent, from most to least: how many steps stay
- * whole, how many messages stay at all, and how long their texts may be.
+ * whole, how many messages stay at all, and how long their texts may be, also
+ * that of a skill, whose instructions are for the whole task.
  */
 const LEVELS = [
-	{ whole: 2, last: Number.POSITIVE_INFINITY, text: 400 },
+	{ whole: 2, last: Number.POSITIVE_INFINITY, text: 400, skill: 3000 },
 	{ whole: 1, last: 6, text: 400, wholeText: 6000 },
 	{ whole: 1, last: 2, text: 400, wholeText: 1500, request: 3000 },
 ];
@@ -17,7 +18,7 @@ export const MOST_SHORT = LEVELS.length;
  */
 export default function shorten(messages, level) {
 	if (!level) return messages;
-	const { whole, last, text, wholeText, request } = LEVELS[level - 1];
+	const { whole, last, text, skill, wholeText, request } = LEVELS[level - 1];
 	const asked = messages.flatMap(({ role, auto }, index) =>
 		role === "user" && !auto ? [index] : [],
 	);
@@ -34,7 +35,7 @@ export default function shorten(messages, level) {
 		if (message.role === "user") {
 			return { ...message, content: cut(message.content, request) };
 		}
-		return cutMessage(message, step > steps - whole ? wholeText : text);
+		return cutMessage(message, step > steps - whole ? wholeText : text, skill);
 	});
 	const missing = messages.length - kept.length;
 	if (missing) {
@@ -45,11 +46,12 @@ export default function shorten(messages, level) {
 	return out;
 }
 
-function cutMessage(message, most) {
+function cutMessage(message, most, skill) {
 	if (message.role === "tool") {
-		const results = message.results.map((result) => ({
+		const results = message.results.map(({ name, content, ...result }) => ({
 			...result,
-			content: cut(result.content, most),
+			name,
+			content: cut(content, (name === "use_skill" && skill) || most),
 		}));
 		return { ...message, results };
 	}

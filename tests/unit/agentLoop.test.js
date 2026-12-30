@@ -499,6 +499,44 @@ describe("agent loop", () => {
 		expect(ev.texts).toEqual(["Part one", " and part two."]);
 	});
 
+	it("pauses a task without end, and goes on when the user wants it", async () => {
+		const agent = new Agent();
+		const forever = { text: "", toolCalls: [call("r", "read_file")] };
+		complete.mockImplementation(async () => structuredClone(forever));
+		const paused = agent.run("task", events());
+		await expect(paused).rejects.toMatchObject({
+			code: "steps",
+			message: expect.stringContaining("200 steps"),
+		});
+		expect(state.ran).toHaveLength(200);
+		expect(agent.canResume).toBe(true);
+		complete.mockImplementation(async () => state.replies.shift());
+		state.replies = [{ text: "Done", toolCalls: [] }];
+		await agent.resume(events());
+		expect(agent.messages.at(-1).content).toBe("Done");
+	});
+
+	it("reminds the model of its plan while it works", async () => {
+		const agent = new Agent();
+		const steps = [{ text: "Build the pages", status: "doing" }];
+		state.replies = [
+			{
+				text: "",
+				toolCalls: [{ id: "p", name: "update_plan", args: { steps } }],
+			},
+			...Array.from({ length: 8 }, (_, i) => ({
+				text: "",
+				toolCalls: [call(`r${i}`, "read_file")],
+			})),
+			{ text: "Done", toolCalls: [] },
+		];
+		await agent.run("task", events());
+		const results = agent.messages.filter(({ role }) => role === "tool");
+		const isNoted = ({ results: [{ content }] }) =>
+			content.includes("Still open there: Build the pages");
+		expect(results.map(isNoted).indexOf(true)).toBe(8);
+	});
+
 	it("does not run a tool call whose arguments were cut off", async () => {
 		state.replies = [
 			{

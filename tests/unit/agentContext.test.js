@@ -1,4 +1,4 @@
-import { compactHistory, RepeatGuard } from "agent/context";
+import { compactHistory, planNote, RepeatGuard } from "agent/context";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const config = vi.hoisted(() => ({
@@ -12,6 +12,7 @@ const config = vi.hoisted(() => ({
 vi.mock("ai/config", () => ({ default: config }));
 
 const { default: complete } = await import("agent/adapters");
+const { default: shorten } = await import("ai/shorten");
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -142,6 +143,49 @@ describe("agent staying on track", () => {
 		expect(sizes.slice(0, 2).every((size) => size < 1100)).toBe(true);
 		expect(sizes.slice(2).every((size) => size === 5000)).toBe(true);
 		expect(messages[1].results[0].content).toHaveLength(5000);
+	});
+
+	it("keeps the instructions of a skill whole for the entire task", () => {
+		const skill = "Serve it with nginx_site. ".repeat(90);
+		const step = (name, content) => [
+			{
+				role: "assistant",
+				content: "",
+				toolCalls: [{ id: name, name, args: {} }],
+			},
+			{ role: "tool", results: [{ id: name, name, content }] },
+		];
+		const messages = [
+			{ role: "user", content: "Put it online" },
+			...step("use_skill", skill),
+			...Array.from({ length: 40 }, () => step("run_command", "ok")).flat(),
+		];
+		expect(compactHistory(messages)[2].results[0].content).toBe(skill);
+		// Also for a model with little room, as long as the steps are sent.
+		expect(shorten(messages, 1)[2].results[0].content).toBe(skill);
+	});
+
+	it("reminds of a plan the model forgot to update, now and then", () => {
+		const plan = (...states) => ({
+			role: "assistant",
+			toolCalls: [
+				{
+					name: "update_plan",
+					args: {
+						steps: states.map((status, i) => ({ text: `Part ${i}`, status })),
+					},
+				},
+			],
+		});
+		const work = { role: "assistant", toolCalls: [{ name: "run_command" }] };
+		const after = (count, first = plan("done", "doing", "todo")) =>
+			planNote([first, ...Array(count).fill(work)]);
+		expect(after(7)).toBe("");
+		expect(after(8)).toContain("Still open there: Part 1; Part 2.");
+		expect(after(9)).toBe("");
+		expect(after(16)).toContain("16 steps ago");
+		expect(after(8, plan("done", "done"))).toBe("");
+		expect(after(8, work)).toBe("");
 	});
 
 	it("tells the model to change course after the same failure twice", () => {

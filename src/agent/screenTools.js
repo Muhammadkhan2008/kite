@@ -1,5 +1,5 @@
 import { quote } from "lib/alpine";
-import { onScreen, startScreen } from "vm/screen";
+import { browse, onScreen, start, startScreen } from "vm/screen";
 
 const KEY = /^[A-Za-z0-9_+]+$/;
 const BUTTONS = { left: 1, middle: 2, right: 3 };
@@ -138,10 +138,7 @@ function tool({ properties = {}, required = [], action, pause, ...rest }) {
 /** The browser opens a page in the window it already has. */
 function open({ url, program }) {
 	if (!url && !program) throw new Error("Give a url or a program");
-	const command = url
-		? `$(for b in firefox-esr firefox chromium google-chrome; do command -v $b && break; done | head -1) ${quote(address(url))}`
-		: `sh -c ${quote(program)}`;
-	return `setsid nohup ${command} >/dev/null 2>&1 </dev/null &`;
+	return url ? browse(address(url)) : start(`sh -c ${quote(program)}`);
 }
 
 function address(url) {

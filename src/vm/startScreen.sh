@@ -1,15 +1,9 @@
 # Gives this machine a screen the agent can look at and use: display :99 with
-# a window manager and a browser. Safe to run again.
+# a window manager and a browser. Safe to run again. Needs browser.sh.
 export DISPLAY=:99
 size=${1:-1280x800}
 have() { command -v "$1" >/dev/null 2>&1; }
 root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo -n "$@"; fi; }
-browser() { for name in firefox-esr firefox chromium google-chrome; do
-	path=$(command -v $name) || continue
-	# Ubuntu's own packages of these names only point to the snap store.
-	case "$(readlink -f "$path")" in */snap*) continue ;; esac
-	head -c 200 "$path" | grep -q snap && continue
-	echo $name; return; done; return 1; }
 
 missing=
 for need in Xvfb:xvfb xdotool:xdotool openbox:openbox scrot:scrot xterm:xterm wmctrl:wmctrl; do
@@ -48,4 +42,4 @@ if ! xdotool getdisplaygeometry >/dev/null 2>&1; then
 	xdotool getdisplaygeometry >/dev/null 2>&1 || { echo "The screen did not start"; exit 1; }
 fi
 pgrep -u "$(id -u)" -x openbox >/dev/null || { setsid nohup openbox >/dev/null 2>&1 </dev/null & sleep 1; }
-echo "Screen $(xdotool getdisplaygeometry | tr ' ' x), browser: $(browser)"
+echo "Screen $(xdotool getdisplaygeometry | tr ' ' x), browser: $(browser | cut -d ' ' -f 1)"

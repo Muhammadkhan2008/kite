@@ -450,6 +450,9 @@ function failureNotice(tl, error, agentMode) {
 			],
 		];
 	}
+	if (error?.code === "steps") {
+		return [error.message, false, { label: "Continue", run: () => resume(tl) }];
+	}
 	if (error?.code === "project-missing") {
 		return [error.message, true, { label: "Choose project", run: pickProject }];
 	}

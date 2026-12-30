@@ -6,10 +6,13 @@
 
 const KEEP_RECENT = 6;
 const OLD_RESULT_LIMIT = 1200;
+/** Steps after which the user's view of the plan is out of date. */
+const PLAN_AGE = 8;
 
 /**
  * A copy of the conversation where tool results older than the last few
- * turns are shortened. The stored conversation is not changed.
+ * turns are shortened, but not a skill: its instructions are for the whole
+ * task. The stored conversation is not changed.
  * @param {import("./adapters").AgentMessage[]} messages
  */
 export function compactHistory(messages, keepRecent = KEEP_RECENT) {
@@ -29,7 +32,10 @@ export function compactHistory(messages, keepRecent = KEEP_RECENT) {
 						...message,
 						results: message.results.map((result) => ({
 							...result,
-							content: shorten(result.content),
+							content:
+								result.name === "use_skill"
+									? result.content
+									: shorten(result.content),
 						})),
 					},
 		);
@@ -91,6 +97,25 @@ export class RepeatGuard {
 		if (count < 2) return "";
 		return `\n\n[Kite: this exact call has now failed ${count} times. Do not repeat it. Read the error, check the file or folder, search the error with web_search, or try a different approach.]`;
 	}
+}
+
+/**
+ * Reminds the model of its checklist, which the user watches, when it worked
+ * for a while without updating it.
+ * @param {import("./adapters").AgentMessage[]} messages the last one has the calls of this step
+ * @returns {string} a note to add to a result, or ""
+ */
+export function planNote(messages) {
+	const steps = messages.filter(({ toolCalls }) => toolCalls?.length);
+	const isPlan = ({ name }) => name === "update_plan";
+	const at = steps.findLastIndex(({ toolCalls }) => toolCalls.some(isPlan));
+	const age = steps.length - 1 - at;
+	if (at < 0 || !age || age % PLAN_AGE) return "";
+	const open = [steps[at].toolCalls.findLast(isPlan).args?.steps]
+		.flat()
+		.filter((step) => step?.text && step.status !== "done");
+	if (!open.length) return "";
+	return `\n\n[Kite: the user follows your plan, and you last updated it ${age} steps ago. Still open there: ${open.map(({ text }) => text).join("; ")}. Call update_plan together with your next step.]`;
 }
 
 /** Result for a tool call whose arguments were cut off at the token limit. */

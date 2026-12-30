@@ -1,4 +1,5 @@
 import { quote } from "lib/alpine";
+import findBrowser from "./browser.sh?raw";
 import { capture } from "./remote";
 import startScript from "./startScreen.sh?raw";
 
@@ -14,12 +15,22 @@ const OFF =
 export async function startScreen(vm, { signal, onOutput } = {}) {
 	const { code, output } = await capture(
 		vm,
-		`sh -c ${quote(startScript)} screen ${SIZE}`,
+		`sh -c ${quote(`${findBrowser}\n${startScript}`)} screen ${SIZE}`,
 		{ timeout: START_SECONDS, signal, onOutput },
 	);
 	const text = output.trim();
 	if (code) throw new Error(`The screen could not be started. ${text}`);
 	return text.split("\n").pop();
+}
+
+/** @returns {string} shell commands that show a web address on the screen */
+export function browse(url) {
+	return `${findBrowser}\n${start(`$(browser) ${quote(url)}`)}`;
+}
+
+/** @returns {string} the shell command goes on by itself, in a window */
+export function start(command) {
+	return `setsid nohup ${command} >/dev/null 2>&1 </dev/null &`;
 }
 
 /**

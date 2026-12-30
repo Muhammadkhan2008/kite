@@ -11,6 +11,7 @@ import { withCommand } from "./commands";
 import {
 	compactHistory,
 	cutOffText,
+	planNote,
 	projectSnapshot,
 	RepeatGuard,
 } from "./context";
@@ -25,7 +26,8 @@ import systemPrompt from "./systemPrompt";
 import tools, { getTool } from "./tools";
 import withoutSecrets from "./withoutSecrets";
 
-const MAX_STEPS = 60;
+/** Room for a whole website with its backend, and an end for a task that goes in circles. */
+const MAX_STEPS = 200;
 /** Times an answer cut off at the token limit is continued for the user. */
 const MAX_CONTINUES = 2;
 
@@ -335,6 +337,7 @@ export default class Agent {
 					results.push(toolResult(call, unfinished, true));
 					unfinished = NOT_RUN;
 				}
+				results.at(-1).content += planNote(this.messages);
 				if (results.some(({ images }) => images)) dropPictures(this.messages);
 				this.messages.push({
 					role: "tool",
@@ -343,8 +346,11 @@ export default class Agent {
 				});
 			}
 		}
-		events.onText(
-			`Stopped after ${MAX_STEPS} steps. Say "continue" to let me keep going.`,
+		throw Object.assign(
+			new Error(
+				`Paused after ${MAX_STEPS} steps, so that no task runs on without you. Its finished steps are kept.`,
+			),
+			{ code: "steps" },
 		);
 	}
 

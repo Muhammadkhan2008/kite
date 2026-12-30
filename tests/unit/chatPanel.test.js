@@ -3,11 +3,12 @@ import tag from "html-tag-js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 globalThis.tag = tag;
-const { agent, tasks, saved, box, ask, said } = vi.hoisted(() => ({
+const { agent, tasks, fails, saved, box, ask, said } = vi.hoisted(() => ({
 	ask: { reply: "" },
 	said: [],
 	agent: { said: [], canResume: false },
 	tasks: [],
+	fails: [],
 	saved: { close: vi.fn() },
 	box: { text: "", busy: false },
 }));
@@ -25,6 +26,11 @@ vi.mock("agent/agent", () => ({
 			Object.assign(this, agent, {
 				run: (text, events, signal) => {
 					said.push(text);
+					const failure = fails.shift();
+					return failure ? Promise.reject(failure) : untilStopped(signal);
+				},
+				resume: (events, signal) => {
+					said.push("(goes on)");
 					return untilStopped(signal);
 				},
 			});
@@ -164,6 +170,22 @@ it("keeps what you are writing when a button elsewhere asks the agent", async ()
 	expect(box.$input.value).toBe("Half a thought");
 	await panel.openChat("pasted text", { send: false });
 	expect(box.$input.value).toBe("pasted text\n\nHalf a thought");
+});
+
+it("offers to go on after a task was paused for its length", async () => {
+	box.onStop();
+	await vi.waitFor(() => expect(box.busy).toBe(false));
+	fails.push(
+		Object.assign(Error("Paused after 200 steps."), { code: "steps" }),
+	);
+	box.onSubmit("Build a big site");
+	await vi.waitFor(() => expect($panel.textContent).toContain("Paused after"));
+	const $notice = [...$panel.querySelectorAll(".ai-notice")].at(-1);
+	expect($notice.classList.contains("error")).toBe(false);
+	const $button = $notice.querySelector("button");
+	expect($button.textContent.trim()).toBe("Continue");
+	$button.click();
+	await vi.waitFor(() => expect(said.at(-1)).toBe("(goes on)"));
 });
 
 it("gives the code of an answer to the agent", async () => {
