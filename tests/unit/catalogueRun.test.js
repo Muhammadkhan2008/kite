@@ -89,7 +89,7 @@ describe("Tools that said yes and did something else", () => {
 		write("odd/a.txt", "1 https://a.io/x\n2 https://a.io/x\n");
 		const tree = await ok("file_tree", { path: "odd" });
 		expect(tree).toMatch(/^\.\/odd\/$/m);
-		expect(tree).toContain("./odd/a.txt  36 bytes");
+		expect(tree).toContain("./odd/a.txt  34 bytes");
 		expect(await ok("list_links", { path: "odd" })).toMatch(
 			/^ *2 https:\/\/a\.io\/x$/m,
 		);
