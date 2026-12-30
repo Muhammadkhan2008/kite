@@ -205,7 +205,7 @@ function checkedUrl(value) {
  * GET through the native HTTP client when present (no CORS), else fetch.
  * @returns {Promise<{status: number, type: string, text: string}>}
  */
-async function httpGet(url, signal) {
+export async function httpGet(url, signal) {
 	const native = globalThis.Bridge?.http?.sendRequest;
 	if (native) {
 		const response = await new Promise((resolve, reject) => {

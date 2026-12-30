@@ -26,7 +26,7 @@ const LABELS = {
 	copy_project_to_kite: ["folder-outline", "Copy project to Kite's storage"],
 };
 /** How the names of tools of outside servers begin, see mcp/agentTool. */
-const OUTSIDE = "mcp_";
+const OUTSIDE = /^(mcp|connect)_/;
 
 /** Icon, verb and target of a tool call, for its card. */
 export function toolHead(call, tool) {
@@ -60,7 +60,8 @@ export function argumentPreview(call) {
 			? `Serve the project's files on 127.0.0.1:${args.port}`
 			: `$ ${args.command}\nPort ${args.port} (127.0.0.1)`;
 	}
-	if (call.name.startsWith(OUTSIDE) && Object.keys(args).length) {
+	if (call.name === "save_skill") return truncate(args.instructions, 3000);
+	if (OUTSIDE.test(call.name) && Object.keys(args).length) {
 		return truncate(JSON.stringify(args, null, 1), 1500);
 	}
 	return "";
@@ -68,7 +69,7 @@ export function argumentPreview(call) {
 
 function describe(call, tool) {
 	const args = call.args || {};
-	const isOutside = call.name.startsWith(OUTSIDE);
+	const isOutside = OUTSIDE.test(call.name);
 	const [icon, verb] = LABELS[call.name] || [
 		isOutside ? "extension" : tool?.icon || "code",
 		tool?.title(args) || call.name,

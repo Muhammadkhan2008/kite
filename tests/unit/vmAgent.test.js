@@ -13,6 +13,11 @@ vi.mock("lib/alpine", () => ({
 }));
 vi.mock("lib/platform", () => ({ default: {} }));
 vi.mock("agent/withoutSecrets", () => ({ default: vi.fn() }));
+vi.mock("connectors/index", () => ({ default: { tools: () => [] } }));
+vi.mock("agent/skills/index", () => ({
+	default: async () => [],
+	skillNames: () => "",
+}));
 vi.mock("mcp/index", () => ({ default: async () => [] }));
 vi.mock("agent/commands", () => ({ withCommand: async (text) => text }));
 vi.mock("agent/projectRules", () => ({

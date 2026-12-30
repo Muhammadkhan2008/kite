@@ -20,6 +20,7 @@ import screenTools from "./screenTools";
 import searchText, { IGNORED } from "./search";
 import { isSecretPath, secretRefusal } from "./secrets";
 import serverTools from "./serverTools";
+import skillTools from "./skillTool";
 import webTools from "./webTools";
 
 const MAX_READ = 80000;
@@ -163,6 +164,7 @@ const tools = [
 	...screenTools,
 	...backgroundTools,
 	findTool,
+	...skillTools,
 	problemsTool,
 	gitTool,
 	planTool,

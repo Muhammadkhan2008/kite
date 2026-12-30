@@ -3,6 +3,7 @@ import Url from "utils/Url";
 import { readText } from "./fileText";
 import frontMatter from "./frontMatter";
 import placeOf from "./placeOf";
+import skillsOf from "./skills/index";
 import { COMMIT, CONFLICTS, EXPLAIN, FIX, REVIEW, RULES, TESTS } from "./tasks";
 
 /** Where projects keep prompts for coding agents, the first one counts. */
@@ -29,7 +30,7 @@ const OWN = [
 
 /**
  * The tasks a message can start with "/" and a name: those of the project,
- * then Kite's own. A project can replace one of Kite's.
+ * then Kite's own, then the skills. A project can replace one of Kite's.
  * @typedef {{name: string, about: string, text: string, folder?: string}} Command
  * @param {{url: string}} workspace
  * @returns {Promise<Command[]>}
@@ -38,7 +39,11 @@ export default async function commandsOf(workspace) {
 	const lists = await Promise.all(
 		FOLDERS.map((folder) => inFolder(workspace, folder)),
 	);
-	const all = [...lists.flat().slice(0, MOST_COMMANDS), ...OWN];
+	const all = [
+		...lists.flat().slice(0, MOST_COMMANDS),
+		...OWN,
+		...(await skillsOf(workspace)),
+	];
 	return all.filter(
 		({ name }, index) => all.findIndex((it) => it.name === name) === index,
 	);

@@ -69,6 +69,10 @@ vi.mock("agent/workspace", () => ({
 	projectFolder: () => ({ url: "file:///shop/" }),
 	setProject: vi.fn(),
 }));
+vi.mock("agent/skills/index", () => ({
+	default: async () => [],
+	skillNames: () => "",
+}));
 vi.mock("agent/projectRules", () => ({
 	default: async () => ({ files: [], text: "" }),
 	currentRules: async () => "",

@@ -1,4 +1,5 @@
 import aiConfig from "ai/config";
+import connectors from "connectors/index";
 import outsideTools from "mcp/index";
 import decodeText from "utils/decodeText";
 import complete from "./adapters";
@@ -18,6 +19,7 @@ import { lacksAccess, phoneFolderHint } from "./phoneFolder";
 import { isPlanning, NOT_YET } from "./planMode";
 import projectRules from "./projectRules";
 import riskyCommand from "./riskyCommand";
+import skillsOf, { skillNames } from "./skills/index";
 import systemPrompt from "./systemPrompt";
 import tools, { getTool } from "./tools";
 import withoutSecrets from "./withoutSecrets";
@@ -245,9 +247,11 @@ export default class Agent {
 	async #loop(workspace, events, signal) {
 		const rules = await projectRules(workspace);
 		this.#tellRules(rules.files, events);
-		this.#outside = await outsideTools(workspace, signal, (server, news) =>
+		const fromServers = await outsideTools(workspace, signal, (server, news) =>
 			events.onOutsideNews?.(server, news),
 		);
+		this.#outside = [...connectors.tools(), ...fromServers];
+		const skills = skillNames(await skillsOf(workspace));
 		throwIfAborted(signal);
 		const guard = new RepeatGuard();
 		let continues = 0;
@@ -258,7 +262,7 @@ export default class Agent {
 			const messages = compactHistory(this.messages);
 			const isPlan = isPlanning();
 			const reply = await complete({
-				system: systemPrompt(workspace, rules.text, this.#outside),
+				system: systemPrompt(workspace, rules.text, this.#outside, skills),
 				messages: onKiteCloud()
 					? await withoutSecrets(messages, workspace)
 					: messages,

@@ -544,6 +544,22 @@ const commands = {
 				).default();
 				break;
 
+			case "agent-skills":
+				(
+					await import(
+						/* webpackChunkName: "skillSettings" */ "settings/skillSettings"
+					)
+				).default();
+				break;
+
+			case "connectors":
+				(
+					await import(
+						/* webpackChunkName: "connectorSettings" */ "settings/connectorSettings"
+					)
+				).default();
+				break;
+
 			case "cloud-vms":
 				(
 					await import(

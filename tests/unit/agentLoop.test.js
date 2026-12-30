@@ -30,6 +30,13 @@ vi.mock("agent/commands", () => ({
 		return text.replace(/^\/review/, "Look for mistakes");
 	},
 }));
+vi.mock("connectors/index", () => ({
+	default: { tools: () => state.connected || [] },
+}));
+vi.mock("agent/skills/index", () => ({
+	default: async () => [{ name: "website", about: "For sites" }],
+	skillNames: (skills) => skills.map(({ name }) => `skill ${name}`).join(),
+}));
 vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
 vi.mock("agent/withoutSecrets", () => ({
 	default: vi.fn(async () => [{ role: "user", content: "clean" }]),
@@ -158,6 +165,24 @@ describe("agent loop", () => {
 		state.permissionMode = "auto";
 		expect(await ask(new Agent())).toEqual([]);
 		state.outside = [];
+	});
+
+	it("offers connected services and names the skills", async () => {
+		const run = vi.fn(async () => "3 projects");
+		state.connected = [
+			{ name: "connect_vercel", risk: "outside", title: () => "v", run },
+		];
+		state.replies = [
+			{ text: "", toolCalls: [call("1", "connect_vercel")] },
+			{ text: "Three.", toolCalls: [] },
+		];
+		state.permissionMode = "edits";
+		const ev = events();
+		await new Agent().run("How many projects?", ev);
+		expect(ev.approvals).toEqual(["connect_vercel"]);
+		expect(run).toHaveBeenCalledOnce();
+		expect(complete.mock.lastCall[0].system).toContain("skill website");
+		state.connected = [];
 	});
 
 	it("runs tools until the model answers, asking only for commands in edits mode", async () => {

@@ -144,6 +144,20 @@ export default function aiSettings() {
 			category: categories.agent,
 		},
 		{
+			key: "skills",
+			text: "Skills",
+			info: "Instructions for kinds of jobs, such as a website or a bot. Kite has some; add your own",
+			chevron: true,
+			category: categories.agent,
+		},
+		{
+			key: "connectors",
+			text: "Connectors",
+			info: "Your accounts at GitHub, Supabase, Vercel, Notion and others, with a token you make there",
+			chevron: true,
+			category: categories.agent,
+		},
+		{
 			key: "vms",
 			text: "Cloud VMs",
 			info: "Your own Linux servers. Switch the chat from Local to one of them, and the agent works there",
@@ -319,6 +333,14 @@ export default function aiSettings() {
 
 			case "outsideTools":
 				acode.exec("open", "outside-tools");
+				break;
+
+			case "skills":
+				acode.exec("open", "agent-skills");
+				break;
+
+			case "connectors":
+				acode.exec("open", "connectors");
 				break;
 
 			case "vms":
