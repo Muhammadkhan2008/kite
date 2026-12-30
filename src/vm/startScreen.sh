@@ -19,7 +19,7 @@ if [ -n "$missing" ] || ! browser >/dev/null; then
 	echo "Installing:$missing and a browser"
 	export DEBIAN_FRONTEND=noninteractive
 	lock="-o DPkg::Lock::Timeout=300"
-	root apt-get $lock update -q >/dev/null || exit 1
+	root apt-get $lock update -q >/dev/null
 	root env DEBIAN_FRONTEND=noninteractive apt-get $lock install -yq --no-install-recommends $missing fonts-dejavu-core fonts-noto-color-emoji dbus-x11 ca-certificates curl >/dev/null || exit 1
 	if ! browser >/dev/null; then
 		. /etc/os-release
@@ -30,7 +30,7 @@ if [ -n "$missing" ] || ! browser >/dev/null; then
 			curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg | root tee /etc/apt/keyrings/packages.mozilla.org.asc >/dev/null || exit 1
 			echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" | root tee /etc/apt/sources.list.d/mozilla.list >/dev/null
 			printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' | root tee /etc/apt/preferences.d/mozilla >/dev/null
-			root apt-get $lock update -q >/dev/null && root env DEBIAN_FRONTEND=noninteractive apt-get $lock install -yq --no-install-recommends --allow-downgrades firefox >/dev/null || exit 1
+			root apt-get $lock update -q >/dev/null; root env DEBIAN_FRONTEND=noninteractive apt-get $lock install -yq --no-install-recommends --allow-downgrades firefox >/dev/null || exit 1
 		fi
 	fi
 fi

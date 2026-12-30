@@ -26,9 +26,12 @@ export function sh({ raw: parts }, ...values) {
 	);
 }
 
-/** The first lines of what a command says. Behind a pipe its failure would be lost. */
-export const start = (command, lines) =>
-	sh`all=$(mktemp); ${command} > "$all"; code=$?; head -n ${lines} "$all"; rm -f "$all"; exit $code`;
+/**
+ * The start of what a command says, such as `-n 200` for lines. Behind a pipe
+ * its failure would be lost.
+ */
+export const start = (command, size) =>
+	sh`all=$(mktemp); ${command} > "$all"; code=$?; head ${raw(size)} "$all"; rm -f "$all"; exit $code`;
 
 /** An option with its value, or nothing without a value: `-n 5`, `--x=5`. */
 export function option(name, value) {

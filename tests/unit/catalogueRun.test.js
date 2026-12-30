@@ -558,6 +558,15 @@ describe("System, network and secret tools", () => {
 		expect(await ok("process_find", { word: "vitest" })).toContain("vitest");
 	});
 
+	it("tell the truth about a program and a server that are not there", async () => {
+		expect(await run("process_stop", { pid: 0 })).toContain("exit code: 1");
+		const gone = await run("process_stop", { pid: 4194303 });
+		expect(gone).toContain("exit code: 1");
+		expect(gone).not.toContain("stopped");
+		const url = "http://127.0.0.1:9/";
+		expect(await run("http_request", { url })).toContain("exit code: 7");
+	});
+
 	it("make a secret and never show it", async () => {
 		writeFileSync(path.join(folder, ".env"), "A=1");
 		const said = await ok("secret_make", { key: "JWT_SECRET" });

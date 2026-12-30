@@ -8,7 +8,9 @@ const sys = (toolName, description, step, words) =>
 		description,
 		{ service: SERVICE },
 		({ service }) =>
-			sh`sudo -n systemctl ${raw(step)} ${service}; systemctl --no-pager --lines=5 status ${service}`,
+			/^(stop|disable)/.test(step)
+				? sh`sudo -n systemctl ${raw(step)} ${service} && echo "${raw(step.split(" ")[0] === "stop" ? "Stopped" : "Stopped, and it does not start by itself")}"`
+				: sh`sudo -n systemctl ${raw(step)} ${service}; systemctl --no-pager --lines=5 status ${service}`,
 		{ ...VM, words },
 	);
 
@@ -67,6 +69,9 @@ export default [
 		},
 		({ service, command, folder, description, env_file }) => {
 			const line = (value) => String(value).replace(/\s*\n\s*/g, " ");
+			/** systemd takes full paths only. */
+			const full = (value) =>
+				/^[/~]/.test(value) ? line(value) : `@HERE@/${line(value)}`;
 			const unit = `[Unit]
 Description=${line(description)}
 After=network-online.target
@@ -74,15 +79,15 @@ Wants=network-online.target
 
 [Service]
 User=@USER@
-WorkingDirectory=${line(folder)}
-${env_file ? `EnvironmentFile=${line(env_file)}\n` : ""}ExecStart=${line(command)}
+WorkingDirectory=${full(folder)}
+${env_file ? `EnvironmentFile=${full(env_file)}\n` : ""}ExecStart=${line(command)}
 Restart=on-failure
 RestartSec=3
 
 [Install]
 WantedBy=multi-user.target
 `;
-			return sh`file=${`/etc/systemd/system/${service}.service`}; [ ! -e "$file" ] || { echo "$file is there already"; exit 1; }; printf %s ${unit} | sed "s/@USER@/$(id -un)/" | sudo -n tee "$file" && sudo -n systemctl daemon-reload && sudo -n systemctl enable --now ${service} && sleep 2; systemctl --no-pager --lines=15 status ${service}`;
+			return sh`file=${`/etc/systemd/system/${service}.service`}; [ ! -e "$file" ] || { echo "$file is there already"; exit 1; }; printf %s ${unit} | sed "s|@USER@|$(id -un)|; s|@HERE@|$PWD|" | sudo -n tee "$file" && sudo -n systemctl daemon-reload && sudo -n systemctl enable --now ${service} && sleep 2; systemctl --no-pager --lines=15 status ${service}`;
 		},
 		{ ...VM, words: "systemd daemon deploy production" },
 	),

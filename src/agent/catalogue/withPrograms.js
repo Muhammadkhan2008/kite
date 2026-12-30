@@ -11,7 +11,8 @@ const PACKAGES = {
 		mysql: "mariadb-client",
 		mysqldump: "mariadb-client",
 		"redis-cli": "redis",
-		"magick|convert": "imagemagick",
+		"magick|convert":
+			"imagemagick imagemagick-jpeg imagemagick-webp font-dejavu",
 		ffprobe: "ffmpeg",
 		qrencode: "libqrencode-tools",
 		pdftotext: "poppler-utils",

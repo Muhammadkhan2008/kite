@@ -21,7 +21,7 @@ export default [
 		"Install programs on the VM",
 		{ packages: PACKAGES },
 		({ packages }) =>
-			sh`${APT} install ${packages} || { ${APT} update && ${APT} install ${packages}; }`,
+			sh`${APT} install ${packages} || { ${APT} update; ${APT} install ${packages}; }`,
 		{ ...VM, words: "package" },
 	),
 	tool(

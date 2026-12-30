@@ -17,7 +17,7 @@ export default [
 		"Processor and how busy it is",
 		{},
 		() =>
-			sh`grep -m1 -iE 'model name|hardware' /proc/cpuinfo; echo "CPUs: $(nproc)"; cat /proc/loadavg`,
+			sh`grep -m1 -iE 'model name|hardware' /proc/cpuinfo; echo "CPUs: $(nproc)"; cat /proc/loadavg 2>/dev/null || echo "Android does not tell how busy it is"`,
 		{ ...READ, words: "load" },
 	),
 	tool("memory_info", "Free and used memory", {}, () => sh`free -m`, {
@@ -59,7 +59,7 @@ export default [
 		"One program: its command, folder, memory and open ports",
 		{ pid: num("Its number") },
 		({ pid }) =>
-			sh`p=/proc/${pid}; tr '\0' ' ' < $p/cmdline; echo; ls -l $p/cwd | sed 's/.*-> /folder: /'; grep -E '^(State|VmRSS|Threads)' $p/status; ss -ltnp 2>/dev/null | grep ${`pid=${pid},`}`,
+			sh`p=/proc/${pid}; tr '\0' ' ' < $p/cmdline; echo; ls -l $p/cwd | sed 's/.*-> /folder: /'; grep -E '^(State|VmRSS|Threads)' $p/status; ss -ltnp 2>/dev/null | grep ${`pid=${pid},`} || true`,
 	),
 	tool(
 		"process_stop",
@@ -69,7 +69,7 @@ export default [
 			force: maybe(flag("At once, when it does not listen")),
 		},
 		({ pid, force }) =>
-			sh`kill ${option("-9", force)} ${pid} && sleep 1; if kill -0 ${pid} 2>/dev/null; then echo "still running"; else echo "stopped"; fi`,
+			sh`[ ${pid} -gt 1 ] || { echo "Not a program to stop: ${pid}"; exit 1; }; kill ${option("-9", force)} ${pid} || exit 1; sleep 1; if kill -0 ${pid} 2>/dev/null; then echo "still running"; else echo "stopped"; fi`,
 		{ words: "kill" },
 	),
 	tool(

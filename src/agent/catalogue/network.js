@@ -9,6 +9,7 @@ import {
 	path,
 	raw,
 	sh,
+	start,
 	text,
 	tool,
 } from "./kit";
@@ -124,7 +125,10 @@ export default [
 			headers: HEADERS,
 		},
 		(args) =>
-			sh`curl -sS -i -m 60 -X ${args.method} ${headers(args.headers)} ${args.body && !/content-type/i.test(String(args.headers)) ? option("-H", "Content-Type: application/json") : ""} ${option("--data-binary", args.body?.replace(/^@/, " @"))} ${args.url} | head -c 20000`,
+			start(
+				sh`curl -sS -i -m 60 ${args.method === "HEAD" ? raw("-I") : option("-X", args.method)} ${headers(args.headers)} ${args.body && !/content-type/i.test(String(args.headers)) ? option("-H", "Content-Type: application/json") : ""} ${option("--data-binary", args.body?.replace(/^@/, " @"))} ${args.url}`,
+				"-c 20000",
+			),
 		{ ...CURL, words: "curl rest post json fetch" },
 	),
 	tool(
@@ -137,7 +141,10 @@ export default [
 			headers: HEADERS,
 		},
 		(args) =>
-			sh`curl -sS -i -m 120 ${headers(args.headers)} -F ${`${args.field}=@${args.file}`} ${args.url} | head -c 20000`,
+			start(
+				sh`curl -sS -i -m 120 ${headers(args.headers)} -F ${`${args.field}=@${args.file}`} ${args.url}`,
+				"-c 20000",
+			),
 		{ ...CURL, words: "curl multipart" },
 	),
 	tool(

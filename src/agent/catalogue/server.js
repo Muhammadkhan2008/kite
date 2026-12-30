@@ -13,6 +13,8 @@ import {
 } from "./kit";
 
 const VM = { on: "vm" };
+/** nginx takes the new files a moment after the command ended. */
+const RELOAD = raw("sudo -n systemctl reload nginx && sleep 1");
 const NGINX = { ...VM, needs: "nginx", words: "web server" };
 const SITE = name("Name of the site, like shop");
 
@@ -66,7 +68,7 @@ ${
 		: ""
 }}
 `;
-			return sh`printf %s ${config} | sudo -n tee ${`/etc/nginx/sites-available/${site}`} && sudo -n ln -sf ${`/etc/nginx/sites-available/${site}`} ${`/etc/nginx/sites-enabled/${site}`} && ${domain === "_" ? raw("sudo -n rm -f /etc/nginx/sites-enabled/default && ") : ""}sudo -n nginx -t && sudo -n systemctl reload nginx${folder ? sh`; sudo -n -u www-data test -r ${`${folder}/index.html`} || echo ${`nginx may not read ${folder}: its user www-data needs x on every folder above it`}` : ""}`;
+			return sh`printf %s ${config} | sudo -n tee ${`/etc/nginx/sites-available/${site}`} && sudo -n ln -sf ${`/etc/nginx/sites-available/${site}`} ${`/etc/nginx/sites-enabled/${site}`} && ${domain === "_" ? raw("sudo -n rm -f /etc/nginx/sites-enabled/default && ") : ""}sudo -n nginx -t && ${RELOAD}${folder ? sh`; sudo -n -u www-data test -r ${`${folder}/index.html`} || echo ${`nginx may not read ${folder}: its user www-data needs x on every folder above it`}` : ""}`;
 		},
 		{ ...NGINX, words: "web server proxy domain deploy" },
 	),
@@ -81,7 +83,7 @@ ${
 		"nginx_reload",
 		"Use nginx's new settings without a break",
 		{},
-		() => sh`sudo -n nginx -t && sudo -n systemctl reload nginx`,
+		() => sh`sudo -n nginx -t && ${RELOAD}`,
 		NGINX,
 	),
 	tool(
@@ -89,7 +91,7 @@ ${
 		"Sites nginx serves",
 		{},
 		() =>
-			sh`ls /etc/nginx/sites-enabled; grep -rhE '^\s*(listen|server_name|root|proxy_pass)' /etc/nginx/sites-enabled/`,
+			sh`ls /etc/nginx/sites-enabled && { grep -RHE '^\s*(listen|server_name|root|proxy_pass)' /etc/nginx/sites-enabled/ | sed 's|.*sites-enabled/||' || true; }`,
 		NGINX,
 	),
 	tool(
@@ -97,7 +99,7 @@ ${
 		"Stop serving a site. Its files stay",
 		{ site: SITE },
 		({ site }) =>
-			sh`sudo -n rm -- ${`/etc/nginx/sites-enabled/${site}`} && sudo -n nginx -t && sudo -n systemctl reload nginx`,
+			sh`sudo -n rm -- ${`/etc/nginx/sites-enabled/${site}`} && sudo -n nginx -t && ${RELOAD}`,
 		NGINX,
 	),
 	tool(

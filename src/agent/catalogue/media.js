@@ -25,6 +25,10 @@ const magick = raw("$(command -v magick || command -v convert)");
 const identify = raw(
 	`$(command -v magick >/dev/null && echo "magick identify" || echo identify)`,
 );
+/** Alpine's ImageMagick has no letters of its own to write with. */
+const font = raw(
+	`$(find /usr/share/fonts \\( -name DejaVuSans.ttf -o -name LiberationSans-Regular.ttf \\) 2>/dev/null | head -1 | sed "s/^/-font /")`,
+);
 const ff = raw("ffmpeg -hide_banner -loglevel warning -nostdin -n");
 const image = (toolName, description, params, command, words = "") =>
 	tool(toolName, description, params, command, {
@@ -101,7 +105,7 @@ export default [
 			where: oneOf(["north", "center", "south"], "Where", "south"),
 		},
 		({ path, to, words, size, color, where }) =>
-			sh`${magick} ${path} -gravity ${where} -fill ${color} -pointsize ${size} -annotate +0+20 ${words.replace(/[\\%@]/g, "\\$&")} ${to}`,
+			sh`${magick} ${path} ${font} -gravity ${where} -fill ${color} -pointsize ${size} -annotate +0+20 ${words.replace(/[\\%@]/g, "\\$&")} ${to}`,
 		"caption watermark",
 	),
 	image(
