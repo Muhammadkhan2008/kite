@@ -45,6 +45,8 @@ export default [
 		tokenUrl: "https://dashboard.render.com/u/settings#api-keys",
 		tokenHelp: "An API key (rnd_…).",
 		mcp: "https://mcp.render.com/mcp",
+		base: "https://api.render.com/v1",
+		test: "/owners?limit=1",
 	},
 	{
 		id: "neon",

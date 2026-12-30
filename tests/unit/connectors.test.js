@@ -178,9 +178,17 @@ it("a wrong key is told, also when the MCP server lists its tools for everybody"
 
 it("a service with its own MCP server becomes one of the outside servers", async () => {
 	const github = catalogue.find(({ id }) => id === "github");
-	lookAt.mockRejectedValueOnce(new Error("401"));
+	lookAt.mockRejectedValueOnce(new Error("no network"));
 	await expect(connectors.connect(github, { token: "x" })).rejects.toThrow(
-		"401",
+		"no network",
+	);
+	lookAt.mockRejectedValueOnce(
+		Object.assign(new Error('add it to the server\'s "headers"'), {
+			status: 401,
+		}),
+	);
+	await expect(connectors.connect(github, { token: "x" })).rejects.toThrow(
+		"GitHub does not accept this login (401)",
 	);
 	expect(store.values.s).toBeUndefined();
 	await connectors.connect(github, { token: "ghp_1" });

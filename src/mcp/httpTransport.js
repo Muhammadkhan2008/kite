@@ -60,7 +60,9 @@ export default function httpTransport({ url, headers }, answer) {
 			session = null;
 			throw Object.assign(new Error("The session ended"), { code: "session" });
 		}
-		throw new Error(explain(response.status, text));
+		throw Object.assign(new Error(explain(response.status, text)), {
+			status: response.status,
+		});
 	}
 
 	async function send(method, message, signal) {

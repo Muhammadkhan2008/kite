@@ -47,7 +47,12 @@ async function connect(connector, given, signal) {
 	if (connector.mcp) {
 		const { lookAt } = await import("mcp/index");
 		const server = serverOf(connector, values);
-		await lookAt(server, { terminalPath: null }, signal);
+		try {
+			await lookAt(server, { terminalPath: null }, signal);
+		} catch (error) {
+			if (!isLoginRefused(error)) throw error;
+			throw new Error(refusal(connector, error));
+		}
 		await servers.save([server]);
 	}
 	await write({ ...read(), [id]: values });
@@ -133,8 +138,13 @@ function plainBase(text) {
 	return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
-function refusal({ name }, { status, text }) {
-	if (status === 401 || status === 403) {
+function isLoginRefused({ status }) {
+	return status === 401 || status === 403;
+}
+
+function refusal({ name }, answer) {
+	const { status, text } = answer;
+	if (isLoginRefused(answer)) {
 		return `${name} does not accept this login (${status}). Check that it is complete and has the rights it needs.`;
 	}
 	return `${name} answered ${status}: ${text.slice(0, 200)}`;

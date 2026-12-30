@@ -20,7 +20,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - Write or paste your own, get one from an address, or ask the agent to keep how you do something. Skills in a project (`.claude/skills`, `.cursor/skills`, `.agents/skills`, `.kite/skills`) are read too.
 
 ### Connectors
-- **34 services with a token of your own account**: GitHub, Supabase, Render, Vercel, Netlify, Cloudflare, Stripe, Notion, Slack, Telegram and others, and any API by its address. The agent uses them without ever seeing the token.
+- **34 services with a token of your own account**: GitHub, Supabase, Render, Vercel, Netlify, Cloudflare, Stripe, Notion, Slack, Telegram and others, and any API by its address. The agent uses them without ever seeing the token. A wrong token is told before it is saved.
 
 ### The agent
 - Long tasks: after 200 steps it pauses and offers **Continue**. It keeps its plan and its skills until the end.
