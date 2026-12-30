@@ -149,7 +149,7 @@
 			"id": "kite.tools.zenmode",
 			"name": "Zen Mode",
 			"description": "Hide the header, tabs and quick tools to focus on the code.",
-			"version": "1.0.0",
+			"version": "1.0.1",
 			"author": "Kite",
 			"category": "Editor",
 			"repository": "kite",

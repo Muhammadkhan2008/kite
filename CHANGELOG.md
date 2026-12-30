@@ -35,6 +35,8 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 ### Smaller things
 - **Kite Cloud:** you are signed in as soon as you are back from the browser. It could take more than a minute.
 - Many files deleted by a command are told in one message.
+- "Left today" of Kite Cloud says 0 when the tokens of the day are used up, not only the requests.
+- **Zen Mode** fills the whole screen.
 - Fields for keys and tokens are hidden while you type. An address of a provider needs no `https://`.
 - **Kite opens faster:** the pages for the browser and the settings load when they are needed.
 
