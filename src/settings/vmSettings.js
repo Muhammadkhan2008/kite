@@ -12,11 +12,14 @@ import {
 	getSftpProfileInfo,
 } from "lib/sftpProfiles";
 import checkVm, { describeVm } from "vm/checkVm";
+import { listening } from "vm/ports";
+import openSite from "vm/site";
 import vms from "vm/vms";
 
 const ADD = "add";
 const LOCAL = "local";
 const VM = "vm:";
+const OTHER_PORT = "other";
 const TITLE = "Cloud VM";
 /** The agent's folder in the user's home. */
 const FOLDER = "kite";
@@ -114,6 +117,7 @@ async function menu(vm) {
 		["check", "Check the connection"],
 		["terminal", "Open a terminal"],
 		["files", "Open its folder in the sidebar"],
+		["site", "Open its website"],
 		["folder", "Change the agent's folder"],
 		["edit", "Edit the login"],
 		["remove", "Remove"],
@@ -129,6 +133,8 @@ async function menu(vm) {
 			return openTerminal(vm);
 		case "files":
 			return openFolder(urlOf(vm), { name: `${vm.name}: ${vm.folder}` });
+		case "site":
+			return choosePage(vm);
 		case "folder":
 			return chooseFolder(vm);
 		case "edit":
@@ -186,20 +192,65 @@ async function fromStorage({ url, name }) {
 
 /** @returns {Promise<boolean>} */
 async function check(vm, tell = false) {
+	const facts = await ask(
+		vm,
+		"Connecting and looking at the machine…",
+		(signal) => checkVm(vm, { signal }),
+	);
+	if (facts && tell) say(vm.name, `Connected.\n${describeVm(facts)}`);
+	return !!facts;
+}
+
+/** Shows a website of the VM on this phone, through the SSH connection. */
+async function choosePage(vm) {
+	const found = await ask(vm, "Looking for websites on it…", (signal) =>
+		listening(vm, { signal }),
+	);
+	if (!found) return;
+	const port = await choosePort(vm, found);
+	if (!port) return;
+	await ask(vm, `Opening port ${port}…`, () =>
+		openSite(vm, `http://127.0.0.1:${port}/`),
+	);
+}
+
+async function choosePort(vm, found) {
+	const choice = found.length
+		? await select(`${vm.name}: open which website?`, [
+				...found.map(({ port, program }) => [
+					String(port),
+					program ? `Port ${port} (${program})` : `Port ${port}`,
+				]),
+				[OTHER_PORT, "Another port"],
+			]).catch(() => null)
+		: OTHER_PORT;
+	if (choice !== OTHER_PORT) return Number(choice);
+	const title = found.length
+		? "Port"
+		: "No website was found on it. Port of the website";
+	return Number(
+		await prompt(title, "", "number", {
+			required: true,
+			test: (port) => port > 0 && port < 65536,
+		}),
+	);
+}
+
+/** What the VM answers; null when it did not, which the user has been told. */
+async function ask(vm, message, work) {
 	const stop = new AbortController();
-	loader.create(vm.name, "Connecting and looking at the machine…", {
+	loader.create(vm.name, message, {
 		timeout: 3000,
 		oncancel: () => stop.abort(),
 	});
 	try {
-		const facts = await checkVm(vm, { signal: stop.signal });
+		const answer = await work(stop.signal);
 		loader.destroy();
-		if (tell) say(vm.name, `Connected.\n${describeVm(facts)}`);
-		return true;
+		return answer;
 	} catch (error) {
 		loader.destroy();
 		if (!stop.signal.aborted) say(vm.name, error.message);
-		return false;
+		return null;
 	}
 }
 

@@ -45,6 +45,8 @@ export default {
 	loadHTML: (id: string, html: string, htmlOptions?: Record<string, unknown>) =>
 		call("loadHTML", withOptional([id, html], htmlOptions)),
 	evaluate: (id: string, code: string) => call<unknown>("evaluate", [id, code]),
+	/** What is on the page now, as a JPEG in base64 that is at most `width` wide. */
+	capture: (id: string, width: number) => call<string>("capture", [id, width]),
 	postMessage: (id: string, message: unknown) =>
 		call("postMessage", [
 			id,

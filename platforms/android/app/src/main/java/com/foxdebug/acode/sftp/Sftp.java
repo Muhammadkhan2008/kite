@@ -715,6 +715,25 @@ public class Sftp extends Service {
     });
   }
 
+  public void openTunnel(JSONArray args, Callback callback) {
+    host.getThreadPool().execute(() -> {
+      try {
+        callback.success(commands.openTunnel(args.optString(0), args.optInt(1)));
+      } catch (LoginRefused e) {
+        callback.error(e.reason);
+      } catch (Exception e) {
+        callback.error("Could not connect: " + errMessage(e));
+      }
+    });
+  }
+
+  public void closeTunnel(JSONArray args, Callback callback) {
+    host.getThreadPool().execute(() -> {
+      commands.closeTunnel(args.optString(0), args.optInt(1));
+      callback.success();
+    });
+  }
+
   public void saveProfile(JSONArray args, Callback callback) {
     host
       .getThreadPool()
@@ -1002,6 +1021,8 @@ public class Sftp extends Service {
       case "closeShell":
       case "runUsingProfile":
       case "stopRun":
+      case "openTunnel":
+      case "closeTunnel":
         return true;
       default:
         return false;

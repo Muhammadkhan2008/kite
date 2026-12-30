@@ -117,6 +117,8 @@ const BEHAVIOUR_KEYS = [
 	"allowNavigation",
 	"allowDownloads",
 	"unattended",
+	"width",
+	"height",
 ];
 
 const CREATE_KEYS = [...BEHAVIOUR_KEYS, ...SETTING_KEYS];
@@ -377,6 +379,17 @@ export class AcodeWebView {
 	async evaluate(js) {
 		this._checkDestroyed();
 		return await nativeBridge.evaluate(this.id, js);
+	}
+
+	/**
+	 * A picture of what the page shows now. A canvas or a video stays empty in it.
+	 * @param {number} [width] at most, in pixels
+	 * @returns {Promise<string>} data URL of a JPEG
+	 */
+	async capture(width = 0) {
+		this._checkDestroyed();
+		const jpeg = await nativeBridge.capture(this.id, width);
+		return `data:image/jpeg;base64,${jpeg}`;
 	}
 
 	async postMessage(message) {

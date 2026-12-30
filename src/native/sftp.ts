@@ -197,6 +197,23 @@ const api = {
 	) {
 		exec(onSuccess, onFail, "stopRun", [sessionId]);
 	},
+	/** Shows a port of the server on this phone; answers with the port here. */
+	openTunnel(
+		profileId: String,
+		port: number,
+		onSuccess: (local: number) => void,
+		onFail: (err: any) => void,
+	) {
+		exec(onSuccess, onFail, "openTunnel", [profileId, port]);
+	},
+	closeTunnel(
+		profileId: String,
+		port: number,
+		onSuccess: () => void,
+		onFail: (err: any) => void,
+	) {
+		exec(onSuccess, onFail, "closeTunnel", [profileId, port]);
+	},
 	closeShell(
 		sessionId: String,
 		onSuccess: () => void,

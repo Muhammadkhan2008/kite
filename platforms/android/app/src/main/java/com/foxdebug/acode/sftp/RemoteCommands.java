@@ -11,6 +11,7 @@ import com.sshtools.common.ssh.ChannelEventListener;
 import com.sshtools.common.ssh.SshException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,9 +23,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Commands on the user's own servers. A login takes seconds on a mobile
- * network, so all commands of a profile share one connection, which ends
- * after a while without work.
+ * Commands on the user's own servers, and tunnels to their ports. A login
+ * takes seconds on a mobile network, so everything of a profile shares one
+ * connection, which ends after a while without work.
  */
 final class RemoteCommands {
 
@@ -39,6 +40,12 @@ final class RemoteCommands {
   private static final String TAG = "SFTP";
   private static final long ANSWER_MS = 30000L;
   private static final long OPEN_MS = 15000L;
+  /** A tunnel begins on the phone and ends on the server, for nobody else. */
+  private static final String LOOPBACK = "127.0.0.1";
+  /** Android gives an app no port below this one. */
+  private static final int FIRST_PORT = 1024;
+  /** The SSH library lets go of a port only a moment after it was told to. */
+  private static final long FREE_MS = 4000L;
   /** How long a connection without work stays. */
   long idle = 5 * 60000L;
 
@@ -85,6 +92,21 @@ final class RemoteCommands {
     return true;
   }
 
+  /**
+   * Shows a port of the server on this phone, under the same number when it is
+   * free, because pages name the port of their API.
+   *
+   * @return the port on this phone
+   */
+  int openTunnel(String profileID, int port) throws Exception {
+    return lines.computeIfAbsent(profileID, id -> new Line()).openTunnel(profileID, port);
+  }
+
+  void closeTunnel(String profileID, int port) {
+    Line line = lines.get(profileID);
+    if (line != null) line.closeTunnel(port);
+  }
+
   /** The login changed, or is gone. */
   void forget(String profileID) {
     Line line = lines.remove(profileID);
@@ -98,6 +120,8 @@ final class RemoteCommands {
   /** The connection of one profile. */
   private final class Line {
 
+    /** Ports on this phone by the port they show. */
+    private final Map<Integer, Integer> tunnels = new HashMap<>();
     private SshClient client;
     private int running;
     private long usedAt = System.currentTimeMillis();
@@ -109,6 +133,10 @@ final class RemoteCommands {
     synchronized void ended() {
       running--;
       usedAt = System.currentTimeMillis();
+      closeLater();
+    }
+
+    private void closeLater() {
       if (timer.isShutdown()) return;
       timer.schedule(this::closeWhenIdle, idle, TimeUnit.MILLISECONDS);
     }
@@ -122,6 +150,29 @@ final class RemoteCommands {
           if (running > 1) throw e;
         }
       }
+      connect(profileID);
+      return client.openSessionChannel(OPEN_MS, true);
+    }
+
+    synchronized int openTunnel(String profileID, int port) throws Exception {
+      if (client == null || !client.isConnected()) connect(profileID);
+      Integer open = tunnels.get(port);
+      if (open != null) return open;
+      int local = listen(port, port, 0);
+      tunnels.put(port, local);
+      return local;
+    }
+
+    synchronized void closeTunnel(int port) {
+      Integer local = tunnels.remove(port);
+      if (local == null || client == null) return;
+      client.stopLocalForwarding(LOOPBACK, local);
+      usedAt = System.currentTimeMillis();
+      closeLater();
+    }
+
+    /** Tunnels stay at their ports, where a page may still be open. */
+    private void connect(String profileID) throws Exception {
       close();
       SshClient fresh = login.connect(profileID);
       if (!fresh.isConnected()) {
@@ -129,12 +180,30 @@ final class RemoteCommands {
         throw new IOException("Failed to establish SSH connection");
       }
       client = fresh;
-      return client.openSessionChannel(OPEN_MS, true);
+      for (Map.Entry<Integer, Integer> tunnel : tunnels.entrySet()) {
+        tunnel.setValue(listen(tunnel.getValue(), tunnel.getKey(), FREE_MS));
+      }
+    }
+
+    private int listen(int wanted, int port, long patience) throws Exception {
+      client.getForwardingPolicy().allowForwarding();
+      long end = System.currentTimeMillis() + patience;
+      while (wanted >= FIRST_PORT) {
+        try {
+          return client.startLocalForwarding(LOOPBACK, wanted, LOOPBACK, port);
+        } catch (SshException inUse) {
+          if (System.currentTimeMillis() >= end) break;
+          Thread.sleep(100);
+        }
+      }
+      return client.startLocalForwarding(LOOPBACK, 0, LOOPBACK, port);
     }
 
     synchronized void close() {
       if (client == null) return;
       try {
+        // Its ports on the phone would go on listening without it.
+        client.stopLocalForwarding();
         client.close();
       } catch (IOException e) {
         Log.w(TAG, "Failed to close the connection for commands", e);
@@ -143,7 +212,8 @@ final class RemoteCommands {
     }
 
     private synchronized void closeWhenIdle() {
-      if (running == 0 && System.currentTimeMillis() - usedAt >= idle) close();
+      boolean isUsed = running > 0 || !tunnels.isEmpty();
+      if (!isUsed && System.currentTimeMillis() - usedAt >= idle) close();
     }
   }
 

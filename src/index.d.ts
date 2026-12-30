@@ -200,6 +200,9 @@ interface WebViewOptions extends WebViewSettings {
 	 * to false.
 	 */
 	unattended?: boolean;
+	/** Size of an unattended page in its own pixels. Defaults to the app's. */
+	width?: number;
+	height?: number;
 	/** Resolved by the native layer: whether profile isolation is active. */
 	readonly isolated?: boolean;
 }
@@ -296,6 +299,11 @@ interface AcodeWebView {
 	loadURL(url: string, headers?: Record<string, string>): Promise<void>;
 	loadHTML(html: string, options?: WebViewHTMLLoadOptions): Promise<void>;
 	evaluate(js: string): Promise<string | null>;
+	/**
+	 * A picture of what the page shows now, as the data URL of a JPEG. A canvas
+	 * or a video stays empty in it.
+	 */
+	capture(width?: number): Promise<string>;
 	postMessage(message: unknown): Promise<void>;
 	reload(): Promise<void>;
 	stopLoading(): Promise<void>;

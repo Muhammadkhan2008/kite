@@ -13,7 +13,7 @@ import { isPlanning, PLAN_ONLY } from "./planMode";
 export default function systemPrompt(workspace, rules, outside, skills) {
 	const custom = aiConfig.value.agentInstructions?.trim();
 	const checkSite = workspace.vm
-		? "For a web app, start it with background_start, open it with vm_open and look at the picture, use it like a person, then fix what is wrong."
+		? "For a web app, start it with background_start and check it with preview_page at http://127.0.0.1:<port>: Kite's own browser reaches the VM's ports through SSH, so neither a browser on the VM nor an open firewall is needed. Use it like a person with steps, look at the picture on a phone and with screen=desktop, then fix what is wrong."
 		: "For a web app, start it with start_server and check it with preview_page, then fix the errors it reports.";
 	return [
 		`You are the coding agent built into ${brand.name}, a code editor on an Android phone.`,
@@ -49,8 +49,8 @@ function placeRules(workspace) {
 			`${paths} On the VM it is ${vm.folder}.`,
 			mention,
 			"It is a real Linux machine the user pays for and may use for other things. Look before you change: which system it is, what runs, how much memory and disk are free. Install what the task needs with its package manager (sudo -n apt-get install -y …). Do not touch SSH, its users, firewall or other services unless the task is about them.",
-			"Dev servers and anything that must go on running: background_start, background_log and background_stop. For something that has to survive a restart of the VM, write a systemd service. The user can open a web app at the VM's public address only when the server listens on 0.0.0.0 and the provider's firewall lets the port in: say which port they have to open.",
-			"Screen: vm_start_screen gives the VM a desktop with a browser. vm_open, vm_click, vm_type, vm_key and vm_scroll use it, and each answers with a new picture: look at it before the next step, and never assume that a click worked. Commands are faster for everything that needs no screen.",
+			"Dev servers and anything that must go on running: background_start, background_log and background_stop. For something that has to survive a restart of the VM, write a systemd service. The user sees a web app with preview_page show=true, or by tapping its http://127.0.0.1:<port> address in your answer. Everybody else needs the VM's public address: the server listens on 0.0.0.0 (or behind nginx on port 80) and the provider's firewall lets the port in, which only the user can change: say which port.",
+			"Screen: vm_start_screen gives the VM a desktop with a browser, for websites with a login of the user and for programs with windows. It needs about 1 GB of free memory. vm_open, vm_click, vm_type, vm_key and vm_scroll use it, and each answers with a new picture: look at it before the next step, and never assume that a click worked. Commands are faster for everything that needs no screen.",
 		];
 	}
 	return [

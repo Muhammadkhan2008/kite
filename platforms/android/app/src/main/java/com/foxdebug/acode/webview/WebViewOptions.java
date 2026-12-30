@@ -33,6 +33,7 @@ final class WebViewOptions {
   static final String DEFAULT_CACHE_MODE = "default";
   static final String DEFAULT_MIXED_CONTENT_MODE = "never-allow";
   static final String DEFAULT_ALGORITHMIC_DARKENING = "auto";
+  private static final int MAX_SIZE = 2000;
 
   /** Settings that may be changed at runtime through updateSettings(). */
   private static final Set<String> SETTING_KEYS = new HashSet<>(Arrays.asList(
@@ -68,6 +69,9 @@ final class WebViewOptions {
   final boolean allowDownloads;
   /** Runs behind the app without a person: laid out, and dialogs answer themselves. */
   final boolean unattended;
+  /** Size of an unattended page as it sees it itself; 0: as large as the app. */
+  final int width;
+  final int height;
 
   /** Normalized, complete web-settings snapshot. */
   private final JSONObject values;
@@ -81,6 +85,8 @@ final class WebViewOptions {
     boolean allowNavigation,
     boolean allowDownloads,
     boolean unattended,
+    int width,
+    int height,
     JSONObject values
   ) {
     this.mode = mode;
@@ -91,6 +97,8 @@ final class WebViewOptions {
     this.allowNavigation = allowNavigation;
     this.allowDownloads = allowDownloads;
     this.unattended = unattended;
+    this.width = width;
+    this.height = height;
     this.values = values;
   }
 
@@ -137,6 +145,8 @@ final class WebViewOptions {
       source.optBoolean("allowNavigation", true),
       source.optBoolean("allowDownloads", false),
       source.optBoolean("unattended", false),
+      clamp(source.optInt("width", 0), 0, MAX_SIZE),
+      clamp(source.optInt("height", 0), 0, MAX_SIZE),
       values
     );
   }
@@ -154,6 +164,8 @@ final class WebViewOptions {
     putQuietly(out, "allowNavigation", allowNavigation);
     putQuietly(out, "allowDownloads", allowDownloads);
     putQuietly(out, "unattended", unattended);
+    putQuietly(out, "width", width);
+    putQuietly(out, "height", height);
     return out;
   }
 

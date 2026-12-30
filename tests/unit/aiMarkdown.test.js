@@ -31,6 +31,34 @@ describe("ai markdown", () => {
 		expect(part.html).toContain("&lt;img");
 	});
 
+	it("makes addresses links, however the model writes them", () => {
+		const html = (text) => renderMarkdown(text)[0].html;
+		const link = (url, shown = url) => `<a href="${url}">${shown}</a>`;
+		const at = "http://localhost:3000";
+		expect(html(`Open ${at}.`)).toBe(`Open ${link(at)}.`);
+		expect(html(`**${at}/a_b_c**`)).toBe(
+			`<strong>${link(`${at}/a_b_c`)}</strong>`,
+		);
+		expect(html(`See [the site](${at}/x) now`)).toBe(
+			`See ${link(`${at}/x`, "the site")} now`,
+		);
+		expect(html(`\`${at}\``)).toBe(link(at, `<code>${at}</code>`));
+		expect(html(`(${at})`)).toBe(`(${link(at)})`);
+		expect(html("https://a.io/x_(y)")).toBe(link("https://a.io/x_(y)"));
+		expect(html("## Use `a*b*c`")).toBe(
+			"<strong class='md-heading'>Use <code>a*b*c</code></strong>",
+		);
+	});
+
+	it("lets no address leave its attribute or run code", () => {
+		const html = (text) => renderMarkdown(text)[0].html;
+		expect(html('http://a.io/"onclick="x')).toContain('href="http://a.io/"');
+		expect(html("[x](javascript:alert(1))")).not.toContain("<a");
+		expect(html("[<img src=x>](http://a.io/?a&b)")).toBe(
+			'<a href="http://a.io/?a&amp;b">&lt;img src=x&gt;</a>',
+		);
+	});
+
 	it("extracts the first code block or falls back to the text", () => {
 		expect(firstCodeBlock("x\n```py\nprint(1)\n```")).toBe("print(1)");
 		expect(firstCodeBlock("plain")).toBe("plain");

@@ -88,4 +88,40 @@ describe("using a page like a person", () => {
 			'button "Buy" (disabled)',
 		]);
 	});
+
+	it("scrolls to a place, to the ends or one screen further", () => {
+		document.body.innerHTML = "<h2>Contact</h2><button>Send</button>";
+		const box = document.scrollingElement;
+		const size = { scrollHeight: 3000, clientHeight: 800, scrollTop: 0 };
+		for (const [name, value] of Object.entries(size)) {
+			Object.defineProperty(box, name, { value, writable: true });
+		}
+		box.scrollTo = ({ top }) => {
+			box.scrollTop = Math.min(top, 2200);
+		};
+		const seen = vi.spyOn(Element.prototype, "scrollIntoView");
+		expect(inPage({ action: "scroll" })).toBe("Scrolled, 1520 pixels follow");
+		expect(inPage({ action: "scroll", target: "bottom" })).toBe("At the end");
+		expect(inPage({ action: "scroll", target: "top" })).toMatch(/2200 pixels/);
+		expect(inPage({ action: "scroll", target: "Contact" })).toBe(
+			"Scrolled there",
+		);
+		expect(seen.mock.contexts[0].tagName).toBe("H2");
+		expect(inPage({ action: "scroll", target: "Prices" })).toMatch(
+			/^Failed: nothing/,
+		);
+	});
+
+	it("puts what a canvas shows where a picture of the page has it", async () => {
+		document.body.innerHTML = "<canvas id=a></canvas><canvas id=b></canvas>";
+		const [readable, foreign] = document.querySelectorAll("canvas");
+		readable.toDataURL = () => "data:image/png;base64,QUJD";
+		foreign.toDataURL = () => {
+			throw new Error("tainted");
+		};
+		expect(inPage({ action: "still" })).toBe(0);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(readable.style.background).toContain("base64,QUJD");
+		expect(foreign.style.background).toBe("");
+	});
 });

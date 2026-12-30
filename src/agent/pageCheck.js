@@ -10,6 +10,10 @@ const SETTLE = 1500;
 const AFTER_STEP = 350;
 const MAX_STEPS = 30;
 const MAX_WAIT = 10000;
+/** How wide the picture of a phone's screen gets: enough to read it. */
+const PHONE_WIDTH = 540;
+/** The window of a desktop browser. */
+const DESKTOP = { width: 1280, height: 800, userAgentMode: "desktop" };
 const STUCK =
 	"The page does not answer. Its script may run in an endless loop.";
 
@@ -23,6 +27,9 @@ const STUCK =
  * @property {string[]} [dialogs]
  * @property {string[]} [steps] what each step did
  * @property {string[]} [controls] buttons and fields
+ * @property {string[]} [asked] other servers it took something from
+ * @property {string} [picture] data URL of what it shows at the end
+ * @property {number} [unseen] videos and frames, which stay empty in it
  */
 
 /**
@@ -33,9 +40,10 @@ const STUCK =
  * @param {string} url
  * @param {Array<{action: string, target?: string, text?: string}>} [steps]
  * @param {AbortSignal} [signal]
+ * @param {boolean} [isDesktop] in a wide window instead of on a phone
  * @returns {Promise<PageReport>}
  */
-export default async function checkPage(url, steps = [], signal) {
+export default async function checkPage(url, steps = [], signal, isDesktop) {
 	if (steps.length && !isLocal(url)) {
 		throw new Error("steps only work on a local server, not on a website");
 	}
@@ -43,10 +51,12 @@ export default async function checkPage(url, steps = [], signal) {
 		mode: "hidden",
 		incognito: true,
 		unattended: true,
+		...(isDesktop && DESKTOP),
 	});
 	try {
 		const work = limited(opening, "The hidden browser did not start").then(
-			(page) => visit(page, url, steps),
+			(page) =>
+				visit(page, url, steps, isDesktop ? DESKTOP.width : PHONE_WIDTH),
 		);
 		return await Promise.race([work, stopped(signal)]);
 	} finally {
@@ -55,7 +65,7 @@ export default async function checkPage(url, steps = [], signal) {
 	}
 }
 
-async function visit(page, url, steps) {
+async function visit(page, url, steps, width) {
 	const report = { errors: [], failed: [], dialogs: [], steps: [] };
 	listen(page, url, report);
 	// Without its own profile it has the cookies of Kite's browser: a
@@ -70,7 +80,24 @@ async function visit(page, url, steps) {
 	for (const step of steps.slice(0, MAX_STEPS)) {
 		report.steps.push(await run(page, step));
 	}
-	return { ...report, ...(await inPage(page, { action: "look" })) };
+	return {
+		...report,
+		...(await inPage(page, { action: "look" })),
+		...(await pictureOf(page, width)),
+	};
+}
+
+/** Without one the words must be enough: an old phone may not draw it. */
+async function pictureOf(page, width) {
+	try {
+		const unseen = await inPage(page, { action: "still" });
+		await wait(AFTER_STEP);
+		const picture = await limited(page.capture(width), STUCK);
+		return { picture, unseen };
+	} catch (error) {
+		console.warn("No picture of the page:", error);
+		return {};
+	}
 }
 
 /** Rejects when the user stops the task. */
@@ -133,8 +160,8 @@ async function run(page, step) {
 		await wait(Math.min(Number(text) || 1000, MAX_WAIT));
 		return `${label}: done`;
 	}
-	if (!["click", "type", "press", "read"].includes(action)) {
-		return `${label}: Failed: use click, type, press, read or wait`;
+	if (!["click", "type", "press", "read", "scroll"].includes(action)) {
+		return `${label}: Failed: use click, type, press, read, scroll or wait`;
 	}
 	const said = await inPage(page, {
 		action,
@@ -149,7 +176,8 @@ async function run(page, step) {
 async function inPage(page, step) {
 	const ask = (script) => limited(page.evaluate(script), STUCK);
 	const at = await ask("location.href");
-	if ((step.action !== "look" || !page.isIsolated) && !isLocal(at)) {
+	const isLooking = ["look", "still"].includes(step.action);
+	if (!(isLooking && page.isIsolated) && !isLocal(at)) {
 		throw new Error(`The page went to ${at}, which is not a local page.`);
 	}
 	const script = `JSON.stringify((${drive})(${JSON.stringify(step)}))`;

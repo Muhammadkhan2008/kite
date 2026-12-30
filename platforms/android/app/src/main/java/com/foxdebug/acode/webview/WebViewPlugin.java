@@ -47,6 +47,10 @@ public class WebViewPlugin extends Service {
     return instance;
   }
 
+  void inBackground(Runnable work) {
+    host.getThreadPool().execute(work);
+  }
+
   @Override
   public boolean execute(String action, JSONArray args, Callback callbackContext) {
     try {
@@ -68,6 +72,9 @@ public class WebViewPlugin extends Service {
           return true;
         case "evaluate":
           evaluate(args.getString(0), args.getString(1), callbackContext);
+          return true;
+        case "capture":
+          capture(args.getString(0), args.optInt(1), callbackContext);
           return true;
         case "postMessage":
           postMessage(args.getString(0), args.getString(1), callbackContext);
@@ -280,6 +287,12 @@ public class WebViewPlugin extends Service {
     WebViewInstance instance = requireInstance(id, callbackContext);
     if (instance == null) return;
     instance.evaluate(js, callbackContext);
+  }
+
+  private void capture(String id, int width, Callback callbackContext) {
+    WebViewInstance instance = requireInstance(id, callbackContext);
+    if (instance == null) return;
+    instance.capture(width, callbackContext);
   }
 
   private void postMessage(String id, String message, Callback callbackContext) {

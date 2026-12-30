@@ -3,7 +3,7 @@
  * inside the checked page: it is sent as text, so it may only use what is in
  * it and what every page has.
  * @param {{action: string, target?: string, text?: string}} step
- * @returns {string | {title: string, text: string, controls: string[]}} what
+ * @returns {string | number | {title: string, text: string, controls: string[], asked: string[]}} what
  * happened ("Failed: …" when it did not work), or for "look" what is on screen
  */
 export default function drive({ action, target = "", text = "" }) {
@@ -20,6 +20,8 @@ export default function drive({ action, target = "", text = "" }) {
 	};
 	const controls = [...document.querySelectorAll(CONTROLS)].filter(isShown);
 	if (action === "look") return look();
+	if (action === "still") return still();
+	if (action === "scroll") return scroll();
 	if (action === "press") return press((target && find()) || focused());
 	const el = find();
 	if (!el) return `Failed: nothing on the page is called "${target}"`;
@@ -34,6 +36,7 @@ export default function drive({ action, target = "", text = "" }) {
 		return {
 			title: document.title,
 			text: (document.body?.innerText || "").replace(/\n{3,}/g, "\n\n").trim(),
+			asked: askedFor(),
 			controls: controls
 				.filter((el) => el.tagName !== "LABEL")
 				.map((el) => {
@@ -43,6 +46,63 @@ export default function drive({ action, target = "", text = "" }) {
 					return `${kind.toLowerCase()} "${name.slice(0, 60)}"${stateOf(el)}${off}`;
 				}),
 		};
+	}
+
+	/**
+	 * A picture of the page leaves out what a canvas shows: its content becomes
+	 * its background. After the page's own drawing, or a 3D canvas is empty.
+	 */
+	function still() {
+		const canvases = [...document.querySelectorAll("canvas")].filter(isShown);
+		requestAnimationFrame(() => {
+			for (const canvas of canvases) {
+				try {
+					canvas.style.background = `0 0 / 100% 100% url(${canvas.toDataURL()})`;
+				} catch {
+					// It shows a picture of another site, which nobody may read.
+				}
+			}
+		});
+		return document.querySelectorAll("video, iframe").length;
+	}
+
+	/** To what is wanted, to "top" or "bottom", or one screen further. */
+	function scroll() {
+		const page = document.scrollingElement || document.body;
+		const box =
+			page.scrollHeight > page.clientHeight + 1
+				? page
+				: [...document.querySelectorAll("body *")].find(canScroll) || page;
+		const ends = { top: 0, bottom: box.scrollHeight };
+		const end = ends[target.trim().toLowerCase()];
+		if (target && end === undefined) {
+			const el = find();
+			if (!el) return `Failed: nothing on the page is called "${target}"`;
+			el.scrollIntoView({ block: "start", behavior: "instant" });
+			return "Scrolled there";
+		}
+		const next = box.scrollTop + box.clientHeight * 0.85;
+		box.scrollTo({ top: end ?? next, behavior: "instant" });
+		const rest = box.scrollHeight - box.scrollTop - box.clientHeight;
+		return rest > 1
+			? `Scrolled, ${Math.round(rest)} pixels follow`
+			: "At the end";
+	}
+
+	function canScroll(el) {
+		return (
+			el.scrollHeight > el.clientHeight + 1 &&
+			/auto|scroll/.test(getComputedStyle(el).overflowY)
+		);
+	}
+
+	/** @returns {string[]} other servers the page took something from */
+	function askedFor() {
+		const origins = performance
+			.getEntriesByType("resource")
+			.map(({ name }) => /^https?:\/\/[^/]+/.exec(name)?.[0])
+			.filter((origin) => origin && origin !== location.origin);
+		return [...new Set(origins)];
 	}
 
 	function stateOf(el) {

@@ -28,9 +28,11 @@ beforeEach(() => {
 		evaluate: vi.fn(async (script) => {
 			if (script === "location.href") return address;
 			const step = JSON.parse(script.match(/\((\{"action".*\})\)\)$/)[1]);
+			if (step.action === "still") return "1";
 			if (step.action !== "look") return JSON.stringify(`Did ${step.action}`);
 			return JSON.stringify({ title: "Todo", text: "Milk", controls: [] });
 		}),
+		capture: vi.fn(async () => "data:image/jpeg;base64,AAAA"),
 		destroy: vi.fn(async () => {}),
 	};
 	create.mockReset().mockImplementation(async () => page);
@@ -60,6 +62,31 @@ describe("checking a page", () => {
 		expect(page.destroy).toHaveBeenCalledOnce();
 	});
 
+	it("shows how the page looks at the end, on a phone or on a desktop", async () => {
+		const steps = [{ action: "click", target: "Add" }];
+		const phone = await check(LOCAL, steps);
+		expect(phone).toMatchObject({
+			picture: "data:image/jpeg;base64,AAAA",
+			unseen: 1,
+		});
+		expect(page.capture).toHaveBeenLastCalledWith(540);
+		// The click comes first, then the canvases, then the picture.
+		expect(page.evaluate.mock.calls.at(-1)[0]).toContain('"still"');
+		await check(LOCAL, [], undefined, true);
+		expect(create).toHaveBeenLastCalledWith(
+			expect.objectContaining({ width: 1280, height: 800 }),
+		);
+		expect(page.capture).toHaveBeenLastCalledWith(1280);
+	});
+
+	it("still tells what is on the page when it cannot be drawn", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		page.capture.mockRejectedValue(new Error("The page has no size yet"));
+		const report = await check(LOCAL);
+		expect(report).toMatchObject({ title: "Todo", text: "Milk" });
+		expect(report.picture).toBeUndefined();
+	});
+
 	it("does the steps in order", async () => {
 		const { steps } = await check(LOCAL, [
 			{ action: "type", target: "Task", text: 5 },
@@ -71,7 +98,7 @@ describe("checking a page", () => {
 			'type "Task": Did type',
 			"wait: done",
 			'click "Add": Did click',
-			"hack: Failed: use click, type, press, read or wait",
+			"hack: Failed: use click, type, press, read, scroll or wait",
 		]);
 	});
 

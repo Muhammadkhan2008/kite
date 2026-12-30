@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { htmlToText, parseSearchResults } from "agent/webText";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { checkPage } = vi.hoisted(() => ({ checkPage: vi.fn() }));
 vi.mock("agent/pageCheck", () => ({ default: checkPage }));
@@ -11,6 +11,16 @@ const { isPortBusy, list } = vi.hoisted(() => ({
 	list: vi.fn(() => []),
 }));
 vi.mock("runPanel/servers", () => ({ default: { isPortBusy, list } }));
+
+const { openPage, capture } = vi.hoisted(() => ({
+	openPage: vi.fn(),
+	capture: vi.fn(),
+}));
+vi.mock("native/browser", () => ({ default: { open: openPage } }));
+vi.mock("lib/settings", () => ({
+	default: { value: { previewMode: "inapp" } },
+}));
+vi.mock("vm/remote", () => ({ capture, noConnection: (vm, error) => error }));
 
 const { default: webTools } = await import("agent/webTools");
 const tool = (name) => webTools.find((item) => item.name === name);
@@ -168,11 +178,104 @@ describe("agent web tools", () => {
 			"http://127.0.0.1:5173/",
 			steps,
 			undefined,
+			false,
 		);
 		expect(report).toMatch(/HTTP 200/);
 		expect(report).toMatch(/Steps \(1\):\nclick "Add": Clicked/);
 		expect(report).toMatch(/Errors \(1\):\nUncaught Error: x \(\/app.js:3\)/);
 		expect(report).toMatch(/Buttons and fields \(1\):\nbutton "Add"/);
 		expect(report).toMatch(/Visible text:\nMilk/);
+	});
+});
+
+describe("pages of a VM", () => {
+	const vm = { id: "p1", name: "Box", address: "me@5.6.7.8", folder: "/x" };
+	const context = { workspace: { vm } };
+	const seen = {
+		title: "Cafe",
+		text: "Menu",
+		errors: [],
+		failed: [],
+		dialogs: [],
+		steps: [],
+		controls: [],
+		asked: [],
+	};
+	const preview = (args) => tool("preview_page").run(args, context);
+	let onPhone;
+
+	beforeEach(() => {
+		onPhone = new Map();
+		vi.stubGlobal("sftp", {
+			openTunnel: vi.fn((id, port, done) => {
+				onPhone.set(port, 41000);
+				done(41000);
+			}),
+			closeTunnel: vi.fn((id, port, done) => {
+				onPhone.delete(port);
+				done();
+			}),
+		});
+		checkPage.mockReset().mockResolvedValue(seen);
+		isPortBusy.mockClear();
+	});
+
+	it("asks the VM's own port through SSH and lets go of it", async () => {
+		checkPage.mockImplementation(async (url) => {
+			expect(onPhone.get(3000)).toBe(41000);
+			expect(url).toBe("http://127.0.0.1:41000/menu?a=1");
+			return {
+				...seen,
+				errors: ["x (http://127.0.0.1:41000/app.js:3)"],
+				picture: "data:image/jpeg;base64,AA",
+			};
+		});
+		const { text, images } = await preview({
+			url: "http://localhost:3000/menu?a=1",
+		});
+		expect(text).toMatch(/^http:\/\/localhost:3000\/menu\?a=1 \(HTTP 200\)/);
+		// The model must not learn a port that is only on this phone.
+		expect(text).not.toContain("41000");
+		expect(images).toEqual(["data:image/jpeg;base64,AA"]);
+		expect(onPhone.size).toBe(0);
+	});
+
+	it("keeps the port while the user has the page open", async () => {
+		await preview({ url: "http://127.0.0.1:8080/", show: true });
+		expect(openPage).toHaveBeenCalledWith("http://127.0.0.1:41000/");
+		expect(onPhone.has(8080)).toBe(true);
+		await preview({ url: "http://127.0.0.1:8080/" });
+		expect(onPhone.has(8080)).toBe(true);
+	});
+
+	it("says which ports answer when this one does not", async () => {
+		capture.mockResolvedValue({
+			output:
+				'LISTEN 0 511 *:3000 *:* users:(("node",pid=7,fd=18))\nLISTEN 0 128 0.0.0.0:22 0.0.0.0:*\n',
+		});
+		checkPage.mockRejectedValue(
+			new Error("http://127.0.0.1:41000/ could not be opened (refused)."),
+		);
+		await expect(preview({ url: "http://127.0.0.1:5173/" })).rejects.toThrow(
+			"http://127.0.0.1:5173/ could not be opened (refused). Ports that answer on the VM: 3000 (node).",
+		);
+		expect(onPhone.size).toBe(0);
+		expect(isPortBusy).not.toHaveBeenCalled();
+	});
+
+	it("tells that a closed port is only closed from outside", async () => {
+		checkPage.mockRejectedValue(new Error("No answer."));
+		await expect(preview({ url: "http://5.6.7.8:3000/" })).rejects.toThrow(
+			/firewall.*http:\/\/127\.0\.0\.1:3000 works/,
+		);
+	});
+
+	it("warns about a page that asks the visitor's own device for its data", async () => {
+		const warning = /visitor's own device/;
+		expect(await preview({ url: "http://127.0.0.1:3000/" })).not.toMatch(
+			warning,
+		);
+		checkPage.mockResolvedValue({ ...seen, asked: ["http://localhost:4000"] });
+		expect(await preview({ url: "http://127.0.0.1:3000/" })).toMatch(warning);
 	});
 });

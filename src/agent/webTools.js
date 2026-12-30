@@ -1,9 +1,12 @@
-import { onThisPhone, runningServers } from "./localPages";
+import openSite, { isLoopback } from "vm/site";
+import visit from "./localPages";
 import checkPage from "./pageCheck";
 import { htmlToText, readSearchPage } from "./webText";
 
 const MAX_TEXT = 12000;
 const MAX_LINES = 40;
+const LOCALHOST_NOTE =
+	"The page itself asks localhost for something. In a visitor's browser that is the visitor's own device, so it fails for everybody. Use addresses without a host (/api/...) and let the web server pass them on.";
 
 /**
  * The agent's lightweight browser: search the web, read a page as text, and
@@ -49,7 +52,7 @@ export default [
 	{
 		name: "preview_page",
 		description:
-			"Open a page (e.g. your dev server http://127.0.0.1:5173, never the Wi-Fi address it prints) in a hidden browser and report the title, visible text, buttons and fields, console errors and failed files. With steps it uses the page like a person first: click buttons, type in fields, press keys, read a result. Use it after changing a web app or game to check it really works. show=true also opens it for the user.",
+			"Open a page (e.g. your dev server http://127.0.0.1:5173, never the Wi-Fi address it prints) in a hidden browser and report the title, visible text, buttons and fields, console errors, failed files, and a picture of how it looks. With steps it uses the page like a person first: click buttons, type in fields, press keys, scroll, read a result. Use it after changing a web app or game to check that it works and looks good, on a phone and with screen=desktop. show=true also opens it for the user.",
 		risk: "read",
 		parameters: {
 			type: "object",
@@ -64,11 +67,12 @@ export default [
 						properties: {
 							action: {
 								type: "string",
-								enum: ["click", "type", "press", "read", "wait"],
+								enum: ["click", "type", "press", "read", "scroll", "wait"],
 							},
 							target: {
 								type: "string",
-								description: "Text of the button or field, or a CSS selector",
+								description:
+									"Text of the button or field, or a CSS selector. For scroll also top or bottom; without it one screen further",
 							},
 							text: {
 								type: "string",
@@ -78,6 +82,12 @@ export default [
 						},
 						required: ["action"],
 					},
+				},
+				screen: {
+					type: "string",
+					enum: ["phone", "desktop"],
+					description:
+						"How wide the window is: this phone (default) or 1280 pixels",
 				},
 				show: {
 					type: "boolean",
@@ -127,9 +137,10 @@ async function webSearch(args, { signal }) {
 		.join("\n");
 }
 
-async function readUrl(args, { signal }) {
-	const { url, answer: page } = await orOnThisPhone(
+async function readUrl(args, { workspace, signal }) {
+	const { url, answer: page } = await visit(
 		checkedUrl(args.url),
+		workspace?.vm,
 		(address) => httpGet(address, signal),
 	);
 	if (page.status >= 400) return `HTTP ${page.status} for ${url}`;
@@ -146,15 +157,17 @@ async function readUrl(args, { signal }) {
 	return `${url} (HTTP ${page.status})\n\n${part || "(empty page)"}${more}`;
 }
 
-async function previewPage(args, { signal }) {
-	const { url, answer: report } = await orOnThisPhone(
-		checkedUrl(args.url),
-		(address) => checkPage(address, [].concat(args.steps || []), signal),
+async function previewPage(args, { workspace, signal }) {
+	const vm = workspace?.vm;
+	const isDesktop = args.screen === "desktop";
+	const {
+		url,
+		tunnel,
+		answer: report,
+	} = await visit(checkedUrl(args.url), vm, (address) =>
+		checkPage(address, [].concat(args.steps || []), signal, isDesktop),
 	);
-	if (args.show) {
-		const { default: browser } = await import("native/browser");
-		browser.open(url);
-	}
+	if (args.show) await show(url, vm);
 	const part = (title, list) =>
 		list.length &&
 		`${title} (${list.length}):\n${list.slice(0, MAX_LINES).join("\n")}`;
@@ -167,26 +180,28 @@ async function previewPage(args, { signal }) {
 		part("Dialogs, answered with OK", report.dialogs),
 		part("Buttons and fields", report.controls),
 		`Visible text:\n${(report.text || "(nothing visible)").slice(0, 4000)}`,
+		vm && callsLocalhost(report) && LOCALHOST_NOTE,
 		args.show && "Opened for the user too.",
+		report.picture &&
+			`The picture shows ${isDesktop ? "a window 1280 pixels wide" : "the phone's screen"} at the end.${report.unseen ? " Videos and frames stay empty in it." : ""}`,
 	];
-	return lines.filter(Boolean).join("\n\n");
+	let text = lines.filter(Boolean).join("\n\n");
+	// The model knows the port of the VM, not the one that stands for it here.
+	if (tunnel) text = text.replaceAll(tunnel, new URL(url).host);
+	return report.picture ? { text, images: [report.picture] } : text;
 }
 
-/**
- * Opens a page. A server on this phone that does not answer at the phone's
- * address in the Wi-Fi is asked on 127.0.0.1; when nothing is there either,
- * the error says which servers do answer.
- */
-async function orOnThisPhone(url, open) {
-	try {
-		return { url, answer: await open(url) };
-	} catch (error) {
-		if (error.name === "AbortError") throw error;
-		const here = await onThisPhone(url);
-		if (here) return { url: here, answer: await open(here) };
-		error.message += await runningServers(url);
-		throw error;
-	}
+async function show(url, vm) {
+	if (isLoopback(url)) return openSite(vm, url);
+	const { default: browser } = await import("native/browser");
+	browser.open(url);
+}
+
+/** Its own address is left out of these lists. */
+function callsLocalhost({ errors, failed, asked = [] }) {
+	return /https?:\/\/(localhost|127\.0\.0\.1)\b/.test(
+		[...errors, ...failed, ...asked].join("\n"),
+	);
 }
 
 function checkedUrl(value) {

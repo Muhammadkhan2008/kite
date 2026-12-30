@@ -5,12 +5,15 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,6 +40,7 @@ import androidx.webkit.Profile;
 import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
+import java.io.ByteArrayOutputStream;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -64,6 +68,7 @@ public class WebViewInstance {
 
   private static final String TAG = "WebViewInstance";
   private static final String BRIDGE_NAME = "AcodeWebViewNative";
+  private static final int JPEG_QUALITY = 75;
 
   private static final String EVENT_PAGE_STARTED = "pageStarted";
   private static final String EVENT_PAGE_FINISHED = "pageFinished";
@@ -226,8 +231,16 @@ public class WebViewInstance {
     if (!(activity instanceof BaseWebActivity)) return;
     webView.setFocusable(false);
     webView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+    float density = activity.getResources().getDisplayMetrics().density;
     ((BaseWebActivity) activity).getContentView()
-      .addView(webView, 0, new ViewGroup.LayoutParams(-1, -1));
+      .addView(webView, 0, new ViewGroup.LayoutParams(
+        sizeOf(options.width, density),
+        sizeOf(options.height, density)
+      ));
+  }
+
+  private static int sizeOf(int length, float density) {
+    return length > 0 ? Math.round(length * density) : ViewGroup.LayoutParams.MATCH_PARENT;
   }
 
   /** True once the native WebView exists and can accept evaluate(). */
@@ -427,6 +440,39 @@ public class WebViewInstance {
     runOnUiThread(() -> webView.evaluateJavascript(js, value ->
       callbackContext.success(decodeJsResult(value))
     ));
+  }
+
+  /**
+   * What is on the page now, as a JPEG that is not wider than asked. Drawn
+   * without the graphics chip, so a canvas or a video stays empty in it.
+   */
+  void capture(int width, final Callback callbackContext) {
+    if (rejectIfDestroyed(callbackContext)) return;
+    if (rejectIfNotReady(callbackContext)) return;
+
+    runOnUiThread(() -> {
+      if (destroyed || webView.getWidth() == 0 || webView.getHeight() == 0) {
+        callbackContext.error("The page has no size yet");
+        return;
+      }
+      float scale = width > 0 ? Math.min(1f, (float) width / webView.getWidth()) : 1f;
+      Bitmap picture = Bitmap.createBitmap(
+        Math.max(1, Math.round(webView.getWidth() * scale)),
+        Math.max(1, Math.round(webView.getHeight() * scale)),
+        Bitmap.Config.ARGB_8888
+      );
+      Canvas canvas = new Canvas(picture);
+      canvas.drawColor(Color.WHITE);
+      canvas.scale(scale, scale);
+      canvas.translate(-webView.getScrollX(), -webView.getScrollY());
+      webView.draw(canvas);
+      plugin.inBackground(() -> {
+        ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
+        picture.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpeg);
+        picture.recycle();
+        callbackContext.success(Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP));
+      });
+    });
   }
 
   /**

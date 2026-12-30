@@ -14,6 +14,10 @@ import com.foxdebug.acode.runtime.Payload;
 import com.foxdebug.acode.runtime.webview.AppWebView;
 import com.foxdebug.acode.runtime.ClosedPages;
 import java.io.File;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -338,6 +342,52 @@ public class SftpTest {
         long end = System.currentTimeMillis() + 10000;
         while (server.sessions() > 0 && System.currentTimeMillis() < end) Thread.sleep(50);
         assertEquals(0, server.sessions());
+    }
+
+    @Test
+    public void aTunnelShowsAPortOfTheServer() throws Exception {
+        trust();
+        sftp.commands.idle = 300;
+        try (ServerSocket site = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            answerHello(site);
+            // The site has its number on this computer already.
+            int port = (Integer) wait(call("openTunnel", "profile-1", site.getLocalPort()));
+            assertNotEquals(site.getLocalPort(), port);
+            assertEquals("hello", hearFrom(port));
+            assertEquals(port, wait(call("openTunnel", "profile-1", site.getLocalPort())));
+            Thread.sleep(1000);
+            assertEquals("it stays while nobody uses it", "hello", hearFrom(port));
+            server.hangUp();
+            Thread.sleep(300);
+            assertEquals(port, wait(call("openTunnel", "profile-1", site.getLocalPort())));
+            assertEquals("hello", hearFrom(port));
+            wait(call("closeTunnel", "profile-1", site.getLocalPort()));
+            assertThrows(IOException.class, () -> hearFrom(port));
+        }
+        long end = System.currentTimeMillis() + 10000;
+        while (server.sessions() > 0 && System.currentTimeMillis() < end) Thread.sleep(50);
+        assertEquals("the connection ends after the last tunnel", 0, server.sessions());
+    }
+
+    private static void answerHello(ServerSocket site) {
+        Thread thread = new Thread(() -> {
+            while (true) {
+                try (Socket guest = site.accept()) {
+                    guest.getOutputStream().write("hello".getBytes());
+                } catch (IOException closed) {
+                    return;
+                }
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static String hearFrom(int port) throws IOException {
+        try (Socket phone = new Socket("127.0.0.1", port)) {
+            phone.setSoTimeout(10000);
+            return new String(phone.getInputStream().readAllBytes());
+        }
     }
 
     private String read(String name) throws Exception {

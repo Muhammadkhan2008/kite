@@ -144,11 +144,14 @@ function lost(vm, message) {
 }
 
 function refused(vm, error) {
+	return new Error(`Nothing was run: ${noConnection(vm, error)}`);
+}
+
+/** Why there is no connection, as the native side tells it. */
+export function noConnection(vm, error) {
 	const why =
 		error?.code === "HOST_KEY_REJECTED" || error?.code === "HOST_KEY_CHANGED"
 			? "its identity was not trusted"
 			: error?.message || String(error);
-	return new Error(
-		`Nothing was run: Kite could not connect to "${vm.name}" (${vm.address}): ${why}`,
-	);
+	return `Kite could not connect to "${vm.name}" (${vm.address}): ${why}`;
 }

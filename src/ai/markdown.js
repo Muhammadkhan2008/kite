@@ -1,8 +1,15 @@
 import escapeHtml from "utils/escapeHtml";
 
+/** Code, [a link](with its address) or an address by itself. */
+const PIECE =
+	/`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<>"'`]+/g;
+const ADDRESS = /^https?:\/\/\S+$/;
+/** Stands for a piece while the text around it is formatted. */
+const MARK = "\uE000";
+
 /**
  * Small, safe Markdown renderer for chat replies: escapes all HTML first, then
- * formats fenced code, inline code, bold, italics, headings and lists.
+ * formats fenced code, inline code, links, bold, italics, headings and lists.
  * Fenced code blocks are returned separately so the UI can add actions.
  * @param {string} text
  * @returns {Array<{type: "html", html: string} | {type: "code", lang: string, code: string, file?: string}>}
@@ -98,9 +105,36 @@ function span(text) {
 	return format(text).replace(/<br>/g, " ");
 }
 
+/** The signs in code and in addresses are not formatting. */
 function format(text) {
-	return escapeHtml(text)
-		.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+	const pieces = [];
+	const marked = text
+		.replaceAll(MARK, "")
+		.replace(PIECE, (found, code, name, address) => {
+			const rest = !code && !name ? /[.,;:!?*_\])}]*$/.exec(found)[0] : "";
+			const end = rest.startsWith(")") && found.includes("(") ? 1 : 0;
+			const url = found.slice(0, found.length - rest.length + end);
+			if (code) pieces.push(codeSpan(code));
+			else pieces.push(link(address || url, name || url));
+			return `${MARK}${pieces.length - 1}${MARK}${rest.slice(end)}`;
+		});
+	return formatWords(escapeHtml(marked)).replace(
+		/\uE000(\d+)\uE000/g,
+		(_mark, index) => pieces[index],
+	);
+}
+
+function codeSpan(code) {
+	const shown = `<code>${escapeHtml(code)}</code>`;
+	return ADDRESS.test(code) ? link(code, code, shown) : shown;
+}
+
+function link(address, name, shown = escapeHtml(name)) {
+	return `<a href="${escapeHtml(address)}">${shown}</a>`;
+}
+
+function formatWords(html) {
+	return html
 		.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
 		.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
 		.replace(/^#{1,6} (.+)$/gm, "<strong class='md-heading'>$1</strong>")

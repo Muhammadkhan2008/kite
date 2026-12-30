@@ -1,5 +1,8 @@
 import { activeView, copyText, insertAtCursor } from "builtins/editorUtils";
+import toast from "components/toast";
 import DOMPurify from "dompurify";
+import openSite, { isLoopback } from "vm/site";
+import vms from "vm/vms";
 import renderMarkdown from "./markdown";
 
 /** Drawing Markdown for every word would keep a phone busy. */
@@ -13,6 +16,7 @@ export default function drawMessage($message, text) {
 				<div
 					className="ai-text"
 					innerHTML={DOMPurify.sanitize(part.html)}
+					onclick={openOwnPage}
 				></div>
 			) : (
 				codeBlock(part)
@@ -46,6 +50,15 @@ export function liveDrawing($message, onDrawn) {
 		onDrawn();
 		pause = Math.max(MIN_PAUSE, 6 * (performance.now() - started));
 	}
+}
+
+/** "localhost" in the agent's words is the machine it works on. */
+function openOwnPage(event) {
+	const url = event.target.closest("a")?.href;
+	if (!url || !isLoopback(url)) return;
+	event.preventDefault();
+	event.stopPropagation();
+	openSite(vms.active(), url).catch((error) => toast(error.message));
 }
 
 /** The name first: a phone cuts a long path at its end. */
