@@ -9,6 +9,7 @@ import java.util.Collections;
 import org.apache.sshd.common.file.nativefs.NativeFileSystemFactory;
 import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
+import org.apache.sshd.server.shell.ProcessShellCommandFactory;
 import org.apache.sshd.sftp.server.SftpSubsystemFactory;
 
 /** An SSH server with SFTP on this computer. The password is "right". */
@@ -25,6 +26,7 @@ final class TestSshServer implements AutoCloseable {
         server.setKeyPairProvider(new SimpleGeneratorHostKeyProvider());
         server.setPasswordAuthenticator((user, password, session) -> password.equals("right"));
         server.setSubsystemFactories(Collections.singletonList(new SftpSubsystemFactory()));
+        server.setCommandFactory(ProcessShellCommandFactory.INSTANCE);
         server.setFileSystemFactory(NativeFileSystemFactory.INSTANCE);
         server.start();
         start(() -> {
@@ -39,6 +41,10 @@ final class TestSshServer implements AutoCloseable {
 
     int port() {
         return door.getLocalPort();
+    }
+
+    int sessions() {
+        return server.getActiveSessions().size();
     }
 
     /** As a server does after a while without work. */

@@ -80,6 +80,11 @@ public class Sftp extends Service {
   private final Map<String, ConnectionAttempt> connectionAttempts =
     new ConcurrentHashMap<>();
   private final Map<String, RemoteShell> remoteShells = new ConcurrentHashMap<>();
+  final RemoteCommands commands = new RemoteCommands(
+    this::connectForCommands,
+    this::endWhenSilent,
+    watcher
+  );
   private SshClient ssh;
   private SftpClient sftp;
   private Context context;
@@ -486,6 +491,7 @@ public class Sftp extends Service {
   public void onReset() {
     cancelConnectionAttempts();
     closeRemoteShells();
+    commands.closeAll();
     super.onReset();
   }
 
@@ -493,6 +499,7 @@ public class Sftp extends Service {
   public void onDestroy() {
     cancelConnectionAttempts();
     closeRemoteShells();
+    commands.closeAll();
     watcher.shutdownNow();
     super.onDestroy();
   }
@@ -661,6 +668,53 @@ public class Sftp extends Service {
       );
   }
 
+  /** Login problems the page can act on, such as a host the user refused. */
+  private static final class LoginRefused extends IOException {
+
+    private final JSONObject reason;
+
+    private LoginRefused(JSONObject reason) {
+      super(reason.optString("code"));
+      this.reason = reason;
+    }
+  }
+
+  private SshClient connectForCommands(String profileID) throws Exception {
+    JSONObject profile = securityStore.getProfile(profileID);
+    ConnectionSecurity security = new ConnectionSecurity(
+      profile.getString("hostname"),
+      profile.optInt("port", 22)
+    );
+    try {
+      return buildProfileBuilder(profile).onConfigure(security::configure).build();
+    } catch (Exception e) {
+      JSONObject reason = security.takeFailure();
+      if (reason != null) throw new LoginRefused(reason);
+      throw e;
+    }
+  }
+
+  public void runUsingProfile(JSONArray args, Callback callback) {
+    host.getThreadPool().execute(() -> {
+      try {
+        commands.start(args.optString(0), args.optString(1), callback);
+      } catch (LoginRefused e) {
+        callback.error(e.reason);
+      } catch (InvalidPassphraseException e) {
+        callback.error("Invalid passphrase for stored key");
+      } catch (Exception e) {
+        callback.error("Could not connect: " + errMessage(e));
+      }
+    });
+  }
+
+  public void stopRun(JSONArray args, Callback callback) {
+    host.getThreadPool().execute(() -> {
+      commands.stop(args.optString(0));
+      callback.success();
+    });
+  }
+
   public void saveProfile(JSONArray args, Callback callback) {
     host
       .getThreadPool()
@@ -688,7 +742,9 @@ public class Sftp extends Service {
               } else {
                 profile.put("password", args.optString(5));
               }
-              callback.success(securityStore.saveProfile(requestedID, profile));
+              String profileID = securityStore.saveProfile(requestedID, profile);
+              commands.forget(profileID);
+              callback.success(profileID);
             } catch (Exception e) {
               callback.error("Could not securely save SFTP profile: " + errMessage(e));
               Log.e(TAG, "Could not save SFTP profile", e);
@@ -765,6 +821,7 @@ public class Sftp extends Service {
                 requestedID,
                 profile
               );
+              commands.forget(profileID);
               callback.success(profileInfo(profileID, profile));
             } catch (Exception e) {
               callback.error(
@@ -840,6 +897,7 @@ public class Sftp extends Service {
               "Delete",
               (ignored, which) -> {
                 securityStore.deleteProfile(profileID);
+                commands.forget(profileID);
                 callback.success();
               }
             )
@@ -942,6 +1000,8 @@ public class Sftp extends Service {
       case "writeShell":
       case "resizeShell":
       case "closeShell":
+      case "runUsingProfile":
+      case "stopRun":
         return true;
       default:
         return false;

@@ -182,6 +182,21 @@ const api = {
 	) {
 		exec(onSuccess, onFail, "resizeShell", [sessionId, cols, rows]);
 	},
+	runUsingProfile(
+		profileId: String,
+		command: String,
+		onEvent: (event: ShellEvent) => void,
+		onFail: (err: any) => void,
+	) {
+		exec(onEvent, onFail, "runUsingProfile", [profileId, command]);
+	},
+	stopRun(
+		sessionId: String,
+		onSuccess: () => void,
+		onFail: (err: any) => void,
+	) {
+		exec(onSuccess, onFail, "stopRun", [sessionId]);
+	},
 	closeShell(
 		sessionId: String,
 		onSuccess: () => void,

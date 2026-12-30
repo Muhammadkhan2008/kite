@@ -287,6 +287,59 @@ public class SftpTest {
         Files.write(file.toPath(), text.getBytes());
     }
 
+    @Test
+    public void runsCommandsOverOneConnection() throws Exception {
+        trust();
+        Events first = run("sh -c 'echo one; echo two >&2; exit 3'");
+        first.end();
+        assertTrue(first.text(), first.text().contains("one") && first.text().contains("two"));
+        assertEquals(3, first.last().getInt("exitCode"));
+        Events slow = run("sh -c 'echo started; sleep 20; echo late'");
+        slow.until("started");
+        Events other = run("echo other");
+        other.end();
+        assertEquals("other\n", other.text());
+        assertEquals(1, server.sessions());
+        wait(call("stopRun", slow.id()));
+        slow.end();
+        assertFalse(slow.text().contains("late"));
+    }
+
+    @Test
+    public void connectsAgainWhenTheServerHungUp() throws Exception {
+        trust();
+        run("echo a").end();
+        server.hangUp();
+        Events again = run("echo b");
+        again.end();
+        assertEquals("b\n", again.text());
+    }
+
+    @Test
+    public void aCommandEndsWhenTheNetworkIsGone() throws Exception {
+        trust();
+        sftp.maxSilence = 1500;
+        Events lost = run("sh -c 'echo started; sleep 20'");
+        lost.until("started");
+        server.isSilent = true;
+        lost.end();
+        assertFalse(lost.last().has("exitCode"));
+        server.isSilent = false;
+        Events again = run("echo b");
+        again.end();
+        assertEquals("b\n", again.text());
+    }
+
+    @Test
+    public void closesTheConnectionForCommandsAfterAWhile() throws Exception {
+        trust();
+        sftp.commands.idle = 300;
+        run("echo a").end();
+        long end = System.currentTimeMillis() + 10000;
+        while (server.sessions() > 0 && System.currentTimeMillis() < end) Thread.sleep(50);
+        assertEquals(0, server.sessions());
+    }
+
     private String read(String name) throws Exception {
         return new String(Files.readAllBytes(new File(home, name).toPath()), "UTF-8");
     }
@@ -331,6 +384,81 @@ public class SftpTest {
             } catch (Exception error) {
                 answer.completeExceptionally(error);
             }
+        }
+    }
+
+    /** The user trusted the server when it was added. */
+    private void trust() throws Exception {
+        connect();
+        wait(call("close"));
+        long end = System.currentTimeMillis() + 10000;
+        while (server.sessions() > 0 && System.currentTimeMillis() < end) Thread.sleep(20);
+    }
+
+    private Events run(String command) throws Exception {
+        Events events = new Events();
+        sftp.execute("runUsingProfile", new JSONArray(Arrays.asList("profile-1", command)), events);
+        return events;
+    }
+
+    /** What a running command tells the page. */
+    private final class Events extends Callback {
+
+        private final List<JSONObject> list = new ArrayList<>();
+        private boolean isEnded;
+
+        Events() {
+            super(2, view);
+        }
+
+        @Override
+        public synchronized void sendPayload(Payload payload) {
+            try {
+                list.add(payload.toJSON(1, 0).getJSONObject("data"));
+                isEnded = !payload.getKeepCallback();
+            } catch (JSONException error) {
+                isEnded = true;
+            }
+        }
+
+        synchronized JSONObject last() {
+            return list.get(list.size() - 1);
+        }
+
+        synchronized boolean isEnded() {
+            return isEnded;
+        }
+
+        synchronized String id() throws JSONException {
+            for (JSONObject event : list) if (event.has("sessionId")) return event.getString("sessionId");
+            throw new AssertionError("not ready: " + list);
+        }
+
+        synchronized String text() throws JSONException {
+            StringBuilder text = new StringBuilder();
+            for (JSONObject event : list) {
+                if (!event.getString("type").equals("data")) continue;
+                text.append(new String(java.util.Base64.getDecoder().decode(event.getString("data"))));
+            }
+            return text.toString();
+        }
+
+        void until(String words) throws Exception {
+            long end = System.currentTimeMillis() + 20000;
+            while (!text().contains(words) && System.currentTimeMillis() < end) idle();
+            assertTrue(list.toString(), text().contains(words));
+            while (System.currentTimeMillis() < end && !list.toString().contains("sessionId")) idle();
+        }
+
+        void end() throws Exception {
+            long end = System.currentTimeMillis() + 20000;
+            while (!isEnded() && System.currentTimeMillis() < end) idle();
+            assertTrue("It did not end: " + list, isEnded());
+        }
+
+        private void idle() throws Exception {
+            shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(5);
         }
     }
 
