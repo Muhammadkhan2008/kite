@@ -47,6 +47,7 @@ export function toolText(call, tool) {
 /** What a call is about to do, in full. */
 export function argumentPreview(call) {
 	const args = call.args || {};
+	if (call.command) return `$ ${truncate(call.command, 3000)}`;
 	if (call.name === "write_file") return truncate(args.content || "", 1500);
 	if (call.name === "edit_file") {
 		return `- ${truncate(args.old_text || "", 600)}\n+ ${truncate(args.new_text || "", 600)}`;
@@ -82,4 +83,9 @@ function describe(call, tool) {
 
 export function truncate(text, max) {
 	return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+/** Also a ready-made tool: `command` is the shell command it made. */
+export function isCommand({ name, command }) {
+	return name === "run_command" || !!command;
 }

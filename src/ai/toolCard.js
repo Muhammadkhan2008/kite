@@ -1,6 +1,6 @@
 import diffCounts from "./diffCounts";
 import duration from "./duration";
-import { argumentPreview, toolHead } from "./toolLabels";
+import { argumentPreview, isCommand, toolHead } from "./toolLabels";
 
 /** Lines of a running command that stay in view. */
 const LIVE_LINES = 6;
@@ -53,7 +53,7 @@ export default class ToolCard {
 
 	/** Of a finished command, else 0. */
 	get exitCode() {
-		if (this.call.name !== "run_command" || !this.result) return 0;
+		if (!isCommand(this.call) || !this.result) return 0;
 		return Number(/^exit code: (-?\d+)/.exec(this.result.content)?.[1] || 0);
 	}
 
@@ -69,7 +69,7 @@ export default class ToolCard {
 			if (onStop && waited >= OFFER_STOP) this.#offerStop(onStop);
 			if (onStop && waited >= SAY_QUIET && !this.#output) {
 				this.#showLive(
-					"No output yet. Downloads and installs can take minutes on a phone.",
+					"No output yet. Downloads and installs can take minutes.",
 				);
 			}
 		}, 1000);

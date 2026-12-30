@@ -4,7 +4,7 @@ import changesCard from "./changesCard";
 import { WAKING } from "./cloudWake";
 import aiConfig from "./config";
 import draftWords from "./draftWords";
-import { toolText } from "./toolLabels";
+import { isCommand, toolText } from "./toolLabels";
 
 /**
  * Connects a running agent task to the chat timeline: cards for tool calls,
@@ -65,7 +65,7 @@ export function agentEvents(timeline, signal, agent, chat) {
 			timeline.dropDraft();
 			agentStatus.work(toolText(call, tool));
 			const card = timeline.toolCard(call, tool);
-			card.start(call.name === "run_command" ? skip : undefined);
+			card.start(isCommand(call) ? skip : undefined);
 			cards.set(call.id, card);
 		},
 		onToolOutput(call, text) {

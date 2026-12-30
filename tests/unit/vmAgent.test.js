@@ -44,7 +44,8 @@ vi.mock("vm/remote", () => ({
 vi.mock("agent/tools", async () => {
 	const { default: screenTools } = await import("agent/screenTools");
 	const { default: commandTool } = await import("agent/commandTool");
-	const tools = [commandTool, ...screenTools];
+	const { default: findTool } = await import("agent/findTools");
+	const tools = [commandTool, ...screenTools, findTool];
 	return {
 		default: tools,
 		getTool: (name) => tools.find((tool) => tool.name === name),
@@ -121,7 +122,7 @@ describe("the agent on a VM", () => {
 		state.replies = [{ text: "Done", toolCalls: [] }];
 		await new Agent().run("task", events());
 		const names = state.sent[0].tools.map(({ name }) => name);
-		expect(names).toEqual(["run_command"]);
+		expect(names).toEqual(["run_command", "find_tools"]);
 		expect(state.sent[0].system).toContain("Alpine");
 	});
 
@@ -173,6 +174,56 @@ describe("the agent on a VM", () => {
 		expect(ev.approvals).toEqual([]);
 		expect(ev.ended[0]).toMatchObject({ isError: true });
 		expect(ev.ended[0].content).toContain("vm_start_screen");
+	});
+});
+
+describe("tools of the catalogue", () => {
+	const answer = (output, code = 0) =>
+		start.mockImplementation(async (_vm, _command, { onOutput }) => {
+			onOutput(output);
+			return { done: Promise.resolve(code), stop: async () => true };
+		});
+
+	it("become the model's after it looked for them", async () => {
+		answer("tea");
+		state.replies = [
+			{
+				text: "",
+				toolCalls: [call("find_tools", { query: "docker containers list" })],
+			},
+			{ text: "", toolCalls: [call("docker_list", { all: "true" })] },
+			{ text: "Done", toolCalls: [] },
+		];
+		const ev = { ...events(), onApproval: vi.fn(async () => "allow") };
+		await new Agent().run("task", ev);
+		const names = state.sent.map(({ tools }) => tools.map(({ name }) => name));
+		expect(names[0]).not.toContain("docker_list");
+		expect(names[1]).toContain("docker_list");
+		expect(JSON.stringify(state.sent[1].tools)).not.toContain("commandOf");
+		const [asked] = ev.onApproval.mock.calls[0];
+		expect(asked.command).toMatch(/ ps '?-a'? --format /);
+		expect(start.mock.calls[0][1]).toContain(asked.command);
+		expect(ev.ended[1].content).toContain("tea");
+	});
+
+	it("work by name, and one that loses work asks in every mode", async () => {
+		const { default: aiConfig } = await import("ai/config");
+		aiConfig.value.permissionMode = "auto";
+		answer("ok");
+		state.replies = [
+			{ text: "", toolCalls: [call("git_log")] },
+			{ text: "", toolCalls: [call("git_reset_hard")] },
+			{ text: "", toolCalls: [call("git_switch", { branch: "-x" })] },
+			{ text: "", toolCalls: [call("no_such_tool")] },
+			{ text: "Done", toolCalls: [] },
+		];
+		const ev = events();
+		await new Agent().run("task", ev);
+		aiConfig.value.permissionMode = "edits";
+		expect(ev.approvals).toEqual(["git_reset_hard"]);
+		expect(ev.ended[2].content).toMatch(/^Not run: branch must be one word/);
+		const last = state.sent.at(-1).messages.at(-1).results[0];
+		expect(last.content).toBe("Unknown tool: no_such_tool");
 	});
 });
 

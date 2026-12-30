@@ -57,7 +57,8 @@ function cleanCall(call) {
 
 function cleanResult(call, content) {
 	const text = String(content);
-	const { path, command } = call?.args || {};
+	const { path } = call?.args || {};
+	const command = call?.command || call?.args?.command;
 	switch (call?.name) {
 		case "read_file":
 			return isSecretPath(path) ? LEFT_OUT : text;
@@ -68,12 +69,10 @@ function cleanResult(call, content) {
 				.split("\n")
 				.filter((line) => !isSecretPath(line.match(/^(.+?):\d+: /)?.[1]))
 				.join("\n");
-		case "run_command":
-			return secretPaths(command).some((it) => !ENV_FILE.test(it))
-				? `${text.split("\n", 1)[0]}\n${LEFT_OUT}`
-				: text;
 	}
-	return text;
+	return secretPaths(command).some((it) => !ENV_FILE.test(it))
+		? `${text.split("\n", 1)[0]}\n${LEFT_OUT}`
+		: text;
 }
 
 /** The selected text goes when the open file is a secret one. */
@@ -98,8 +97,8 @@ async function envLines(calls, workspace) {
 		.lsDir()
 		.catch(() => []);
 	const paths = new Set(root.map((entry) => entry.name));
-	for (const { args } of calls) {
-		for (const path of [args?.path, ...secretPaths(args?.command)]) {
+	for (const { args, command = args?.command } of calls) {
+		for (const path of [args?.path, ...secretPaths(command)]) {
 			paths.add(String(path || ""));
 		}
 	}

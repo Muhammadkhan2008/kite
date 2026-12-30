@@ -12,6 +12,7 @@ import {
 	projectSnapshot,
 	RepeatGuard,
 } from "./context";
+import { FoundTools } from "./findTools";
 import newSite from "./newSite";
 import { lacksAccess, phoneFolderHint } from "./phoneFolder";
 import { isPlanning, NOT_YET } from "./planMode";
@@ -86,6 +87,7 @@ export default class Agent {
 	#rules = "";
 	/** Tools of the servers the user connected, for the running task. */
 	#outside = [];
+	#found = new FoundTools();
 	/** The user was asked for "All files access" and did not turn it on. */
 	#saidLater = false;
 
@@ -173,6 +175,7 @@ export default class Agent {
 	reset() {
 		this.messages = [];
 		this.alwaysAllowed.clear();
+		this.#found.clear();
 		this.project = null;
 		this.#grantEpoch = null;
 		this.changes = new ChangeSet();
@@ -362,7 +365,7 @@ export default class Agent {
 
 	/** The tools as the model sees them. */
 	#specs(workspace) {
-		return [...tools, ...this.#outside]
+		return [...tools, ...this.#found.list, ...this.#outside]
 			.filter((tool) => !tool.isFor || tool.isFor(workspace))
 			.filter((tool) => tool.risk === "read" || !isPlanning())
 			.map(({ name, description, parameters }) => ({
@@ -383,7 +386,9 @@ export default class Agent {
 
 	async #runTool(call, workspace, events, signal) {
 		const tool =
-			getTool(call.name) || this.#outside.find((it) => it.name === call.name);
+			getTool(call.name) ||
+			this.#outside.find((it) => it.name === call.name) ||
+			(await this.#found.get(call.name, workspace));
 		if (!tool) {
 			return toolResult(call, `Unknown tool: ${call.name}`, true);
 		}
@@ -392,7 +397,7 @@ export default class Agent {
 			events.onToolEnd(call, result);
 			return result;
 		}
-		const { args, problem } = readArguments(tool, call.args);
+		const { args, problem } = readCall(tool, call);
 		if (problem) {
 			const result = toolResult(call, problem, true);
 			events.onToolEnd(call, result);
@@ -402,7 +407,7 @@ export default class Agent {
 		// Broad kills and deletes ask every time, whatever was allowed before.
 		const danger =
 			tool.risk === "command"
-				? riskyCommand(args.command, folderOf(workspace))
+				? riskyCommand(call.command ?? args.command, folderOf(workspace))
 				: "";
 		const site = newSite(tool, args, this.messages);
 		if (danger || this.#needsApproval(tool, workspace, site)) {
@@ -445,6 +450,7 @@ export default class Agent {
 				onOutput: (text) => events.onToolOutput?.(call, text),
 				report: (more) => Object.assign(facts, more),
 				changes: this.changes,
+				found: this.#found,
 				privateFiles: onKiteCloud(),
 				moveTo: (next) => this.#moveTo(next, workspace),
 			});
@@ -475,7 +481,13 @@ export default class Agent {
 
 	/** Asks once per conversation, when a command needs it. */
 	async #withoutAccess(tool, workspace, events) {
-		if (!(await lacksAccess(tool.name, workspace))) return false;
+		if (
+			!(await lacksAccess(
+				tool.commandOf ? "run_command" : tool.name,
+				workspace,
+			))
+		)
+			return false;
 		if (this.#saidLater || !events.onStorageAccess) return true;
 		this.#saidLater = (await events.onStorageAccess(workspace)) !== "granted";
 		return this.#saidLater;
@@ -509,6 +521,18 @@ export default class Agent {
 function grantKey(tool, workspace, site) {
 	const what = site ? [site] : [tool.grant || tool.name, tool.place];
 	return [workspace.url, permissionMode(), ...what].join("\n");
+}
+
+/** The arguments, and in `call.command` the shell command a tool makes. */
+function readCall(tool, call) {
+	const { args, problem } = readArguments(tool, call.args);
+	if (problem || !tool.commandOf) return { args, problem };
+	try {
+		call.command = tool.commandOf(args);
+		return { args, problem: "" };
+	} catch (error) {
+		return { args, problem: `Not run: ${error.message}` };
+	}
 }
 
 function projectName(url) {

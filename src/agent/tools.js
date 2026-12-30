@@ -4,12 +4,14 @@ import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
 import { pathInside } from "lib/projectFolders";
 import Url from "utils/Url";
+import backgroundTools from "./backgroundTools";
 import { countLines } from "./changes";
 import cloudTool from "./cloudTool";
 import commandTool from "./commandTool";
 import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
+import findTool from "./findTools";
 import gitTool from "./gitTool";
 import placeOf, { linkTarget, placeToWrite } from "./placeOf";
 import planTool from "./planTool";
@@ -33,6 +35,9 @@ const MAX_LIST = 400;
  * @property {(workspace: object) => boolean} [isFor] projects it is offered in; all when missing
  * @property {(args: object, ctx: ToolContext) => Promise<string|{text: string, images: string[]}>} run
  * @property {(args: object) => string} title short label for the UI
+ * @property {string} [icon] for the UI
+ * @property {string} [grant] tools that share one "Always"
+ * @property {(args: object) => string} [commandOf] the shell command behind it, which the user reads before it runs
  */
 
 /**
@@ -156,6 +161,8 @@ const tools = [
 	...serverTools,
 	...webTools,
 	...screenTools,
+	...backgroundTools,
+	findTool,
 	problemsTool,
 	gitTool,
 	planTool,

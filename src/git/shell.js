@@ -12,7 +12,7 @@ const MAX_OUTPUT = 4_000_000;
  * mode bits, names stay readable, and nothing waits for a password. A folder
  * someone sent can name a program for git to start on every look at it.
  */
-const GIT = [
+export const GIT = [
 	"git",
 	"--literal-pathspecs",
 	"-c safe.directory='*'",

@@ -1,4 +1,5 @@
 import diffCounts from "./diffCounts";
+import { isCommand } from "./toolLabels";
 
 /** Fewer steps than this are shown as they are. */
 const FOLD_FROM = 3;
@@ -82,7 +83,7 @@ function summary(cards) {
 		if (EDITS.has(call.name)) edited.add(call.args?.path);
 		else if (look === "read_file") read.add(call.args?.path);
 		else if (look) count[look]++;
-		else if (call.name === "run_command") count.run++;
+		else if (isCommand(call)) count.run++;
 		else count.other++;
 		added += result?.added || 0;
 		removed += result?.removed || 0;

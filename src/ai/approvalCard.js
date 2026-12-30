@@ -17,9 +17,7 @@ export default function approvalCard(
 	tool,
 	{ signal, workspace, danger, site },
 ) {
-	const where = site
-		? ""
-		: tool.place || workspace?.terminalPath || workspace?.name || "";
+	const where = site ? "" : tool.place || placeOf(workspace);
 	const $label = <span className="approval-label">Needs your approval</span>;
 	const $actions = (
 		<div className="approval-actions">
@@ -91,4 +89,8 @@ export default function approvalCard(
 function alwaysFor(site, workspace) {
 	if (site) return `Always for ${site}`;
 	return workspace?.name ? `Always in ${workspace.name}` : "Always";
+}
+
+function placeOf({ vm, terminalPath, name } = {}) {
+	return vm ? `${vm.name}: ${vm.folder}` : terminalPath || name || "";
 }
