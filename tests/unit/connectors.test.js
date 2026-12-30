@@ -226,6 +226,14 @@ it("a service with its own MCP server becomes one of the outside servers", async
 	await expect(connectors.connect(github, { token: "x" })).rejects.toThrow(
 		"GitHub does not accept this login (401)",
 	);
+	lookAt.mockRejectedValueOnce(
+		Object.assign(new Error("400: Authorization header is badly formatted"), {
+			status: 400,
+		}),
+	);
+	await expect(connectors.connect(github, { token: "x" })).rejects.toThrow(
+		"GitHub does not accept this login (400)",
+	);
 	expect(store.values.s).toBeUndefined();
 	await connectors.connect(github, { token: "ghp_1" });
 	expect(JSON.parse(store.values.s)).toEqual({

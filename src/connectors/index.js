@@ -138,8 +138,10 @@ function plainBase(text) {
 	return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
-function isLoginRefused({ status }) {
-	return status === 401 || status === 403;
+function isLoginRefused({ status, message }) {
+	if (status === 401 || status === 403) return true;
+	// GitHub, for what cannot be a token.
+	return status === 400 && /authorization header/i.test(message);
 }
 
 function refusal({ name }, answer) {

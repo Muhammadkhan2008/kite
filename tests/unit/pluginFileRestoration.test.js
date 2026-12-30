@@ -161,6 +161,7 @@ function setup() {
 			"handlers/tabContextMenu",
 			"dompurify",
 			"utils/mimeTypes",
+			"utils/clearSelectionIn",
 			"utils/codeHighlight",
 			"utils/Path",
 			"./openFolder",
