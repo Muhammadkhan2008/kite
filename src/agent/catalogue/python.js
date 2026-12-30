@@ -20,6 +20,16 @@ const PY = raw(
 	`$(for p in .venv/bin/python venv/bin/python; do [ -x "$p" ] && echo "$p" && exit; done; echo python3)`,
 );
 
+/** Makes .venv. Debian and Ubuntu leave out the part of Python that does it. */
+const VENV = raw(
+	`{ python3 -m venv .venv >/dev/null 2>&1 || { sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv >/dev/null 2>&1; python3 -m venv .venv; }; }`,
+);
+/** The system's Python takes no packages: the project gets its own first. */
+const OWN = raw(`{ [ "${PY}" != python3 ] || ${VENV}; }`);
+/** Goes before a command that runs a module of Python: installs it once. */
+const has = (module, packages = [module]) =>
+	sh`{ ${PY} -c ${`import ${module}`} 2>/dev/null || { ${OWN} && ${PY} -m pip install -q --disable-pip-version-check ${packages}; }; }`;
+
 const py = (toolName, description, params, command, options) =>
 	tool(
 		toolName,
@@ -61,20 +71,20 @@ export default [
 		"venv_make",
 		"Make the project's own Python environment in .venv",
 		{},
-		() => sh`python3 -m venv .venv && .venv/bin/python -V`,
+		() => sh`${VENV} && .venv/bin/python -V`,
 		{ words: "virtualenv" },
 	),
 	py(
 		"pip_install",
 		"Install Python packages in the project's environment",
 		{ packages: names("Like flask or django==5.0") },
-		({ packages }) => sh`${PY} -m pip install -- ${packages}`,
+		({ packages }) => sh`${OWN} && ${PY} -m pip install -- ${packages}`,
 	),
 	py(
 		"pip_install_file",
 		"Install the packages of requirements.txt",
 		{ file: path("The file", "requirements.txt") },
-		({ file }) => sh`${PY} -m pip install -r ${file}`,
+		({ file }) => sh`${OWN} && ${PY} -m pip install -r ${file}`,
 	),
 	py(
 		"pip_remove",
@@ -115,7 +125,8 @@ export default [
 			files: maybe(paths("Only these files")),
 			only: maybe(text("Only tests whose name has this")),
 		},
-		({ files, only }) => sh`${PY} -m pytest -q ${option("-k", only)} ${files}`,
+		({ files, only }) =>
+			sh`${has("pytest")} && ${PY} -m pytest -q ${option("-k", only)} ${files}`,
 		{ words: "test unit" },
 	),
 	py(
@@ -130,21 +141,21 @@ export default [
 		"Mistakes in Python code",
 		{ files: paths("Files", ["."]), fix: maybe(flag("Repair what it can")) },
 		({ files, fix }) =>
-			sh`${PY} -m ruff check ${option("--fix", fix)} -- ${files}`,
+			sh`${has("ruff")} && ${PY} -m ruff check ${option("--fix", fix)} -- ${files}`,
 		{ words: "lint flake8" },
 	),
 	py(
 		"ruff_format",
 		"Format Python code",
 		{ files: paths("Files", ["."]) },
-		({ files }) => sh`${PY} -m ruff format -- ${files}`,
+		({ files }) => sh`${has("ruff")} && ${PY} -m ruff format -- ${files}`,
 		{ words: "black style" },
 	),
 	py(
 		"mypy_check",
 		"Type errors in Python code",
 		{ files: paths("Files", ["."]) },
-		({ files }) => sh`${PY} -m mypy -- ${files}`,
+		({ files }) => sh`${has("mypy")} && ${PY} -m mypy -- ${files}`,
 		{ words: "types" },
 	),
 	py(
@@ -157,7 +168,8 @@ export default [
 		"django_create",
 		"Start a new Django project here",
 		{ project: name("Its name, letters only") },
-		({ project }) => sh`${PY} -m django startproject ${project} .`,
+		({ project }) =>
+			sh`${has("django")} && ${PY} -m django startproject ${project} .`,
 		{ words: "scaffold" },
 	),
 	py(
@@ -165,7 +177,7 @@ export default [
 		"Start a small FastAPI backend with a health check",
 		{ project: path("New folder") },
 		({ project }) =>
-			sh`mkdir ${project} && cd ${project} && python3 -m venv .venv && .venv/bin/pip install -q fastapi uvicorn && printf '%s\n' ${FASTAPI} > main.py && printf 'fastapi\nuvicorn\n' > requirements.txt && .venv/bin/python -c 'import main' && ls && echo ${"Start: .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000"}`,
+			sh`mkdir ${project} && cd ${project} && ${VENV} && .venv/bin/pip install -q fastapi uvicorn && printf '%s\n' ${FASTAPI} > main.py && printf 'fastapi\nuvicorn\n' > requirements.txt && .venv/bin/python -c 'import main' && ls && echo ${"Start: .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000"}`,
 		{ words: "api server scaffold" },
 	),
 	py(
@@ -173,7 +185,7 @@ export default [
 		"Run every cell of a notebook and keep the results",
 		{ file: path("The .ipynb file") },
 		({ file }) =>
-			sh`${PY} -m jupyter nbconvert --to notebook --execute --inplace ${file}`,
+			sh`${has("nbconvert", ["jupyter-core", "nbconvert", "ipykernel"])} && ${PY} -m jupyter nbconvert --to notebook --execute --inplace ${file}`,
 		{ words: "notebook" },
 	),
 ];
