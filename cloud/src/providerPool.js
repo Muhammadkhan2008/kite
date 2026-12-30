@@ -198,13 +198,13 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 		if (response.ok && Array.isArray(data?.choices)) return { data };
 		const status = response.status;
 		const refused = String(data?.error?.metadata?.raw || data?.error?.message || data?.message || "");
-		if (status === 429) return { retry: retryAfter(response, refused), reason: "busy" };
+		const asleep = isAsleep(response);
+		if (status === 429 && !asleep) return { retry: retryAfter(response, refused), reason: "busy" };
 		if (status === 401 || (status === 403 && !isFlagged(data?.error))) {
 			return { retry: COOL_REFUSED, reason: "key refused", whole: true };
 		}
 		if (status === 402) return { retry: COOL_REFUSED, reason: "out of credit" };
-		if (status >= 500 || response.ok) {
-			const asleep = isAsleep(response);
+		if (status >= 500 || response.ok || asleep) {
 			return { retry: COOL_FAILING, reason: `failing (${status})`, refused, asleep };
 		}
 		return {

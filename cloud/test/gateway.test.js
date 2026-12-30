@@ -40,6 +40,19 @@ describe("Kite Cloud on ApiDoct", () => {
 		expect(seen.filter(({ path }) => path === "/v1/chat/completions")).toHaveLength(2);
 	});
 
+	it("does not take the page in front of an ApiDoct that is down for a rate limit", async () => {
+		let isDown = true;
+		const { cloud } = await start({
+			chat: () => (isDown ? justAMoment() : answer("hi")),
+			ping: () => {
+				isDown = false;
+				return json({ ok: true });
+			},
+		});
+		const session = await cloud.user();
+		expect((await cloud.call("POST", "/v1/chat/completions", ask("auto"), session)).status).toBe(200);
+	});
+
 	it("wakes ApiDoct when a user opens Kite, not for the host's health check", async () => {
 		let pings = 0;
 		const { cloud } = await start({ ping: () => json({ ok: ++pings }) });
@@ -244,6 +257,13 @@ function manage(path) {
 /** What a host says itself while the service behind it starts. */
 function starting() {
 	return new Response("<html>Bad gateway</html>", { status: 502, headers: { "Content-Type": "text/html" } });
+}
+
+function justAMoment() {
+	return new Response("<title>Just a moment...</title>", {
+		status: 429,
+		headers: { "Content-Type": "text/html", "cf-mitigated": "challenge" },
+	});
 }
 
 function answer(content) {

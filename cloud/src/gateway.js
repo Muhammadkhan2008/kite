@@ -112,6 +112,8 @@ export default function gatewayOf({ env, settings, fetch: send, now, pause }) {
 export function isAsleep(response) {
 	if (!response) return true;
 	const isJson = /json/.test(response.headers.get("content-type") || "");
+	// The host's "Just a moment" page in front of a server that is down.
+	if (response.headers.get("cf-mitigated") === "challenge") return true;
 	return [502, 503, 504].includes(response.status) && !isJson;
 }
 
