@@ -26,6 +26,7 @@ beforeEach(() => {
 		info: "Info",
 		"file has been deleted": "{file} has been deleted!",
 	});
+	vi.stubGlobal("app", { focus: vi.fn() });
 	vi.stubGlobal("editorManager", { onupdate: vi.fn(), emit: vi.fn() });
 });
 
