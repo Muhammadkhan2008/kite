@@ -60,8 +60,11 @@ async function connect() {
 	try {
 		await ensureAlpine();
 		await bridge.start();
-		const { output } = await capture("kite connect 2>&1");
-		text = `${output.trim()}\n\nStart the agent again, then ask it to open a file in Kite.`;
+		const { code, output } = await capture("kite connect 2>&1");
+		text = output.trim();
+		if (!code) {
+			text += "\n\nStart the agent again, then ask it to open a file in Kite.";
+		}
 	} catch (error) {
 		text = `${error?.message || error}`;
 	} finally {
