@@ -105,7 +105,7 @@ module.exports = (env, options) => {
       type: 'javascript/auto',
     },
     {
-      test: /\.svg$/,
+      test: /\.(svg|sh)$/,
       resourceQuery: /raw/,
       type: 'asset/source',
     },
