@@ -119,6 +119,12 @@ wc-page.main-settings-page {
 			color: color-mix(in srgb, var(--secondary-text-color), transparent 18%);
 		}
 
+		>.icon:first-child:has(> img) {
+			width: 2rem;
+			min-width: 2rem;
+			height: 2rem;
+		}
+
 		>.container {
 			flex: 1;
 			display: flex;
@@ -471,6 +477,12 @@ wc-page.detail-settings-page {
 			font-size: 1.15rem;
 			color: var(--secondary-text-color);
 			color: color-mix(in srgb, var(--secondary-text-color), transparent 18%);
+		}
+
+		>.icon:first-child:has(> img) {
+			width: 2rem;
+			min-width: 2rem;
+			height: 2rem;
 		}
 
 		>.container {
