@@ -621,6 +621,12 @@ describe.runIf(has("ss"))("programs in the background", () => {
 			}),
 		).toContain("Port 8793 is busy");
 		expect(await ok("background_stop", { name: "web" })).toBe("web stopped");
+		// Ubuntu's sh has no "source".
+		write("env.sh", "WORD=sourced\n");
+		const command = "source ./env.sh && echo $WORD && sleep 5";
+		const sourced = await ok("background_start", { name: "env", command });
+		expect(sourced).toContain("sourced");
+		await ok("background_stop", { name: "env" });
 		expect(await run("port_wait", { port: 8793, seconds: 1 })).toMatch(
 			/^exit code: 1/,
 		);

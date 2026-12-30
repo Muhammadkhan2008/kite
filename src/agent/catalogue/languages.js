@@ -170,7 +170,8 @@ export default [
 		"bundle_install",
 		"Install the Ruby gems of a project",
 		{},
-		() => sh`bundle install`,
+		() =>
+			sh`{ [ -w "$(ruby -e 'puts Gem.dir')" ] || bundle config set --local path vendor/bundle; } && bundle install`,
 		"ruby rails",
 	),
 	at(

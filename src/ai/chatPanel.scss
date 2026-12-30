@@ -779,7 +779,10 @@
     }
 
     .tool-verb {
-      flex-shrink: 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-weight: 500;
     }
 

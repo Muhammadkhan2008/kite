@@ -79,7 +79,7 @@ function start(name, command, port) {
 if [ -e "$at.pid" ] && kill -0 "$(cat "$at.pid")" 2>/dev/null; then echo "${name} runs already: $(cat "$at.cmd"). Stop it first with background_stop."; exit 1; fi
 ${port ? `if ss -ltn 2>/dev/null | grep -q '[:.]${port} '; then echo "Port ${port} is busy already:"; ss -ltnp | grep '[:.]${port} '; exit 1; fi` : ""}
 printf %s ${quote(command)} > "$at.cmd"
-setsid nohup sh -c ${quote(command)} > "$at.log" 2>&1 < /dev/null &
+setsid nohup "$(command -v bash || echo sh)" -c ${quote(command)} > "$at.log" 2>&1 < /dev/null &
 echo $! > "$at.pid"
 i=0
 while [ $i -lt ${port ? 40 : 2} ]; do
