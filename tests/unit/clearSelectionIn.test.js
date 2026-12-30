@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, expect, it } from "vitest";
 import clearSelectionIn from "../../src/utils/clearSelectionIn";
 
