@@ -2,6 +2,7 @@ import settingsPage from "components/settingsPage";
 import toast from "components/toast";
 import catalogue from "connectors/catalogue";
 import connectors from "connectors/index";
+import logoOf from "connectors/logo";
 import alert from "dialogs/alert";
 import confirm from "dialogs/confirm";
 import loader from "dialogs/loader";
@@ -25,7 +26,7 @@ export default function connectorSettings() {
 			text: name,
 			info: connector.about,
 			value: "Connected",
-			icon: "check_circle_outline",
+			image: logoOf(id.split(":")[0]),
 			chevron: true,
 			category: "Connected",
 		})),
@@ -35,6 +36,7 @@ export default function connectorSettings() {
 				key: `${ADD}${id}`,
 				text: name,
 				info: about,
+				image: logoOf(id),
 				chevron: true,
 				category: "Connect with your own token",
 			})),

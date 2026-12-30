@@ -190,7 +190,11 @@ export default [
 		tokenHelp: "A personal API key (lin_api_…).",
 		base: "https://api.linear.app",
 		test: "/graphql?query=%7Bviewer%7Bid%7D%7D",
-		headers: ({ token }) => ({ authorization: token }),
+		// Its GraphQL refuses a request without a content type, also a GET.
+		headers: ({ token }) => ({
+			authorization: token,
+			"content-type": "application/json",
+		}),
 		docs: 'GraphQL only: POST /graphql {"query": "{ issues(first: 20) { nodes { identifier title state { name } } } }"}.',
 	},
 	{

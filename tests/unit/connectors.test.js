@@ -24,6 +24,7 @@ vi.mock("mcp/index", () => ({ lookAt }));
 
 const { default: catalogue } = await import("connectors/catalogue");
 const { default: connectors } = await import("connectors/index");
+const { default: logoOf } = await import("connectors/logo");
 
 const TOKEN = "secret-token-123";
 const seen = [];
@@ -91,6 +92,30 @@ describe("the list of services", () => {
 			}
 		}
 	});
+});
+
+it("every service has its logo", () => {
+	for (const { id } of catalogue) {
+		const svg = decodeURIComponent(logoOf(id));
+		expect(svg, id).toMatch(
+			/^data:image\/svg\+xml,<svg .+<(path|text) .+<\/svg>$/,
+		);
+	}
+	expect(logoOf("huggingface")).toContain(encodeURIComponent("#1b1b1b"));
+	expect(logoOf("vercel")).toContain(encodeURIComponent('fill="#fff"'));
+});
+
+it("Linear gets a content type, also with a GET", async () => {
+	const fetch = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValue(new Response("{}", { status: 200 }));
+	const linear = catalogue.find(({ id }) => id === "linear");
+	await connectors.connect(linear, { token: "lin_api_1" });
+	const sent = new Headers(fetch.mock.calls[0][1].headers);
+	expect(sent.get("content-type")).toBe("application/json");
+	expect(sent.get("authorization")).toBe("lin_api_1");
+	fetch.mockRestore();
+	await connectors.disconnect("linear");
 });
 
 describe("a connected API", () => {
