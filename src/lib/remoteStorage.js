@@ -113,7 +113,7 @@ export default {
 				},
 				{
 					id: "hostname",
-					placeholder: strings.hostname,
+					placeholder: `${strings.hostname} / IP`,
 					type: "text",
 					required: true,
 					value: hostname,
@@ -324,7 +324,7 @@ export default {
 				},
 				{
 					id: "hostname",
-					placeholder: strings.hostname,
+					placeholder: `${strings.hostname} / IP`,
 					type: "text",
 					value: hostname,
 					required: true,
