@@ -14,6 +14,8 @@ let nextPromptId = 0;
  * @property {string} [placeholder]
  * @property {boolean} [capitalize] - If true, the first letter of the input will be capitalized
  * @property {(any)=>boolean} [test]
+ * @property {(value:string)=>string} [problem] - Asked on OK: what is wrong, to show below the field; "" when it is right
+ * @property {number} [rows] - Lines a textarea has from the start
  */
 
 /**
@@ -93,7 +95,7 @@ export default function prompt(
 		});
 
 		if (inputType === "textarea") {
-			input.rows = 1;
+			input.rows = options.rows || 1;
 			input.inputMode = type;
 		} else {
 			input.type = type;
@@ -149,6 +151,11 @@ export default function prompt(
 			if (okBtn.disabled || promptDiv.classList.contains("hide")) return;
 			if (options.required && !input.value) {
 				errorMessage.textContent = strings.required;
+				return;
+			}
+			const problem = options.problem?.(input.value);
+			if (problem) {
+				errorMessage.textContent = problem;
 				return;
 			}
 			const value = type === "number" ? +input.value : input.value;

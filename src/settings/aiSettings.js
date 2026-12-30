@@ -290,7 +290,7 @@ export default function aiSettings() {
 				const key = await prompt(
 					`${provider.name} API key (leave empty to remove)`,
 					"",
-					"text",
+					"password",
 					{ allowEmpty: aiConfig.hasKey(provider.id) },
 				);
 				if (key === null || key === undefined) return;
@@ -311,8 +311,13 @@ export default function aiSettings() {
 			case "baseUrl": {
 				const url = await prompt(
 					"Endpoint URL (empty = default)",
-					aiConfig.activeBaseUrl(),
-					"url",
+					values.baseUrls[provider.id] || "",
+					"text",
+					{
+						allowEmpty: true,
+						capitalize: false,
+						placeholder: provider.baseUrl,
+					},
 				);
 				if (url === null || url === undefined) return;
 				const baseUrls = { ...values.baseUrls };

@@ -57,6 +57,33 @@ test("git works in phone storage, and the user's own settings stay", () => {
 	rmSync(root, { recursive: true });
 });
 
+test("the kite command is there right after the installation", () => {
+	const root = mkdtempSync(join(tmpdir(), "kite-installed-"));
+	const alpine = join(root, "alpine");
+	mkdirSync(join(alpine, "etc"), { recursive: true });
+	mkdirSync(join(root, "home"));
+	writeFileSync(join(root, "kite.sh"), "# kite - Open files\n");
+	const rest = source.slice(
+		source.indexOf('if [ "$INSTALLING" = true ]; then\n    echo "Conf'),
+	);
+	const { status, stdout } = spawnSync("sh", ["-c", rest], {
+		encoding: "utf8",
+		env: {
+			PATH: process.env.PATH,
+			PREFIX: root,
+			ALPINE_ROOT: alpine,
+			HOME: join(root, "home"),
+			INSTALLING: "true",
+		},
+	});
+	expect(status).toBe(0);
+	expect(stdout.trim().split("\n").at(-1)).toBe("Installation completed.");
+	expect(existsSync(join(alpine, "usr/local/bin/kite"))).toBe(true);
+	expect(existsSync(join(alpine, "usr/local/bin/kite-install"))).toBe(true);
+	expect(existsSync(join(root, "pid"))).toBe(false);
+	rmSync(root, { recursive: true });
+});
+
 test.each([
 	false,
 	true,

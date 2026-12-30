@@ -26,12 +26,19 @@ vi.mock("components/settingsPage", () => ({
 	},
 }));
 vi.mock("dialogs/prompt", () => ({
-	default: () => new Promise((resolve) => mocks.answers.push(resolve)),
+	default: (...asked) => {
+		mocks.asked = asked;
+		return new Promise((resolve) => mocks.answers.push(resolve));
+	},
 }));
 vi.mock("ai/config", () => ({
 	default: {
 		value: mocks.values,
-		activeProvider: () => ({ id: "custom", name: "Custom", baseUrl: "" }),
+		activeProvider: () => ({
+			id: "custom",
+			name: "Custom",
+			baseUrl: "https://your-endpoint.example/v1",
+		}),
 		activeModel: () => "model-name",
 		tabModel: () => "small-model",
 		activeBaseUrl: () => mocks.values.baseUrls.custom || "",
@@ -92,6 +99,22 @@ describe("AI settings", () => {
 		expect(open()).toHaveLength(1);
 		expect(info(open()[0], "baseUrl")).toBe("http://127.0.0.1:8791/v1");
 		expect(info(open()[0], "apiKey")).toMatch(/^Saved/);
+	});
+
+	it("hides a key, and takes an address without https and without an example to delete", async () => {
+		mocks.values.baseUrls = {};
+		aiSettings();
+		mocks.pages[0].callback("apiKey");
+		await vi.advanceTimersByTimeAsync(0);
+		expect(mocks.asked[2]).toBe("password");
+		mocks.answers.shift()(null);
+		await vi.advanceTimersByTimeAsync(0);
+		mocks.pages[0].callback("baseUrl");
+		await vi.advanceTimersByTimeAsync(0);
+		const [, value, type, options] = mocks.asked;
+		// The browser refuses "slexer.in/v1" in a field of type "url".
+		expect([value, type]).toEqual(["", "text"]);
+		expect(options.placeholder).toBe("https://your-endpoint.example/v1");
 	});
 
 	it("stays closed when the user leaves before a change is saved", async () => {

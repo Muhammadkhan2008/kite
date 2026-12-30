@@ -98,27 +98,35 @@ async function menu(name) {
 	reopen();
 }
 
-/** Asks for the text until it is a skill or the user leaves. */
+/** Asks for the text; the field stays open until it is a skill. */
 async function write(text, before) {
 	const source = await prompt("Skill (SKILL.md)", text, "textarea", {
 		required: true,
 		capitalize: false,
+		rows: 8,
+		problem: whatIsWrong,
 	});
 	if (!source) return;
-	try {
-		const { name } = own.parse(source);
-		const isOther = name !== before && own.get(name);
-		if (isOther) {
-			const question = `You have a skill "${name}" already. Replace it?`;
-			if (!(await confirm("Replace", question))) return write(source, before);
-		}
-		own.save(source, before);
-	} catch (error) {
-		await alert("Skill", error.message);
-		return write(source, before);
+	const { name } = own.parse(source);
+	if (name !== before && own.get(name)) {
+		const question = `You have a skill "${name}" already. Replace it?`;
+		if (!(await confirm("Replace", question))) return write(source, before);
 	}
+	own.save(source, before);
 	toast("Saved. The agent can use it from now on");
 	reopen();
+}
+
+function whatIsWrong(source) {
+	if (source.trim() === EXAMPLE) {
+		return "This is still the example: write your own name, description and steps.";
+	}
+	try {
+		own.parse(source);
+		return "";
+	} catch (error) {
+		return error.message;
+	}
 }
 
 async function fetchOne() {

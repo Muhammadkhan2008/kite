@@ -7,8 +7,8 @@ const ui = vi.hoisted(() => ({
 	list: [],
 }));
 vi.mock("dialogs/prompt", () => ({
-	default: vi.fn(async (title, proposed) => {
-		ui.asked.push([title, proposed]);
+	default: vi.fn(async (title, proposed, type, options) => {
+		ui.asked.push([title, proposed, type, options]);
 		const answer = ui.answers.shift();
 		return answer === undefined ? proposed : answer;
 	}),
@@ -52,6 +52,9 @@ it("keeps a token that says itself what it is, and asks for none", async () => {
 	expect((await askAddress())[0].headers.Authorization).toBe("Basic eA==");
 	ui.answers = ["https://a.example.com/mcp", ""];
 	expect((await askAddress())[0].headers).toEqual({});
+	// OK can be tapped without a token, and nobody reads one over the shoulder.
+	const [, , type, options] = ui.asked.at(-2);
+	expect([type, options]).toEqual(["password", { allowEmpty: true }]);
 });
 
 it("warns of an address that is not encrypted, not in the own network", async () => {

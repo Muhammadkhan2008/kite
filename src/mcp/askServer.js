@@ -24,9 +24,12 @@ export async function askAddress() {
 	});
 	if (!url) return null;
 	const { hostname } = new URL(url.trim());
-	const token = await prompt("Token, if the server needs one", "", "text", {
-		capitalize: false,
-	});
+	const token = await prompt(
+		"Token (leave empty if the server needs none)",
+		"",
+		"password",
+		{ allowEmpty: true },
+	);
 	if (token === null || token === undefined) return null;
 	const words = hostname.replace(/^(www|mcp|api)\./, "").split(".");
 	const name = await askName(inOwnNetwork(hostname) ? hostname : words[0]);

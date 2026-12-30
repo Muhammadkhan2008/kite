@@ -110,15 +110,14 @@ if [ "$INSTALLING" = true ]; then
     if [ ! -f "$HOME/.bashrc" ]; then
        touch "$HOME/.bashrc" && chmod 644 "$HOME/.bashrc"
     fi
-
-    echo "Installation completed."
-    exit 0
 fi
 
 
 
-    echo "$$" > "$PREFIX/pid"
-    chmod +x "$PREFIX/axs"
+    if [ "$INSTALLING" != true ]; then
+        echo "$$" > "$PREFIX/pid"
+        chmod +x "$PREFIX/axs"
+    fi
 
     # Short lines so the welcome fits a narrow phone or the bottom panel.
     cat <<EOF > "$ALPINE_ROOT/etc/kite_motd"
@@ -480,6 +479,13 @@ fi
 
 
 chmod +x "$ALPINE_ROOT/initrc"
+
+# The first command after an installation may be the agent's, not a terminal:
+# kite, kite-install and the others are there already.
+if [ "$INSTALLING" = true ]; then
+    echo "Installation completed."
+    exit 0
+fi
 
 # --prepare only sets up the environment; the caller serves the terminals
 if [ "$FAILSAFE" != true ] && [ "$PREPARE" != true ]; then

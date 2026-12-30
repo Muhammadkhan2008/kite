@@ -35,3 +35,18 @@ it("takes an empty answer that means something", async () => {
 	ok().click();
 	expect(await answer).toBe("");
 });
+
+it("says what is wrong below the field, and stays open until it is right", async () => {
+	const answer = prompt("Skill", "no", "textarea", {
+		problem: (text) => (text === "yes" ? "" : "A skill starts with ---"),
+	});
+	ok().click();
+	const $error = document.querySelector(".error-msg");
+	expect($error.textContent).toBe("A skill starts with ---");
+	const $input = document.querySelector("textarea");
+	$input.value = "yes";
+	$input.oninput();
+	expect($error.textContent).toBe("");
+	ok().click();
+	expect(await answer).toBe("yes");
+});
