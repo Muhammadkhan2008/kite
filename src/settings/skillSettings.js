@@ -54,7 +54,9 @@ export default async function skillSettings() {
 		},
 		...kites.map(({ name, about, icon }) => ({
 			key: `${KITE}${name}`,
-			text: name.replace(/-/g, " "),
+			text: name
+				.replace(/-/g, " ")
+				.replace(/\b(api|seo|vm)\b/g, (short) => short.toUpperCase()),
 			info: about,
 			icon,
 			checkbox: !own.isOff(name),
