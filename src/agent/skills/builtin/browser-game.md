@@ -1,6 +1,7 @@
 ---
 name: browser-game
 description: Make a small 2D game that runs in the browser and on phones.
+words: game
 ---
 
 1. The core first: what the player does every second and why it is fun. One screen, one rule, playable in the first ten minutes of work. Then levels, points, sound.

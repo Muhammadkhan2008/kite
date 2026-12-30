@@ -65,7 +65,7 @@ const saveSkill = {
 export default [useSkill, saveSkill];
 
 /** The ready-made tools a skill names can be called right away. */
-async function openTools(text, workspace, found) {
+export async function openTools(text, workspace, found) {
 	const { getCatalogueTool } = await loadCatalogue();
 	const names = new Set(text.match(/[a-z]+(_[a-z]+)+/g));
 	const tools = [...names]

@@ -1,6 +1,7 @@
 ---
 name: backend-api
 description: Build or extend a REST API with validation, errors, a database and tests.
+words: rest api, api server, endpoint
 ---
 
 1. List the resources and the calls first. Nouns in the address, the method is the verb: GET /api/orders?status=open&limit=20, POST /api/orders, PATCH /api/orders/:id. Version it (/api/v1) when others will use it.

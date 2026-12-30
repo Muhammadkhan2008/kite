@@ -36,18 +36,19 @@ async function connect(connector, given, signal) {
 	const id = values.title
 		? `${connector.id}:${values.title.toLowerCase()}`
 		: connector.id;
-	if (connector.mcp) {
-		const { lookAt } = await import("mcp/index");
-		const server = serverOf(connector, values);
-		await lookAt(server, { terminalPath: null }, signal);
-		await servers.save([server]);
-	} else if (connector.test) {
+	if (connector.test) {
 		const answer = await callService(
 			{ connector, values },
 			{ path: connector.test },
 			signal,
 		);
 		if (!answer.ok) throw new Error(refusal(connector, answer));
+	}
+	if (connector.mcp) {
+		const { lookAt } = await import("mcp/index");
+		const server = serverOf(connector, values);
+		await lookAt(server, { terminalPath: null }, signal);
+		await servers.save([server]);
 	}
 	await write({ ...read(), [id]: values });
 	return id;

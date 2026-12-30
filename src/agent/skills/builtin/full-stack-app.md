@@ -1,6 +1,7 @@
 ---
 name: full-stack-app
 description: Build a complete web app: pages, API, database, login if needed, running and tested end to end.
+words: web app, full stack, backend, admin page, admin panel, dashboard, database
 ---
 
 1. Say in a few lines: what a user can do, the data (tables and how they relate), the API (method, address, input, answer), the pages. Choose boring, well-known tools that fit the machine: on a VM with 1-2 GB, Node with Express or Fastify, or Python with FastAPI, and PostgreSQL or SQLite. On the phone, Node or Python with SQLite.

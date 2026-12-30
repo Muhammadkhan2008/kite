@@ -1,6 +1,7 @@
 ---
 name: seo
 description: Help a site to be found by search engines and AI answers.
+words: seo, google ranking
 ---
 
 1. Can it be read? The text is in the HTML the server sends (http_request), robots.txt lets it in, no noindex by accident, status 200, one address per page (canonical), HTTPS.

@@ -1,6 +1,7 @@
 ---
 name: write-tests
 description: Add tests that catch real mistakes, with the tools the project already has.
+words: write tests, unit test, test coverage
 ---
 
 1. See how the project tests now (npm_scripts, the test folder) and do the same. Without any: vitest for JavaScript, pytest for Python.

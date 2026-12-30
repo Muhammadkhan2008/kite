@@ -1,6 +1,7 @@
 ---
 name: android-app
 description: Make an Android app as an APK in Kite, also one that talks to a backend.
+words: apk, android app
 ---
 
 1. On the phone the builder is `kite-apk`: apk_setup once, apk_new with kind web, java or kotlin, apk_build. There is no Gradle and no androidx. On a VM with enough memory (4 GB or more) the full Android SDK with Gradle is possible.

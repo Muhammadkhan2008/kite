@@ -10,7 +10,7 @@
  * @property {Array<{key: string, label: string, hint?: string, isOpen?: boolean}>} [fields] asked for; one token when missing. isOpen: not secret
  * @property {string} [mcp] address of the service's own MCP server: its tools become the agent's
  * @property {string} [base] address of its API: the agent gets one tool for it
- * @property {string} [test] path that answers when the token is right
+ * @property {string} [test] path that answers when the token is right; with `mcp` for a server that lists its tools for everybody
  * @property {(values: Record<string, string>) => Record<string, string>} [headers] login; "Authorization: Bearer" when missing
  * @property {string} [docs] hints for the model
  */
@@ -78,6 +78,8 @@ export default [
 		tokenUrl: "https://huggingface.co/settings/tokens",
 		tokenHelp: "A token of the kind Read.",
 		mcp: "https://huggingface.co/mcp",
+		base: "https://huggingface.co",
+		test: "/api/whoami-v2",
 	},
 	{
 		id: "postman",
@@ -94,6 +96,8 @@ export default [
 		tokenUrl: "https://context7.com/dashboard",
 		tokenHelp: "An API key (ctx7sk-…).",
 		mcp: "https://mcp.context7.com/mcp",
+		base: "https://context7.com",
+		test: "/api/v2/libs/search?libraryName=react&query=hooks",
 	},
 	{
 		id: "vercel",

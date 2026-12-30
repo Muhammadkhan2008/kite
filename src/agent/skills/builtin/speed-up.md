@@ -1,6 +1,7 @@
 ---
 name: speed-up
 description: Make a website, API or program faster, with numbers before and after.
+words: slow, faster, performance
 ---
 
 1. Measure first and keep the numbers: http_time, http_load, lighthouse_check, postgres_explain, bundle_size. Say what is slow for whom.

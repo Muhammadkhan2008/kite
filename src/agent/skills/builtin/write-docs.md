@@ -1,6 +1,7 @@
 ---
 name: write-docs
 description: Write a README or a guide that gets a new person to a running project.
+words: readme, documentation
 ---
 
 1. Read the project: what it is, how it starts, its settings, its tests. Run the commands you are about to write down.

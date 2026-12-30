@@ -1,6 +1,7 @@
 ---
 name: web-scraper
 description: Collect public data from websites politely and keep it in a file or database.
+words: scrape, scraper, scraping, crawler
 ---
 
 1. Is there an API, a feed or a download? Use that. Read robots.txt and the site's terms; do not go behind a login, a paywall or a block, and do not collect private data about people.

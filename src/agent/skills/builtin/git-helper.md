@@ -1,6 +1,7 @@
 ---
 name: git-helper
 description: Clean Git work: branches, commits, conflicts, and getting lost work back.
+words: merge conflict, rebase, git history
 ---
 
 1. git_status and git_log before anything. Never throw away changes that are not committed: git_stash_save or a commit on a branch first.

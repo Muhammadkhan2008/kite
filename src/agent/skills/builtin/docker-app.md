@@ -1,6 +1,7 @@
 ---
 name: docker-app
 description: Put an app into Docker with a small, safe image and a compose file with its database.
+words: docker, docker compose, dockerfile
 ---
 
 1. .dockerignore first: node_modules, .git, .env, build results.

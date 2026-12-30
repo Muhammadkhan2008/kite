@@ -1,4 +1,5 @@
 import frontMatter from "../../frontMatter";
+import { wordsOf } from "../fitting";
 import accessibility from "./accessibility.md?raw";
 import androidApp from "./android-app.md?raw";
 import backendApi from "./backend-api.md?raw";
@@ -66,6 +67,8 @@ export default [
 		name: field("name"),
 		about: field("description"),
 		text: body,
+		words: wordsOf(field("words")),
+		isForVm: field("only") === "vm",
 		from: "kite",
 	};
 });

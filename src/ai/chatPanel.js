@@ -269,7 +269,7 @@ function renderEmpty() {
 			<h3>{isAgent ? "What should we build?" : "Ask anything"}</h3>
 			<p>
 				{isAgent
-					? "The agent creates and edits files and runs commands in the Alpine terminal."
+					? `The agent creates and edits files and runs commands ${vms.active() ? `on your VM "${vms.active().name}"` : "in the Alpine terminal"}.`
 					: "Answers use your open file or selection as context."}
 			</p>
 			{!aiConfig.isReady() && <div className="ai-setups">{setupButtons()}</div>}

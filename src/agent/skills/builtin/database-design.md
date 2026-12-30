@@ -1,6 +1,7 @@
 ---
 name: database-design
 description: Design tables, relations, indexes and migrations for PostgreSQL, MySQL or SQLite.
+words: schema, migration, database design
 ---
 
 1. Write down the questions the app will ask of the data. Tables come from the things, indexes from the questions.

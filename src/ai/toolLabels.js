@@ -79,7 +79,8 @@ function describe(call, tool) {
 			? ""
 			: (args.path ??
 				(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
-	return { icon, verb, target: String(target ?? "") };
+	const isProject = /^\.?\/?$/.test(target ?? "");
+	return { icon, verb, target: isProject ? "" : String(target) };
 }
 
 export function truncate(text, max) {

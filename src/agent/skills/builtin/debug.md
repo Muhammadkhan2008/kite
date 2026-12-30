@@ -1,6 +1,7 @@
 ---
 name: debug
 description: Find the real cause of a bug and prove that it is fixed.
+words: crash, crashes, stack trace, debug, bug, not working
 ---
 
 1. Reproduce it first, with the smallest input or command. Write down what happens and what should happen. Without a way to see it fail you cannot know it is fixed.

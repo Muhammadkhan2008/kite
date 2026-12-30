@@ -1,6 +1,7 @@
 ---
 name: security-check
 description: Look for security holes in the user's own project and fix them.
+words: security, vulnerability, vulnerabilities
 ---
 
 Only for projects of the user. Do not test other people's servers.

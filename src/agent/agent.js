@@ -21,7 +21,9 @@ import { lacksAccess, phoneFolderHint } from "./phoneFolder";
 import { isPlanning, NOT_YET } from "./planMode";
 import projectRules from "./projectRules";
 import riskyCommand from "./riskyCommand";
+import fittingSkills, { skillsText } from "./skills/fitting";
 import skillsOf, { skillNames } from "./skills/index";
+import { openTools } from "./skillTool";
 import systemPrompt from "./systemPrompt";
 import tools, { getTool } from "./tools";
 import withoutSecrets from "./withoutSecrets";
@@ -58,6 +60,7 @@ const GO_ON =
  * @property {(message: object) => void} [onSent] the user's message is in the conversation
  * @property {(message: object) => void} [onSaid] the model reads what the user said while it worked
  * @property {(files: Array<{path: string, url: string}>) => void} [onRules] the project's rule files this conversation follows
+ * @property {(names: string[]) => void} [onSkills] the skills Kite chose for this message
  * @property {(server: string, news: string) => void} [onOutsideNews] an outside server is slow or cannot be used
  * @property {(step: number) => void} [onStep]
  * @property {(steps: Array<{text: string, status: string}>) => void} [onPlan]
@@ -112,18 +115,23 @@ export default class Agent {
 					privateFiles: onKiteCloud(),
 				});
 		const task = await withCommand(prompt, workspace);
+		const skills = await this.#fitting(prompt, workspace);
 		const notes = this.#notes.splice(0).join("\n");
 		this.changes = new ChangeSet();
 		this.changeSets.push(this.changes);
 		const message = {
 			role: "user",
-			content: [notes, task, context].filter(Boolean).join("\n\n"),
+			content: [notes, task, skillsText(skills), context]
+				.filter(Boolean)
+				.join("\n\n"),
 			prompt,
+			...(skills.length && { skills: skills.map(({ name }) => name) }),
 			changes: this.changes.id,
 			...(images.length && { images }),
 		};
 		this.messages.push(message);
 		events.onSent?.(message);
+		if (skills.length) events.onSkills?.(message.skills);
 		await this.#reviewed(workspace, events, signal);
 	}
 
@@ -388,6 +396,20 @@ export default class Agent {
 						: description,
 				parameters,
 			}));
+	}
+
+	/** Skills for this message that the conversation does not have yet. */
+	async #fitting(prompt, workspace) {
+		// The user picked one: "/website …".
+		if (prompt.startsWith("/")) return [];
+		const given = this.messages.flatMap(({ skills = [] }) => skills);
+		const left = (await skillsOf(workspace)).filter(
+			({ name }) => !given.includes(name),
+		);
+		const skills = fittingSkills(prompt, left, workspace);
+		const text = skills.map((skill) => skill.text).join();
+		await openTools(text, workspace, this.#found);
+		return skills;
 	}
 
 	#tellRules(files, events) {

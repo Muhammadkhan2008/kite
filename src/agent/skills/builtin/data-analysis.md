@@ -1,6 +1,7 @@
 ---
 name: data-analysis
 description: Answer a question from a CSV, Excel or database file with numbers and a chart.
+words: csv, excel, data analysis, chart
 ---
 
 1. What is the question and what will be decided with it? Look at the data first: csv_look, number of rows, kinds of columns, time span, empty and strange values, doubles.

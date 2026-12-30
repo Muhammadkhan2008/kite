@@ -34,7 +34,9 @@ vi.mock("connectors/index", () => ({
 	default: { tools: () => state.connected || [] },
 }));
 vi.mock("agent/skills/index", () => ({
-	default: async () => [{ name: "website", about: "For sites" }],
+	default: async () => [
+		{ name: "website", about: "For sites", text: "TWO FONTS", words: ["site"] },
+	],
 	skillNames: (skills) => skills.map(({ name }) => `skill ${name}`).join(),
 }));
 vi.mock("agent/projectRules", () => ({ default: async () => state.rules }));
@@ -183,6 +185,20 @@ describe("agent loop", () => {
 		expect(run).toHaveBeenCalledOnce();
 		expect(complete.mock.lastCall[0].system).toContain("skill website");
 		state.connected = [];
+	});
+
+	it("hands a skill that fits the message to the model, once in a chat", async () => {
+		const agent = new Agent();
+		const ev = { ...events(), onSkills: vi.fn() };
+		for (const prompt of ["Make a site", "Make the site blue"]) {
+			state.replies = [{ text: "Done", toolCalls: [] }];
+			await agent.run(prompt, ev);
+		}
+		expect(ev.onSkills.mock.calls).toEqual([[["website"]]]);
+		const asked = agent.messages.filter(({ role }) => role === "user");
+		expect(asked[0].content).toMatch(/^Make a site\n\n[^]*TWO FONTS/);
+		expect(asked[0].prompt).toBe("Make a site");
+		expect(asked[1].content).toBe("Make the site blue");
 	});
 
 	it("runs tools until the model answers, asking only for commands in edits mode", async () => {

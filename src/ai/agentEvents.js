@@ -22,6 +22,11 @@ export function agentEvents(timeline, signal, agent, chat) {
 	return {
 		onSent: (message) => timeline.sent(message),
 		onSaid: ({ prompt, images }) => timeline.said(prompt, images),
+		onSkills(names) {
+			timeline.notice(
+				`Skills for this task: ${names.join(", ").replace(/-/g, " ")}`,
+			);
+		},
 		onRules(files) {
 			timeline.notice(
 				`Following the project's rules: ${files.map(({ path }) => path).join(", ")}`,

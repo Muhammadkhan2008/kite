@@ -58,6 +58,11 @@
   }
 
   &.multi {
+    .input-group,
+    .input {
+      max-width: none;
+    }
+
     textarea:not(:first-of-type) {
       margin-top: 20px;
     }

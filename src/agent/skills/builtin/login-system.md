@@ -1,6 +1,7 @@
 ---
 name: login-system
 description: Add accounts, login, roles and password reset to an app.
+words: login, sign up, signup, authentication, oauth
 ---
 
 1. Prefer something proven when it fits: Clerk, Supabase Auth, Auth.js, Django's own. Write it yourself only when the user wants no outside service.

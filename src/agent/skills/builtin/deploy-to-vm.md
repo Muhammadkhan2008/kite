@@ -1,6 +1,8 @@
 ---
 name: deploy-to-vm
 description: Put a website or app on the user's Linux VM so that it runs by itself, behind nginx, with HTTPS when there is a domain.
+words: deploy, nginx, systemd, go live, domain
+only: vm
 ---
 
 1. Look first: system_info, ports_open, service_list, disk_space. Do not disturb what already runs. If port 80 is in use, find out by what and ask.

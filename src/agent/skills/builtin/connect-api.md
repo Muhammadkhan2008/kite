@@ -1,6 +1,7 @@
 ---
 name: connect-api
 description: Connect the project to an outside API: payments, maps, messages, AI, anything with a key.
+words: webhook, third-party api, their api
 ---
 
 1. Read the API's own documentation now (web_search, read_url), not from memory: address, version, login, limits, prices, test mode.

@@ -1,6 +1,7 @@
 ---
 name: landing-page
 description: One page that explains a product and gets people to act: sign up, buy, call or download.
+words: landing page
 ---
 
 1. Write the message before the code: who it is for, their problem, what changes, why believe it, what to do now. One main action, repeated; everything else is quieter.

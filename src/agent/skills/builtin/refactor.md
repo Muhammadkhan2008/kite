@@ -1,6 +1,7 @@
 ---
 name: refactor
 description: Make code simpler without changing what it does.
+words: refactor, refactoring
 ---
 
 1. Tests first: run them. If the part has none, write a few that hold its behaviour of today.

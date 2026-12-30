@@ -1,6 +1,7 @@
 ---
 name: python-tool
 description: Write a Python script or command line tool that others can use safely.
+words: python script, python tool, command line tool
 ---
 
 1. Ask what goes in, what comes out, how often it runs and what must never happen (overwriting, sending twice).

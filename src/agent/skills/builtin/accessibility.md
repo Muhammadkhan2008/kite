@@ -1,6 +1,7 @@
 ---
 name: accessibility
 description: Make a page usable for everybody: keyboard, screen reader, contrast, small screens.
+words: accessibility, a11y, screen reader
 ---
 
 1. Use the right element: button for actions, a for places, label for each input, nav, main, h1-h3 in order. ARIA only where no element does it.

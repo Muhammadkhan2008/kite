@@ -1,6 +1,7 @@
 ---
 name: translate-app
 description: Make a site or app speak more languages, also from right to left such as Urdu and Arabic.
+words: translate, translation
 ---
 
 1. Find every text people see: pages, messages of the server, emails, errors, alt and aria-label, titles. Put them in one file per language with keys that say the place (cart.empty).

@@ -46,6 +46,10 @@ const { default: catalogue } = await import("agent/catalogue/index");
 const { default: backgroundTools } = await import("agent/backgroundTools");
 const { default: screenTools } = await import("agent/screenTools");
 
+const { default: fittingSkills, wordsOf } = await import(
+	"agent/skills/fitting"
+);
+
 const workspace = { url: "file:///shop", name: "shop" };
 const [useSkill, saveSkill] = skillTools;
 const skill = (name, about = "For tea", text = "Boil it.") =>
@@ -135,7 +139,7 @@ describe("skills of the user and the project", () => {
 			about: "Tea\nfor two",
 			instructions: "Boil.",
 		});
-		expect(own.list()).toEqual([
+		expect(own.list()).toMatchObject([
 			{ name: "my-tea", about: "Tea for two", text: "Boil.", from: "user" },
 		]);
 		own.save(skill("coffee"), "my-tea");
@@ -151,5 +155,37 @@ describe("skills of the user and the project", () => {
 		["---\nname: tea\ndescription: x\n---\n", /no instructions/],
 	])("are refused when something is missing: %j", (text, why) => {
 		expect(() => own.save(text)).toThrow(why);
+	});
+});
+
+describe("the skills Kite hands over itself", () => {
+	const chosen = async (prompt, vm) =>
+		fittingSkills(prompt, await builtIn(), { vm }).map(({ name }) => name);
+
+	it("fit the words of the message, the best first and not more than three", async () => {
+		const task =
+			"Build a website for my bakery with a home page and an admin page with a login. Run it with systemd behind nginx.";
+		expect(await chosen(task, {})).toEqual([
+			"website",
+			"deploy-to-vm",
+			"full-stack-app",
+		]);
+		expect(await chosen(task)).not.toContain("deploy-to-vm");
+		expect(await chosen("ek website bnao")).toEqual(["website"]);
+		expect(await chosen("Make two GAMES!")).toEqual(["browser-game"]);
+	});
+
+	it("are none for other messages, and a word counts only as a whole", async () => {
+		expect(await chosen("What does this function do?")).toEqual([]);
+		expect(await chosen("gamepad")).toEqual([]);
+		expect(wordsOf(" a, b c ,")).toEqual(["a", "b c"]);
+		const own = [{ name: "mine", words: ["c++ (new)"] }];
+		expect(fittingSkills("use c++ (new) here", own, {})).toHaveLength(1);
+	});
+
+	it("exist for every skill of Kite", async () => {
+		for (const { name, words } of await builtIn()) {
+			expect(words.length, name).toBeGreaterThan(0);
+		}
 	});
 });

@@ -102,9 +102,11 @@ export default function multiPrompt(message, inputs, help, description) {
 		restoreTheme(true);
 		system.setInputType("NORMAL");
 		document.body.append($promptDiv, $mask);
-		const $focusEl = [
-			...$body.getAll("input[autofocus], textarea[autofocus]"),
-		].pop();
+		const $fields = $body.getAll("input, textarea");
+		const $focusEl =
+			$body.getAll("input[autofocus], textarea[autofocus]").pop() ||
+			// The only field needs no tap first.
+			($fields.length === 1 && $fields[0]);
 		if ($focusEl) $focusEl.focus();
 
 		function submit(event) {

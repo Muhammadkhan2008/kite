@@ -164,6 +164,18 @@ describe("a connected API", () => {
 	});
 });
 
+it("a wrong key is told, also when the MCP server lists its tools for everybody", async () => {
+	const context7 = catalogue.find(({ id }) => id === "context7");
+	const fetch = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValue(new Response("no", { status: 401 }));
+	await expect(connectors.connect(context7, { token: "x" })).rejects.toThrow(
+		/does not accept this login/,
+	);
+	expect(connectors.list()).toEqual([]);
+	fetch.mockRestore();
+});
+
 it("a service with its own MCP server becomes one of the outside servers", async () => {
 	const github = catalogue.find(({ id }) => id === "github");
 	lookAt.mockRejectedValueOnce(new Error("401"));

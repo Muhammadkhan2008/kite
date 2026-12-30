@@ -1,6 +1,8 @@
 ---
 name: vm-care
 description: Look after the user's Linux VM: health, updates, safety, backups, disk full, slow.
+words: disk full, disk space, server is slow, update the server
+only: vm
 ---
 
 1. Health in one look: system_info, processes by memory, disk_space, service_list (failed ones), system_log with only_errors.

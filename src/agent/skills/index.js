@@ -3,6 +3,7 @@ import Url from "utils/Url";
 import { readText } from "../fileText";
 import frontMatter from "../frontMatter";
 import placeOf from "../placeOf";
+import { wordsOf } from "./fitting";
 import own from "./own";
 
 /** Where projects keep skills for coding agents. */
@@ -23,6 +24,8 @@ const MOST_TEXT = 40_000;
  * @property {string} name
  * @property {string} about when to use it
  * @property {string} text
+ * @property {string[]} [words] in a message of the user they call for it
+ * @property {boolean} [isForVm] only of use on a cloud VM
  * @property {"kite"|"user"|"project"} from
  * @property {string} [folder] of a project's skill, with more files in it
  */
@@ -86,6 +89,7 @@ async function read(workspace, folder) {
 			name: field("name") || folder.split("/").pop(),
 			about: field("description") || body.split("\n", 1)[0].slice(0, 120),
 			text: body.slice(0, MOST_TEXT),
+			words: wordsOf(field("words")),
 			from: "project",
 			folder,
 		};

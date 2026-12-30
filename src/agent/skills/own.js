@@ -1,4 +1,5 @@
 import frontMatter from "../frontMatter";
+import { wordsOf } from "./fitting";
 
 /** The user's own skills, as SKILL.md texts by name. */
 const OWN = "kite.skills";
@@ -13,7 +14,13 @@ export default { list, get, save, remove, isOff, switchOff, parse };
 function list() {
 	return Object.entries(read(OWN, {})).map(([name, source]) => {
 		const { body, field } = frontMatter(source);
-		return { name, about: field("description"), text: body, from: "user" };
+		return {
+			name,
+			about: field("description"),
+			text: body,
+			words: wordsOf(field("words")),
+			from: "user",
+		};
 	});
 }
 

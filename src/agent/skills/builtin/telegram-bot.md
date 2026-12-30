@@ -1,6 +1,7 @@
 ---
 name: telegram-bot
 description: Make a Telegram bot and keep it running.
+words: telegram
 ---
 
 1. The user gets a token from @BotFather and puts it in .env as TELEGRAM_BOT_TOKEN; it never goes into the code or the chat. Check it with getMe.

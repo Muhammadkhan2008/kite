@@ -1,6 +1,7 @@
 ---
 name: browser-test
 description: Test a website like a person, with the browser on the cloud VM.
+words: browser test, e2e, playwright
 ---
 
 1. Write the ways through the site first: what a visitor does, step by step, and what must be seen at the end.

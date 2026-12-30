@@ -1,6 +1,7 @@
 ---
 name: discord-bot
 description: Make a Discord bot with slash commands and keep it running.
+words: discord
 ---
 
 1. The user makes an application at the Discord developer portal and puts DISCORD_TOKEN, CLIENT_ID and, for tests, GUILD_ID in .env. The invite link needs the scopes bot and applications.commands and only the rights the bot uses.

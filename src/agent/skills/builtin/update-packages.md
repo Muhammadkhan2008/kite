@@ -1,6 +1,7 @@
 ---
 name: update-packages
 description: Bring the packages of a project up to date without breaking it.
+words: update packages, update dependencies, outdated
 ---
 
 1. Start from a clean state: git_status is empty, tests pass now. If they do not, say so first.
