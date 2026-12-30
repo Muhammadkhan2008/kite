@@ -1,7 +1,9 @@
 import fsOperation from "fileSystem";
 import Url from "utils/Url";
+import { createSftpProfileUrl, getSftpProfileId } from "./sftpProfileUrl";
 
-const PROFILE_PREFIX = "profile-";
+export { createSftpProfileUrl, getSftpProfileId };
+
 const MIGRATION_MARKER = "sftpNativeProfileMigration";
 const MIGRATION_VERSION = "2";
 const MIGRATED_STORAGE_KEYS = [
@@ -13,28 +15,6 @@ const MIGRATED_STORAGE_KEYS = [
 	"fileBrowserState",
 ];
 const REMOVE_VALUE = Symbol("remove-value");
-
-export function getSftpProfileId(url) {
-	if (!/^sftp:/i.test(url || "")) return null;
-	try {
-		const { hostname, username, password, query } = Url.decodeUrl(url);
-		const hasLegacyCredentials =
-			username || password || query?.keyFile || query?.passPhrase;
-		return hostname?.startsWith(PROFILE_PREFIX) && !hasLegacyCredentials
-			? hostname
-			: null;
-	} catch {
-		return null;
-	}
-}
-
-export function createSftpProfileUrl(profileId, pathname = "/") {
-	return Url.formate({
-		protocol: "sftp:",
-		hostname: profileId,
-		path: pathname || "/",
-	});
-}
 
 function saveSftpProfile({
 	profileId = null,

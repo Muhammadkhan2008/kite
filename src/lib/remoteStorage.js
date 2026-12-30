@@ -175,6 +175,7 @@ export default {
 		alias: initialAlias = "",
 		authType = "password",
 		existingProfile = null,
+		title = strings["add sftp"],
 	} = {}) {
 		let stopConnection = false;
 		let connection;
@@ -213,6 +214,7 @@ export default {
 			alias: values.alias,
 			authType: values.usePassword ? "password" : "key",
 			existingProfile,
+			title,
 		};
 		let profile;
 		let saveError;
@@ -244,7 +246,7 @@ export default {
 		values = null;
 		const url = createSftpProfileUrl(profile.profileId);
 
-		loader.create(strings["add sftp"], strings["connecting..."], {
+		loader.create(title, strings["connecting..."], {
 			timeout: 0,
 			oncancel() {
 				stopConnection = true;
@@ -287,6 +289,7 @@ export default {
 				port: profile.port,
 				alias,
 				authType: profile.authType,
+				title,
 				existingProfile: {
 					...profile,
 					url,
@@ -304,7 +307,7 @@ export default {
 			hasSavedKey,
 		}) {
 			const usePassword = authType !== "key";
-			return multiPrompt(strings["add sftp"], [
+			return multiPrompt(title, [
 				{
 					id: "alias",
 					placeholder: strings.name,

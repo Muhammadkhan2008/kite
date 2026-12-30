@@ -1,9 +1,10 @@
 import fsOperation from "fileSystem";
 import aiConfig from "ai/config";
+import agentWorkspace from "./agentWorkspace";
 import { readText } from "./fileText";
 import frontMatter from "./frontMatter";
 import placeOf from "./placeOf";
-import { getWorkspace, resolvePath } from "./workspace";
+import { resolvePath } from "./workspace";
 
 /** Projects often keep the same rules for every tool, so the first one is used. */
 const FILES = [
@@ -49,7 +50,7 @@ export default async function projectRules(workspace) {
 /** The rules as text for a question in Ask, "" without a project. */
 export async function currentRules() {
 	try {
-		return (await projectRules(await getWorkspace())).text;
+		return (await projectRules(await agentWorkspace())).text;
 	} catch {
 		return "";
 	}

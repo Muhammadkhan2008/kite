@@ -544,6 +544,14 @@ const commands = {
 				).default();
 				break;
 
+			case "cloud-vms":
+				(
+					await import(
+						/* webpackChunkName: "vmSettings" */ "settings/vmSettings"
+					)
+				).default();
+				break;
+
 			case "ai-cloud":
 			case "sign-in":
 				(

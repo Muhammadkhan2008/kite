@@ -18,7 +18,7 @@ export default class ToolCard {
 	$el;
 	/** @type {{id: string, name: string, args: object}} */
 	call;
-	/** @type {{content: string, isError: boolean, added?: number, removed?: number, took?: number, stopped?: boolean}|null} */
+	/** @type {{content: string, isError: boolean, added?: number, removed?: number, took?: number, stopped?: boolean, images?: string[]}|null} */
 	result = null;
 	#$details;
 	#$time = <span className="tool-time"></span>;
@@ -103,12 +103,27 @@ export default class ToolCard {
 		this.#$details.textContent = before
 			? `${before}\n\n── result ──\n${result.content}`
 			: result.content;
+		this.#showPictures(result.images);
 		if (this.failed && result.isError) this.#toggle(true);
 	}
 
 	#toggle(open = this.#$details.hidden) {
 		this.#$details.hidden = !open;
 		this.$el.classList.toggle("open", open);
+	}
+
+	/** What the agent sees, such as the screen of a VM. */
+	#showPictures(images = []) {
+		for (const src of images) {
+			this.$el.append(
+				<img
+					className="tool-picture"
+					src={src}
+					alt="What the agent sees"
+					onclick={({ target }) => target.classList.toggle("large")}
+				/>,
+			);
+		}
 	}
 
 	#showLive(text) {

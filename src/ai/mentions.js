@@ -1,8 +1,8 @@
+import agentWorkspace from "agent/agentWorkspace";
 import { readText } from "agent/fileText";
 import placeOf, { LINK_OUT } from "agent/placeOf";
 import projectFiles from "agent/projectFiles";
 import { isSecretPath } from "agent/secrets";
-import { getWorkspace } from "agent/workspace";
 import aiConfig from "./config";
 
 const MENTION = /(?:^|\s)@(?:"([^"\n]+)"|(\S+))/g;
@@ -31,7 +31,7 @@ export function mentionsIn(text) {
 export async function mentionedFiles(question) {
 	const names = mentionsIn(question);
 	if (!names.length) return { text: "", hasSecret: false };
-	const workspace = await getWorkspace();
+	const workspace = await agentWorkspace();
 	const { cloud } = aiConfig.activeProvider();
 	const texts = [];
 	let hasSecret = false;

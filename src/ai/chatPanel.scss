@@ -912,6 +912,18 @@
       }
     }
 
+    .tool-picture {
+      display: block;
+      width: min(100%, 260px);
+      margin: 2px 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+
+      &.large {
+        width: 100%;
+      }
+    }
+
     .tool-details {
       margin: 2px 0 8px;
       padding: 9px 10px;

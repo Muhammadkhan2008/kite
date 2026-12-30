@@ -1,8 +1,11 @@
+import { goTo } from "agent/agentWorkspace";
 import { projectFolder, setProject } from "agent/workspace";
 import toast from "components/toast";
 import alsoKeep from "lib/keepState";
 import openFolder, { addedFolder } from "lib/openFolder";
+import { getSftpProfileId } from "lib/sftpProfileUrl";
 import Url from "utils/Url";
+import vms from "vm/vms";
 import changesCard from "./changesCard";
 import chatList from "./chatList";
 import filesGoBack from "./goBack";
@@ -142,6 +145,12 @@ export default function savedChats(panel) {
 
 	/** The agent works in the project of its chat, never in another one. */
 	function useProjectOf({ project }) {
+		if (vms.get(getSftpProfileId(project)) || vms.active()) {
+			goTo(project);
+			const vm = vms.active();
+			if (vm) toast(`Cloud: ${vm.name}`);
+			if (vm) return;
+		}
 		if (trimmed(projectFolder()?.url) === project) return;
 		const open = addedFolder.find(({ url }) => trimmed(url) === project);
 		const name = open?.title || Url.basename(project);

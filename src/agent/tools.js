@@ -2,11 +2,11 @@ import fsOperation from "fileSystem";
 import runInTerminal from "builtins/terminalRunner";
 import * as alpine from "lib/alpine";
 import openFile from "lib/openFile";
-import platform from "lib/platform";
 import { pathInside } from "lib/projectFolders";
 import Url from "utils/Url";
 import { countLines } from "./changes";
 import cloudTool from "./cloudTool";
+import commandTool from "./commandTool";
 import copyTool from "./copyTool";
 import editTool from "./editTool";
 import { currentText, eolOf, plain, readText, writeText } from "./fileText";
@@ -14,30 +14,30 @@ import gitTool from "./gitTool";
 import placeOf, { linkTarget, placeToWrite } from "./placeOf";
 import planTool from "./planTool";
 import problemsTool from "./problemsTool";
+import screenTools from "./screenTools";
 import searchText, { IGNORED } from "./search";
 import { isSecretPath, secretRefusal } from "./secrets";
 import serverTools from "./serverTools";
 import webTools from "./webTools";
 
 const MAX_READ = 80000;
-const MAX_OUTPUT = 12000;
 const MAX_LIST = 400;
 
 /**
  * @typedef {object} AgentTool
  * @property {string} name
- * @property {string} description
+ * @property {string|((workspace: object) => string)} description
  * @property {object} parameters JSON schema of the arguments
  * @property {"read"|"edit"|"command"|"outside"} risk which permission rule applies
  * @property {string} [place] who runs an outside tool
  * @property {(workspace: object) => boolean} [isFor] projects it is offered in; all when missing
- * @property {(args: object, ctx: ToolContext) => Promise<string>} run
+ * @property {(args: object, ctx: ToolContext) => Promise<string|{text: string, images: string[]}>} run
  * @property {(args: object) => string} title short label for the UI
  */
 
 /**
  * @typedef {object} ToolContext
- * @property {{url: string, name: string, terminalPath: string|null}} workspace
+ * @property {{url: string, name: string, terminalPath: string|null, vm?: import("vm/vms").Vm}} workspace
  * @property {AbortSignal} signal
  */
 
@@ -113,23 +113,10 @@ const tools = [
 		title: (args) => `Search "${args.query}"`,
 		run: searchText,
 	},
-	{
-		name: "run_command",
-		description:
-			"Run a shell command in Alpine Linux (proot) inside the workspace folder and return its output and exit code. It already starts in that folder. The user watches the output live and long output is cut for you, so do not pipe it into tail or head. Use for builds, tests, git, package installs (apk add, npm install, pip install). Not for servers or anything that never exits: use start_in_terminal for those.",
-		risk: "command",
-		parameters: object(
-			{
-				command: str("Shell command, run with sh -c"),
-				timeout: num("Seconds before it is stopped, 5-600. Default 120"),
-			},
-			["command"],
-		),
-		title: (args) => `$ ${args.command}`,
-		run: runCommand,
-	},
+	commandTool,
 	{
 		name: "start_in_terminal",
+		isFor: isOnPhone,
 		description:
 			"Start a long-running or interactive command (dev server, REPL, watcher) in a new visible terminal tab. Returns immediately.",
 		risk: "command",
@@ -168,6 +155,7 @@ const tools = [
 	},
 	...serverTools,
 	...webTools,
+	...screenTools,
 	problemsTool,
 	gitTool,
 	planTool,
@@ -271,83 +259,6 @@ async function deletePath(args, { workspace, changes }) {
 }
 
 /**
- * Runs a command in the project folder. Refuses to run anywhere else: a
- * missing or unreachable folder is an error, never a silent fallback.
- */
-async function runCommand(args, { workspace, signal, onOutput }) {
-	if (!platform.localExecution || !globalThis.Executor) {
-		throw new Error("The Alpine terminal is not available on this device");
-	}
-	const cwd = workspace.terminalPath;
-	if (!cwd) {
-		throw new Error(
-			`Nothing was run: the project "${workspace.name}" is not reachable from the terminal (opened with the Android folder picker or over a network). Open it from phone storage, then try again.`,
-		);
-	}
-	const timeout = clamp(args.timeout ?? 120, 5, 600);
-	await alpine.ensureAlpine();
-	if (signal?.aborted) throw stoppedError();
-	const script = `cd ${alpine.quote(cwd)} || { echo __KITE_CWD_FAILED; exit 97; }\ntimeout ${timeout} sh -c ${alpine.quote(args.command)} 2>&1`;
-	let output = "";
-	let cut = 0;
-	const proc = await alpine.start(script, (text) => {
-		output += text;
-		onOutput?.(text);
-		if (output.length <= MAX_OUTPUT * 4) return;
-		cut += output.length - MAX_OUTPUT * 2;
-		output = output.slice(-MAX_OUTPUT * 2);
-	});
-	const code = await untilExit(proc, signal, args.command);
-	// `kite <path>` in the command: report what the editor actually did.
-	const opened = (await Promise.all(proc.opened)).map(
-		(result) => `Kite: ${result.message}`,
-	);
-	if (code === 97 && output.includes("__KITE_CWD_FAILED")) {
-		throw new Error(
-			`Nothing was run: could not enter ${cwd}. The folder may have been moved or storage access was removed. Reconnect the folder, then try again.`,
-		);
-	}
-	let text = output.trimEnd();
-	if (text.length > MAX_OUTPUT) {
-		cut += text.length - MAX_OUTPUT;
-		text = `… (${cut} chars cut)\n${text.slice(-MAX_OUTPUT)}`;
-	}
-	const timedOut = code === 124 ? " (timed out)" : "";
-	const opens = opened.length ? `\n${opened.join("\n")}` : "";
-	return `exit code: ${code}${timedOut} (in ${cwd})\n${text || "(no output)"}${opens}`;
-}
-
-/**
- * Waits for the process. On Stop it ends the process and waits for the exit;
- * when the exit cannot be confirmed the error says so (`unconfirmed`).
- */
-async function untilExit(proc, signal, label) {
-	if (!signal) return proc.done;
-	let onAbort;
-	const aborted = new Promise((resolve) => {
-		onAbort = resolve;
-		if (signal.aborted) resolve();
-		else signal.addEventListener("abort", onAbort, { once: true });
-	});
-	const winner = await Promise.race([
-		proc.done.then((code) => ({ code })),
-		aborted.then(() => null),
-	]);
-	signal.removeEventListener("abort", onAbort);
-	if (winner) return winner.code;
-	const sent = await alpine.stop(proc.id);
-	const exited = await Promise.race([
-		proc.done.then(() => true),
-		new Promise((resolve) => setTimeout(resolve, 3000, false)),
-	]);
-	if (sent && exited) throw stoppedError();
-	throw Object.assign(stoppedError(), {
-		unconfirmed: true,
-		message: `Could not confirm that "${label}" stopped.`,
-	});
-}
-
-/**
  * The project folder inside Alpine, checked to exist before anything is
  * typed into a terminal. Throws when it is missing or unreachable.
  */
@@ -369,10 +280,6 @@ async function checkedFolder(workspace) {
 		}
 	}
 	return cwd;
-}
-
-function stoppedError() {
-	return Object.assign(new Error("Stopped"), { name: "AbortError" });
 }
 
 async function startInTerminal(args, { workspace }) {
@@ -418,6 +325,10 @@ async function getEditorState(_, { workspace, privateFiles }) {
 			? `selection:\n${view.state.sliceDoc(from, to)}`
 			: "no selection",
 	].join("\n");
+}
+
+function isOnPhone(workspace) {
+	return !workspace.vm;
 }
 
 function clamp(value, min, max) {

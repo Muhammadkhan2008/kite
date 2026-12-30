@@ -1,11 +1,12 @@
 import "./composer.scss";
+import agentWorkspace from "agent/agentWorkspace";
 import {
 	chooseProject,
-	getWorkspace,
 	missingProject,
 	onProjectChange,
 } from "agent/workspace";
 import toast from "components/toast";
+import vms from "vm/vms";
 import cloud from "./cloud";
 import commandList from "./commandList";
 import aiConfig from "./config";
@@ -73,6 +74,8 @@ export default function createComposer({
 			<span className="icon stop"></span>
 		</button>
 	);
+	const $place = <span></span>;
+	const $placeIcon = <span></span>;
 	const $workspace = <span></span>;
 	const $permissionLabel = <span></span>;
 	const $permission = (
@@ -109,10 +112,24 @@ export default function createComposer({
 				{$input}
 				<div className="ai-toolbar">
 					<span
-						className="ai-chip"
+						className="ai-chip ai-place"
+						title="Where the agent works: on this phone or on your cloud VM. Tap to switch."
+						onclick={async () => {
+							const { choosePlace } = await import("settings/vmSettings");
+							await choosePlace();
+						}}
+					>
+						{$placeIcon}
+						{$place}
+					</span>
+					<span
+						className="ai-chip ai-project"
 						title="Project the agent works in. Tap to switch."
 						onclick={async () => {
-							await chooseProject();
+							if (vms.active()) {
+								const { chooseFolder } = await import("settings/vmSettings");
+								await chooseFolder(vms.active());
+							} else await chooseProject();
 							refresh();
 						}}
 					>
@@ -134,6 +151,7 @@ export default function createComposer({
 	const unsubscribe = aiConfig.onChange(refresh);
 	const unsubscribeCloud = cloud.onChange(refresh);
 	const unsubscribeProject = onProjectChange(refresh);
+	const unsubscribePlace = vms.onChange(refresh);
 	refresh();
 
 	return {
@@ -148,6 +166,7 @@ export default function createComposer({
 			unsubscribe();
 			unsubscribeCloud();
 			unsubscribeProject();
+			unsubscribePlace();
 		},
 		setBusy(value) {
 			busy = value;
@@ -197,7 +216,11 @@ export default function createComposer({
 		$status.classList.toggle("warn", !ready || !model);
 		$permissionLabel.textContent =
 			PERMISSIONS[aiConfig.value.permissionMode] || PERMISSIONS.edits;
-		const missing = missingProject();
+		const vm = vms.active();
+		$place.textContent = vm ? vm.name : "Local";
+		$placeIcon.className = `icon ${vm ? "cloud" : "phone_android"}`;
+		$place.parentElement?.classList.toggle("active", !!vm);
+		const missing = vm ? null : missingProject();
 		$workspace.parentElement?.classList.toggle("warn", !!missing);
 		const asked = ++lastAsked;
 		const name = missing ? `${missing.name} (closed)` : await workspaceName();
@@ -208,7 +231,7 @@ export default function createComposer({
 
 async function workspaceName() {
 	try {
-		return (await getWorkspace()).name;
+		return (await agentWorkspace()).name;
 	} catch (error) {
 		console.error(error);
 		return "";

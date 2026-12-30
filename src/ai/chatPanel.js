@@ -1,5 +1,6 @@
 import "./chatPanel.scss";
 import Agent from "agent/agent";
+import { goTo } from "agent/agentWorkspace";
 import { BUILD } from "agent/planMode";
 import { currentRules } from "agent/projectRules";
 import { applyAnswer, RULES } from "agent/tasks";
@@ -11,6 +12,7 @@ import {
 } from "agent/workspace";
 import KiteLogo from "components/kiteLogo";
 import toast from "components/toast";
+import vms from "vm/vms";
 import { agentEvents, failureText } from "./agentEvents";
 import agentStatus from "./agentStatus";
 import chat from "./client";
@@ -347,7 +349,7 @@ async function answer(tl, text, images) {
 	const agentMode = tl === timelines.agent;
 	tl.$el.querySelector(".ai-offer")?.remove();
 	tl.userBubble(text, images);
-	if (agentMode) warnOtherProject(tl);
+	if (agentMode && !vms.active()) warnOtherProject(tl);
 	await execute(tl, agentMode, (signal) =>
 		agentMode
 			? runAgent(tl, text, signal, images)
@@ -440,7 +442,7 @@ function failureNotice(tl, error, agentMode) {
 				{
 					label: "Switch back and continue",
 					run: () => {
-						setProject(error.project);
+						goTo(error.project);
 						resume(tl);
 					},
 				},

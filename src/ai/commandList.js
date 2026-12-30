@@ -1,5 +1,5 @@
+import agentWorkspace from "agent/agentWorkspace";
 import commandsOf from "agent/commands";
-import { getWorkspace } from "agent/workspace";
 import pickList from "./pickList";
 
 const TYPED = /^\/([\w:.-]*)$/;
@@ -31,7 +31,7 @@ export default function commandList($input, onChange) {
 		if (typed() === null) return list.hide();
 		show();
 		try {
-			const workspace = await getWorkspace();
+			const workspace = await agentWorkspace();
 			const isSame = workspace.url === known.root;
 			if (isSame && Date.now() - known.at < FRESH) return;
 			known = {

@@ -8,6 +8,7 @@ import servers from "runPanel/servers";
 export default [
 	{
 		name: "start_server",
+		isFor: isOnPhone,
 		description:
 			"Start a dev or static server in the project and wait until it answers. It appears in the Run panel. Running it again with the same command reuses the running server. Use kind 'static' to serve the folder's files (no command needed).",
 		risk: "command",
@@ -31,6 +32,7 @@ export default [
 	},
 	{
 		name: "stop_server",
+		isFor: isOnPhone,
 		description:
 			"Stop a server of this project (started with start_server) by its port. Servers of other projects are refused.",
 		risk: "command",
@@ -44,6 +46,7 @@ export default [
 	},
 	{
 		name: "list_servers",
+		isFor: isOnPhone,
 		description:
 			"List the servers in the Run panel with status and recent output.",
 		risk: "read",
@@ -114,4 +117,8 @@ async function listServers(args, { workspace }) {
 			)
 			.join("\n\n") + note
 	);
+}
+
+function isOnPhone(workspace) {
+	return !workspace.vm;
 }

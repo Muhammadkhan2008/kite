@@ -14,6 +14,7 @@ import prompt from "dialogs/prompt";
 import select from "dialogs/select";
 import servers from "mcp/servers";
 import cloudPlans from "pages/cloudPlans";
+import vms from "vm/vms";
 
 const PERMISSION_LABELS = {
 	plan: "Plan first, change nothing until you agree",
@@ -139,6 +140,15 @@ export default function aiSettings() {
 			text: "Outside tools (MCP)",
 			info: "Lets the agent use other services, such as GitHub, a database or a browser. It works with the servers made for Cursor and Claude",
 			value: outsideCount(),
+			chevron: true,
+			category: categories.agent,
+		},
+		{
+			key: "vms",
+			text: "Cloud VMs",
+			info: "Your own Linux servers. Switch the chat from Local to one of them, and the agent works there",
+			icon: "cloud",
+			value: vmCount(),
 			chevron: true,
 			category: categories.agent,
 		},
@@ -311,6 +321,10 @@ export default function aiSettings() {
 				acode.exec("open", "outside-tools");
 				break;
 
+			case "vms":
+				acode.exec("open", "cloud-vms");
+				break;
+
 			case "cloud":
 				cloudPlans();
 				break;
@@ -330,6 +344,13 @@ function outsideCount() {
 	const list = servers.list();
 	const count = list.filter(({ enabled }) => enabled).length;
 	return list.length ? `${count} of ${list.length} on` : "None";
+}
+
+function vmCount() {
+	const active = vms.active();
+	return active
+		? `In use: ${active.name}`
+		: String(vms.list().length || "None");
 }
 
 /** Not when the user left while the change was still being saved. */

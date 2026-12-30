@@ -20,6 +20,9 @@ const LABELS = {
 	read_url: ["public", "Read page"],
 	preview_page: ["remove_red_eyevisibility", "Preview"],
 	update_plan: ["check_circle_outline", "Plan"],
+	run_in_cloud: ["cloud", "Cloud run"],
+	vm_start_screen: ["cloud", "Start the VM's screen"],
+	vm_screen: ["remove_red_eyevisibility", "Look at the VM's screen"],
 	copy_project_to_kite: ["folder-outline", "Copy project to Kite's storage"],
 };
 /** How the names of tools of outside servers begin, see mcp/agentTool. */
@@ -66,13 +69,14 @@ function describe(call, tool) {
 	const args = call.args || {};
 	const isOutside = call.name.startsWith(OUTSIDE);
 	const [icon, verb] = LABELS[call.name] || [
-		isOutside ? "extension" : "code",
+		isOutside ? "extension" : tool?.icon || "code",
 		tool?.title(args) || call.name,
 	];
-	const target = isOutside
-		? ""
-		: (args.path ??
-			(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
+	const target =
+		isOutside || !(call.name in LABELS)
+			? ""
+			: (args.path ??
+				(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
 	return { icon, verb, target: String(target ?? "") };
 }
 

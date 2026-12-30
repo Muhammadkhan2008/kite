@@ -104,8 +104,13 @@
     color: var(--ai-muted);
     cursor: pointer;
 
-    &:first-child {
+    &.ai-place,
+    &.ai-project {
       flex-shrink: 1;
+    }
+
+    &.ai-place.active {
+      color: var(--active-color);
     }
 
     > span:last-child {
@@ -139,7 +144,7 @@
 
   /* Two buttons need the room, and a running task keeps its project. */
   .ai-toolbar:has(.ai-stop:not([hidden]) + .ai-send:not([hidden]))
-    .ai-chip:first-child {
+    .ai-project {
     display: none;
   }
 

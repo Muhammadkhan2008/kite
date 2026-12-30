@@ -1,5 +1,5 @@
+import agentWorkspace from "agent/agentWorkspace";
 import projectFiles from "agent/projectFiles";
-import { getWorkspace } from "agent/workspace";
 import decodeText from "utils/decodeText";
 import helpers from "utils/helpers";
 import matchFiles from "./matchFiles";
@@ -36,7 +36,7 @@ export default function mentionList($input, onChange) {
 		if (typed() === null) return list.hide();
 		show();
 		try {
-			const { url } = await getWorkspace();
+			const { url } = await agentWorkspace();
 			const isSame = url === known.root;
 			if (isSame && Date.now() - known.at < FRESH) return;
 			known = { root: url, paths: isSame ? known.paths : [], at: Date.now() };
