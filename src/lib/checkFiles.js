@@ -9,6 +9,8 @@ let checkFileEnabled = true;
 
 /** Memory cards tell a file's time only every two seconds. */
 const YOUNG = 3000;
+/** How many deleted files a message names. */
+const NAMED = 5;
 /**
  * Files that were read right after they were written. More text can follow
  * with the same time, so their time alone does not say that nothing changed.
@@ -39,6 +41,7 @@ export default async function checkFiles({ only, quiet } = {}) {
 		return;
 	}
 	const files = only || editorManager.files;
+	const deleted = [];
 
 	for (const file of [...files].reverse()) {
 		try {
@@ -46,6 +49,11 @@ export default async function checkFiles({ only, quiet } = {}) {
 		} catch (error) {
 			console.warn("Failed to check file", error);
 		}
+	}
+	if (deleted.length) {
+		await new Promise((resolve) => {
+			alert(strings.info, deletedText(deleted.reverse()), resolve);
+		});
 	}
 
 	/**
@@ -74,13 +82,7 @@ export default async function checkFiles({ only, quiet } = {}) {
 				file.uri = null;
 				editorManager.onupdate("file-changed");
 				editorManager.emit("update", "file-changed");
-				await new Promise((resolve) => {
-					alert(
-						strings.info,
-						strings["file has been deleted"].replace("{file}", file.filename),
-						resolve,
-					);
-				});
+				deleted.push(file.filename);
 				return;
 			}
 
@@ -173,4 +175,13 @@ export default async function checkFiles({ only, quiet } = {}) {
 	if (!quiet && !editorManager.activeFile) {
 		app.focus();
 	}
+}
+
+function deletedText(names) {
+	if (names.length === 1) {
+		return strings["file has been deleted"].replace("{file}", names[0]);
+	}
+	const more = names.length - NAMED;
+	const list = names.slice(0, NAMED).join(", ");
+	return `${names.length} open files have been deleted: ${list}${more > 0 ? ` and ${more} more` : ""}. Their text stays here until you close them.`;
 }

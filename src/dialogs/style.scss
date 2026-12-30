@@ -94,6 +94,10 @@
       justify-content: center;
     }
 
+    .tile > .lead:empty + .text {
+      padding-left: 12px;
+    }
+
     .tile.with-sub-text:not(.recent-entry) {
       height: auto;
       min-height: 56px;
