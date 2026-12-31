@@ -31,6 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.lang.SecurityException;
@@ -42,6 +43,7 @@ import java.security.Security;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -142,6 +144,8 @@ public class Sftp extends Service {
     private final int port;
     private volatile JSONObject failure;
     private volatile boolean askedUser;
+    /** Open while the user compares a fingerprint. */
+    private volatile CountDownLatch question = new CountDownLatch(0);
 
     private ConnectionSecurity(String hostname, int port) {
       this.hostname = hostname;
@@ -174,6 +178,7 @@ public class Sftp extends Service {
                 ? fingerprint.equals(expected)
                 : encodedKey.equals(expectedKey);
               if (isKnown) return true;
+              question = new CountDownLatch(1);
               if (
                 TrustDialog.ask(
                   activity,
@@ -206,6 +211,8 @@ public class Sftp extends Service {
                 SshException.HOST_KEY_ERROR,
                 e
               );
+            } finally {
+              question.countDown();
             }
           }
         }
@@ -213,8 +220,8 @@ public class Sftp extends Service {
     }
 
     /**
-     * Logs in. While the user compared the fingerprint the server may have
-     * given up on the connection: the host is trusted now, so once more.
+     * Logs in. While the user compares the fingerprint the server may give up
+     * on the connection, and so does the time limit: once more after a yes.
      */
     private SshClient connect(SshClientBuilder builder)
       throws IOException, SshException {
@@ -222,10 +229,20 @@ public class Sftp extends Service {
         SshClient client = builder.onConfigure(this::configure).build();
         if (!askedUser || client.isConnected()) return client;
       } catch (IOException | SshException e) {
+        waitForAnswer();
         if (!askedUser) throw e;
       }
       askedUser = false;
       return builder.onConfigure(this::configure).build();
+    }
+
+    private void waitForAnswer() throws IOException {
+      try {
+        question.await();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new InterruptedIOException("The connection was cancelled");
+      }
     }
 
     private boolean report(Callback callback) {

@@ -206,6 +206,22 @@ public class SftpTest {
     }
 
     @Test
+    public void theTimeLimitIsNotForTheUserWhoReadsTheFingerprint() throws Exception {
+        CompletableFuture<Object> connecting = call("connectUsingProfile", "profile-one", "slow", 1000);
+        press(connecting, () -> pause(2500));
+        wait(connecting);
+        assertEquals("profile-one", wait(call("isConnected")));
+    }
+
+    @Test
+    public void aServerThatIsRefusedLateStaysRefused() throws Exception {
+        CompletableFuture<Object> connecting = call("connectUsingProfile", "profile-one", "slow", 1000);
+        press(connecting, () -> pause(2500), AlertDialog.BUTTON_NEGATIVE);
+        assertRefused(connecting, "HOST_KEY_REJECTED");
+        assertEquals(0, wait(call("isConnected")));
+    }
+
+    @Test
     public void noticesThatTheServerHungUp() throws Exception {
         connect();
         assertEquals("profile-one", wait(call("isConnected")));
@@ -264,17 +280,29 @@ public class SftpTest {
     }
 
     private void press(CompletableFuture<Object> connecting, Runnable whileReading) throws Exception {
+        press(connecting, whileReading, AlertDialog.BUTTON_POSITIVE);
+    }
+
+    private void press(CompletableFuture<Object> connecting, Runnable whileReading, int button) throws Exception {
         long end = System.currentTimeMillis() + 20000;
         while (System.currentTimeMillis() < end && !connecting.isDone()) {
             shadowOf(Looper.getMainLooper()).idle();
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
             if (dialog != null && dialog.isShowing()) {
                 whileReading.run();
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                dialog.getButton(button).performClick();
                 shadowOf(Looper.getMainLooper()).idle();
                 return;
             }
             Thread.sleep(20);
+        }
+    }
+
+    private static void pause(long milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
         }
     }
 
