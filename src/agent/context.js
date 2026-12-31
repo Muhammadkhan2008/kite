@@ -8,6 +8,8 @@ const KEEP_RECENT = 6;
 const OLD_RESULT_LIMIT = 1200;
 /** Steps after which the user's view of the plan is out of date. */
 const PLAN_AGE = 8;
+/** Long enough to wait for a slow server by looking at its log. */
+const STUCK_AFTER = 8;
 
 /**
  * A copy of the conversation where tool results older than the last few
@@ -79,18 +81,31 @@ export async function projectSnapshot(workspace, getTool, options) {
 	return parts.length ? `[Context from Kite]\n${parts.join("\n\n")}` : "";
 }
 
-/** Notices the same call failing again and tells the model to change course. */
+/** Notices steps that lead nowhere and tells the model to change course. */
 export class RepeatGuard {
 	#failures = new Map();
+	#seen = new Set();
+	/** Steps in a row that only brought answers this task already had. */
+	#idle = 0;
+
+	/** Even the notes did not help: every further step only costs the user. */
+	get isStuck() {
+		return this.#idle >= STUCK_AFTER;
+	}
 
 	/**
 	 * @returns {string} a note to add to the result, or ""
 	 */
 	check(call, result) {
 		const key = `${call.name}:${JSON.stringify(call.args || {})}`;
+		const answer = `${key}\n${!!result.isError}\n${result.content}`;
+		this.#idle = this.#seen.has(answer) ? this.#idle + 1 : 0;
+		this.#seen.add(answer);
 		if (!result.isError) {
 			this.#failures.delete(key);
-			return "";
+			// Once is no circle: a test that passes again after a change.
+			if (this.#idle < 2) return "";
+			return `\n\n[Kite: your last ${this.#idle} steps only gave answers you already had, and Kite pauses the task if that goes on. Do not ask the same things again: do the next part of the task, use other arguments, or finish and tell the user.]`;
 		}
 		const count = (this.#failures.get(key) || 0) + 1;
 		this.#failures.set(key, count);

@@ -195,4 +195,29 @@ describe("agent staying on track", () => {
 		expect(guard.check(call, { isError: true })).toMatch(/Do not repeat it/);
 		expect(guard.check(call, { isError: false })).toBe("");
 	});
+
+	it("notices a model that looks at the same thing again and again", () => {
+		const guard = new RepeatGuard();
+		const look = (screen, content = "Our cakes") =>
+			guard.check({ name: "preview_page", args: { screen } }, { content });
+		expect(look("phone")).toBe("");
+		expect(look("desktop")).toBe("");
+		expect(look("phone")).toBe("");
+		expect(look("desktop")).toMatch(/your last 2 steps only gave answers/);
+		for (let i = 0; i < 5; i++) look("phone");
+		expect(guard.isStuck).toBe(false);
+		look("phone");
+		expect(guard.isStuck).toBe(true);
+	});
+
+	it("does not mind the same look after something changed", () => {
+		const guard = new RepeatGuard();
+		const call = { name: "background_log", args: { id: "1" } };
+		for (let i = 0; i < 20; i++) {
+			expect(guard.check(call, { content: `line ${i}` })).toBe("");
+		}
+		for (let i = 0; i < 5; i++) guard.check(call, { content: "line 19" });
+		expect(guard.check(call, { content: "ready" })).toBe("");
+		expect(guard.isStuck).toBe(false);
+	});
 });

@@ -517,8 +517,11 @@ describe("agent loop", () => {
 
 	it("pauses a task without end, and goes on when the user wants it", async () => {
 		const agent = new Agent();
-		const forever = { text: "", toolCalls: [call("r", "read_file")] };
-		complete.mockImplementation(async () => structuredClone(forever));
+		let page = 0;
+		complete.mockImplementation(async () => ({
+			text: "",
+			toolCalls: [{ ...call("r", "read_file"), args: { page: page++ } }],
+		}));
 		const paused = agent.run("task", events());
 		await expect(paused).rejects.toMatchObject({
 			code: "steps",
@@ -526,6 +529,23 @@ describe("agent loop", () => {
 		});
 		expect(state.ran).toHaveLength(200);
 		expect(agent.canResume).toBe(true);
+		complete.mockImplementation(async () => state.replies.shift());
+		state.replies = [{ text: "Done", toolCalls: [] }];
+		await agent.resume(events());
+		expect(agent.messages.at(-1).content).toBe("Done");
+	});
+
+	it("pauses a model that repeats the same step, before it costs more", async () => {
+		const agent = new Agent();
+		complete.mockImplementation(async () => ({
+			text: "",
+			toolCalls: [call("r", "read_file")],
+		}));
+		await expect(agent.run("task", events())).rejects.toMatchObject({
+			code: "steps",
+			message: expect.stringContaining("repeats the same steps"),
+		});
+		expect(state.ran).toHaveLength(9);
 		complete.mockImplementation(async () => state.replies.shift());
 		state.replies = [{ text: "Done", toolCalls: [] }];
 		await agent.resume(events());

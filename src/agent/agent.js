@@ -353,12 +353,14 @@ export default class Agent {
 					...(cutOff && { cutOff }),
 				});
 			}
+			if (guard.isStuck) {
+				throw paused(
+					"Paused: the model repeats the same steps and gets nowhere. Tell it what to do next, or pick another model.",
+				);
+			}
 		}
-		throw Object.assign(
-			new Error(
-				`Paused after ${MAX_STEPS} steps, so that no task runs on without you. Its finished steps are kept.`,
-			),
-			{ code: "steps" },
+		throw paused(
+			`Paused after ${MAX_STEPS} steps, so that no task runs on without you. Its finished steps are kept.`,
 		);
 	}
 
@@ -622,6 +624,11 @@ function toolResult(call, content, isError) {
 		isError,
 		...(images?.length && { images }),
 	};
+}
+
+/** The task stopped by itself, and the user can let it go on. */
+function paused(why) {
+	return Object.assign(new Error(why), { code: "steps" });
 }
 
 /** Only the newest picture is sent again, so older ones need no memory. */
