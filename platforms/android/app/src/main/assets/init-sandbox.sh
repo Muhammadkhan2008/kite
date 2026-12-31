@@ -40,12 +40,37 @@ unset system_mnt
 ARGS="$ARGS -b /sdcard"
 ARGS="$ARGS -b /storage"
 ARGS="$ARGS -b /dev"
-ARGS="$ARGS -b /data"
 ARGS="$ARGS -b /dev/urandom:/dev/random"
 ARGS="$ARGS -b /proc"
 ARGS="$ARGS -b /sys"
-ARGS="$ARGS -b $PREFIX"
 ARGS="$ARGS -b $NATIVE_DIR"
+
+# Not all of $PREFIX and not /data: next to Linux, Kite keeps its settings, its
+# sign-ins and its extensions, which are code that runs in the app. Android
+# sees one user in both, so a program in the terminal, such as a coding agent,
+# could change them. Only what the start needs is there.
+[ -e "$PREFIX/pid" ] || : > "$PREFIX/pid"
+for own in alpine public tmp axs axs-key pid init-alpine.sh kite.sh; do
+    if [ -e "$PREFIX/$own" ]; then
+        ARGS="$ARGS -b $PREFIX/$own"
+    fi
+done
+for own in "$PREFIX"/kite-apk-*; do
+    if [ -e "$own" ]; then
+        ARGS="$ARGS -b $own"
+    fi
+done
+# Installs from before 1.0.2 have settings and extensions on shared storage.
+app="${PREFIX%/files}"
+app="${app##*/}"
+mkdir -p "$PREFIX/closed"
+for shared in /sdcard "$(realpath /sdcard 2>/dev/null)"; do
+    if [ -d "$shared/Android/data/$app" ]; then
+        ARGS="$ARGS -b $PREFIX/closed:$shared/Android/data/$app"
+    fi
+done
+unset own app shared
+
 ARGS="$ARGS -b $PREFIX/public:/public"
 ARGS="$ARGS -b $PREFIX/public:/home"
 ARGS="$ARGS -b $PREFIX/public:/root"
@@ -132,6 +157,9 @@ if [ "$FAILSAFE" = true ] && [ "$INSTALLING" != true ]; then
     fi
 
     exec "$LINKER" "$PREFIX/axs" -c "sh"
+elif [ "$INSTALLING" = true ]; then
+    "$PROOT" $ARGS /bin/sh "$PREFIX/init-alpine.sh" "$@" || exit $?
+    mkdir -p "$PREFIX/.configured"
 else
     exec "$PROOT" $ARGS /bin/sh "$PREFIX/init-alpine.sh" "$@"
 fi

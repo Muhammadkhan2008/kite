@@ -189,20 +189,16 @@ async function onDeviceReady() {
 	proStatusReady = isFreePackage ? proPurchaseCheck : Promise.resolve();
 
 	const sdkInt = getAndroidSdkInt();
-	const keepsPrivate = sdkInt.then(usesPrivateStorage);
+	const keepsPrivate = usesPrivateStorage();
 	// These native calls are independent, so run them together.
 	const [dataStorage, cacheStorage, installSource, androidSdkInt] =
 		await Promise.all([
-			keepsPrivate.then((yes) =>
-				yes
-					? dataDirectory
-					: resolveStorageDir(externalDataDirectory, dataDirectory),
-			),
-			keepsPrivate.then((yes) =>
-				yes
-					? cacheDirectory
-					: resolveStorageDir(externalCacheDirectory, cacheDirectory),
-			),
+			keepsPrivate
+				? dataDirectory
+				: resolveStorageDir(externalDataDirectory, dataDirectory),
+			keepsPrivate
+				? cacheDirectory
+				: resolveStorageDir(externalCacheDirectory, cacheDirectory),
 			getInstallSource(),
 			sdkInt,
 			initEncodings(), // important to load encodings before anything else
