@@ -62,7 +62,7 @@ it("offers to sign in, and shows the plan as soon as you are", () => {
 	expect(text(page, ".profile-header")).toContain("Signed in as me");
 	expect(text(page, ".profile-account")).toContain("Pro");
 	expect(text(page, ".profile-account")).toContain(
-		"60 of 100 requests left today",
+		"About 60 requests left today",
 	);
 	expect(page.querySelector(".profile-account .primary")).toBe(null);
 });

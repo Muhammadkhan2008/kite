@@ -88,14 +88,20 @@ export function chosenModel(picked) {
 	return offered[0] || cachedStatus().model || "kite-cloud";
 }
 
-/** @returns {number|null} requests left today, null when not known */
+/**
+ * The day also ends when its tokens are used up, so this counts for how many
+ * requests like today's they last.
+ * @returns {number|null} requests left today, null when not known
+ */
 export function requestsLeft() {
 	const usage = account().usage;
 	if (!usage) return null;
 	if (Date.parse(usage.resetAt) <= Date.now()) return usage.limitRequests;
-	// The day also ends when its tokens are used up.
-	if (usage.tokens >= usage.limitTokens) return 0;
-	return Math.max(0, usage.limitRequests - usage.requests);
+	const { requests, limitRequests, tokens, limitTokens } = usage;
+	const left = Math.max(0, limitRequests - requests);
+	if (!tokens || !limitTokens) return left;
+	const byTokens = Math.ceil(((limitTokens - tokens) * requests) / tokens);
+	return Math.min(left, Math.max(0, byTokens));
 }
 
 /** Takes the "used/limit" of requests and of tokens a chat answer carries. */

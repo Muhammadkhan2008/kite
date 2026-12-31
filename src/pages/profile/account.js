@@ -40,7 +40,7 @@ function signedIn() {
 		</div>,
 		<p>
 			{usage
-				? `${cloud.requestsLeft()} of ${usage.limitRequests} requests left today. Your own keys work next to it.`
+				? `About ${cloud.requestsLeft()} requests left today. Your own keys work next to it.`
 				: "Your own keys work next to it."}
 		</p>,
 		<div className="profile-actions">

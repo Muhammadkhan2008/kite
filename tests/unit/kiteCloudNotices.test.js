@@ -172,8 +172,11 @@ describe("Kite Cloud notices and plans in the app", () => {
 	it("says nothing is left when the day's tokens are used up", async () => {
 		await signIn();
 		await cloud.me();
-		cloud.noteUsage("2/10", "900/1000");
+		cloud.noteUsage("2/10", "100/1000");
 		expect(cloud.requestsLeft()).toBe(8);
+		// Two more like these fit into the last 500, not the eight that are left.
+		cloud.noteUsage("2/10", "500/1000");
+		expect(cloud.requestsLeft()).toBe(2);
 		cloud.noteUsage("3/10", "1000/1000");
 		expect(cloud.requestsLeft()).toBe(0);
 	});

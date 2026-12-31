@@ -39,6 +39,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - "Left today" of Kite Cloud says 0 when the tokens of the day are used up, not only the requests.
 - Pages the agent shows you while it works open in one browser screen. They lay on top of each other, and you had to go back through all of them.
 - **The agent no longer goes in circles at your expense.** When a model looks at the same page or runs the same command again and again, Kite tells it to go on. If that does not help, the task pauses and you decide.
+- "Left today" counts the day's tokens too. Long tasks use them up first, and the number stayed high until the limit came without warning.
 - **Zen Mode** fills the whole screen.
 - The first connection to a server waits while you compare its fingerprint. After ten seconds it ended with "Failed to connect", also when you trusted the server then.
 - Fields for keys and tokens are hidden while you type. An address of a provider needs no `https://`.
