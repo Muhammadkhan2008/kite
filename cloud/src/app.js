@@ -22,6 +22,7 @@ import errorLog from "./errorLog.js";
 import gatewayOf from "./gateway.js";
 import gatewayBackup from "./gatewayBackup.js";
 import limiter from "./limiter.js";
+import readJson from "./packed.js";
 import providerPool from "./providerPool.js";
 import secretBox from "./secretBox.js";
 import settingsOf, { planOf } from "./settings.js";
@@ -418,14 +419,6 @@ async function tokenHash(request) {
 	return match ? sha256(match[1]) : "";
 }
 
-async function readJson(request) {
-	try {
-		return (await request.json()) || {};
-	} catch {
-		return {};
-	}
-}
-
 export async function sha256(text) {
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
 	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -453,7 +446,7 @@ function json(data, status = 200, headers = {}) {
 function cors(response) {
 	const headers = new Headers(response.headers);
 	headers.set("Access-Control-Allow-Origin", "*");
-	headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
+	headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Content-Encoding, Idempotency-Key");
 	headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
 	headers.set("Access-Control-Expose-Headers", "X-Kite-Usage, X-Kite-Tokens");
 	headers.set("X-Content-Type-Options", "nosniff");

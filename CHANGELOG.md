@@ -15,6 +15,10 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 ### Tools
 - **More than 450 ready-made tools** for Git, GitHub, npm, Python, databases, Docker, web servers, services, networks, pictures, video, archives and more. The agent looks up the ones for a job. They work in the phone's terminal and on a VM, install what they need and say why something failed.
 
+### Safety
+- **Programs in the terminal cannot reach Kite itself.** The app's settings, extensions, keys and the rest of its private folder are not there for them any more, so neither an agent nor a package from the internet can change Kite. Your projects, the phone's storage and Alpine are as before.
+- New installs keep settings and extensions in Kite's private folder on every Android version, where no other app can change them.
+
 ### Skills
 - **29 skills made by Kite**: website, landing page, full stack app, API, database, Android app, bots, security check, tests and others. Kite gives the agent up to three that fit your message, and the chat names them.
 - Write or paste your own, get one from an address, or ask the agent to keep how you do something. Skills in a project (`.claude/skills`, `.cursor/skills`, `.agents/skills`, `.kite/skills`) are read too.
@@ -23,6 +27,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - **34 services with a token of your own account**: GitHub, Supabase, Render, Vercel, Netlify, Cloudflare, Stripe, Notion, Slack, Telegram and others, and any API by its address. The agent uses them without ever seeing the token. A wrong token is told before it is saved. The list shows the logo of each service, and every setting and skill of the agent has its icon. The agents in Extensions have their real logos too.
 
 ### The agent
+- **Kite Cloud no longer says "Failed to fetch" in chats with some code.** A firewall in front of the server took lines such as `DROP TABLE` or `../../etc/passwd` for an attack. The app now sends the chat packed, which also uses less mobile data.
 - Long tasks: after 200 steps it pauses and offers **Continue**. It keeps its plan and its skills until the end.
 - Full paths such as `/home/me/app/index.html` are understood. Before, a file could end in a wrong folder of the project.
 - A file that is open in the editor can be written again after a command deleted it. Every try showed "No such file".

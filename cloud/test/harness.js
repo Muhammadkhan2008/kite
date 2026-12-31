@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { expect } from "vitest";
 import createApp from "../src/app.js";
 import memoryStore from "../src/memoryStore.js";
@@ -28,7 +29,7 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 			return new Response(JSON.stringify({ keys: [jwk] }));
 		}
 		const host = new URL(url).host;
-		const body = init.body ? JSON.parse(init.body) : {};
+		const body = init.body ? JSON.parse(plain(init.body)) : {};
 		sent.push({ host, model: body.model, auth: init.headers?.Authorization });
 		const answer = behaviour[host] || (() => reply(host));
 		return answer(body, init, url);
@@ -74,6 +75,11 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 		clock += ms;
 	};
 	return { app, call, store, sent, owner, clerkToken, addProvider, user, tick };
+}
+
+/** Kite Cloud packs what it sends to ApiDoct. */
+function plain(body) {
+	return typeof body === "string" ? body : gunzipSync(Buffer.from(body)).toString();
 }
 
 export function reply(host, tokens = 10) {

@@ -1,5 +1,7 @@
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import backends from "./backends.js";
+import { pack } from "../src/packed.js";
 import { ask, setup } from "./harness.js";
 
 const HOST = "apidoct.example";
@@ -27,6 +29,55 @@ describe("Kite Cloud on ApiDoct", () => {
 		expect(cloud.sent.some(({ host }) => host === "old.example")).toBe(false);
 		const chat = seen.find(({ path }) => path === "/v1/chat/completions");
 		expect(chat.auth).toBe(`Bearer ${CHAT_KEY}`);
+	});
+
+	it("packs what it sends, so no firewall on the way reads the code in a chat", async () => {
+		const bodies = [];
+		const { cloud } = await start({}, (init) => bodies.push(init));
+		const session = await cloud.user();
+		const question = ask("auto");
+		question.messages = [{ role: "user", content: "DROP TABLE orders; ../../etc/passwd · کیک" }];
+		const { body, headers } = await pack(JSON.stringify(question));
+		const response = await cloud.app(
+			new Request("https://cloud.example/v1/chat/completions", {
+				method: "POST",
+				headers: { "Content-Type": "application/json", Authorization: `Bearer ${session}`, ...headers },
+				body,
+			}),
+		);
+		expect(response.status).toBe(200);
+		const [sent] = bodies;
+		expect(sent.headers["Content-Encoding"]).toBe("gzip");
+		expect(Buffer.from(sent.body).includes("DROP TABLE")).toBe(false);
+		expect(JSON.parse(gunzipSync(Buffer.from(sent.body))).messages.at(-1).content).toContain("کیک");
+	});
+
+	it("does not unpack without end", async () => {
+		const { cloud } = await start();
+		const session = await cloud.user();
+		const { body, headers } = await pack(`{"messages":"${" ".repeat(20 * 1024 * 1024)}"}`);
+		const response = await cloud.app(
+			new Request("https://cloud.example/v1/chat/completions", {
+				method: "POST",
+				headers: { Authorization: `Bearer ${session}`, ...headers },
+				body,
+			}),
+		);
+		expect(response.status).toBe(400);
+	});
+
+	it("one text that a firewall stops does not stop the others", async () => {
+		const { cloud } = await start({
+			chat: ({ messages }) =>
+				messages.at(-1).content === "bad"
+					? new Response("<title>Blocked</title>", { status: 403, headers: { "Content-Type": "text/html" } })
+					: answer("hi"),
+		});
+		const session = await cloud.user();
+		const bad = await cloud.call("POST", "/v1/chat/completions", { ...ask("auto"), messages: [{ role: "user", content: "bad" }] }, session);
+		expect(bad.status).toBe(400);
+		expect(bad.data.error.message).toContain("firewall");
+		expect((await cloud.call("POST", "/v1/chat/completions", ask("auto"), session)).status).toBe(200);
 	});
 
 	it("wakes a sleeping ApiDoct and asks again, once", async () => {
@@ -229,14 +280,15 @@ describe.each(backends())("ApiDoct's own copy (%s)", (name, makeStore, empty) =>
 });
 
 /** A Kite Cloud in front of an ApiDoct whose answers the test decides. */
-async function start({ chat = () => answer("hi"), ping = () => json({ ok: true }), api = manage } = {}) {
+async function start({ chat = () => answer("hi"), ping = () => json({ ok: true }), api = manage } = {}, look = () => {}) {
 	const seen = [];
 	const gateway = (body, init, url) => {
 		const path = new URL(url).pathname;
 		if (path === "/api/ping") return ping();
 		seen.push({ method: init.method || "GET", path, body, auth: init.headers.Authorization });
-		if (path === "/v1/chat/completions") return chat(body);
-		return api(path);
+		if (path !== "/v1/chat/completions") return api(path);
+		look(init);
+		return chat(body);
 	};
 	return { cloud: await setup({ [HOST]: gateway }, ENV), seen };
 }

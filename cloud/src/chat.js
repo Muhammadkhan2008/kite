@@ -6,6 +6,7 @@
  */
 
 import inflight from "./inflight.js";
+import readJson from "./packed.js";
 import { count, planOf } from "./settings.js";
 
 /** Room for a long conversation and three pictures. */
@@ -204,14 +205,6 @@ function estimate(value) {
 
 function refuse(status, code, message, extra = {}) {
 	return json({ error: { ...(code ? { code } : {}), message, ...extra } }, status);
-}
-
-async function readJson(request) {
-	try {
-		return (await request.json()) || {};
-	} catch {
-		return {};
-	}
 }
 
 function json(data, status = 200, headers = {}) {

@@ -1,4 +1,5 @@
 import brand from "lib/brand";
+import packed from "./packed";
 
 const CONNECT_TIMEOUT = 30_000;
 /** A thinking model may stay silent for minutes before its first byte. */
@@ -24,6 +25,7 @@ export const MOVED = "moved";
  */
 export default async function providerFetch(provider, url, init = {}) {
 	const native = globalThis.system?.httpStream;
+	if (provider.cloud && init.body) return fetch(url, await packed(init));
 	if (provider.cloud || typeof native !== "function") return fetch(url, init);
 	const { method = "GET", headers, body, signal } = init;
 	const options = {

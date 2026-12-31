@@ -11,6 +11,7 @@ import { hiddenFailure, readFailure } from "./failure";
 import { buildRequest, readBody } from "./formats";
 import { hasPictures } from "./formats/pictures";
 import { readStream } from "./formats/sse";
+import packed from "./packed";
 import providerFetch from "./providerFetch";
 import learner from "./quirks";
 import rateLimitWait from "./rateLimit";
@@ -121,7 +122,7 @@ async function request({
 }
 
 async function send(provider, url, init) {
-	if (provider.cloud) return modelAwake(url, init);
+	if (provider.cloud) return modelAwake(url, await packed(init));
 	try {
 		return await providerFetch(provider, url, init);
 	} catch (error) {

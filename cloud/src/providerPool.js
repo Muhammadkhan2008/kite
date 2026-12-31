@@ -13,6 +13,7 @@
 
 import { learn, readAnswer, speak } from "./dialect.js";
 import { isAsleep, withoutTrail } from "./gateway.js";
+import { pack } from "./packed.js";
 
 const CACHE_MS = 15 * 1000;
 const MINUTE = 60 * 1000;
@@ -21,6 +22,8 @@ const COOL_FAILING = 30 * 1000;
 const COOL_REFUSED = 10 * MINUTE;
 /** When a place gets free after a running answer is not known. */
 const NEXT_TRY = 5 * 1000;
+const FIREWALL =
+	"A firewall in front of the model's server stopped this request because of a text in the chat, for example an attack or an address in code. Start a new chat without that part.";
 const TOLD_SECONDS =
 	/(?:(?:retry|again) (?:in|after)|resets?(?: in)?) ~?(\d+(?:\.\d+)?) ?s/i;
 /** Longer than any normal answer; then the model counts as failing. */
@@ -185,10 +188,17 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 		let text;
 		try {
 			const key = provider.key ?? (await box.open(provider.keyEnc));
+			const json = JSON.stringify(body);
+			// Not every provider unpacks what it gets; ApiDoct does.
+			const packed = provider.isGateway ? await pack(json) : { body: json };
 			response = await send(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
 				method: "POST",
-				headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-				body: JSON.stringify(body),
+				headers: {
+					Authorization: `Bearer ${key}`,
+					"Content-Type": "application/json",
+					...packed.headers,
+				},
+				body: packed.body,
 				signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
 			});
 			text = await response.text();
@@ -204,6 +214,11 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 		const refused = String(data?.error?.metadata?.raw || data?.error?.message || data?.message || "");
 		const asleep = isAsleep(response);
 		if (status === 429 && !asleep) return { retry: retryAfter(response, refused), reason: "busy" };
+		// A page instead of an answer: a firewall in front of the provider did not
+		// like this text. The key is fine, and so are the requests of others.
+		if (status === 403 && !data) {
+			return { refused, error: { status: 400, message: FIREWALL } };
+		}
 		if (status === 401 || (status === 403 && !isFlagged(data?.error))) {
 			return { retry: COOL_REFUSED, reason: "key refused", whole: true };
 		}
