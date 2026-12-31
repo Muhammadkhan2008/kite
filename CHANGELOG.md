@@ -37,6 +37,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - **Kite Cloud:** you are signed in as soon as you are back from the browser. It could take more than a minute.
 - Many files deleted by a command are told in one message.
 - "Left today" of Kite Cloud says 0 when the tokens of the day are used up, not only the requests.
+- Pages the agent shows you while it works open in one browser screen. They lay on top of each other, and you had to go back through all of them.
 - **Zen Mode** fills the whole screen.
 - The first connection to a server waits while you compare its fingerprint. After ten seconds it ended with "Failed to connect", also when you trusted the server then.
 - Fields for keys and tokens are hidden while you type. An address of a provider needs no `https://`.

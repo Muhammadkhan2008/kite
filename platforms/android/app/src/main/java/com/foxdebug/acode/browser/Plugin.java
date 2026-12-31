@@ -32,6 +32,9 @@ public class Plugin extends Service {
       String themeString = theme.toString();
       Intent intent = new Intent(bridgeContext.getWebActivity(), BrowserActivity.class);
 
+      // One browser: the agent shows a page again and again while it works, and
+      // the user would have to go back through all of them.
+      intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
       intent.putExtra("url", url);
       intent.putExtra("theme", themeString);
       intent.putExtra("onlyConsole", onlyConsole);
