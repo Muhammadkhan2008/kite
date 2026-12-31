@@ -14,12 +14,26 @@ import org.json.JSONObject
  *
  * Actions run on the bridge thread and commit before they answer, so writes
  * keep their order and a confirmed write survives a crash.
+ *
+ * Every action needs the key that "open" gives once per page: Kite takes it
+ * before an extension runs, so an extension cannot read the user's keys here.
  */
 class SecretStore : Service() {
     private var opened: EncryptedPreferenceManager? = null
+    private val caller = FirstCaller()
+
+    override fun onReset() = caller.reset()
 
     override fun execute(action: String, args: JSONArray, callback: Callback): Boolean {
+        if (action == "open") {
+            caller.claim()?.let { callback.success(it) } ?: callback.error("Already open")
+            return true
+        }
         if (action !in ACTIONS) return false
+        if (!caller.isValid(args.optString(0))) {
+            callback.error("Only Kite itself can use the secure storage")
+            return true
+        }
         try {
             run(action, args, callback)
         } catch (error: Exception) {
@@ -34,7 +48,7 @@ class SecretStore : Service() {
         val store = store()
         when (action) {
             "read" -> {
-                val names = args.getJSONArray(0)
+                val names = args.getJSONArray(1)
                 val found = JSONObject()
                 for (index in 0 until names.length()) {
                     val name = names.getString(index)
@@ -42,8 +56,8 @@ class SecretStore : Service() {
                 }
                 callback.success(found)
             }
-            "write" -> confirm(store.setStringSync(args.getString(0), args.getString(1)), callback)
-            "remove" -> confirm(store.removeSync(args.getString(0)), callback)
+            "write" -> confirm(store.setStringSync(args.getString(1), args.getString(2)), callback)
+            "remove" -> confirm(store.removeSync(args.getString(1)), callback)
         }
     }
 

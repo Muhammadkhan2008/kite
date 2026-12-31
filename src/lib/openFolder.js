@@ -33,6 +33,7 @@ import pasteEntry from "./pasteEntry";
 import platform from "./platform";
 import recents from "./recents";
 import appSettings from "./settings";
+import trustExtension from "./trustExtension";
 import watchFolder from "./watchFolder";
 
 /**
@@ -565,6 +566,7 @@ function execOperation(type, action, url, $target, name) {
 					"utf8",
 				),
 			);
+			if (!(await trustExtension(manifest.name))) return;
 			const { default: installPlugin } = await import("lib/installPlugin");
 			await installPlugin(url, manifest.name);
 			toast(strings["success"], 3000);

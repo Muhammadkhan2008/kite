@@ -1,5 +1,8 @@
 import { fromArrayBuffer, toArrayBuffer } from "./base64";
 
+/** Kept from the start: an extension may replace the global one to listen in. */
+const { stringify } = JSON;
+
 export type NativeCallback = ((...values: any[]) => void) | null | undefined;
 export type NativeExec = (
 	success: NativeCallback,
@@ -74,7 +77,7 @@ export function createTransport(send: NativeSender) {
 					? fromArrayBuffer(value as ArrayBuffer)
 					: value,
 			);
-			if (send(service, action, JSON.stringify(encoded), id) === false)
+			if (send(service, action, stringify(encoded), id) === false)
 				throw new Error(`Native service rejected ${service}.${action}`);
 		} catch (exception) {
 			callbacks.delete(id);

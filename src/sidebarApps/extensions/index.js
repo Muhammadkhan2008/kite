@@ -10,6 +10,7 @@ import extensionStore from "lib/extensionStore";
 import InstallState from "lib/installState";
 import loadPlugin from "lib/loadPlugin";
 import settings from "lib/settings";
+import trustExtension from "lib/trustExtension";
 import FileBrowser from "pages/fileBrowser";
 import pluginPage from "pages/plugin";
 import helpers from "utils/helpers";
@@ -277,7 +278,7 @@ async function addSource() {
 			() => "",
 		);
 	}
-	if (!value) return;
+	if (!value || !(await trustExtension(value))) return;
 	await reinstall(value);
 }
 
