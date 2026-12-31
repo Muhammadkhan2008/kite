@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ai = vi.hoisted(() => ({
@@ -34,7 +35,10 @@ function provider(answer = () => null, format = "openai", cloud = false) {
 	asked = [];
 	ai.provider = { id: "x", name: "X", format, cloud, editableUrl: true };
 	vi.stubGlobal("fetch", async (url, init) => {
-		const body = JSON.parse(init.body);
+		const body = JSON.parse(
+			// Kite Cloud gets it packed.
+			cloud ? gunzipSync(init.body).toString() : init.body,
+		);
 		asked.push(body);
 		const [status, reply] = answer(body) || [200, GOOD[format]];
 		return Response.json(reply, { status });

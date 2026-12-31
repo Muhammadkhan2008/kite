@@ -122,7 +122,7 @@ async function request({
 }
 
 async function send(provider, url, init) {
-	if (provider.cloud) return modelAwake(url, await packed(init));
+	if (provider.cloud) return modelAwake(url, packed(init));
 	try {
 		return await providerFetch(provider, url, init);
 	} catch (error) {

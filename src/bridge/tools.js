@@ -2,7 +2,7 @@ import servers from "runPanel/servers";
 import riskyCommand from "agent/riskyCommand";
 import serverTools from "agent/serverTools";
 import webTools from "agent/webTools";
-import { toTerminalPath } from "agent/workspace";
+import { projectFolder, toTerminalPath } from "agent/workspace";
 import runInTerminal from "builtins/terminalRunner";
 import confirm from "dialogs/confirm";
 import checkFile from "lib/checkFile";
@@ -11,6 +11,8 @@ import { addedFolder } from "lib/openFolder";
 import previewProblems from "preview/problems";
 import Url from "utils/Url";
 import { absolute, locate, openFile, openFolder } from "./places";
+import previewFile from "./previewFile";
+import userTools, { connectedNames } from "./userTools";
 
 const text = (description) => ({ type: "string", description });
 const number = (description) => ({ type: "number", description });
@@ -20,9 +22,14 @@ const FOLDER = text("Absolute path of the project folder it runs in");
 let trusted = false;
 
 /**
- * What an agent in a terminal can do in Kite. `changes` marks tools that run
- * something: agents ask their user before using those.
- * @type {Array<{name: string, description: string, input: object, required?: string[], changes?: boolean, run: (args: object, caller: "inside"|"outside") => Promise<string>}>}
+ * `changes` marks tools that run something: agents ask their user before using
+ * those.
+ * @typedef {{name: string, description: string, input: object, required?: string[], changes?: boolean, run: (args: object, caller: "inside"|"outside") => Promise<string|{text: string, images: string[]}>}} BridgeTool
+ */
+
+/**
+ * What an agent in a terminal can do in Kite.
+ * @type {BridgeTool[]}
  */
 export default [
 	{
@@ -59,7 +66,7 @@ export default [
 	{
 		name: "get_editor_state",
 		description:
-			"What the user has open in Kite: folders, files (with unsaved ones marked), the file on screen, the cursor and the selected text, and running servers.",
+			'What the user sees in Kite, so what they mean by "here", "this file" or "this project": the current project, folders, files (with unsaved ones marked), the file on screen, the cursor and the selected text, running servers and connected services.',
 		input: {},
 		run: async () => editorState(),
 	},
@@ -101,11 +108,20 @@ export default [
 		.filter((tool) => tool.name === "preview_page")
 		.map((tool) => ({
 			name: tool.name,
-			description: tool.description,
-			input: tool.parameters.properties,
+			description: `${tool.description} A page or game without a server: give the path of its HTML file or folder.`,
+			input: {
+				...tool.parameters.properties,
+				url: text("Page URL, or the absolute path of an HTML file or folder"),
+			},
 			required: tool.parameters.required,
-			run: (args) => tool.run(args, {}),
+			async run(args) {
+				const url = /^\//.test(args.url)
+					? await previewFile(absolute(args.url))
+					: args.url;
+				return tool.run({ ...args, url }, {});
+			},
 		})),
+	...userTools,
 ];
 
 async function runCommand({ command, folder, name }, caller) {
@@ -152,7 +168,11 @@ async function workspaceIn(folder) {
 function editorState() {
 	const { files, activeFile, editor } = editorManager;
 	const pathOf = (url) => toTerminalPath(url) || Url.hidePassword(url);
-	const lines = ["Folders in the explorer:"];
+	const project = projectFolder()?.url;
+	const lines = [
+		...(project ? [`Current project ("here"): ${pathOf(project)}`] : []),
+		"Folders in the explorer:",
+	];
 	for (const { url } of addedFolder) lines.push(`- ${pathOf(url)}`);
 	if (!addedFolder.length) lines.push("- none");
 	lines.push("Open files:");
@@ -178,6 +198,10 @@ function editorState() {
 	for (const server of servers.list()) {
 		if (server.status !== "ready") continue;
 		lines.push(`Server: ${server.url} (${server.project})`);
+	}
+	const connected = connectedNames();
+	if (connected.length) {
+		lines.push(`Connected services (list_connectors): ${connected.join(", ")}`);
 	}
 	return lines.join("\n");
 }

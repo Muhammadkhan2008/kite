@@ -1,6 +1,6 @@
 #!/bin/bash
 # kite - Open files/folders in Kite editor
-# kite-launcher-v3
+# kite-launcher-v4
 # Talks to the Kite app over 127.0.0.1 with the key in the connection file, so
 # it works in a terminal, inside a coding agent and in Termux. Kite owns this
 # file and replaces it with every update.
@@ -125,34 +125,65 @@ const found = (bin) =>
 	(process.env.PATH || "").split(":").some((dir) => fs.existsSync(join(dir, bin)));
 const stdio = { command: "kite", args: ["mcp"] };
 
+const local = { type: "local", command: ["kite", "mcp"], enabled: true };
+
 /** Agents that keep their tools in a JSON file: name, program, file, path to the list, entry. */
 const JSON_AGENTS = [
 	["Claude Code", "claude", ".claude.json", "mcpServers", { type: "stdio", ...stdio }],
 	["Gemini CLI", "gemini", ".gemini/settings.json", "mcpServers", stdio],
 	["Qwen Code", "qwen", ".qwen/settings.json", "mcpServers", stdio],
-	["OpenCode", "opencode", ".config/opencode/opencode.json", "mcp", { type: "local", command: ["kite", "mcp"], enabled: true }],
+	["OpenCode", "opencode", ".config/opencode/opencode.json", "mcp", local],
+	["Kilo Code", "kilo", ".config/kilo/kilo.json", "mcp", local],
 	["GitHub Copilot CLI", "copilot", ".copilot/mcp-config.json", "mcpServers", { type: "local", ...stdio, tools: ["*"] }],
+	["Cline", "cline", ".cline/data/settings/cline_mcp_settings.json", "mcpServers", stdio],
+	["Cursor CLI", "cursor-agent", ".cursor/mcp.json", "mcpServers", stdio],
+	["Crush", "crush", ".config/crush/crush.json", "mcp", { type: "stdio", ...stdio }],
+	["Kimi Code", "kimi", ".kimi-code/mcp.json", "mcpServers", stdio],
 ];
+/** And in a YAML file. */
+const YAML_AGENTS = [
+	["Hermes", "hermes", ".hermes/config.yaml", "mcp_servers", ["command: kite", 'args: ["mcp"]', "timeout: 330"]],
+	["Goose", "goose", ".config/goose/config.yaml", "extensions", ["name: kite", "type: stdio", "cmd: kite", 'args: ["mcp"]', "enabled: true", "timeout: 330"]],
+];
+/** What these agents read before every task, for those that skip what a tool server says. */
+const RULES = {
+	claude: ".claude/CLAUDE.md",
+	codex: ".codex/AGENTS.md",
+	gemini: ".gemini/GEMINI.md",
+	qwen: ".qwen/QWEN.md",
+	opencode: ".config/opencode/AGENTS.md",
+};
+const NOTE = `<!-- kite -->
+You run in the terminal of Kite, a code editor on the user's Android phone, and have its tools (server "kite"). "Here", "yahan" and "open it" mean this editor: save files in the current project, then show them with open_folder, open_file, or preview_page with show=true for a page or game. The user's connected services (Supabase, GitHub, …) are in list_connectors, instructions for bigger jobs in list_skills.
+<!-- /kite -->
+`;
 
+const [only] = process.argv.slice(2);
 let count = 0;
 for (const [name, bin, file, list, entry] of JSON_AGENTS) {
-	if (found(bin)) report(name, () => addToJson(join(home, file), list, entry));
+	report(name, bin, () => addToJson(join(home, file), list, entry));
 }
-if (found("codex")) report("Codex CLI", () => addToToml(join(process.env.CODEX_HOME || join(home, ".codex"), "config.toml")));
+report("Codex CLI", "codex", () => addToToml(join(process.env.CODEX_HOME || join(home, ".codex"), "config.toml")));
+for (const [name, bin, file, list, lines] of YAML_AGENTS) {
+	report(name, bin, () => addToYaml(join(home, file), list, lines));
+}
 if (!count) console.log("No coding agent is installed here yet.");
 
-function report(name, add) {
+function report(name, bin, add) {
+	if ((only && only !== bin) || !found(bin)) return;
 	count++;
 	try {
-		console.log(`${name}: ${add() ? "can use Kite's tools now" : "was connected already"}`);
+		const isNew = add();
+		if (RULES[bin]) addNote(join(home, RULES[bin]));
+		write(join(home, ".kite/connected", bin), "");
+		console.log(`${name}: ${isNew ? "can use Kite's tools now" : "was connected already"}`);
 	} catch (error) {
 		console.log(`${name}: could not be connected (${error.message})`);
 	}
 }
 
 function addToJson(file, list, entry) {
-	const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "{}";
-	const settings = JSON.parse(text.trim() || "{}");
+	const settings = JSON.parse(read(file).trim() || "{}");
 	if (settings[list]?.kite) return false;
 	settings[list] = { ...settings[list], kite: entry };
 	write(file, `${JSON.stringify(settings, null, 2)}\n`);
@@ -160,11 +191,43 @@ function addToJson(file, list, entry) {
 }
 
 function addToToml(file) {
-	const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+	const text = read(file);
 	if (/^\s*\[mcp_servers\.kite\]/m.test(text)) return false;
 	const gap = text && !text.endsWith("\n") ? "\n\n" : text ? "\n" : "";
 	write(file, `${text}${gap}[mcp_servers.kite]\ncommand = "kite"\nargs = ["mcp"]\ntool_timeout_sec = 330\n`);
 	return true;
+}
+
+/** Puts the entry below its list, or makes the list, and leaves every other line as it is. */
+function addToYaml(file, list, lines) {
+	const text = read(file);
+	const rows = text ? text.replace(/\n$/, "").split("\n") : [];
+	const at = rows.findIndex((row) => row.startsWith(`${list}:`));
+	const rest = at < 0 ? [] : rows.slice(at + 1);
+	const end = rest.findIndex((row) => /^[^\s#-]/.test(row));
+	const inside = end < 0 ? rest : rest.slice(0, end);
+	const first = inside.find((row) => /^\s+[^\s#]/.test(row));
+	const space = first ? /^\s+/.exec(first)[0] : "  ";
+	if (inside.some((row) => row.startsWith(`${space}kite:`))) return false;
+	const entry = [`${space}kite:`, ...lines.map((line) => `${space}  ${line}`)];
+	if (at < 0) rows.push(`${list}:`, ...entry);
+	else {
+		const value = rows[at].slice(list.length + 1).replace(/#.*/, "").trim();
+		if (value && !/^(\{\s*\}|null|~)$/.test(value)) throw new Error(`${list} in ${file} is written on one line`);
+		rows.splice(at, 1, `${list}:`, ...entry);
+	}
+	write(file, `${rows.join("\n")}\n`);
+	return true;
+}
+
+function addNote(file) {
+	const text = read(file);
+	if (text.includes("<!-- kite -->")) return;
+	write(file, text ? `${text.replace(/\n*$/, "")}\n\n${NOTE}` : NOTE);
+}
+
+function read(file) {
+	return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 }
 
 /** Never leaves half a file: the agent may read it at the same time. */

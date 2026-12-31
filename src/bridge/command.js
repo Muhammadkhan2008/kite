@@ -9,6 +9,7 @@ const HELP = `kite controls the Kite editor from a terminal.
   kite src/app.js:12        open it at line 12
   kite run "npm run dev"    run a command in a new terminal tab
   kite preview 5173         show a page or a local port in Kite's browser
+  kite preview game.html    show an HTML file or a folder, without a server
   kite install app.apk      open Android's installer for an app
   kite problems [app.js]    errors in the open files and the preview, or in one file
   kite status               what is open in Kite
@@ -65,11 +66,15 @@ export default async function command(body, caller) {
 					name: others[0].split(" ")[0],
 				});
 			case "preview": {
-				const [page = ""] = others;
-				const url = /^\d+$/.test(page) ? `http://127.0.0.1:${page}` : page;
-				if (!/^https?:\/\//.test(url))
-					throw new Error("Try: kite preview 5173");
-				return use("preview_page", { url, show: true });
+				const { word = ".", path } = words[1] || {};
+				const isPort = /^\d+$/.test(word);
+				const url = isPort
+					? `http://127.0.0.1:${word}`
+					: /^https?:\/\//.test(word)
+						? word
+						: path || absolute(word, cwd);
+				const { text } = await use("preview_page", { url, show: true });
+				return text;
 			}
 			case "install": {
 				const { word = "", path } = words[1] || {};

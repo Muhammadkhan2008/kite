@@ -25,7 +25,7 @@ export const MOVED = "moved";
  */
 export default async function providerFetch(provider, url, init = {}) {
 	const native = globalThis.system?.httpStream;
-	if (provider.cloud && init.body) return fetch(url, await packed(init));
+	if (provider.cloud && init.body) return fetch(url, packed(init));
 	if (provider.cloud || typeof native !== "function") return fetch(url, init);
 	const { method = "GET", headers, body, signal } = init;
 	const options = {

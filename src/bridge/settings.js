@@ -16,7 +16,7 @@ export function bridgeItems(category) {
 			key: CONNECT,
 			text: "Connect agents in the terminal",
 			icon: "terminal",
-			info: "Lets Claude Code, Codex, OpenCode, Gemini, Qwen and Copilot open files, folders and terminals in Kite. Agents you install from Extensions are connected by themselves.",
+			info: "Lets Claude Code, Codex, Qwen, Hermes, Gemini, OpenCode and others open files, folders and previews in Kite and use your connectors and skills. It happens by itself when you start one in the terminal.",
 			chevron: true,
 			category,
 		},

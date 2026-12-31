@@ -251,9 +251,9 @@ INSTALL
     #initrc runs in bash so we can use bash features
 # initrc belongs to Kite (users customise ~/.bashrc), so a newer version
 # replaces it.
-if ! grep -q 'kite-initrc-v4' "$ALPINE_ROOT/initrc" 2>/dev/null; then
+if ! grep -q 'kite-initrc-v5' "$ALPINE_ROOT/initrc" 2>/dev/null; then
     cat <<'EOF' > "$ALPINE_ROOT/initrc"
-# kite-initrc-v4
+# kite-initrc-v5
 # Source rc files if they exist
 
 if [ -f "/etc/profile" ]; then
@@ -339,8 +339,20 @@ _kite_preexec() {
     [[ "$BASH_COMMAND" == trap* ]] && return
 
     local cmd="${BASH_COMMAND%% *}"
+    connect_agent "$cmd"
     check_binary_execution "$cmd"
     check_package_storage
+}
+
+# A coding agent gets Kite's tools before its first start, however it was
+# installed. Only once: who takes them out again does not get them back.
+connect_agent() {
+    case "$1" in
+        claude|codex|gemini|qwen|opencode|kilo|copilot|cline|cursor-agent|crush|kimi|hermes|goose) ;;
+        *) return ;;
+    esac
+    [ -e "$HOME/.kite/connected/$1" ] && return
+    command -v "$1" >/dev/null && kite connect "$1" >/dev/null 2>&1
 }
 
 # npm and virtualenvs need links and programs; say so before they fail.

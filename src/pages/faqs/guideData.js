@@ -63,9 +63,9 @@ Keys are saved only on this device. They are not stored in settings backups and 
 	},
 	{
 		q: "Claude Code, Codex and other agents",
-		a: `Install one from **Extensions** in the sidebar, or yourself in the terminal. Agents from Extensions are connected to Kite by themselves; for others open **Settings › AI Agent › Connect agents in the terminal** or type \`kite connect\`.
+		a: `Install one from **Extensions** in the sidebar, or yourself in the terminal. It is connected to Kite before its first start. If not, type \`kite connect\`.
 
-A connected agent can open files and projects in Kite, read the problems, run commands in a terminal you see, start servers and show the preview. Just ask: *"make a todo app and open it in Kite"*.
+A connected agent can open files and projects in Kite, read the problems, run commands in a terminal you see, start servers and show the preview. It also works in the services you connected (Supabase, GitHub and others; Kite asks once for each) and knows your skills. Just ask: *"create a browser game and open it here"* or *"make a table for orders in Supabase"*. Kite itself, its settings and your keys are closed to it.
 
 **From Termux:** turn on **Allow Termux and other apps** in the same settings, tap **Command for Termux** and paste it into Termux once. Keep projects in shared storage (\`~/storage/shared\`): Android does not let Kite open Termux's private folder. Kite asks before each command that comes from another app.`,
 	},

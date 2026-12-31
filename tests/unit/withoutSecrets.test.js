@@ -65,6 +65,27 @@ describe("what Kite Cloud gets of secrets", () => {
 		expect(other.content).toBe("listen(3000)");
 	});
 
+	it("shows that it wrote a secret file, so the model does not write it again", async () => {
+		const env = await sent(
+			"write_file",
+			{
+				path: "noor/.env",
+				content: `# Shop\nADMIN_PASSWORD="first line\nsecond line"\nPORT=80\n`,
+			},
+			"Wrote noor/.env (4 lines)",
+		);
+		expect(env.args.content).toBe(
+			"# Shop\nADMIN_PASSWORD=•••\n•••\nPORT=•••\n",
+		);
+		const pem = await sent(
+			"edit_file",
+			{ path: "key.pem", old_text: "MIIEold", new_text: "MIIEnew" },
+			"Edited key.pem",
+		);
+		expect(pem.args.new_text).toContain("It was written");
+		expect(JSON.stringify(pem)).not.toMatch(/MIIEnew|MIIEold/);
+	});
+
 	it.each([
 		["cat .env", ENV],
 		["env", "STRIPE_KEY=sk_live_51abcDEF\nAPP_NAME=shop\nHOME=/root"],

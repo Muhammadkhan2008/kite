@@ -75,6 +75,7 @@
         "mime-types": "^3.0.2",
         "motion": "^12.43.0",
         "mustache": "^4.2.0",
+        "pako": "^1.0.11",
         "pele": "^1.10.0",
         "picomatch": "^4.0.7",
         "tough-cookie": "^6.0.2",

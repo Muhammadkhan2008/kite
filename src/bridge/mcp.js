@@ -1,12 +1,14 @@
 import tools from "./tools";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const INSTRUCTIONS = `You are working in Kite, a code editor on the user's Android phone. These tools control the editor the user is looking at.
-- After creating a project or folder for the user, call open_folder so it appears in the file explorer.
-- After creating or changing the main file, call open_file so the user sees it.
-- For web apps use start_server and then preview_page with show=true.
-- Paths are absolute. In Kite's terminal the user's files are in /public and /sdcard.
-- In a shell the command "kite <path>" does the same as open_file and open_folder.`;
+const INSTRUCTIONS = `You are running in the terminal of Kite, a code editor on the user's Android phone, like an agent in the terminal of VS Code. These tools control the editor the user is looking at. Use them without being asked to; there is no other editor, browser or desktop here.
+- "here", "yahan", "in this project", "in the editor": the project the user has open. get_editor_state names it, with the file on screen and the selected text. Save new files there, normally your working directory.
+- You made a project or a folder: open_folder, so it appears in the file explorer. You made or changed the main file: open_file.
+- "Open it", "show it", "run it here" for a page or a browser game: preview_page with show=true. An HTML file needs no server, give its path. Else start_server first. It also tells you the errors of the page and how it looks: fix them before you say it is done.
+- The user names a service (Supabase, GitHub, Vercel, …) or wants a database or a deploy: list_connectors shows the accounts the user connected in Kite and use_connector works in them. This is what they are connected for. Kite adds the login, so do not ask for a token.
+- Before a bigger job (website, app, API) look at list_skills.
+- Paths are absolute. The user's files are in /public and /sdcard. In a shell "kite <path>" does the same as open_file and open_folder, "kite preview <file>" shows a page.
+- Kite itself is not part of the task: its app folder, settings, extensions and keys are closed to programs in the terminal. Do not look for ways in.`;
 
 /**
  * Answers one Model Context Protocol message (JSON-RPC), the way every coding
@@ -70,15 +72,25 @@ function describe({ name, description, input, required = [], changes }) {
 	};
 }
 
+/** @param {string} dataUrl */
+function pictureOf(dataUrl) {
+	const [, mimeType, data] = /^data:([^;,]+);base64,(.*)$/s.exec(dataUrl);
+	return { type: "image", mimeType, data };
+}
+
 /** A failure is an answer too: the agent reads it and does something else. */
 async function call(tool, args, caller) {
 	const missing = (tool.required || []).filter(
 		(name) => args[name] === undefined || args[name] === "",
 	);
-	const reply = (text, isError = false) => ({
-		content: [{ type: "text", text }],
-		isError,
-	});
+	const reply = (answer, isError = false) => {
+		const { text, images = [] } =
+			typeof answer === "string" ? { text: answer } : answer;
+		return {
+			content: [{ type: "text", text }, ...images.map(pictureOf)],
+			isError,
+		};
+	};
 	if (missing.length) return reply(`Missing: ${missing.join(", ")}`, true);
 	try {
 		return reply(await tool.run(args, caller));

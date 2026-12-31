@@ -1,3 +1,4 @@
+export const ENV_FILE = /(^|\/)\.env(\.[\w-]+)?$/i;
 /** File names that hold credentials or signing material. */
 const SECRET =
 	/(^|\/)(\.env(\..*)?|\.envrc|\.git\/config|\.git-credentials|\.(docker|kube)\/config(\.json)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|ed25519|ecdsa|dsa)|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|service-account.*\.json|google-services\.json|keystore\.properties|.*\.(pem|key|p12|pfx|jks|keystore|ppk|asc|gpg))$/i;
@@ -37,5 +38,5 @@ export function isSecretPath(path) {
 }
 
 export function secretRefusal(path) {
-	return `${path} looks like a secret (keys, keystore or credentials), so Kite does not send it to Kite Cloud. Ask the user to check it, or work around it without reading it.`;
+	return `${path} looks like a secret (keys, keystore or credentials), so Kite does not send it to Kite Cloud. ${ENV_FILE.test(path) ? `\`cat ${path}\` shows the names in it with hidden values. ` : ""}Ask the user to check it, or work around it without reading it.`;
 }

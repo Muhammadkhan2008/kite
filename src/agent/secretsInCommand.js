@@ -1,6 +1,5 @@
-import { isSecretPath } from "./secrets";
+import { ENV_FILE, isSecretPath } from "./secrets";
 
-export const ENV_FILE = /(^|\/)\.env(\.[\w-]+)?$/i;
 /** Options that name what a search steps over. */
 const STEPPED_OVER = /--exclude(?:-dir)?[= ](?:'[^']*'|"[^"]*"|\S+)/g;
 /** These print a file in another form than its lines. */

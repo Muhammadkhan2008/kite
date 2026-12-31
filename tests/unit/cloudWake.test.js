@@ -10,9 +10,6 @@ vi.mock("lib/settings", () => ({
 		update: async () => {},
 	},
 }));
-// Packing runs outside of the test's clock; packed.test.js covers it.
-vi.mock("ai/packed", () => ({ default: async (init) => init }));
-
 const { default: cloud } = await import("ai/cloud");
 const { default: chat } = await import("ai/client");
 const { default: complete, friendlyError } = await import("agent/adapters");

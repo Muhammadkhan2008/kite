@@ -15,6 +15,12 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 ### Tools
 - **More than 450 ready-made tools** for Git, GitHub, npm, Python, databases, Docker, web servers, services, networks, pictures, video, archives and more. The agent looks up the ones for a job. They work in the phone's terminal and on a VM, install what they need and say why something failed.
 
+### Agents in the terminal (Codex, Claude Code, Qwen, Hermes and others)
+- **They know where they are.** "Create a game and open it here" now means Kite: the agent saves the files in the project you have open and shows them in the explorer, the editor or the preview.
+- **They can use what you connected.** Supabase, GitHub, Vercel and every other connector, your MCP servers and all skills. Kite adds the login, so an agent never sees a token, and asks you once for each service.
+- **A page or game without a server.** `kite preview game.html` shows an HTML file or a folder. The agent also gets a picture of it and the errors.
+- **Connected before the first start, however you installed them**: Claude Code, Codex, Gemini, Qwen, OpenCode, Kilo, Copilot, Cline, Cursor CLI, Crush, Kimi, Hermes and Goose.
+
 ### Safety
 - **Programs in the terminal cannot reach Kite itself.** The app's settings, extensions, keys and the rest of its private folder are not there for them any more, so neither an agent nor a package from the internet can change Kite. Your projects, the phone's storage and Alpine are as before.
 - New installs keep settings and extensions in Kite's private folder on every Android version, where no other app can change them.
@@ -27,6 +33,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - **34 services with a token of your own account**: GitHub, Supabase, Render, Vercel, Netlify, Cloudflare, Stripe, Notion, Slack, Telegram and others, and any API by its address. The agent uses them without ever seeing the token. A wrong token is told before it is saved. The list shows the logo of each service, and every setting and skill of the agent has its icon. The agents in Extensions have their real logos too.
 
 ### The agent
+- With Kite Cloud the agent no longer writes the same `.env` file again and again: it now sees the names in it, with hidden values.
 - **Kite Cloud no longer says "Failed to fetch" in chats with some code.** A firewall in front of the server took lines such as `DROP TABLE` or `../../etc/passwd` for an attack. The app now sends the chat packed, which also uses less mobile data.
 - Long tasks: after 200 steps it pauses and offers **Continue**. It keeps its plan and its skills until the end.
 - Full paths such as `/home/me/app/index.html` are understood. Before, a file could end in a wrong folder of the project.

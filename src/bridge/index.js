@@ -6,6 +6,7 @@ import command from "./command";
 import guard, { newKey } from "./guard";
 import mcp from "./mcp";
 import termuxScript from "./termux";
+import { forgetOutside } from "./userTools";
 
 const FIRST_PORT = 8436;
 const TRIES = 10;
@@ -145,6 +146,7 @@ async function connectOutside() {
 }
 
 /** The key stops working at once. */
-function disconnectOutside() {
-	return secrets.set(SECRETS.outsideKey, null);
+async function disconnectOutside() {
+	await secrets.set(SECRETS.outsideKey, null);
+	await forgetOutside();
 }

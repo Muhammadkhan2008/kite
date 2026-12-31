@@ -62,6 +62,28 @@ vi.mock("builtins/terminalRunner", () => ({
 	default: vi.fn(async () => ({})),
 }));
 vi.mock("dialogs/confirm", () => ({ default: vi.fn() }));
+vi.mock("mcp/index", () => ({ default: vi.fn(async () => []) }));
+vi.mock("agent/pageCheck", () => ({
+	default: vi.fn(async (url) => ({
+		title: "Snake",
+		text: url,
+		errors: [],
+		failed: [],
+		steps: [],
+		controls: [],
+		dialogs: [],
+		picture: "data:image/jpeg;base64,/9j/4A==",
+	})),
+}));
+
+vi.mock("lib/settings", () => ({
+	default: { value: { ai: {} }, update: vi.fn(async () => {}) },
+}));
+vi.mock("utils/helpers", () => ({ default: {} }));
+vi.mock("vm/site", async (original) => ({
+	...(await original()),
+	default: vi.fn(),
+}));
 vi.mock("cm/lsp/diagnostics", () => ({ getLspDiagnostics: () => [] }));
 vi.mock("lib/checkFile", () => ({
 	default: vi.fn(async (_url, name) => `No errors or warnings in ${name}.`),
@@ -74,6 +96,10 @@ const { default: runInTerminal } = await import("builtins/terminalRunner");
 const { default: confirm } = await import("dialogs/confirm");
 const { default: secrets, SECRETS } = await import("lib/secrets");
 const { default: bridge, handle } = await import("bridge");
+const { default: outsideTools } = await import("mcp/index");
+const { default: servers } = await import("runPanel/servers");
+const { default: own } = await import("agent/skills/own");
+const { default: settings } = await import("lib/settings");
 
 let server;
 const shell = (args, options = {}) =>
@@ -294,6 +320,10 @@ describe("tools for coding agents", () => {
 			"stop_server",
 			"list_servers",
 			"preview_page",
+			"list_connectors",
+			"use_connector",
+			"list_skills",
+			"use_skill",
 		]);
 		const asks = list.result.tools.filter(
 			(tool) => tool.annotations.destructiveHint,
@@ -302,10 +332,122 @@ describe("tools for coding agents", () => {
 			"run_in_terminal",
 			"start_server",
 			"stop_server",
+			"use_connector",
 		]);
 		expect(opened.id).toBe("two");
 		expect(opened.result.isError).toBe(false);
 		expect(roots).toHaveLength(1);
+	});
+
+	const use = async (name, args) => {
+		const { out } = await shell(["mcp"], {
+			input: messages({
+				jsonrpc: "2.0",
+				id: 1,
+				method: "tools/call",
+				params: { name, arguments: args },
+			}),
+		});
+		return JSON.parse(out).result;
+	};
+
+	it("knows what the user means by here", async () => {
+		await shell(["."]);
+		const state = await use("get_editor_state", {});
+		expect(state.content[0].text).toContain(
+			`Current project ("here"): file://${project}\n`,
+		);
+	});
+
+	it("shows a page or game without a server, with a picture for the agent", async () => {
+		await shell(["."]);
+		mkdirSync(join(project, "my game"), { recursive: true });
+		writeFileSync(join(project, "my game/index.html"), "<h1>Snake</h1>");
+		const start = vi.spyOn(servers, "start").mockResolvedValue({
+			server: { status: "ready", url: "http://127.0.0.1:5500/", log: [] },
+		});
+		vi.spyOn(servers, "freePort").mockResolvedValue(5500);
+		const { content, isError } = await use("preview_page", {
+			url: join(project, "my game"),
+			show: true,
+		});
+		expect(isError).toBe(false);
+		// The open project is served, so the page finds its other files.
+		expect(start.mock.calls[0][0]).toMatchObject({
+			projectUrl: `file://${project}`,
+			kind: "static",
+		});
+		expect(content[0].text).toContain(
+			"http://127.0.0.1:5500/my%20game/index.html",
+		);
+		expect(content[1]).toEqual({
+			type: "image",
+			mimeType: "image/jpeg",
+			data: "/9j/4A==",
+		});
+		const typed = await shell(["preview", "my game/index.html"]);
+		expect(typed.out).toContain("Title: Snake");
+		const wrong = await shell(["preview", "src/اردو app.js"]);
+		expect(wrong.err).toContain("is not a page");
+	});
+
+	it("lets agents work in the services the user connected, after one question", async () => {
+		const none = await use("list_connectors", {});
+		expect(none.content[0].text).toContain("Settings › AI Agent › Connectors");
+
+		await secrets.set(
+			SECRETS.outsideServers,
+			JSON.stringify({
+				Supabase: {
+					url: "https://mcp.supabase.com/mcp",
+					headers: { Authorization: "Bearer sbp_hidden" },
+				},
+			}),
+		);
+		const run = vi.fn(async () => "Created the table orders");
+		outsideTools.mockResolvedValue([
+			{
+				name: "mcp_Supabase_execute_sql",
+				description: "[Supabase] Run SQL in a project",
+				parameters: { type: "object", properties: { query: {} } },
+				run,
+			},
+		]);
+		const hello = await use("get_editor_state", {});
+		expect(hello.content[0].text).toContain("(list_connectors): Supabase");
+		const list = await use("list_connectors", { service: "supabase" });
+		expect(list.content[0].text).toContain("mcp_Supabase_execute_sql");
+		expect(list.content[0].text).toContain('"query"');
+		expect(JSON.stringify(list)).not.toContain("sbp_hidden");
+
+		const call = {
+			tool: "mcp_Supabase_execute_sql",
+			arguments: { query: "create table orders (id int)" },
+		};
+		confirm.mockResolvedValueOnce(false);
+		expect((await use("use_connector", call)).isError).toBe(true);
+		expect(run).not.toHaveBeenCalled();
+		confirm.mockResolvedValueOnce(true);
+		for (let i = 0; i < 2; i++) {
+			const { content, isError } = await use("use_connector", call);
+			expect(isError).toBe(false);
+			expect(content[0].text).toBe("Created the table orders");
+		}
+		expect(confirm).toHaveBeenCalledTimes(2);
+		expect(run.mock.calls[0][0]).toEqual(call.arguments);
+		expect(settings.value.ai.terminalServices).toEqual(["inside:Supabase"]);
+		await secrets.set(SECRETS.outsideServers, null);
+	});
+
+	it("gives agents the skills of Kite and the user", async () => {
+		own.save(
+			"---\nname: my-shop\ndescription: How I build shops\n---\nUse blue.",
+		);
+		const list = await use("list_skills", {});
+		expect(list.content[0].text).toContain("- my-shop: How I build shops");
+		const skill = await use("use_skill", { name: "my-shop" });
+		expect(skill.content[0].text).toContain("Use blue.");
+		expect((await use("use_skill", { name: "nope" })).isError).toBe(true);
 	});
 
 	it("answers instead of hanging when Kite is closed", async () => {
@@ -353,8 +495,42 @@ describe("tools for coding agents", () => {
 			/^model = "m"\n\n\[mcp_servers\.kite\]\ncommand = "kite"/,
 		);
 		expect(existsSync(join(home, ".gemini"))).toBe(false);
+		expect(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8")).toContain(
+			'"Here"',
+		);
 		const again = await shell(["connect"], { home, env });
 		expect(again.out.match(/connected already/g)).toHaveLength(3);
+		const rules = readFileSync(join(home, ".codex/AGENTS.md"), "utf8");
+		expect(rules.match(/<!-- kite -->/g)).toHaveLength(1);
+	});
+
+	it("adds itself to a YAML file and leaves the other lines as they are", async () => {
+		const home = join(dir, "yaml");
+		const bin = join(home, "bin");
+		mkdirSync(bin, { recursive: true });
+		mkdirSync(join(home, ".hermes"));
+		mkdirSync(join(home, ".config/goose"), { recursive: true });
+		for (const name of ["hermes", "goose"]) {
+			writeFileSync(join(bin, name), "", { mode: 0o755 });
+		}
+		writeFileSync(
+			join(home, ".hermes/config.yaml"),
+			"model: m # mine\nmcp_servers:\n    time:\n        command: uvx\nlast: 1\n",
+		);
+		writeFileSync(join(home, ".config/goose/config.yaml"), "extensions: {}\n");
+		const env = { PATH: `${bin}:${process.env.PATH}` };
+		const only = await shell(["connect", "hermes"], { home, env });
+		expect(only.out).toBe("Hermes: can use Kite's tools now");
+		await shell(["connect"], { home, env });
+		const text = readFileSync(join(home, ".hermes/config.yaml"), "utf8");
+		expect(text).toMatch(
+			/^model: m # mine\nmcp_servers:\n {4}kite:\n {6}command: kite\n/,
+		);
+		expect(text).toMatch(/\n {4}time:\n {8}command: uvx\nlast: 1\n$/);
+		expect(text.match(/kite:/g)).toHaveLength(1);
+		expect(
+			readFileSync(join(home, ".config/goose/config.yaml"), "utf8"),
+		).toMatch(/^extensions:\n {2}kite:\n {4}name: kite\n/);
 	});
 });
 

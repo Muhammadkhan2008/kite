@@ -1,10 +1,12 @@
 import fsOperation from "fileSystem";
-import { isSecretPath } from "./secrets";
-import secretsInCommand, { ENV_FILE, inProject } from "./secretsInCommand";
+import { ENV_FILE, isSecretPath } from "./secrets";
+import secretsInCommand, { inProject } from "./secretsInCommand";
 import { resolvePath } from "./workspace";
 
 const LEFT_OUT =
 	"[Left out: it comes from a secret file, which Kite does not send to Kite Cloud.]";
+const WRITTEN =
+	"[It was written as you gave it. Kite only hides it from Kite Cloud afterwards, because it is a secret file.]";
 const HIDDEN = "•••";
 const ENV_LINE = /^\s*(?:export\s+)?([\w.-]+)\s*=\s*(.*?)\s*$/;
 /** The same as a command prints it, also with the file and line before it. */
@@ -48,14 +50,30 @@ export default async function withoutSecrets(messages, workspace) {
 	});
 }
 
-/** What it wrote into a secret file. */
+/**
+ * What it wrote into a secret file. The model has to see that it did write
+ * something: without a trace of it, it writes the file again and again.
+ */
 function cleanCall(call) {
-	if (!isSecretPath(call.args?.path)) return call;
+	const { path } = call.args || {};
+	if (!isSecretPath(path)) return call;
 	const args = { ...call.args };
 	for (const name of ["content", "old_text", "new_text"]) {
-		if (name in args) args[name] = LEFT_OUT;
+		if (name in args) args[name] = written(path, String(args[name]));
 	}
 	return { ...call, args };
+}
+
+function written(path, text) {
+	if (!ENV_FILE.test(path)) return WRITTEN;
+	return text
+		.split("\n")
+		.map((line) => {
+			const [, name] = ENV_LINE.exec(line) || [];
+			if (name) return `${name}=${HIDDEN}`;
+			return !line.trim() || /^\s*#/.test(line) ? line : HIDDEN;
+		})
+		.join("\n");
 }
 
 function cleanResult(call, content, root) {
