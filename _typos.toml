@@ -52,6 +52,8 @@ contaienr = "contaienr"
 # "O(ND)" names the Myers diff; "fo" is half of a split test chunk.
 ND = "ND"
 fo = "fo"
+# The options of "grep -RHE"
+RHE = "RHE"
 formate = "formate"
 collapsable = "collapsable"
 styl = "styl"

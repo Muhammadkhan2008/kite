@@ -5,6 +5,7 @@ import {
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +25,7 @@ vi.mock("lib/alpine", () => ({
 
 const { browse, startScreen } = await import("vm/screen");
 
+const TOOLS = ["readlink", "head", "grep", "mv", "setsid", "nohup"];
 let folder;
 beforeEach(() => {
 	folder = mkdtempSync(path.join(tmpdir(), "kite-browser-"));
@@ -42,8 +44,13 @@ async function opened(url) {
 		"google-chrome",
 		`echo "$@" > ${folder}/new; mv ${folder}/new ${folder}/args`,
 	);
-	const env = { PATH: `${folder}:/usr/bin:/bin` };
-	execFileSync("sh", ["-c", browse(url)], { env });
+	// Not the PATH of this machine: it may have a browser of its own.
+	for (const name of TOOLS)
+		symlinkSync(
+			execFileSync("which", [name], { encoding: "utf8" }).trim(),
+			path.join(folder, name),
+		);
+	execFileSync("/bin/sh", ["-c", browse(url)], { env: { PATH: folder } });
 	const args = path.join(folder, "args");
 	await vi.waitFor(() => expect(existsSync(args)).toBe(true));
 	return readFileSync(args, "utf8").trim();

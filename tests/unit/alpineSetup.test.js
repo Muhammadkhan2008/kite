@@ -20,6 +20,8 @@ const source = readFileSync(
 )
 	.replaceAll('"/etc/npmrc"', '"$LEGACY_NPM_CONFIG"')
 	.replaceAll('"/usr/etc/npmrc"', '"$PREFIX_NPM_CONFIG"');
+// On iOS the root of the guest is "/", which is this machine here.
+const installation = source.replaceAll('"$ALPINE_ROOT/', '"$GUEST_ROOT/');
 // Preparation tests stop before unrelated writes to guest-only filesystem paths.
 const setup = source.slice(
 	0,
@@ -286,6 +288,8 @@ function runSetup({
 	const legacyConfig = join(directory, "legacy-npmrc");
 	const prefixConfig = join(directory, "prefix-npmrc");
 	try {
+		for (const place of ["etc/profile.d", "usr/local/bin"])
+			mkdirSync(join(directory, "guest", place), { recursive: true });
 		if (blockConfig) mkdirSync(config);
 		if (npmConfig !== undefined) writeFileSync(config, npmConfig);
 		if (prefixNpmConfig !== undefined)
@@ -333,7 +337,7 @@ mkdir() {
 }
 touch() { return 0; }
 chmod() { return 0; }
-${flag === "--installing" ? source : setup}
+${flag === "--installing" ? installation : setup}
 `,
 				"alpine-setup",
 				...args,
@@ -345,6 +349,7 @@ ${flag === "--installing" ? source : setup}
 					...process.env,
 					PREFIX: directory,
 					ALPINE_ROOT: ios ? "/" : join(directory, "alpine"),
+					GUEST_ROOT: join(directory, "guest"),
 					APK_LOG: log,
 					LEGACY_NPM_CONFIG: legacyConfig,
 					PREFIX_NPM_CONFIG: prefixConfig,
