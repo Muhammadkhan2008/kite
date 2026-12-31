@@ -82,11 +82,11 @@ describe("what Kite Cloud gets of secrets", () => {
 		);
 		const pem = await sent(
 			"edit_file",
-			{ path: "key.pem", old_text: "MIIEold", new_text: "MIIEnew" },
+			{ path: "key.pem", old_text: "MIIEfirst", new_text: "MIIEsecond" },
 			"Edited key.pem",
 		);
 		expect(pem.args.new_text).toContain("It was written");
-		expect(JSON.stringify(pem)).not.toMatch(/MIIEnew|MIIEold/);
+		expect(JSON.stringify(pem)).not.toMatch(/MIIEsecond|MIIEfirst/);
 	});
 
 	it.each([
