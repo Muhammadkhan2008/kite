@@ -17,6 +17,8 @@ const SANDBOX = join(
 	"../../platforms/android/app/src/main/assets/init-sandbox.sh",
 );
 const LINUX = ["alpine", "public", "tmp", "axs", "axs-key", "init-alpine.sh"];
+/** Here under one name only, see the second test. */
+const RENAMED = ["axs", "public"];
 const KITES_OWN = [
 	"plugins",
 	"settings.json",
@@ -47,9 +49,11 @@ it("shows programs in the terminal Linux and the user's files, not Kite's own", 
 	const shown = args
 		.filter((_, index) => args[index - 1] === "-b")
 		.map((bind) => bind.split(":")[0]);
-	for (const name of [...LINUX, "kite-apk-make.sh", "pid"]) {
-		expect(shown).toContain(join(files, name));
+	for (const name of [...LINUX, "kite-apk-make.sh", "pid", "run/axs"]) {
+		if (!RENAMED.includes(name)) expect(shown).toContain(join(files, name));
 	}
+	// The failsafe terminal runs the real axs outside of Linux.
+	expect(shown).not.toContain(join(files, "axs"));
 	const secret = [...KITES_OWN.map((name) => join(files, name))];
 	secret.push(join(app, "shared_prefs"), join(app, "app_webview"));
 	for (const path of secret) {
@@ -61,6 +65,17 @@ it("shows programs in the terminal Linux and the user's files, not Kite's own", 
 	expect(args.slice(-2)).toEqual(["echo", "hi"]);
 });
 
+it("calls the user's folder /public and starts in the same folder", () => {
+	const shop = join(files, "public/my shop");
+	mkdirSync(shop);
+	const { args } = start("echo hi", 0, shop);
+	expect(args[args.indexOf("-w") + 1]).toBe("/public/my shop");
+	// With a second name programs get that one, which `kite .` refuses.
+	expect(args).not.toContain(join(files, "public"));
+	const other = start("echo hi", 0, app).args;
+	expect(other[other.indexOf("-w") + 1]).toBe("/public");
+});
+
 it("remembers that Linux is set up, which it cannot write from the inside", () => {
 	expect(start("--installing", 1).status).toBe(1);
 	expect(existsSync(join(files, ".configured"))).toBe(false);
@@ -69,7 +84,7 @@ it("remembers that Linux is set up, which it cannot write from the inside", () =
 });
 
 /** Runs the script the way Kite does, with a proot that only notes its arguments. */
-function start(words, exit = 0) {
+function start(words, exit = 0, cwd = files) {
 	const proot = join(app, "lib/libproot.so");
 	const seen = join(app, "seen");
 	writeFileSync(
@@ -81,7 +96,10 @@ function start(words, exit = 0) {
 	env.NATIVE_DIR = join(app, "lib");
 	let status = 0;
 	try {
-		execFileSync("bash", ["-c", `source '${SANDBOX}' ${words}; exit`], { env });
+		execFileSync("bash", ["-c", `source '${SANDBOX}' ${words}; exit`], {
+			env,
+			cwd,
+		});
 	} catch (error) {
 		status = error.status;
 	}

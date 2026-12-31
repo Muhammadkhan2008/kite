@@ -50,7 +50,9 @@ ARGS="$ARGS -b $NATIVE_DIR"
 # sees one user in both, so a program in the terminal, such as a coding agent,
 # could change them. Only what the start needs is there.
 [ -e "$PREFIX/pid" ] || : > "$PREFIX/pid"
-for own in alpine public tmp axs axs-key pid init-alpine.sh kite.sh; do
+# "public" is not in this list: it is /public there, and with two names
+# programs get the one that no tool of Kite knows.
+for own in alpine tmp axs-key pid init-alpine.sh kite.sh; do
     if [ -e "$PREFIX/$own" ]; then
         ARGS="$ARGS -b $PREFIX/$own"
     fi
@@ -60,6 +62,16 @@ for own in "$PREFIX"/kite-apk-*; do
         ARGS="$ARGS -b $own"
     fi
 done
+# The failsafe terminal runs axs without Linux around it, so what Linux could
+# change is only a copy of it.
+if [ -e "$PREFIX/axs" ]; then
+    mkdir -p "$PREFIX/run"
+    if ! cmp -s "$PREFIX/axs" "$PREFIX/run/axs"; then
+        cp "$PREFIX/axs" "$PREFIX/run/axs-$$" && chmod 700 "$PREFIX/run/axs-$$" &&
+            mv -f "$PREFIX/run/axs-$$" "$PREFIX/run/axs"
+    fi
+    ARGS="$ARGS -b $PREFIX/run/axs:$PREFIX/axs"
+fi
 # Installs from before 1.0.2 have settings and extensions on shared storage.
 app="${PREFIX%/files}"
 app="${app##*/}"
@@ -70,6 +82,15 @@ for shared in /sdcard "$(realpath /sdcard 2>/dev/null)"; do
     fi
 done
 unset own app shared
+
+# The same folder in there.
+here="$(pwd -P)"
+home="$(cd "$PREFIX/public" && pwd -P)"
+case "$here/" in
+    "$home"/*) here="/public${here#"$home"}" ;;
+    /sdcard/* | /storage/*) ;;
+    *) here=/public ;;
+esac
 
 ARGS="$ARGS -b $PREFIX/public:/public"
 ARGS="$ARGS -b $PREFIX/public:/home"
@@ -158,8 +179,8 @@ if [ "$FAILSAFE" = true ] && [ "$INSTALLING" != true ]; then
 
     exec "$LINKER" "$PREFIX/axs" -c "sh"
 elif [ "$INSTALLING" = true ]; then
-    "$PROOT" $ARGS /bin/sh "$PREFIX/init-alpine.sh" "$@" || exit $?
+    "$PROOT" $ARGS -w "$here" /bin/sh "$PREFIX/init-alpine.sh" "$@" || exit $?
     mkdir -p "$PREFIX/.configured"
 else
-    exec "$PROOT" $ARGS /bin/sh "$PREFIX/init-alpine.sh" "$@"
+    exec "$PROOT" $ARGS -w "$here" /bin/sh "$PREFIX/init-alpine.sh" "$@"
 fi
