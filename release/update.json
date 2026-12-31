@@ -1,10 +1,10 @@
 {
-  "version": "1.0.1",
-  "versionCode": 1043,
-  "notes": "What came out of the first recordings from a real phone, and new features.",
+  "version": "1.0.2",
+  "versionCode": 1044,
+  "notes": "The agent gets hundreds of tools, skills, connectors and a cloud computer of your own.",
   "apk": {
-    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.0.1/Kite-1.0.1.apk",
-    "sha256": "24fe5ed8c88c9b99109b40256550c854524e25b92ab97ccb2559390ac37e2f42",
-    "size": 31824610
+    "url": "https://github.com/Muhammadkhan2008/kite/releases/download/v1.0.2/Kite-1.0.2.apk",
+    "sha256": "a18f50d79c16f425567e8b49f1581b9932012ec539c2ff9b67eae96c40fceb70",
+    "size": 31952117
   }
 }
