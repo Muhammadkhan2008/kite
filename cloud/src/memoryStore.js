@@ -60,6 +60,13 @@ export default function memoryStore() {
 			const user = users.get(id);
 			return user ? { ...user } : null;
 		},
+		async userByMail(mail) {
+			const user = [...users.values()].find((item) => item.mail === mail);
+			return user ? { ...user } : null;
+		},
+		async setMail(id, mail) {
+			users.get(id).mail = mail;
+		},
 		async addPending({ hash, userCode, expires }) {
 			pending.set(hash, { userCode, expires, userId: null });
 		},

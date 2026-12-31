@@ -25,6 +25,8 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - **Programs in the terminal cannot reach Kite itself.** The app's settings, extensions, keys and the rest of its private folder are not there for them any more, so neither an agent nor a package from the internet can change Kite. Your projects, the phone's storage and Alpine are as before.
 - New installs keep settings and extensions in Kite's private folder on every Android version, where no other app can change them.
 
+- **Kite Cloud: the daily limit cannot be passed** with a changed app, many requests at once, stopped requests or a new account for the same mailbox. The sign-in page warns about links that someone else sent you.
+
 ### Skills
 - **29 skills made by Kite**: website, landing page, full stack app, API, database, Android app, bots, security check, tests and others. Kite gives the agent up to three that fit your message, and the chat names them.
 - Write or paste your own, get one from an address, or ask the agent to keep how you do something. Skills in a project (`.claude/skills`, `.cursor/skills`, `.agents/skills`, `.kite/skills`) are read too.

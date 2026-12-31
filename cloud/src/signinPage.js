@@ -31,6 +31,7 @@ button:disabled{opacity:.6}
 <div id="signin"></div>
 <section id="approve" hidden>
 <p>Check that this code matches the one in Kite on your phone.</p>
+<p><b>Did someone send you this link? Do not link.</b> Their Kite would then use your account.</p>
 <div class="code" id="code"></div>
 <button id="allow" type="button">Link Kite to <span id="who">my account</span></button>
 <button id="switch" class="plain" type="button">Use another account</button>

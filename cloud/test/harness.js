@@ -50,8 +50,8 @@ export async function setup(behaviour = {}, extraEnv = {}, store = memoryStore()
 		return { status: response.status, data: await response.json().catch(() => null) };
 	};
 	const seconds = () => Math.floor(clock / 1000);
-	const clerkToken = (sub) =>
-		token(pair, { iss: `https://${FAPI}`, sub, azp: ORIGIN, exp: seconds() + 60 });
+	const clerkToken = (sub, claims = {}) =>
+		token(pair, { iss: `https://${FAPI}`, ...claims, sub, azp: ORIGIN, exp: seconds() + 60 });
 	const owner = await clerkToken("user_owner");
 
 	async function addProvider(fields) {

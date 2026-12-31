@@ -25,7 +25,7 @@ import limiter from "./limiter.js";
 import readJson from "./packed.js";
 import providerPool from "./providerPool.js";
 import secretBox from "./secretBox.js";
-import settingsOf, { planOf } from "./settings.js";
+import settingsOf, { count, planOf } from "./settings.js";
 import signinPage from "./signinPage.js";
 
 const SESSION_DAYS = 90;
@@ -33,6 +33,12 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export { dayStart };
 const PENDING_MINUTES = 10;
+/** Far above what the agent sends, which waits for each answer. */
+const CHATS_PER_MINUTE = 120;
+/** New accounts a day from one connection; a mobile network shares its addresses. */
+const JOINS_PER_DAY = 20;
+/** Clerk's test addresses sign in without a mailbox, with a code everyone knows. */
+const TEST_ADDRESS = /\+clerk_test@/i;
 const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ23456789";
 
 /**
@@ -74,9 +80,10 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 	const gateway = gatewayOf({ env, settings, fetch: send, now, pause });
 	const pool = providerPool({ store, box, env, fetch: send, now, gateway });
 	const backup = gatewayBackup({ store, env, now });
-	const accounts = accountsOf({ store, now, dayStart, sha256 });
+	const accounts = accountsOf({ store, now, dayStart, sha256, secret: env.PROVIDER_KEY_SECRET });
 	const errors = errorLog({ now });
 	const limits = limiter({ now });
+	const joins = limiter({ now, time: DAY });
 	const admin = adminRoutes({ store, pool, box, gateway, clerk, env, now, dayStart, settings, accounts, errors, fetch: send });
 	const { chat, stop, todayUsage } = chatOf({ store, pool, settings, accounts, now });
 
@@ -151,6 +158,12 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			return me(user);
 		}
 		if (method === "POST" && pathname === "/v1/chat/completions") {
+			if (!limits.allow(user.id, pathname, CHATS_PER_MINUTE)) {
+				return json(
+					{ error: { code: "kite_slow_down", message: "Too many requests at once. Wait a minute." } },
+					429,
+				);
+			}
 			return chat(request, user);
 		}
 		if (method === "POST" && pathname === "/v1/chat/stop") {
@@ -268,15 +281,23 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		}
 		const { userCode, name } = await readJson(request);
 		const code = String(userCode || "").toUpperCase();
-		const id = `clerk-${identity.userId}`;
-		const known = await store.getUser(id);
-		if (known?.blocked || (!known && (await accounts.wasBlocked(id)))) {
+		const { id, mail, known } = await accounts.find(`clerk-${identity.userId}`, identity.email);
+		if (known?.blocked || (!known && (await accounts.wasBlocked(id, mail)))) {
 			return json({ error: { message: "This Kite Cloud account is blocked." } }, 403);
 		}
 		if (!known && !(await settings.get()).signupsOpen) {
 			return json(
 				{ error: { message: "Kite Cloud is not taking new accounts right now. Try again later." } },
 				403,
+			);
+		}
+		if (!known && TEST_ADDRESS.test(identity.email)) {
+			return json({ error: { message: "Test addresses cannot make an account. Use your own email." } }, 403);
+		}
+		if (!known && !joins.allow(request, "join", count(env.JOINS_PER_DAY) || JOINS_PER_DAY)) {
+			return json(
+				{ error: { message: "Too many new accounts from this connection today. Try again tomorrow." } },
+				429,
 			);
 		}
 		if (!(await store.approvePending(code, id, now()))) {
@@ -287,6 +308,7 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 		}
 		const label = String(name || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60);
 		await store.upsertUser(id, label || known?.login || "Kite user");
+		await accounts.remember(id, mail);
 		return json({ ok: true });
 	}
 
@@ -298,6 +320,8 @@ export default function createApp({ store, env, fetch: send = fetch, now = Date.
 			return json({ error: { message: "Sign-in expired. Start again." } }, 400);
 		}
 		if (!pending.userId) return json({ pending: true, interval: 3 });
+		// Approved a moment ago: the account is being written.
+		if (!(await store.getUser(pending.userId))) return json({ pending: true, interval: 3 });
 		await store.removePending(hash);
 		return newSession(pending.userId);
 	}

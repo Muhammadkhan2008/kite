@@ -24,6 +24,7 @@ const FIELDS = ["messages", "tools", "tool_choice", "temperature", "top_p", "sto
  */
 export default function chatOf({ store, pool, settings, accounts, now }) {
 	const jobs = inflight({ now });
+	const stops = stopCounter();
 	return { chat, stop, todayUsage };
 
 	/** Today's use against the user's plan, or their own limits when set. */
@@ -85,7 +86,8 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 				`Your plan (${plan.name}) does not include ${modelId}. Models on your plan: ${mine.map((item) => item.id).join(", ") || "none right now"}.${upgradeHint(current)}`,
 			);
 		}
-		const ticket = jobs.begin(user.id, modelId);
+		const most = estimate([body.messages, body.tools]) + answerSize(body, plan);
+		const ticket = jobs.begin(user.id, modelId, most);
 		try {
 			const { refusal, usage } = await checkLimits(user, current, ticket);
 			if (refusal) return refusal;
@@ -109,15 +111,27 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 			]);
 			// One of them reached the ledger meanwhile: count again.
 		} while (running.some((other) => other.done));
+		const runningTokens = running.reduce((sum, other) => sum + other.tokens, 0);
 		if (
 			usage.requests + running.length >= usage.limitRequests ||
-			usage.tokens >= usage.limitTokens
+			usage.tokens + runningTokens >= usage.limitTokens
 		) {
 			return {
 				refusal: refuse(
 					429,
 					"kite_quota",
 					`Today's Kite Cloud limit is used up (${usage.requests}/${usage.limitRequests} requests, ${usage.tokens}/${usage.limitTokens} tokens). It resets at ${usage.resetAt}. You can add your own API key to keep going.${upgradeHint(current)}`,
+					{ resetAt: usage.resetAt },
+				),
+			};
+		}
+		// Stopped requests are free, but the providers worked on them.
+		if (stops.today(user.id) + running.length >= usage.limitRequests) {
+			return {
+				refusal: refuse(
+					429,
+					"kite_quota",
+					`Too many requests were stopped today. Kite Cloud works again for you at ${usage.resetAt}. You can add your own API key to keep going.`,
 					{ resetAt: usage.resetAt },
 				),
 			};
@@ -137,11 +151,10 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 	}
 
 	async function complete({ body, plan, modelId, user, usage, signal }) {
-		const cap = plan.maxOutputTokens;
-		const wanted = count(body.max_tokens) || count(body.max_completion_tokens) || cap;
-		const forwarded = { ...allowed(body), stream: false, max_tokens: Math.min(wanted, cap) };
+		const forwarded = { ...allowed(body), stream: false, max_tokens: answerSize(body, plan) };
 		const result = await pool.complete(forwarded, modelId, dayStart(now()), signal);
 		if (signal.aborted) {
+			stops.add(user.id);
 			await record(user, modelId, 0, 0, CANCELLED, result.providerId);
 			return refuse(CANCELLED, "kite_cancelled", "Stopped.");
 		}
@@ -153,13 +166,30 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 		const { data } = result;
 		// A provider that reports no usage is counted by length (about 4
 		// characters a token), so its answers are not free of the limit.
-		const input = data.usage ? count(data.usage.prompt_tokens) : estimate(body.messages);
-		const output = data.usage ? count(data.usage.completion_tokens) : estimate(data.choices);
+		const told = [count(data.usage?.prompt_tokens), count(data.usage?.completion_tokens)];
+		const [input, output] = told.some(Boolean) ? told : [estimate(body.messages), estimate(data.choices)];
 		await record(user, modelId, input, output, 200, result.providerId);
 		return json(data, 200, {
 			"X-Kite-Usage": `${usage.requests + 1}/${usage.limitRequests}`,
 			"X-Kite-Tokens": `${usage.tokens + input + output}/${usage.limitTokens}`,
 		});
+	}
+
+	/** Requests stopped today per user, in this server's memory. */
+	function stopCounter() {
+		const counts = new Map();
+		let day = 0;
+		return { today, add };
+
+		function today(userId) {
+			if (day !== dayStart(now())) counts.clear();
+			day = dayStart(now());
+			return counts.get(userId) || 0;
+		}
+
+		function add(userId) {
+			counts.set(userId, today(userId) + 1);
+		}
 	}
 
 	function record(user, modelId, input, output, code, providerId = null) {
@@ -173,6 +203,12 @@ export default function chatOf({ store, pool, settings, accounts, now }) {
 			providerId,
 		});
 	}
+}
+
+/** The longest answer asked for, never longer than the plan's. */
+function answerSize(body, plan) {
+	const wanted = count(body.max_tokens) || count(body.max_completion_tokens);
+	return Math.min(wanted || plan.maxOutputTokens, plan.maxOutputTokens);
 }
 
 /** Nothing is sold in the app: the owner changes plans by hand. */

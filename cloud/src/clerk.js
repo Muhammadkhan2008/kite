@@ -24,7 +24,7 @@ export default function clerkAuth({ publishableKey, origin, fetch: send = fetch,
 
 	/**
 	 * @param {string} token a Clerk session token
-	 * @returns {Promise<{userId: string}>}
+	 * @returns {Promise<{userId: string, email: string}>} email: "" when Clerk does not send a verified one
 	 */
 	async function verify(token) {
 		const parts = String(token || "").split(".");
@@ -48,7 +48,8 @@ export default function clerkAuth({ publishableKey, origin, fetch: send = fetch,
 			throw new Error("The sign-in came from another site.");
 		}
 		if (!payload.sub) throw new Error("The sign-in has no user.");
-		return { userId: payload.sub };
+		const email = String(payload.email_verified) === "false" ? "" : String(payload.email || "");
+		return { userId: payload.sub, email };
 	}
 
 	async function keyFor(kid) {

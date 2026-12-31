@@ -165,6 +165,7 @@ export function user(row) {
 		blocked: Boolean(row.blocked),
 		limits: row.limits || {},
 		plan: row.plan || "",
+		...(row.mail ? { mail: row.mail } : {}),
 	};
 }
 

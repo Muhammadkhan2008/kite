@@ -84,8 +84,18 @@ export default function pgStore(sql) {
 		},
 		async getUser(id) {
 			const [row] = await sql`
-				SELECT id, login, created, blocked, limits, plan FROM kite_cloud.users WHERE id = ${id}`;
+				SELECT id, login, created, blocked, limits, plan, mail FROM kite_cloud.users WHERE id = ${id}`;
 			return row ? user(row) : null;
+		},
+		/** The oldest one, should two people have changed to the same address. */
+		async userByMail(mail) {
+			const [row] = await sql`
+				SELECT id, login, created, blocked, limits, plan, mail FROM kite_cloud.users
+				WHERE mail = ${mail} ORDER BY created LIMIT 1`;
+			return row ? user(row) : null;
+		},
+		async setMail(id, mail) {
+			await sql`UPDATE kite_cloud.users SET mail = ${mail} WHERE id = ${id}`;
 		},
 		async addPending({ hash, userCode, expires }) {
 			await sql`
@@ -114,7 +124,7 @@ export default function pgStore(sql) {
 		},
 		async userForSession(hash) {
 			const [row] = await sql`
-				SELECT u.id, u.login, u.created, u.blocked, u.limits, u.plan FROM kite_cloud.sessions s
+				SELECT u.id, u.login, u.created, u.blocked, u.limits, u.plan, u.mail FROM kite_cloud.sessions s
 				JOIN kite_cloud.users u ON u.id = s.user_id
 				WHERE s.hash = ${hash} AND s.expires > ${Date.now()}`;
 			return row ? user(row) : null;

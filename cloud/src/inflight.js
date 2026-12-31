@@ -54,9 +54,9 @@ export default function inflight({ now }) {
 		return true;
 	}
 
-	/** Marks a request of the user as running. */
-	function begin(userId, model) {
-		const ticket = { userId, model, done: false };
+	/** Marks a request of the user as running, with the most it may use. */
+	function begin(userId, model, tokens = 0) {
+		const ticket = { userId, model, tokens, done: false };
 		if (!running.has(userId)) running.set(userId, new Set());
 		running.get(userId).add(ticket);
 		return ticket;

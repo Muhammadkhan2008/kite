@@ -96,15 +96,28 @@ Daily limits reset at 00:00 UTC.
 ### How requests are counted
 
 - Only answered requests count. Failed and stopped ones are listed, not
-  counted.
-- Requests still running count toward the limit, so many at once cannot
-  pass it (per server process; run one instance).
+  counted. After as many stopped requests as the daily limit the user has to
+  wait for the next day: the providers worked on them.
+- Requests still running count toward both limits (tokens with the most they
+  may use), so many at once cannot pass them (per server process; run one
+  instance).
+- An answer without a believable usage is counted by its length.
 - The app sends an `Idempotency-Key`. A retry after a lost connection gets
   the first answer, kept in memory for a minute, and counts once.
 - Stop in the app (`POST /v1/chat/stop`) ends the request at the provider.
 - Deleting an account removes the user, sessions and usage. A one-way hash
   of the account id with that day's counts stays until the next day (for as
   long as it was blocked), so deleting does not reset a limit or a block.
+- A person is known by the mailbox too (`email` in Clerk's session token): a
+  deleted and new Clerk sign-in with the same address, or `a.b+c@gmail.com`
+  for `ab@gmail.com`, is the same account. Only a hash made with
+  `PROVIDER_KEY_SECRET` is stored, never the address.
+- At most 20 new accounts a day from one connection (`JOINS_PER_DAY`), and
+  none with Clerk's test addresses (`+clerk_test`).
+
+In Clerk, block disposable addresses and subaddresses, and set these session
+token claims:
+`{"email": "{{user.primary_email_address}}", "email_verified": "{{user.email_verified}}"}`
 
 `GET /v1/health` answers `{ok, database, version}` with the running commit,
 503 when the database is down: use it as the host's health check.
@@ -131,6 +144,7 @@ instead (`GITHUB_CLIENT_ID`).
 | Kept | Not kept |
 | --- | --- |
 | Clerk user id and a display name | Prompts, code, file contents |
+| A hash of the mailbox, made with the server's secret | The address behind that hash |
 | Sign-in sessions (only a SHA-256 hash of the token) | Clerk or GitHub tokens (checked once, then dropped) |
 | Sign-ins waiting for approval (10 minutes) | The provider key never reaches the phone |
 | Usage list: time, model, provider, input/output token counts, status | |

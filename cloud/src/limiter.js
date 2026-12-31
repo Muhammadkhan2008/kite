@@ -1,24 +1,28 @@
 const MINUTE = 60 * 1000;
 
 /**
- * Requests per minute and visitor for the routes that need no session
- * (sign-in), so nobody can flood the database with sign-in codes.
- * @param {{now: () => number}} deps
+ * Requests per minute (or another time) and visitor, so nobody can flood the
+ * database with sign-in codes, the providers with requests or the user list
+ * with accounts.
+ * @param {{now: () => number, time?: number}} deps
  */
-export default function limiter({ now }) {
+export default function limiter({ now, time = MINUTE }) {
 	const visits = new Map();
-	let minute = 0;
+	let period = 0;
 	return { allow };
 
-	/** @returns {boolean} false when this visitor asked too often */
-	function allow(request, name, perMinute) {
-		const current = Math.floor(now() / MINUTE);
-		if (current !== minute) visits.clear();
-		minute = current;
-		const key = `${name} ${visitorOf(request)}`;
+	/**
+	 * @param {Request|string} who a request (counted by address) or a user's id
+	 * @returns {boolean} false when this visitor asked too often
+	 */
+	function allow(who, name, most) {
+		const current = Math.floor(now() / time);
+		if (current !== period) visits.clear();
+		period = current;
+		const key = `${name} ${typeof who === "string" ? who : visitorOf(who)}`;
 		const count = (visits.get(key) || 0) + 1;
 		visits.set(key, count);
-		return count <= perMinute;
+		return count <= most;
 	}
 }
 

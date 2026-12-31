@@ -39,6 +39,7 @@ programs with their own privacy terms.
 - Your account number and the name or e-mail you signed in with. Sign-in is
   handled by Clerk.
 - A one-way hash of your sign-in, never the sign-in itself.
+- A one-way hash of your e-mail address, so one mailbox has one account.
 - For each request: the time, the model, the number of tokens and whether it
   worked. Messages, code and answers are not stored.
 - These request counts are deleted after 90 days.
@@ -48,9 +49,9 @@ programs with their own privacy terms.
   can change limits or block an account. Every such change is logged.
 
 **Delete account and data** on the Kite Cloud page removes the account, its
-sign-ins and its usage at once. Until the next day the server keeps a one-way
-hash with that day's counts, so deleting an account does not reset the daily
-limit. If the account was blocked, the hash stays so the block stays.
+sign-ins and its usage at once. Until the next day the server keeps one-way
+hashes (account number, e-mail address) with that day's counts, so deleting an account does not reset the daily
+limit. If the account was blocked, the hashes stay so the block stays.
 
 ## Permissions
 

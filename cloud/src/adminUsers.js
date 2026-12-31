@@ -74,7 +74,7 @@ export default function adminUsers({ store, settings, accounts, now, dayStart, o
 		const plan = planOf(user, current);
 		const own = user.limits || {};
 		return json({
-			user: { ...user, ...stats[user.id], founder: owners.includes(clerkIdOf(user.id)) },
+			user: { ...user, mail: undefined, ...stats[user.id], founder: owners.includes(clerkIdOf(user.id)) },
 			plan,
 			limits: {
 				dailyRequests: own.dailyRequests ?? plan.dailyRequests,

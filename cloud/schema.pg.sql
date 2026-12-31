@@ -64,6 +64,10 @@ ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS limits jsonb NOT NULL DEFA
 CREATE INDEX IF NOT EXISTS users_created ON kite_cloud.users (created);
 -- The user's plan id; '' is the default plan from the settings.
 ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS plan text NOT NULL DEFAULT '';
+-- A hash of the user's mailbox, made with a secret only the server has: a new
+-- sign-in with the same address is the same account.
+ALTER TABLE kite_cloud.users ADD COLUMN IF NOT EXISTS mail text;
+CREATE INDEX IF NOT EXISTS users_mail ON kite_cloud.users (mail);
 CREATE TABLE IF NOT EXISTS kite_cloud.team (
   user_id text PRIMARY KEY,
   role text NOT NULL,

@@ -165,7 +165,7 @@ describe.each(backends())("Kite Cloud limits, retries and failures on %s", (name
 		const first = (await usage()).tokens;
 		expect(first).toBeGreaterThan(5);
 		await call("POST", "/v1/chat/completions", ask("fast"), amy);
-		expect(await usage()).toMatchObject({ requests: 2, tokens: first });
+		expect(await usage()).toMatchObject({ requests: 2, tokens: 2 * first });
 	});
 
 	it("takes pictures and counts them as pictures, not as text", async () => {
