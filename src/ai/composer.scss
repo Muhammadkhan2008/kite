@@ -109,6 +109,11 @@
       flex-shrink: 1;
     }
 
+    /* "Local" is short; the name of a VM is not always. */
+    &.ai-place:not(.active) {
+      flex-shrink: 0;
+    }
+
     &.ai-place.active {
       color: var(--active-color);
     }
@@ -131,7 +136,7 @@
   }
 
   /* So the project's name can be read there too. */
-  @media (max-width: 380px) {
+  @media (max-width: 430px) {
     .ai-toolbar {
       gap: 1px;
     }

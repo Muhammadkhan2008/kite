@@ -184,7 +184,7 @@ describe("kite in a terminal", () => {
 	it("opens a folder in the explorer as the project", async () => {
 		const { code, out } = await shell(["."]);
 		expect(code).toBe(0);
-		expect(out).toContain("file explorer and is the current project");
+		expect(out).toContain("It is the current project now");
 		expect(roots[0].url).toBe(`file://${project}`);
 		expect(roots[0].$node.expand).toHaveBeenCalled();
 		expect(localStorage.getItem("kite.project")).toBe(`file://${project}`);

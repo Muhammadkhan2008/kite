@@ -79,7 +79,7 @@ export async function openFolder({ url, path, name }, show) {
 	if (folder?.$node && !folder.$node.unclasped) folder.$node.expand();
 	if (folder) setProject(folder.url);
 	if (show) sidebarApps.open("files");
-	return `${known ? `${path} is open` : `Opened ${path}`} in Kite's file explorer and is the current project.`;
+	return `${known ? `${path} is open` : `Opened ${path}`} in Kite's file explorer. It is the current project now.`;
 }
 
 /** The same folder may be open under another address (Android's picker). */
