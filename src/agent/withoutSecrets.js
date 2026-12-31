@@ -1,4 +1,5 @@
 import fsOperation from "fileSystem";
+import pathsOf from "./readPaths";
 import { ENV_FILE, isSecretPath } from "./secrets";
 import secretsInCommand, { inProject } from "./secretsInCommand";
 import { resolvePath } from "./workspace";
@@ -78,10 +79,9 @@ function written(path, text) {
 
 function cleanResult(call, content, root) {
 	const text = String(content);
-	const { path } = call?.args || {};
 	switch (call?.name) {
 		case "read_file":
-			return isSecretPath(path) ? LEFT_OUT : text;
+			return pathsOf(call.args).some(isSecretPath) ? LEFT_OUT : text;
 		case "get_editor_state":
 			return withoutSelection(text);
 		case "search_text":
@@ -128,8 +128,10 @@ async function envLines(calls, workspace, root) {
 		.catch(() => []);
 	const paths = new Set(entries.map((entry) => entry.name));
 	for (const { args, command = args?.command } of calls) {
-		const path = args?.path && inProject("", String(args.path), root);
-		if (path) paths.add(path);
+		for (const named of pathsOf(args)) {
+			const path = inProject("", named, root);
+			if (path) paths.add(path);
+		}
 		for (const file of secretsInCommand(command, root).envFiles) {
 			paths.add(file);
 		}

@@ -39,6 +39,9 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - Full paths such as `/home/me/app/index.html` are understood. Before, a file could end in a wrong folder of the project.
 - A file that is open in the editor can be written again after a command deleted it. Every try showed "No such file".
 - It puts steps that do not wait for each other into one request, so free plans last longer.
+- It reads several files with one call. Small models read them one by one before, and each one was a request of your daily limit.
+- On a VM it no longer looks for the file that is open on the phone.
+- A page an agent wants to show while you are in another app opens when you are back.
 - It repairs a project instead of deleting it to start over.
 - Kite tells you when a reseller of models drops Kite's instructions.
 - A step with a long title no longer makes the chat scroll sideways.

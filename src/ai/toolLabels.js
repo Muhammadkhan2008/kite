@@ -1,3 +1,4 @@
+import pathsOf from "agent/readPaths";
 import commandTitle from "./commandTitle";
 
 const LABELS = {
@@ -77,8 +78,12 @@ function describe(call, tool) {
 	const target =
 		isOutside || !(call.name in LABELS)
 			? ""
-			: (args.path ??
-				(args.command ? commandTitle(args.command) : (args.query ?? args.url)));
+			: args.more_paths
+				? pathsOf(args).join(", ")
+				: (args.path ??
+					(args.command
+						? commandTitle(args.command)
+						: (args.query ?? args.url)));
 	const isProject = /^\.?\/?$/.test(target ?? "");
 	return { icon, verb, target: isProject ? "" : String(target) };
 }

@@ -10,20 +10,20 @@ import cloudTool from "./cloudTool";
 import commandTool from "./commandTool";
 import copyTool from "./copyTool";
 import editTool from "./editTool";
-import { currentText, eolOf, plain, readText, writeText } from "./fileText";
+import { currentText, eolOf, plain, writeText } from "./fileText";
 import findTool from "./findTools";
 import gitTool from "./gitTool";
 import placeOf, { linkTarget, placeToWrite } from "./placeOf";
 import planTool from "./planTool";
 import problemsTool from "./problemsTool";
+import readTool from "./readTool";
 import screenTools from "./screenTools";
 import searchText, { IGNORED } from "./search";
-import { isSecretPath, secretRefusal } from "./secrets";
+import { isSecretPath } from "./secrets";
 import serverTools from "./serverTools";
 import skillTools from "./skillTool";
 import webTools from "./webTools";
 
-const MAX_READ = 80000;
 const MAX_LIST = 400;
 
 /**
@@ -61,22 +61,7 @@ const tools = [
 		title: (args) => `List ${args.path || "."}`,
 		run: listFiles,
 	},
-	{
-		name: "read_file",
-		description:
-			"Read a text file. Returns the content with line numbers. Use start_line/end_line for big files.",
-		risk: "read",
-		parameters: object(
-			{
-				path: str("File path relative to the workspace root"),
-				start_line: num("First line to return (1-based)"),
-				end_line: num("Last line to return"),
-			},
-			["path"],
-		),
-		title: (args) => `Read ${args.path}`,
-		run: readFileTool,
-	},
+	readTool,
 	{
 		name: "write_file",
 		description:
@@ -215,26 +200,6 @@ async function listFiles(args, { workspace }) {
 	}
 }
 
-async function readFileTool(args, { workspace, privateFiles }) {
-	const { url, relative, isSecret } = await placeOf(workspace, args.path);
-	if (privateFiles && isSecret) throw new Error(secretRefusal(relative));
-	const text = await readText(url);
-	if (text.slice(0, 8000).includes("\0")) {
-		throw new Error(`${relative} is not a text file, so it cannot be read.`);
-	}
-	const all = text.split("\n");
-	const start = clamp(args.start_line ?? 1, 1, all.length);
-	const end = clamp(args.end_line ?? all.length, start, all.length);
-	let body = all
-		.slice(start - 1, end)
-		.map((line, index) => `${start + index}\t${line}`)
-		.join("\n");
-	if (body.length > MAX_READ) {
-		body = `${body.slice(0, MAX_READ)}\n… (truncated, read a smaller line range)`;
-	}
-	return `${relative} (${all.length} lines)\n${body}`;
-}
-
 async function writeFileTool(args, { workspace, changes, report }) {
 	const { url, relative, parts } = await placeToWrite(workspace, args.path);
 	const content = plain(args.content);
@@ -319,6 +284,10 @@ async function openFileTool(args, { workspace }) {
 async function getEditorState(_, { workspace, privateFiles }) {
 	const file = editorManager.activeFile;
 	if (!file || file.type !== "editor") return "No file is open in the editor";
+	// A file of this phone is not on the VM, where the model would look for it.
+	if (workspace.vm && !file.uri?.startsWith(`${workspace.url}/`)) {
+		return "No file of this workspace is open in the editor";
+	}
 	const view = editorManager.editor;
 	const { from, to, head } = view.state.selection.main;
 	const location = file.uri?.startsWith(`${workspace.url}/`)

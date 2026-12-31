@@ -73,7 +73,7 @@ export async function projectSnapshot(workspace, getTool, options) {
 	}
 	try {
 		const editor = await getTool("get_editor_state").run({}, context);
-		if (editor && !/no file/i.test(editor))
+		if (editor && !/^no file/i.test(editor))
 			parts.push(`Editor: ${String(editor).slice(0, 1500)}`);
 	} catch {
 		// no editor in this context

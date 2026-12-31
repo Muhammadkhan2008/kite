@@ -54,6 +54,9 @@ describe("what Kite Cloud gets of secrets", () => {
 	it("leaves out a secret file another provider read or wrote before", async () => {
 		const read = await sent("read_file", { path: "api/key.pem" }, "1\tMIIEow");
 		expect(read.content).toMatch(/^\[Left out/);
+		const several = { path: "index.js", more_paths: ["api/key.pem"] };
+		const both = await sent("read_file", several, "listen\n1\tMIIEow");
+		expect(both.content).toMatch(/^\[Left out/);
 		const wrote = await sent(
 			"write_file",
 			{ path: ".env", content: "STRIPE_KEY=sk_live_51abcDEF" },

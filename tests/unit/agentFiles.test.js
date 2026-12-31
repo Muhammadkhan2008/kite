@@ -74,6 +74,42 @@ beforeEach(() => {
 	globalThis.editorManager = { getFile: () => null, activeFile: null };
 });
 
+describe("several files in one call", () => {
+	const both = { path: "a.js", more_paths: ["b.js", "a.js"] };
+
+	it("answers with all of them, and says which one it could not read", async () => {
+		disk.set(URL, "one\ntwo\nthree");
+		disk.set("file:///w/b.js", "other");
+		expect(await run("read_file", { ...both, start_line: 3 })).toBe(
+			"a.js (3 lines)\n3\tthree\n\nb.js (1 lines)\n1\tother",
+		);
+		disk.set("file:///w/.env", "KEY=1");
+		const some = { path: "a.js", more_paths: [".env"] };
+		const answer = await run("read_file", some, { privateFiles: true });
+		expect(answer).toContain("1\tone");
+		expect(answer).toMatch(/\n\.env: /);
+		expect(answer).not.toContain("KEY=1");
+	});
+
+	it("fails when none can be read", async () => {
+		const env = { path: ".env", more_paths: ["x/.env"] };
+		disk.set("file:///w/.env", "KEY=1");
+		disk.set("file:///w/x/.env", "KEY=1");
+		await expect(run("read_file", env, { privateFiles: true })).rejects.toThrow(
+			/\.env/,
+		);
+	});
+});
+
+it("does not name a file of the phone while the agent works on a VM", async () => {
+	openTab("text");
+	const vm = { url: "sftp://vm1/home/me/app", name: "app", vm: { id: "vm1" } };
+	const state = (place) =>
+		getTool("get_editor_state").run({}, { workspace: place });
+	expect(await state(vm)).toMatch(/^No file of this workspace/);
+	expect(await state(workspace)).toContain("file: a.js");
+});
+
 describe("files with Windows line breaks", () => {
 	it("can be edited over several lines and keep their line breaks", async () => {
 		disk.set(URL, "one\r\ntwo\r\nthree\r\n");

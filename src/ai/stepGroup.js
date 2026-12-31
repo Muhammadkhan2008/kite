@@ -1,3 +1,4 @@
+import pathsOf from "agent/readPaths";
 import diffCounts from "./diffCounts";
 import { isCommand } from "./toolLabels";
 
@@ -81,7 +82,8 @@ function summary(cards) {
 	for (const { call, result } of cards) {
 		const look = LOOKS[call.name];
 		if (EDITS.has(call.name)) edited.add(call.args?.path);
-		else if (look === "read_file") read.add(call.args?.path);
+		else if (look === "read_file")
+			for (const path of pathsOf(call.args)) read.add(path);
 		else if (look) count[look]++;
 		else if (isCommand(call)) count.run++;
 		else count.other++;
