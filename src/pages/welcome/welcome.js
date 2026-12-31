@@ -92,8 +92,8 @@ function createWelcomeContent($account) {
 			<section className="home-agent">
 				<h1>What should we build?</h1>
 				<p>
-					The agent writes code, edits files and runs commands in the Alpine
-					terminal.
+					The agent writes code, edits files and runs commands, on this phone or
+					on your cloud VM.
 				</p>
 				{composer.$el}
 				<div className="home-list ideas">

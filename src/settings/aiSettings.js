@@ -41,6 +41,20 @@ export default function aiSettings() {
 		cloud: "Cloud",
 	};
 
+	// Next to the provider it belongs to: signing in is the first thing to do.
+	const account = {
+		key: "cloud",
+		text: "Kite Cloud",
+		info: !cloud.isAvailable()
+			? "Coming soon: use the agent without your own API key"
+			: cloud.session()
+				? `Signed in as ${cloud.session().login} · usage and account`
+				: "Sign in to use the agent without your own API key",
+		icon: "cloud",
+		chevron: true,
+		category: provider.cloud ? categories.byok : categories.cloud,
+	};
+
 	const items = [
 		{
 			key: "enabled",
@@ -60,6 +74,7 @@ export default function aiSettings() {
 				.map((item) => [item.id, item.name]),
 			category: categories.byok,
 		},
+		...(provider.cloud ? [account] : []),
 		{
 			key: "apiKey",
 			text: `${provider.name} API key`,
@@ -239,18 +254,7 @@ export default function aiSettings() {
 			promptType: "textarea",
 			category: categories.generation,
 		},
-		{
-			key: "cloud",
-			text: "Kite Cloud",
-			info: !cloud.isAvailable()
-				? "Coming soon: use the agent without your own API key"
-				: cloud.session()
-					? `Signed in as ${cloud.session().login} · usage and account`
-					: "Sign in to use the agent without your own API key",
-			icon: "cloud",
-			chevron: true,
-			category: categories.cloud,
-		},
+		...(provider.cloud ? [] : [account]),
 		{
 			key: "cloudUrl",
 			text: "Your own Kite Cloud server",

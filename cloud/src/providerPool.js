@@ -102,6 +102,7 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 	 */
 	async function complete(body, modelId, dayStart, signal) {
 		let busy = false;
+		let isDown = false;
 		let missing = null;
 		let wait = Infinity;
 		for (const provider of await all()) {
@@ -122,6 +123,7 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 					continue;
 				}
 				if (result.retry) {
+					isDown ||= Boolean(provider.isGateway && result.asleep);
 					const pause = { until: now() + result.retry, reason: result.reason };
 					// The gateway rests its keys itself: what it refuses one user may
 					// work for the next.
@@ -146,7 +148,9 @@ export default function providerPool({ store, box, env, fetch: send, now, gatewa
 				status: 503,
 				message: busy
 					? "Kite Cloud is busy right now. Try again in a minute."
-					: "Kite Cloud cannot use this model right now. Try again later.",
+					: isDown
+						? "The server with Kite Cloud's models did not start. Try again in a few minutes, or use your own API key."
+						: "Kite Cloud cannot use this model right now. Try again later.",
 				...(Number.isFinite(wait) ? { retryAfter: Math.max(1, Math.ceil(wait / 1000)) } : {}),
 			},
 		};

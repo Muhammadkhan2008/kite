@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
 	answers: [],
 	values: { provider: "custom", baseUrls: {} },
 	keys: {},
+	isCloud: false,
 }));
 
 vi.mock("components/settingsPage", () => ({
@@ -37,6 +38,7 @@ vi.mock("ai/config", () => ({
 		activeProvider: () => ({
 			id: "custom",
 			name: "Custom",
+			cloud: mocks.isCloud,
 			baseUrl: "https://your-endpoint.example/v1",
 		}),
 		activeModel: () => "model-name",
@@ -124,6 +126,19 @@ describe("AI settings", () => {
 		first.hide();
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(open()).toHaveLength(0);
+	});
+
+	it("shows the account of Kite Cloud next to the provider that needs it", () => {
+		const place = () => {
+			aiSettings();
+			const { items } = mocks.pages.at(-1);
+			const row = items.findIndex(({ key }) => key === "cloud");
+			return [items[row - 1].key, items[row].category];
+		};
+		expect(place()).toEqual(["systemPrompt", "Cloud"]);
+		mocks.isCloud = true;
+		expect(place()).toEqual(["provider", "Bring your own key"]);
+		mocks.isCloud = false;
 	});
 
 	it("is not there twice when it is opened again", () => {

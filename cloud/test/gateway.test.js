@@ -72,7 +72,7 @@ describe("Kite Cloud on ApiDoct", () => {
 		const session = await cloud.user();
 		const { status, data } = await cloud.call("POST", "/v1/chat/completions", ask("auto"), session);
 		expect(status).toBe(503);
-		expect(data.error.message).toContain("cannot use this model");
+		expect(data.error.message).toContain("did not start. Try again in a few minutes");
 	});
 
 	it("does not make everyone wait because one request was refused", async () => {

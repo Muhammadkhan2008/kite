@@ -33,6 +33,7 @@ The agent gets hundreds of tools, skills, connectors and a cloud computer of you
 - You can write a message while the agent changes files. The keyboard closed at each file and the next letters were lost.
 
 ### Smaller things
+- **Kite Cloud** stands next to the provider in the AI settings when you chose it, so signing in is easy to find.
 - **Kite Cloud:** you are signed in as soon as you are back from the browser. It could take more than a minute.
 - Many files deleted by a command are told in one message.
 - "Left today" of Kite Cloud says 0 when the tokens of the day are used up, not only the requests.
