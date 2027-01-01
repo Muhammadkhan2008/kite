@@ -504,6 +504,66 @@ describe("agent loop", () => {
 		expect(ev.approvals).toEqual(["run_command", "run_command"]);
 	});
 
+	const plan = (...statuses) => ({
+		text: "",
+		toolCalls: [
+			{
+				id: "p",
+				name: "update_plan",
+				args: { steps: statuses.map((status) => ({ text: "Page", status })) },
+			},
+		],
+	});
+	const says = (text) => ({ text, toolCalls: [] });
+
+	it("goes on when the model stops with open steps in its plan", async () => {
+		state.replies = [
+			plan("done", "todo"),
+			says("Now I will write the page."),
+			{ text: "", toolCalls: [call("1", "write_file")] },
+			plan("done", "done"),
+			says("The page is ready."),
+		];
+		const agent = new Agent();
+		const log = events();
+		await agent.run("make a site", log, new AbortController().signal);
+		expect(state.ran).toEqual(["write_file"]);
+		expect(log.texts.at(-1)).toBe("The page is ready.");
+		const sent = agent.messages.filter(({ isReminder }) => isReminder);
+		expect(sent).toHaveLength(1);
+		expect(sent[0]).toMatchObject({ role: "user", auto: true });
+		expect(sent[0].content).toContain("open steps: Page.");
+	});
+
+	it("ends when a reminder of the plan brings no further step", async () => {
+		state.replies = [plan("todo"), says("Later."), says("It cannot be done.")];
+		const agent = new Agent();
+		await agent.run("make a site", events(), new AbortController().signal);
+		expect(state.replies).toEqual([]);
+		expect(agent.messages.at(-1).content).toBe("It cannot be done.");
+	});
+
+	it("leaves a question, and an old plan, to the user", async () => {
+		state.replies = [plan("todo"), says("Which colour do you want?")];
+		const agent = new Agent();
+		await agent.run("make a site", events(), new AbortController().signal);
+		state.replies = [
+			{ text: "", toolCalls: [call("2", "read_file")] },
+			says("It is a shop."),
+		];
+		await agent.run("what is this?", events(), new AbortController().signal);
+		expect(agent.messages.some(({ isReminder }) => isReminder)).toBe(false);
+	});
+
+	it("does not remind for ever", async () => {
+		const round = [plan("todo"), says("Soon.")];
+		state.replies = [...round, ...round, ...round, ...round, says("Never")];
+		const agent = new Agent();
+		await agent.run("make a site", events(), new AbortController().signal);
+		expect(agent.messages.filter((it) => it.isReminder)).toHaveLength(3);
+		expect(state.replies).toHaveLength(1);
+	});
+
 	it("continues an answer cut off at the token limit", async () => {
 		state.replies = [
 			{ text: "Part one", toolCalls: [], truncated: true },
@@ -564,6 +624,8 @@ describe("agent loop", () => {
 				text: "",
 				toolCalls: [call(`r${i}`, "read_file")],
 			})),
+			{ text: "Done", toolCalls: [] },
+			// The plan is still open, so Kite asks once more.
 			{ text: "Done", toolCalls: [] },
 		];
 		await agent.run("task", events());

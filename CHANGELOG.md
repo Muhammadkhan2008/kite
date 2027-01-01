@@ -1,5 +1,9 @@
 # Change Log
 
+## Next version
+
+- **The agent finishes its plan.** Some models stop after "Now I will write the page" and leave the rest of the checklist open. Kite sends them on, up to three times in a task, unless they ask you something.
+
 ## v1.0.2
 
 The agent gets hundreds of tools, skills, connectors and a cloud computer of your own.

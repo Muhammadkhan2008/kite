@@ -8,6 +8,8 @@ const KEEP_RECENT = 6;
 const OLD_RESULT_LIMIT = 1200;
 /** Steps after which the user's view of the plan is out of date. */
 const PLAN_AGE = 8;
+/** Times a task that stops with open steps is sent on. */
+const MAX_REMINDERS = 3;
 /** Long enough to wait for a slow server by looking at its log. */
 const STUCK_AFTER = 8;
 
@@ -121,16 +123,45 @@ export class RepeatGuard {
  * @returns {string} a note to add to a result, or ""
  */
 export function planNote(messages) {
+	const { age, open } = planOf(messages);
+	if (!open.length || !age || age % PLAN_AGE) return "";
+	return `\n\n[Kite: the user follows your plan, and you last updated it ${age} steps ago. Still open there: ${open.join("; ")}. Call update_plan together with your next step.]`;
+}
+
+/**
+ * Small models like to end with "Now I will write the page". Sends them on
+ * while the plan of this task has open steps, but not past a question to the
+ * user, and not again when the last reminder brought no step.
+ * @param {import("./adapters").AgentMessage[]} messages the last one is the answer without a tool call
+ * @returns {string} what to tell the model, or "" when the task is over
+ */
+export function openPlanNote(messages) {
+	const task = messages.slice(
+		messages.findLastIndex(({ role, auto }) => role === "user" && !auto),
+	);
+	const { open } = planOf(task);
+	if (!open.length || /[?？؟][\s*_"')]*$/.test(task.at(-1).content)) return "";
+	const reminders = task.filter(({ isReminder }) => isReminder);
+	if (reminders.length >= MAX_REMINDERS) return "";
+	const since = task.slice(task.indexOf(reminders.at(-1)) + 1);
+	if (!since.some(({ toolCalls }) => toolCalls?.length)) return "";
+	return `[Kite: you stopped, but your plan still has open steps: ${open.join("; ")}. Do the next one now with a tool call. If they are done, mark them with update_plan. If the user refused one or it cannot be done, say which one and why.]`;
+}
+
+/** The steps the last plan leaves open, and how many steps ago that was. */
+function planOf(messages) {
 	const steps = messages.filter(({ toolCalls }) => toolCalls?.length);
 	const isPlan = ({ name }) => name === "update_plan";
 	const at = steps.findLastIndex(({ toolCalls }) => toolCalls.some(isPlan));
-	const age = steps.length - 1 - at;
-	if (at < 0 || !age || age % PLAN_AGE) return "";
-	const open = [steps[at].toolCalls.findLast(isPlan).args?.steps]
-		.flat()
-		.filter((step) => step?.text && step.status !== "done");
-	if (!open.length) return "";
-	return `\n\n[Kite: the user follows your plan, and you last updated it ${age} steps ago. Still open there: ${open.map(({ text }) => text).join("; ")}. Call update_plan together with your next step.]`;
+	const plan = steps[at]?.toolCalls.findLast(isPlan).args?.steps;
+	return {
+		age: steps.length - 1 - at,
+		open: [plan]
+			.flat()
+			.filter((step) => step && step.status !== "done")
+			.map((step) => step.text || step)
+			.filter((text) => typeof text === "string"),
+	};
 }
 
 /** Result for a tool call whose arguments were cut off at the token limit. */

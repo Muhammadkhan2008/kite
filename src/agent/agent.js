@@ -11,6 +11,7 @@ import { withCommand } from "./commands";
 import {
 	compactHistory,
 	cutOffText,
+	openPlanNote,
 	planNote,
 	projectSnapshot,
 	RepeatGuard,
@@ -316,7 +317,15 @@ export default class Agent {
 					);
 				}
 				if (this.said.length) continue;
-				return;
+				const content = isPlan ? "" : openPlanNote(this.messages);
+				if (!content) return;
+				this.messages.push({
+					role: "user",
+					auto: true,
+					isReminder: true,
+					content,
+				});
+				continue;
 			}
 
 			const results = [];
