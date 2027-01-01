@@ -4,6 +4,7 @@
 
 - **The agent finishes its plan.** Some models stop after "Now I will write the page" and leave the rest of the checklist open. Kite sends them on, up to three times in a task, unless they ask you something.
 - **OpenCode starts without an API key.** It has free models of its own, so Kite no longer asks for a Claude key first.
+- **Long files are written in parts sooner.** When a provider cuts a long file off without saying so, the agent now hears why and does not send the same file again.
 
 ## v1.0.2
 

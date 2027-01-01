@@ -1,3 +1,8 @@
+import { cutOffText } from "./context";
+
+/** Longer arguments without an end were cut off, whatever the server says. */
+const LONG = 4000;
+
 /**
  * A tool call's arguments as the tool expects them. Small models leave some
  * out, send numbers as text or a JSON file as an object; running such a call
@@ -7,10 +12,14 @@
  * @returns {{args: object, problem: string}} problem: what to tell the model
  */
 export default function readArguments(tool, given = {}) {
-	if (given.unparsedArguments !== undefined) {
+	const text = given.unparsedArguments;
+	if (text !== undefined) {
+		const isCutOff = text.length > LONG && !text.trimEnd().endsWith("}");
 		return {
 			args: given,
-			problem: `Not run: the arguments of ${tool.name} were not valid JSON. Send the call again with valid JSON.`,
+			problem: isCutOff
+				? cutOffText()
+				: `Not run: the arguments of ${tool.name} were not valid JSON. Send the call again with valid JSON.`,
 		};
 	}
 	const { properties = {}, required = [] } = tool.parameters || {};

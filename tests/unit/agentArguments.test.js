@@ -30,6 +30,14 @@ it("tells the model when its arguments were not JSON", () => {
 	);
 });
 
+it("tells the model to write a long file in parts when its end is missing", () => {
+	const long = `{"path": "a.js", "content": "${"x".repeat(5000)}`;
+	expect(read({ unparsedArguments: long }).problem).toContain("several parts");
+	expect(read({ unparsedArguments: `${long}" "}` }).problem).toContain(
+		"not valid JSON",
+	);
+});
+
 it("reads the numbers and objects outside tools ask for", () => {
 	const outside = {
 		name: "mcp_db_add",
