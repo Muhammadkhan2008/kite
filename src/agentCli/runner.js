@@ -220,7 +220,7 @@ function credential(cli) {
 /** What the CLI still needs: a provider id, or "token:<kind>", or null. */
 function missingKey(cli) {
 	if (cli.token) return vault.hasToken(cli.token) ? null : `token:${cli.token}`;
-	return cli.providers.some((id) => aiConfig.hasKey(id))
+	return cli.isFree || cli.providers.some((id) => aiConfig.hasKey(id))
 		? null
 		: cli.providers[0];
 }

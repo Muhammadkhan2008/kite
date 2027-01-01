@@ -98,6 +98,14 @@ export default function createPanel(cli) {
 
 	function credentialNote() {
 		const found = runner.credential(cli);
+		if (!found && cli.isFree) {
+			return (
+				<p className="cli-note">
+					Works without an API key, with {cli.name}'s free models. In this chat:{" "}
+					{cli.policy}
+				</p>
+			);
+		}
 		if (!found) return "";
 		const name =
 			found.provider === "github"

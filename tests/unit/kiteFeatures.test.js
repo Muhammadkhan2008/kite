@@ -105,10 +105,17 @@ describe("agent CLIs", () => {
 
 	it("asks for a key only when no supported provider has one", async () => {
 		const { default: runner } = await import("agentCli/runner");
-		const opencode = clis.find((cli) => cli.id === "opencode");
-		aiConfig.hasKey.mockImplementation((id) => id === "groq");
-		expect(runner.missingKey(opencode)).toBeNull();
+		const codex = clis.find((cli) => cli.id === "codex");
+		aiConfig.hasKey.mockImplementation((id) => id === "custom");
+		expect(runner.missingKey(codex)).toBeNull();
 		aiConfig.hasKey.mockReturnValue(false);
-		expect(runner.missingKey(opencode)).toBe("anthropic");
+		expect(runner.missingKey(codex)).toBe("openai");
+	});
+
+	it("asks for no key when the CLI has free models of its own", async () => {
+		const { default: runner } = await import("agentCli/runner");
+		const opencode = clis.find((cli) => cli.id === "opencode");
+		aiConfig.hasKey.mockReturnValue(false);
+		expect(runner.missingKey(opencode)).toBeNull();
 	});
 });

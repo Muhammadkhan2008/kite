@@ -41,3 +41,18 @@ it("names the folder a CLI works in, also after it was closed", async () => {
 	await expect(onSelected()).resolves.toBeUndefined();
 	expect($folder.textContent).toBe("shop (closed)");
 });
+
+it("says that a CLI with free models works without a key", () => {
+	const cli = {
+		id: "opencode",
+		name: "OpenCode",
+		description: "",
+		policy: "",
+		isFree: true,
+	};
+	const [, , , init] = createPanel(cli);
+	const $panel = document.createElement("div");
+	init($panel);
+	expect($panel.textContent).toContain("Works without an API key");
+	expect($panel.textContent).not.toContain("Add API key");
+});

@@ -11,6 +11,7 @@
  * @property {string} npm package installed with `npm install -g`
  * @property {string} bin
  * @property {string[]} providers AI provider ids whose keys it can use, best first
+ * @property {boolean} [isFree] it has free models of its own, so a key is not needed
  * @property {string} [token] Dev Tools token kind it needs instead of a provider key
  * @property {string} homepage
  * @property {(prompt: string, resume: boolean) => string} command
@@ -155,6 +156,7 @@ export default [
 		bin: "opencode",
 		homepage: "https://github.com/sst/opencode",
 		providers: ["anthropic", "openai", "gemini", "openrouter", "groq"],
+		isFree: true,
 		command: (prompt, resume) =>
 			`opencode run ${resume ? "-c " : ""}${quote(prompt)}`,
 		interactive: "opencode",
